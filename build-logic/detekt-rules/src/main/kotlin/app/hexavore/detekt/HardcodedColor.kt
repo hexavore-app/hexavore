@@ -11,12 +11,9 @@ import org.jetbrains.kotlin.psi.KtCallExpression
 import org.jetbrains.kotlin.psi.KtDotQualifiedExpression
 
 /**
- * Interdit d'écrire une couleur ailleurs que dans `:core:designsystem`.
- *
- * Cette règle est désactivée pour le seul module qui a le droit d'en définir, via
- * `config/detekt/detekt-designsystem.yml`. Elle est volontairement grossière : elle
- * ne fait aucune résolution de types et se contente du nom `Color`. Un faux positif
- * se corrige en une ligne, un faux négatif se découvre en changeant de thème.
+ * Interdit `Color` hors de `:core:designsystem` (désactivée là par
+ * `config/detekt/detekt-designsystem.yml`). Grossière exprès : un faux positif se corrige
+ * en une ligne.
  */
 class HardcodedColor(config: Config = Config.empty) : Rule(config) {
     override val issue: Issue =

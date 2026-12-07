@@ -10,14 +10,9 @@ import io.gitlab.arturbosch.detekt.api.Severity
 import org.jetbrains.kotlin.psi.KtImportDirective
 
 /**
- * Interdit tout import d'une API Android dans `:domain`.
- *
- * Doublon volontaire de la contrainte Gradle : `:domain` n'ayant pas le plugin
- * Android, un tel import ne compile de toute façon pas. Le compilateur dit
- * seulement « unresolved reference ». Cette règle, elle, dit pourquoi — et c'est
- * la seule des deux qui apprenne quelque chose à qui découvre le projet.
- *
- * Activée pour le seul module `:domain`, via `config/detekt/detekt-domain.yml`.
+ * Interdit les imports Android dans `:domain`. Doublon voulu de Gradle : le compilateur dit
+ * « unresolved reference », cette règle dit pourquoi. Activée par
+ * `config/detekt/detekt-domain.yml`.
  */
 class AndroidImportInDomain(config: Config = Config.empty) : Rule(config) {
     override val issue: Issue =

@@ -6,12 +6,8 @@ import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
 
 /**
- * `hexavore.android.application` — l'application.
- *
- * Ce qui reste dans `app/build.gradle.kts` est ce qui appartient a l'application et
- * a elle seule : son `applicationId`, ses types de build, sa version. Une convention
- * n'a aucune raison de porter l'identite d'un module unique — elle porte ce qui se
- * repete.
+ * `hexavore.android.application`. L'identite de l'application reste dans
+ * `app/build.gradle.kts`.
  */
 class AndroidApplicationConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {

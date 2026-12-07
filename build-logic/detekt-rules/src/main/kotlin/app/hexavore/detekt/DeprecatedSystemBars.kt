@@ -12,18 +12,9 @@ import org.jetbrains.kotlin.psi.KtSimpleNameExpression
 import org.jetbrains.kotlin.psi.psiUtil.getStrictParentOfType
 
 /**
- * Interdit les réglages de barres système qu'Android 15 rend obsolètes.
- *
- * `Window.setStatusBarColor`, `setNavigationBarColor` et le mode d'encoche `SHORT_EDGES`
- * sont sans effet sous Android 15 pour une application qui le vise, et le Play Store les
- * relève dans son code — bibliothèques comprises — comme le signe d'un affichage bord à
- * bord mal tenu. `enableEdgeToEdge` d'androidx les appelle tous les trois, pour les
- * versions d'avant. Les barres se règlent dans le thème de fenêtre `Theme.Hexavore`, et
- * leurs icônes par `WindowCompat`.
- *
- * La règle lit des **noms**, pas des types : detekt tourne ici sans résolution de types,
- * et aucun de ces noms n'a d'autre sens dans une application Android. Les imports ne
- * comptent pas : c'est l'usage qui se signale, une fois.
+ * Interdit `setStatusBarColor`, `setNavigationBarColor` et `SHORT_EDGES`, sans effet sous
+ * Android 15 et relevés par le Play Store. Les barres se règlent dans `Theme.Hexavore` et
+ * par `WindowCompat`. Lit des noms, sans résolution de types.
  */
 class DeprecatedSystemBars(config: Config = Config.empty) : Rule(config) {
     override val issue: Issue =

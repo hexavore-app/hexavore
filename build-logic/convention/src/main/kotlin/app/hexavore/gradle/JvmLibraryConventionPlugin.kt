@@ -6,12 +6,8 @@ import org.gradle.kotlin.dsl.configure
 import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
 
 /**
- * `hexavore.jvm.library` — un module Kotlin/JVM pur : `:domain` et `:core:testing`.
- *
- * L'absence du plugin Android n'est pas une economie, c'est ce qui rend la purete
- * du domaine structurelle : Gradle ne met tout simplement pas les classes
- * `android.*` sur le chemin de compilation, donc personne ne peut les importer par
- * distraction. Voir docs/architecture.md.
+ * `hexavore.jvm.library` : Kotlin/JVM pur (`:domain`, `:core:testing`). Sans plugin
+ * Android, `android.*` n'est pas sur le chemin de compilation.
  */
 class JvmLibraryConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {

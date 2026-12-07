@@ -13,11 +13,8 @@ import org.jetbrains.kotlin.psi.KtDotQualifiedExpression
 import org.jetbrains.kotlin.psi.KtFile
 
 /**
- * Interdit de lire l'horloge système ailleurs que dans une implémentation de `Clock`.
- *
- * Le filtre porte sur le **nom de fichier** et non sur son chemin : les motifs glob
- * de detekt se comportent différemment selon le séparateur de répertoire, et une
- * règle qui ne se déclenche que sous Linux ne protège rien.
+ * Interdit de lire l'horloge système hors d'une implémentation de `Clock`. Filtre sur le
+ * nom de fichier : les globs de detekt dépendent du séparateur.
  */
 class TimeOutsideClock(config: Config = Config.empty) : Rule(config) {
     override val issue: Issue =
@@ -28,12 +25,7 @@ class TimeOutsideClock(config: Config = Config.empty) : Rule(config) {
             debt = Debt.TWENTY_MINS,
         )
 
-    /**
-     * Fichiers autorisés à lire l'horloge système : les implémentations du port `Clock`.
-     *
-     * Allonger cette liste est une décision qui se discute en revue, pas un moyen de
-     * faire taire la règle.
-     */
+    /** Les fichiers autorisés ; l'allonger se discute en revue. */
     private val allowedFileNames: List<String> by config(listOf("SystemClock.kt"))
 
     override fun visitCallExpression(expression: KtCallExpression) {
@@ -61,14 +53,7 @@ class TimeOutsideClock(config: Config = Config.empty) : Rule(config) {
         }
     }
 
-    /**
-     * Le nom du fichier, sans son chemin.
-     *
-     * `KtFile.name` vaut tantôt un nom nu, tantôt un chemin absolu selon la façon
-     * dont detekt a chargé le fichier. Les deux séparateurs sont coupés : une règle
-     * qui ne filtrerait que sous Linux laisserait passer sous Windows exactement ce
-     * qu'elle est censée autoriser, et inversement.
-     */
+    /** Le nom du fichier sans chemin, quel que soit le séparateur. */
     private fun KtFile.bareFileName(): String = name.substringAfterLast('/').substringAfterLast('\\')
 
     private companion object {
