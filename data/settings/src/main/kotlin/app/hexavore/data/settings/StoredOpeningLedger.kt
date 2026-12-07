@@ -13,17 +13,8 @@ import kotlinx.coroutines.withContext
 import java.time.Instant
 
 /**
- * Le registre des ouvertures et l'interrupteur des astuces.
- *
- * **Dans le fichier des pastilles**, avec le souvenir du tour : c'est l'état de ce que
- * l'écran a déjà dit, pas une donnée personnelle, et rien à faire dans le fichier des
- * clés. Un effacement complet le vide avec le reste, et l'application repart comme une
- * installation neuve — astuces comprises.
- *
- * **Une clé par champ, nommée d'après lui**, comme les pastilles : le fichier se relit à
- * l'œil, et une astuce se range sous son nom. Un nom qu'aucune astuce ne porte plus —
- * celui d'une version d'avant — s'ignore à la lecture plutôt que de faire échouer
- * l'accueil.
+ * Le registre des ouvertures et l'interrupteur des astuces, dans le fichier des pastilles,
+ * une clé par champ. Un nom d'astuce disparu s'ignore à la lecture.
  */
 internal class StoredOpeningLedger(
     private val preferences: SharedPreferences,

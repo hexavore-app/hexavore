@@ -58,16 +58,8 @@ import java.time.LocalDate
 import java.util.zip.GZIPInputStream
 
 /**
- * **Export, effacement complet, import : l'état est identique.**
- *
- * C'est l'un des parcours qui ne doivent jamais casser, et ce
- * cas le joue littéralement — sur la vraie base, en écrivant par les **vrais** dépôts
- * et en relisant par eux.
- *
- * Ce détour n'est pas décoratif. `RoomSnapshotStore` emprunte les mappeurs des trois
- * modules qui les portent déjà, plutôt que d'en écrire un second jeu ; si l'emprunt
- * cessait un jour d'en être un, la sauvegarde écrirait des lignes que l'application
- * relirait de travers. Passer par les dépôts est ce qui rend cette divergence visible.
+ * **Export, effacement complet, import : l'état est identique**, sur la vraie base, en
+ * écrivant et relisant par les vrais dépôts.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [ROBOLECTRIC_SDK])
@@ -121,8 +113,7 @@ class BackupRoundTripTest {
 
     @Test
     fun `la fiche citee par une ligne survit au passage`() = runBlocking {
-        // Sans elle, une restauration hors-ligne afficherait un journal d'entrees
-        // anonymes -- et le lien que chaque ligne tient vers sa fiche serait rompu.
+        // Le lien de chaque ligne vers sa fiche survit.
         remplir()
         val fichier = codec.encode(store.capture())
         store.erase()
@@ -134,15 +125,8 @@ class BackupRoundTripTest {
 
     @Test
     fun `le lien vers un plat favori survit au passage`() = runBlocking {
-        // **Le cas qui manquait, et qui rendait la restauration inutilisable.**
-        // `dish.favorite_id` est une cle etrangere vers `favorite_dish`, et `replace`
-        // ecrivait les plats avant les favoris : la contrainte tombait, la transaction
-        // entiere echouait, et l'utilisateur lisait seulement « la restauration a
-        // echoue » -- l'exception etant avalee par le `runCatching` de RestoreArchive.
-        //
-        // Le cas d'aller-retour compare deja le plat entier, donc il couvre ce lien
-        // depuis que le plat en porte un. Celui-ci existe pour **nommer** la panne :
-        // si l'ordre repart de travers, c'est ce nom qui s'affichera.
+        // Un plat qui cite un favori se restaure : les favoris sont inseres avant les
+        // plats.
         remplir()
         val fichier = codec.encode(store.capture())
         store.erase()
@@ -167,14 +151,9 @@ class BackupRoundTripTest {
 
     @Test
     fun `restaurer repose l etat de l adaptation`() = runBlocking {
-        // **Le cas precedent s'arretait un pas trop tot.** Il verifiait que l'etat
-        // voyage dans le fichier, jamais qu'on le repose en arrivant -- et `replace`
-        // le laissait tomber. Quelqu'un qui restaurait retrouvait ses repas sans son
-        // « ne plus proposer », et la carte revenait le lendemain sans explication.
+        // L'etat de l'adaptation est repose a l'arrivee.
         remplir()
         val fichier = codec.encode(store.capture())
-        // L'appareil d'arrivee n'a jamais rien repondu : c'est ce que la restauration
-        // doit ecraser.
         adaptation.restore(AdjustmentSetup())
 
         store.replace((codec.decode(fichier) as SnapshotRead.Readable).snapshot)
@@ -203,9 +182,7 @@ class BackupRoundTripTest {
 
     @Test
     fun `aucune cle d API ne figure dans le fichier`() = runBlocking {
-        // La cle est rangee dans le fichier de preferences de l'IA, que ce module ne
-        // lit pas. Le cas l'ecrit **la ou elle vit vraiment**, puis cherche la chaine
-        // dans les octets produits : c'est la seule facon d'eprouver une absence.
+        // La cle d'API, ecrite la ou elle vit, n'apparait pas dans les octets.
         ApplicationProvider
             .getApplicationContext<Context>()
             .getSharedPreferences("ai_settings", Context.MODE_PRIVATE)
@@ -221,9 +198,7 @@ class BackupRoundTripTest {
 
     @Test
     fun `le fichier ne porte que les sections attendues`() = runBlocking {
-        // Le vrai risque n'est pas qu'une cle s'y trouve aujourd'hui, c'est qu'une
-        // section s'y ajoute demain sans que personne y pense. Ce cas tombe des qu'une
-        // clef de premier niveau apparait ou disparait.
+        // Une section de premier niveau ajoutee ou retiree fait tomber ce cas.
         remplir()
 
         val sections = SECTION.findAll(decompresse(codec.encode(store.capture()))).map { it.groupValues[1] }.toSet()
@@ -255,8 +230,7 @@ class BackupRoundTripTest {
         profils.save(PROFIL)
         profils.replace(OBJECTIF)
         profils.record(PESEE)
-        // Le favori avant le plat : c'est lui que le plat cite, et la contrainte vaut
-        // ici comme a la restauration.
+        // Le favori avant le plat qui le cite.
         favoris.save(FAVORI)
         journal.save(PLAT)
     }
@@ -302,13 +276,9 @@ class BackupRoundTripTest {
             sourceRef = "3017620422003",
             name = "Pate a tartiner",
             brand = "Une marque",
-            // Une valeur inconnue et une valeur completee : les deux distinctions que
-            // le projet defend le plus, et qui disparaitraient au premier `?: 0.0`.
+            // Une valeur inconnue et une valeur completee.
             per100g = NutrientValues(kcal = 539.0, protein = 6.3, carbs = 57.5, sugars = null, fat = 30.9),
-            // Ni portions nommees ni teneurs completees : la table locale ne les
-            // stocke pas, ce sont des proprietes de la reference. Les mettre
-            // dans le decor ferait echouer ce cas pour une raison qui n'est pas la
-            // sienne -- et masquerait celles qui le concernent.
+            // Pas de portions ni de completions : proprietes de la reference.
             defaultServingG = 15.0,
             isLiquid = false,
             fetchedAt = MAINTENANT,
@@ -332,15 +302,9 @@ class BackupRoundTripTest {
                     macros = Macros(kcal = 161.7, protein = 1.9, carbs = 17.3, sugars = null, fat = 9.3, fiber = null),
                 ),
             ),
-            // Le nom et le moment voyagent avec le reste : la sauvegarde porte ce que
-            // la base tient, et le cas d'aller-retour compare le plat entier.
             title = "Poke bowl",
             moment = MealMoment.DINNER,
-            // **Le plat cite un favori, et c'est le cas qui manquait.** `favorite_id`
-            // est une cle etrangere vers `favorite_dish` : sans ce lien, l'ordre des
-            // insertions de `replace` n'etait contraint par rien, et il etait faux.
-            // Toute restauration d'une sauvegarde ou les plats favoris avaient servi
-            // echouait, sans qu'aucun cas ne tombe.
+            // Le plat cite un favori : c'est ce qui contraint l'ordre des insertions.
             favoriteId = FavoriteDishId("favori"),
         )
 

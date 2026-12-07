@@ -9,13 +9,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.withContext
 
 /**
- * Si l'utilisateur veut que le modèle interroge le catalogue.
- *
- * **Dans le fichier des réglages d'IA**, comme le mode debug et pour la même raison :
- * c'est une façon d'analyser, et effacer ses clés doit la remettre à zéro.
- *
- * [enabled] ne suspend pas : c'est `StoredAiCredentials.current()` qui pose la question,
- * au moment de construire la configuration d'un appel, et la valeur est déjà en mémoire.
+ * Si le modèle doit interroger le catalogue, dans le fichier des réglages d'IA : effacer
+ * ses clés le remet à zéro. Aucun appel ne le lit aujourd'hui.
  */
 internal class StoredDeepAnalysisSettings(
     private val preferences: SharedPreferences,

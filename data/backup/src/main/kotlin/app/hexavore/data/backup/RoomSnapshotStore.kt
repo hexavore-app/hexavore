@@ -28,20 +28,9 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Tout ce que l'utilisateur a écrit, lu et remplacé d'un bloc.
- *
- * **Il emprunte les mappeurs des trois modules qui les portent déjà** plutôt que d'en
- * écrire un second jeu. Deux traductions de la même chose finissent par diverger, et
- * ici la divergence ne produirait pas un affichage bizarre mais une sauvegarde qui
- * écrit des lignes que l'application relit de travers. Le contrat de ce module l'éprouve
- * en écrivant par les vrais dépôts, en capturant, en effaçant, en restaurant, puis en
- * relisant par les vrais dépôts.
- *
- * **L'état de l'adaptation ne vient pas de la base** mais des préférences : c'est le
- * seul morceau du contenu utilisateur rangé ailleurs, et l'oublier ferait réapparaître
- * une carte à laquelle on venait de répondre.
- *
- * @see docs/donnees.md
+ * Tout ce que l'utilisateur a écrit, lu et remplacé d'un bloc, avec les mappeurs des
+ * modules qui les portent (deux traductions divergeraient). L'état de l'adaptation vient
+ * des préférences, pas de la base.
  */
 @Singleton
 @Suppress("LongParameterList")
@@ -54,27 +43,22 @@ class RoomSnapshotStore @Inject constructor(
     private val dispatchers: DispatcherProvider,
 ) : SnapshotStore {
     override suspend fun capture(): Snapshot = withContext(dispatchers.io) {
-        // Lue une fois : la ligne est unique, et trois appels feraient trois requetes
-        // pour trois colonnes de la meme ligne.
+        // Une ligne unique, lue une fois.
         val progress = reads.progress()
 
         Snapshot(
             exportedAt = clock.now(),
-            // Pour la lecture humaine seulement : c'est SNAPSHOT_FORMAT_VERSION qui decide
-            // de la relecture. Lue dans le catalogue de versions -- tenue a la
-            // main, elle annoncait la 0.4 jusqu'a la 0.7, puis la 0.7 dans la 0.9.
+            // Pour la lecture humaine : SNAPSHOT_FORMAT_VERSION decide de la relecture.
             appVersion = BuildConfig.VERSION_LABEL,
             profile = reads.profile()?.toDomain(),
             goals = reads.goals().map { it.toDomain() },
             weights = reads.weights().map { it.toDomain() },
             dishes = reads.dishes().map { it.toDomain() },
-            // Sans annotations : le rayon et le titre court d'une fiche de l'ANSES se
-            // relisent dans la base de reference, ils n'appartiennent pas a la copie.
+            // Sans rayon ni titre court : ils se relisent dans la base de reference.
             foods = reads.foods().map { it.toDomain() },
             favorites = reads.favorites().map { it.toDomain() },
             adjustment = adjustment.observe().first(),
-            // Ce que la progression a fige, et rien de ce qui se derive : une serie en
-            // cours se recalcule sur le journal que ce meme fichier transporte.
+            // Ce que la progression a fige ; le reste se recalcule.
             progress = StoredProgress(
                 points = progress?.points ?: 0,
                 bestStreak = progress?.bestStreak ?: 0,
@@ -88,23 +72,11 @@ class RoomSnapshotStore @Inject constructor(
     }
 
     /**
-     * Tout vider puis tout écrire, **en une transaction**.
+     * Tout vider puis tout écrire, en une transaction.
      *
-     * Entre les deux, la base serait vide : une lecture concurrente y verrait un
-     * journal effacé, et une interruption y laisserait l'application sans rien.
-     *
-     * L'ordre des insertions suit les clés étrangères : les aliments avant tout ce qui
-     * les cite, les favoris avant leurs composants **et avant les plats**, les plats
-     * avant leurs lignes.
-     *
-     * **Ce commentaire disait déjà cela quand le code ne le faisait pas.** Les plats
-     * étaient écrits avant les favoris, alors qu'un plat enregistré depuis un favori
-     * en garde le lien : la contrainte tombait, la transaction entière échouait, et
-     * [app.hexavore.domain.usecase.RestoreArchive] n'en disait rien de plus que « la
-     * restauration a échoué ». Toute personne ayant utilisé les plats favoris ne
-     * pouvait donc plus restaurer sa propre sauvegarde. Le cas manquait aux tests
-     * parce que le plat de l'aller-retour n'avait pas de favori ; il en a un
-     * maintenant.
+     * Les insertions suivent les clés étrangères : aliments, favoris, **puis** plats
+     * (`dish.favorite_id` cite un favori), puis lignes. Dans l'autre ordre, toute
+     * sauvegarde utilisant les favoris échouait à la restauration.
      */
     override suspend fun replace(snapshot: Snapshot) = withContext(dispatchers.io) {
         val now = clock.now().toEpochMilli()
@@ -113,24 +85,17 @@ class RoomSnapshotStore @Inject constructor(
             database.eraseUserData()
             snapshot.profile?.let { writes.insertProfile(it.toEntity(now)) }
             writes.insertGoals(snapshot.goals.map { it.toEntity(now) })
-            // L'identifiant d'une pesee n'est pas dans le domaine : une pesee se
-            // reconnait a sa date, qui porte deja l'index unique. Le derive de la
-            // date le rend stable d'une restauration a l'autre.
+            // L'identifiant d'une pesee derive de sa date, stable d'une restauration a
+            // l'autre.
             writes.insertWeights(snapshot.weights.map { it.toEntity(id = "poids-${it.date}", now = now) })
-            // Les aliments d'abord : les lignes de journal et les composants de
-            // favori les citent tous les deux.
+            // Les aliments d'abord : lignes et composants les citent.
             writes.insertFoods(snapshot.foods.map { it.toEntity(now) })
-            // Puis les favoris, **avant les plats** : un plat enregistre depuis un
-            // favori garde le lien, et `dish.favorite_id` est une cle etrangere. Les
-            // ecrire dans l'autre sens faisait echouer la transaction entiere, donc
-            // toute restauration d'une sauvegarde ou cette fonctionnalite avait servi.
+            // Les favoris avant les plats, qui les citent.
             writes.insertFavorites(snapshot.favorites.map { it.toEntity(now) })
             writes.insertComponents(snapshot.favorites.flatMap { it.toComponents() })
             writes.insertDishes(snapshot.dishes.map { it.toEntity(now) })
             writes.insertEntries(snapshot.dishes.flatMap { dish -> dish.entries.map { it.toEntity(now) } })
-            // La progression ne cite personne et personne ne la cite : elle peut
-            // s'ecrire n'importe ou dans la transaction, et elle s'ecrit en dernier
-            // pour que l'ordre du bloc reste celui des cles etrangeres.
+            // La progression en dernier ; elle ne cite rien.
             snapshot.progress.takeIf { it != StoredProgress() }?.let { stored ->
                 writes.insertProgress(
                     ProgressEntity(
@@ -147,15 +112,8 @@ class RoomSnapshotStore @Inject constructor(
             }
         }
 
-        // **Hors de la transaction, et il n'y a pas de choix** : l'adaptation est
-        // rangee dans des preferences et non dans la base. L'instantane la capture
-        // depuis toujours -- elle voyage donc dans le fichier -- mais la restauration
-        // la laissait tomber, faute de savoir ou la remettre. Quelqu'un qui restaurait
-        // retrouvait ses repas sans son « ne plus proposer », et la carte revenait le
-        // lendemain sans que rien ne l'explique.
-        //
-        // Apres la base et non avant : une transaction qui echoue ne doit pas laisser
-        // l'adaptation d'un autre appareil sur un journal qui n'a pas bouge.
+        // L'adaptation vit dans les preferences, donc hors de la transaction, et apres
+        // elle : un echec ne doit pas la poser sur un journal inchange.
         adjustment.restore(snapshot.adjustment)
     }
 

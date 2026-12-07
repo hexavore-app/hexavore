@@ -15,34 +15,23 @@ import app.hexavore.domain.nutrition.NutrientValues
 import java.time.Instant
 
 /**
- * La correspondance entre les deux bases et le domaine.
- *
- * Deux origines, un seul type de sortie : un aliment de la table de l'ANSES et un
- * aliment personnel se présentent pareil à l'écran de recherche, et c'est ce qui lui
- * permet de n'avoir aucune branche sur la provenance.
- *
- * **Les huit valeurs traversent telles quelles.** Un `?: 0.0` sur l'une d'elles
- * serait la dernière occasion de perdre la distinction entre inconnu et zéro.
+ * Les deux bases vers le domaine, en un seul type : l'écran de recherche n'a aucune branche
+ * sur la provenance. Les huit valeurs traversent telles quelles.
  */
 fun FoodEntity.toDomain(
     servings: List<FoodServing> = emptyList(),
     /**
-     * Ce que la table de l'ANSES sait de cette fiche, ou `null` si elle n'en vient pas.
-     *
-     * **Quatre choses qui ne vivent pas dans la copie** : le libellé, le rayon, le titre
-     * court et les noms courants. Une copie les figerait au jour où elle a été faite —
-     * et, depuis que la table est bilingue, à la **langue** de ce jour-là : une fiche
-     * copiée en français puis relue en anglais aurait porté un titre court anglais sur
-     * un nom français.
+     * Ce que la table de l'ANSES sait de la fiche (libellé, rayon, titre court, noms
+     * courants), ou `null`. Relus, jamais copiés : ils suivent la langue et les
+     * corrections.
      */
     annotations: CiqualAnnotations? = null,
 ) = Food(
     id = FoodId(id),
     source = source.toFoodSource(),
     sourceRef = sourceRef,
-    // Le libellé de la référence quand il y en a une, celui de la copie sinon. Un
-    // aliment personnel ou un produit scanné n'a que le second : il a été nommé une
-    // fois, par quelqu'un, et aucune table ne le renomme.
+    // Le libelle de la reference s'il y en a une ; une fiche personnelle ou scannee garde
+    // le sien.
     name = annotations?.name ?: name,
     shortName = annotations?.shortName,
     commonNames = annotations?.commonNames.orEmpty(),
@@ -65,23 +54,10 @@ fun FoodEntity.toDomain(
     favorite = isFavorite,
 )
 
-/**
- * Une provenance inconnue retombe sur [FoodSource.CUSTOM].
- *
- * C'est la lecture la plus prudente : une base écrite par une version plus récente
- * ne doit pas rendre le catalogue illisible, et prendre une fiche inconnue pour un
- * aliment personnel ne lui attribue aucune autorité qu'elle n'a pas.
- */
+/** Une provenance inconnue devient [FoodSource.CUSTOM], qui ne prête aucune autorité. */
 private fun String.toFoodSource(): FoodSource = FoodSource.entries.firstOrNull { it.name == this } ?: FoodSource.CUSTOM
 
-/**
- * Un rayon inconnu vaut **aucun rayon**.
- *
- * Même lecture prudente que ci-dessus, et le repli est ici sans conséquence : une
- * base écrite par une version plus récente peut nommer un rayon que celle-ci ne
- * connaît pas encore. Le lui inventer une correspondance ferait sortir l'aliment
- * sous une pastille au hasard ; ne rien lui donner le laisse trouvable par son nom.
- */
+/** Un rayon inconnu vaut aucun rayon : l'aliment reste trouvable par son nom. */
 internal fun String?.toFoodCategory(): FoodCategory? = FoodCategory.entries.firstOrNull { it.name == this }
 
 fun Food.toEntity(now: Long) = FoodEntity(
@@ -89,9 +65,7 @@ fun Food.toEntity(now: Long) = FoodEntity(
     source = source.name,
     sourceRef = sourceRef,
     name = name,
-    // Calculee ici et stockee : la recherche compare une saisie normalisee a cette
-    // colonne, et la recalculer a chaque frappe serait le seul endroit du parcours a
-    // depenser le budget de 150 ms sans raison.
+    // Stockee pour ne pas normaliser a chaque frappe.
     nameSearch = SearchText.normalise(name),
     brand = brand,
     kcal100 = per100g.kcal,
@@ -100,8 +74,6 @@ fun Food.toEntity(now: Long) = FoodEntity(
     sugar100 = per100g.sugars,
     fat100 = per100g.fat,
     fiber100 = per100g.fiber,
-    // CIQUAL les publie, Open Food Facts aussi. La v1 ne les affiche pas ; les
-    // perdre a la copie obligerait a tout reimporter le jour ou on les montre.
     saturatedFat100 = null,
     salt100 = null,
     defaultServingG = defaultServingG,
@@ -115,12 +87,8 @@ fun Food.toEntity(now: Long) = FoodEntity(
 )
 
 /**
- * Un aliment de la table de l'ANSES, tel qu'il se présente **avant** d'être copié
- * dans le catalogue.
- *
- * Son identifiant est provisoire : il n'entre dans `food` que le jour où il est
- * réellement consommé. Copier les 3 484 lignes à l'installation gonflerait la base,
- * les sauvegardes et la recherche avec 99 % de contenu jamais utilisé.
+ * Un aliment de l'ANSES avant copie, avec un identifiant provisoire : il n'entre au
+ * catalogue qu'une fois mangé.
  */
 internal fun CiqualFoodRow.toDomain(id: FoodId, servings: List<CiqualServingRow>) = Food(
     id = id,
@@ -131,8 +99,7 @@ internal fun CiqualFoodRow.toDomain(id: FoodId, servings: List<CiqualServingRow>
     commonNames = commonNames,
     brand = null,
     category = category.toFoodCategory(),
-    // **L'originale l'emporte toujours.** La complétion n'intervient que là où
-    // l'ANSES n'a rien déterminé, et le champ suivant dit lesquelles ont servi.
+    // La mesure l'emporte ; la completion ne comble que les trous.
     per100g = NutrientValues(
         kcal = kcal100 ?: estimated.kcal100,
         protein = protein100 ?: estimated.protein100,
@@ -146,15 +113,8 @@ internal fun CiqualFoodRow.toDomain(id: FoodId, servings: List<CiqualServingRow>
 )
 
 /**
- * Les compteurs dont la valeur affichée vient d'un modèle.
- *
- * **Une complétion qui ne sert pas n'est pas signalée.** Le jour où l'ANSES publie
- * enfin la teneur, la mesure l'emporte et la ligne cesse d'être marquée — même si le
- * fichier porte encore l'estimation. C'est ce qui rend la règle sûre : la marque suit
- * ce qui est affiché, pas ce qui est stocké.
- *
- * Le `when` est exhaustif sur [Macro] : ajouter un septième compteur cesserait de
- * compiler ici plutôt que de l'oublier en silence.
+ * Les compteurs dont la valeur affichée vient d'un modèle : une complétion supplantée par
+ * une mesure n'est pas signalée. `when` exhaustif sur [Macro].
  */
 private fun CiqualFoodRow.estimatedMacros(): Set<Macro> = Macro.entries
     .filterTo(mutableSetOf()) { macro ->

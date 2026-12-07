@@ -9,13 +9,8 @@ import java.time.Instant
 import java.time.LocalDate
 
 /**
- * La traduction entre l'instantané du domaine et la forme du fichier.
- *
- * **Une énumération inconnue ne fait pas échouer la lecture.** Un fichier écrit par une
- * version qui connaîtrait une septième source de plat doit rester importable : la
- * valeur retombe sur la plus neutre, et les milliers de lignes correctes entrent. C'est
- * le même choix que les mappeurs de Room, et pour la même raison — un import
- * tout-ou-rien perdrait trois ans de journal pour un mot.
+ * L'instantané et la forme du fichier. Une énumération inconnue retombe sur la valeur la
+ * plus neutre au lieu de faire échouer l'import.
  */
 internal fun Snapshot.toDto() = SnapshotDto(
     formatVersion = SNAPSHOT_FORMAT_VERSION,
@@ -50,14 +45,7 @@ internal fun SnapshotDto.toDomain(): Snapshot {
     )
 }
 
-/**
- * La progression, dans les deux sens.
- *
- * **Un palier dont le nom ne dit rien est ignoré à la relecture**, comme une source de
- * plat inconnue : un fichier écrit par une version qui connaîtrait un dix-neuvième
- * palier doit rester importable, et perdre une ligne de trophée ne vaut pas de perdre
- * le journal qui va avec.
- */
+/** La progression ; un palier inconnu est ignoré à la relecture. */
 private fun StoredProgress.toDto() = ProgressDto(
     points = points,
     bestStreak = bestStreak,
@@ -75,10 +63,5 @@ private fun ProgressDto.toDomain() = StoredProgress(
     }.toMap(),
 )
 
-/**
- * Un instant illisible retombe sur l'époque, plutôt que de faire échouer l'import.
- *
- * Une date d'horodatage corrompue coûte l'ordre d'affichage d'une ligne ; refuser le
- * fichier coûterait tout le journal.
- */
+/** Un instant illisible retombe sur l'époque plutôt que de refuser le fichier. */
 internal fun String.toInstantOrEpoch(): Instant = runCatching { Instant.parse(this) }.getOrDefault(Instant.EPOCH)

@@ -85,8 +85,7 @@ internal fun ComponentDto.toDomain() = FavoriteComponent(
     foodId = foodId?.let(::FoodId),
     name = name,
     quantity = quantity,
-    // La portion nommee se reconstruit depuis ce qui a ete ecrit : la fiche a pu
-    // disparaitre entre l'export et l'import, et le favori doit rester rejouable.
+    // L'unite se reconstruit depuis ce qui a ete ecrit.
     unit = QuantityUnit.of(unit, grams, quantity),
     grams = grams,
     values = NutrientValues(

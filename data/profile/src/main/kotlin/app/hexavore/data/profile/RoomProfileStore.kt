@@ -19,16 +19,7 @@ import java.time.LocalDate
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/**
- * Le profil, le journal de poids et les objectifs, adossés à Room.
- *
- * Trois ports pour une classe, comme `RoomFoodCatalog` en tient six : la séparation
- * existe pour que **les appelants** ne dépendent que de ce qu'ils utilisent
- * ([docs/architecture.md][archi]), pas pour forcer trois objets. L'onboarding écrit les trois d'un
- * bloc, l'accueil ne lit que [Goals].
- *
- * [archi]: docs/architecture.md
- */
+/** Le profil, le journal de poids et les objectifs dans Room : trois ports, une classe. */
 @Singleton
 class RoomProfileStore @Inject constructor(
     private val profiles: ProfileDao,
@@ -53,11 +44,9 @@ class RoomProfileStore @Inject constructor(
         profiles.observeLatestWeight().map { it?.toDomain() }.flowOn(dispatchers.io)
 
     /**
-     * Une pesée par jour, la dernière remplace.
-     *
-     * La ligne du jour est retirée avant d'écrire la neuve plutôt que mise à jour :
-     * l'index unique porte sur `date`, et un `upsert` par clé primaire ne le verrait
-     * pas — il échouerait sur la contrainte au lieu de remplacer.
+     * Une pesée par jour, la dernière remplace : la ligne du jour est retirée avant
+     * d'écrire, car l'index unique porte sur `date` et un `upsert` par clé primaire
+     * échouerait.
      */
     override suspend fun record(entry: WeightEntry) = withContext(dispatchers.io) {
         profiles.deleteWeightOn(entry.date.toString())

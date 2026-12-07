@@ -11,20 +11,8 @@ import kotlinx.coroutines.withContext
 import java.time.LocalDate
 
 /**
- * Ce que l'utilisateur a répondu aux suggestions d'ajustement.
- *
- * **Son propre fichier**, comme le compte Open Food Facts a le sien : effacer ses
- * réglages d'IA ne doit pas réactiver une adaptation qu'on avait désactivée, ni
- * effacer la trace d'un refus — deux sujets sans rapport.
- *
- * **Rien de chiffré.** Ce ne sont pas des secrets, ce sont des traces de décision, et
- * le chiffrement coûterait une lecture de Keystore par ouverture de l'accueil.
- *
- * Les dates sont rangées en ISO. C'est ce que fait déjà le journal, et son ordre
- * lexicographique est son ordre chronologique — ici on ne trie rien, mais une date
- * qu'on peut relire à l'œil dans un fichier de préférences vaut mieux qu'un entier.
- *
- * @see docs/nutrition.md
+ * Les réponses aux suggestions d'ajustement, dans leur propre fichier, non chiffrées. Dates
+ * en ISO.
  */
 internal class StoredAdjustmentSettings(
     private val preferences: SharedPreferences,
@@ -49,18 +37,14 @@ internal class StoredAdjustmentSettings(
     override suspend fun restore(setup: AdjustmentSetup) = write {
         preferences.edit {
             putBoolean(ENABLED, setup.enabled)
-            // Une date absente s'ecrit comme une absence et non comme une chaine vide :
-            // `readAdjustment` la relira comme `null`, et une chaine vide y aurait
-            // leve au premier `LocalDate.parse`.
+            // Une date absente est retiree, pas ecrite vide (que `LocalDate.parse`
+            // rejetterait).
             putString(LAST_ACCEPTED, setup.lastAcceptedOn?.toString())
             putString(LAST_IGNORED, setup.lastIgnoredOn?.toString())
         }
     }
 
-    /**
-     * Repart de zéro : l'adaptation redevient ce qu'elle est sur une installation
-     * neuve, c'est-à-dire active et sans souvenir.
-     */
+    /** Repart de zéro : adaptation active, sans souvenir. */
     internal suspend fun forget() = restore(AdjustmentSetup())
 
     /** Écrit hors du fil principal, puis **relit** : l'affichage montre le disque. */
@@ -70,13 +54,7 @@ internal class StoredAdjustmentSettings(
     }
 }
 
-/**
- * L'état complet, relu depuis les préférences.
- *
- * **Une date illisible vaut aucune date**, et non aujourd'hui : une valeur corrompue ne
- * doit pas faire taire l'adaptation pour deux semaines, ni la faire parler alors qu'on
- * venait de répondre. L'absence est le seul état que ce chiffré permette d'affirmer.
- */
+/** L'état relu. Une date illisible vaut aucune date. */
 private fun SharedPreferences.readAdjustment() = AdjustmentSetup(
     enabled = getBoolean(ENABLED, true),
     lastAcceptedOn = getString(LAST_ACCEPTED, null)?.toLocalDateOrNull(),

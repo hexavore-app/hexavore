@@ -10,13 +10,8 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
 /**
- * Chiffrer et déchiffrer un secret, sans dire avec quoi.
- *
- * **Une couture, et elle est là pour le contrat.** Ce que le stockage doit garantir —
- * qu'une clé enregistrée se relit, qu'un effacement efface, qu'un fournisseur actif
- * reste actif — ne dépend pas de l'algorithme. Séparer les deux permet d'éprouver ces
- * règles-là sur les deux implémentations, et de laisser le chiffrement à ce qu'il est
- * : du code que seul un appareil vérifie vraiment.
+ * Chiffrer et déchiffrer un secret. Séparé pour éprouver les règles du stockage sans
+ * dépendre de l'algorithme.
  */
 internal interface SecretCipher {
     fun encrypt(plain: String): String
@@ -26,20 +21,9 @@ internal interface SecretCipher {
 }
 
 /**
- * Le chiffrement adossé au Keystore d'Android, **sans `EncryptedSharedPreferences`**.
- *
- * [docs/ia.md][ia] prescrivait `EncryptedSharedPreferences`. La bibliothèque qui la porte
- * — `androidx.security:security-crypto` — est **dépréciée** depuis juin 2025, et son
- * avis de dépréciation renvoie explicitement à l'usage direct du Keystore. L'adopter
- * aujourd'hui reviendrait à prendre une dette sur la donnée qu'on a le moins envie de
- * migrer deux fois.
- *
- * Ce qu'elle faisait tient en peu de choses : une clé AES-256 en mode GCM, générée
- * dans le Keystore, qui ne quitte jamais le matériel sécurisé quand l'appareil en a
- * un. Le vecteur d'initialisation est préfixé au chiffré — il n'est pas secret, et le
- * ranger à part aurait fait deux entrées à garder cohérentes.
- *
- * [ia]: docs/ia.md
+ * AES-256-GCM avec une clé générée dans le Keystore d'Android, sans
+ * `EncryptedSharedPreferences` (`androidx.security:security-crypto` est déprécié). Le
+ * vecteur d'initialisation est préfixé au chiffré.
  */
 internal class KeystoreCipher(private val alias: String = KEY_ALIAS) : SecretCipher {
     override fun encrypt(plain: String): String {
@@ -49,15 +33,8 @@ internal class KeystoreCipher(private val alias: String = KEY_ALIAS) : SecretCip
     }
 
     /**
-     * **`null` plutôt qu'une exception, et ce n'est pas de la complaisance.**
-     *
-     * La clé du Keystore disparaît pour des raisons qui n'ont rien d'exceptionnel :
-     * une sauvegarde restaurée sur un autre appareil, un verrouillage d'écran retiré,
-     * des données d'application effacées à moitié. Le chiffré survit alors à la clé
-     * qui l'ouvrait, et il n'y a rien à en tirer.
-     *
-     * La bonne lecture est « aucune clé enregistrée » — l'utilisateur recolle la
-     * sienne —, pas un plantage à l'ouverture des réglages.
+     * `null` si le chiffré ne s'ouvre plus : la clé du Keystore disparaît (restauration sur
+     * un autre appareil, verrouillage retiré). Cela se lit « aucune clé enregistrée ».
      */
     override fun decrypt(encoded: String): String? = runCatching {
         val bytes = Base64.getDecoder().decode(encoded)
@@ -67,13 +44,8 @@ internal class KeystoreCipher(private val alias: String = KEY_ALIAS) : SecretCip
     }.getOrNull()
 
     /**
-     * La clé du trousseau, créée au premier usage.
-     *
-     * Pas de `setUserAuthenticationRequired` : il exigerait un déverrouillage à chaque
-     * analyse, sur une application qu'on ouvre pour noter un repas. [docs/ia.md][ia] ne
-     * le demande pas, et le refus d'accès serait indiscernable d'une clé invalide.
-     *
-     * [ia]: docs/ia.md
+     * La clé du trousseau, créée au premier usage, sans `setUserAuthenticationRequired` (un
+     * déverrouillage à chaque analyse).
      */
     private fun secretKey(): SecretKey {
         val store = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }

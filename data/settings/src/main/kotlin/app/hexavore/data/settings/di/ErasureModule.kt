@@ -20,41 +20,19 @@ import javax.inject.Named
 import javax.inject.Qualifier
 import javax.inject.Singleton
 
-/**
- * Les fichiers de préférences que l'effacement vide.
- *
- * Un qualificatif parce qu'une `List<SharedPreferences>` sans nom serait ambiguë le
- * jour où une seconde liste existerait — et parce que celle-ci **est** une chose : la
- * réponse à « qu'est-ce qui disparaît ? », qu'un lecteur cherchera sous ce nom.
- */
+/** Les fichiers de préférences que l'effacement vide. */
 @Qualifier
 @Retention(AnnotationRetention.BINARY)
 internal annotation class ErasableFiles
 
 /**
- * Ce qu'« Effacer toutes mes données » doit vider, hors du journal.
- *
- * Un module à lui plutôt qu'une méthode ajoutée à l'un des trois autres : il est le
- * seul à les connaître **tous**, et le loger dans l'un d'eux aurait fait dépendre les
- * réglages d'IA de l'existence d'un compte de contribution.
- *
- * **La liste des fichiers est écrite ici**, à l'endroit le plus visible qui existe. Un
- * quatrième devra s'y ajouter à la main ; c'est le prix de ne pas dépendre d'une
- * découverte automatique qui, elle, se tairait en cas d'oubli.
- *
- * @see docs/donnees.md
+ * Ce qu'« Effacer toutes mes données » vide hors du journal. Seul module à connaître tous
+ * les fichiers : un nouveau s'ajoute ici, à la main.
  */
 @Module
 @InstallIn(SingletonComponent::class)
 internal object ErasureModule {
-    /**
-     * **La liste des fichiers, et rien d'autre.**
-     *
-     * Sortie du fournisseur principal quand le seuil de paramètres a mordu, et le
-     * découpage suit ce que les choses sont : ici les rangements, là les magasins qui
-     * portent un flux. Un quatrième fichier s'ajoute d'une ligne, au seul endroit qui
-     * les connaisse tous.
-     */
+    /** La liste des fichiers. */
     @Provides
     @Singleton
     @ErasableFiles
@@ -63,18 +41,11 @@ internal object ErasureModule {
         @Named(ADJUSTMENT_PREFERENCES) adjustment: SharedPreferences,
         @Named(CONTRIBUTION_PREFERENCES) contribution: SharedPreferences,
         @Named(NOTICE_PREFERENCES) notices: SharedPreferences,
-        // `@JvmSuppressWildcards` : sans lui, Kotlin genere `List<? extends
-        // SharedPreferences>` au point d'injection et `List<SharedPreferences>` a la
-        // fourniture -- deux types differents pour Dagger, qui ne trouve alors rien.
+        // `@JvmSuppressWildcards` : sans lui, `List<? extends SharedPreferences>` à
+        // l'injection ne correspond pas à la fourniture, et Dagger ne trouve rien.
     ): List<@JvmSuppressWildcards SharedPreferences> = listOf(ai, adjustment, contribution, notices)
 
-    /**
-     * Les sept magasins qui portent un flux, reunis.
-     *
-     * Sortis du fournisseur principal quand le seuil de parametres a mordu, et le
-     * decoupage suit ce que les choses sont : ici ceux qui doivent etre prevenus,
-     * la les fichiers qu'on vide.
-     */
+    /** Les magasins qui portent un flux. */
     @Provides
     @Singleton
     fun flowBackedStores(

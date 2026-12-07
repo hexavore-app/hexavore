@@ -21,22 +21,10 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * L'archive de sauvegarde : un zip, le journal d'abord, les photos ensuite.
- *
- * **Un zip et non un second format.** Le journal reste exactement le fichier que
- * [JsonSnapshotCodec] produit, sous son nom habituel : une archive ouverte avec
- * n'importe quel outil rend un `hexavore.json.gz` qu'on décompresse et répare à la
- * main, comme avant. Ce que le zip ajoute est un dossier de photos à côté, pas une
- * couche qui rendrait le journal opaque ([docs/donnees.md][donnees]).
- *
- * **Le journal est la première entrée**, et c'est ce qui permet de refuser un fichier
- * trop récent avant d'avoir écrit la moindre image.
- *
- * **Un ancien fichier reste lisible.** Un export écrit avant que les photos existent
- * est un gzip nu ; il se reconnaît à ses deux premiers octets, et se lit par le codec
- * comme il l'a toujours été.
- *
- * [donnees]: docs/donnees.md
+ * L'archive : un zip dont la première entrée est le journal ([JsonSnapshotCodec],
+ * `hexavore.json.gz`), puis les photos. Le journal d'abord, pour refuser un fichier trop
+ * récent avant d'écrire une image. Un ancien export, gzip nu, se reconnaît à ses deux
+ * premiers octets.
  */
 @Singleton
 class ZipSnapshotArchive @Inject constructor(
@@ -55,9 +43,7 @@ class ZipSnapshotArchive @Inject constructor(
                 zip.write(journal)
                 zip.closeEntry()
 
-                // Lues une par une et recopiees telles quelles : une photo passe par
-                // un tampon de quelques kilo-octets, jamais par un tableau qui
-                // porterait l'annee entiere.
+                // Recopiees par un tampon, jamais tout en memoire.
                 kept.forEach { (dish, photo) ->
                     val file = File(photo.path)
                     if (!file.exists()) return@forEach
@@ -78,8 +64,7 @@ class ZipSnapshotArchive @Inject constructor(
         ZipInputStream(buffered).use { zip ->
             var entry = zip.nextEntry
             while (entry != null) {
-                // Le journal decide : refuse, on s'arrete sans avoir touche a une
-                // seule image.
+                // Le journal refuse : rien n'est ecrit.
                 if (entry.name == JOURNAL) {
                     journal = codec.decode(zip.readBytes())
                     if (journal !is SnapshotRead.Readable) return@use
@@ -93,10 +78,8 @@ class ZipSnapshotArchive @Inject constructor(
     }
 
     /**
-     * Range une photo de l'archive, par les mêmes gestes que l'application.
-     *
-     * Déposer puis attacher plutôt qu'écrire un fichier : c'est le seul chemin que le
-     * port expose, il valide l'identifiant, et il tient la carte que l'accueil observe.
+     * Range une photo par les gestes de l'application (déposer puis attacher), qui valident
+     * l'identifiant.
      */
     private suspend fun keep(dish: DishId, jpeg: ByteArray) {
         photos.stage(jpeg)
@@ -105,11 +88,8 @@ class ZipSnapshotArchive @Inject constructor(
 }
 
 /**
- * Le nom d'une entrée de photo, ramené à son plat.
- *
- * `null` pour tout le reste : un dossier, un fichier ajouté par quelqu'un, un chemin
- * qui remonte. Une archive est un fichier que l'utilisateur a pu ouvrir et modifier, et
- * la seule réponse sûre à une entrée qu'on ne reconnaît pas est de la laisser.
+ * Le plat d'une entrée de photo, ou `null` pour tout le reste (dossier, ajout, chemin qui
+ * remonte) : l'entrée est laissée.
  */
 private fun ZipEntry.dishId(): DishId? = name
     .takeIf { !isDirectory && it.startsWith(PHOTOS) && it.endsWith(EXTENSION) }
@@ -118,18 +98,13 @@ private fun ZipEntry.dishId(): DishId? = name
     ?.takeIf { SAFE_NAME.matches(it) }
     ?.let(::DishId)
 
-/**
- * Les deux premiers octets disent le format.
- *
- * `PK` pour un zip, `1f 8b` pour un gzip. Le flux est remis là où il était : c'est le
- * lecteur suivant qui le consommera, du début.
- */
+/** `PK` pour un zip, `1f 8b` pour un gzip ; le flux est remis au début. */
 private fun BufferedInputStream.looksLikeZip(): Boolean {
     mark(SIGNATURE.size)
     val head = ByteArray(SIGNATURE.size)
     var filled = 0
-    // Une lecture rend ce qu'elle veut, pas ce qu'on demande : quatre octets peuvent
-    // arriver en quatre fois, et `readNBytes` n'existe qu'a partir d'Android 13.
+    // Une lecture peut rendre moins que demande, et `readNBytes` n'existe qu'a partir
+    // d'Android 13.
     while (filled < head.size) {
         val read = read(head, filled, head.size - filled)
         if (read < 0) break
@@ -139,12 +114,7 @@ private fun BufferedInputStream.looksLikeZip(): Boolean {
     return filled == SIGNATURE.size && head.contentEquals(SIGNATURE)
 }
 
-/**
- * Un flux qui compte ce qui passe.
- *
- * L'écran annonce la taille de l'export, et c'est ce qui rassure : une sauvegarde vide
- * ne rassure pas. Le compter ici évite de rouvrir le document pour le mesurer.
- */
+/** Compte les octets écrits, pour annoncer la taille de l'export. */
 private class CountingOutputStream(sink: OutputStream) : FilterOutputStream(sink) {
     var written: Long = 0L
         private set

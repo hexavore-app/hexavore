@@ -9,14 +9,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.withContext
 
 /**
- * Le souvenir du tour guidé.
- *
- * **Dans le fichier des pastilles**, avec ce qui décrit l'état de l'écran plutôt que des
- * secrets : le tour n'est pas une donnée personnelle, et il n'a rien à faire dans le
- * fichier des clés — effacer sa clé d'IA ne devrait pas rejouer un tour qu'on a vu.
- *
- * Un effacement complet, lui, le ramène : c'est une installation neuve, et elle se
- * raconte comme telle.
+ * Le souvenir du tour guidé, dans le fichier des pastilles : effacer sa clé d'IA ne rejoue
+ * pas le tour, un effacement complet si.
  */
 internal class StoredTourSettings(
     private val preferences: SharedPreferences,

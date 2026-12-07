@@ -94,7 +94,7 @@ private const val PER_SESSION = 0.05
 /** Au-dela, Mifflin-St Jeor sort du domaine ou elle a ete validee. */
 private const val MAX_FACTOR = 1.90
 
-/** Ce que l'affichage montre. Le stockage est **toujours** métrique ([docs/donnees.md][modele]). */
+/** Ce que l'affichage montre. Le stockage est **toujours** métrique. */
 enum class UnitSystem {
     METRIC,
     IMPERIAL,

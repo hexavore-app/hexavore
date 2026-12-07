@@ -22,11 +22,8 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Les plats favoris, adossés à Room.
- *
- * **La normalisation du nom se fait ici**, à l'écriture, par la même fonction que la
- * recherche d'aliments : `name_search` est ce que l'index unique compare, et le nom
- * affiché reste tel qu'il a été tapé.
+ * Les plats favoris dans Room. Le nom est normalisé ici pour `name_search`, que l'index
+ * unique compare.
  */
 @Singleton
 class RoomFavoriteDishes @Inject constructor(
@@ -58,13 +55,7 @@ class RoomFavoriteDishes @Inject constructor(
     }
 }
 
-/**
- * Les composants sont **triés par position** à la lecture.
- *
- * `@Relation` ne garantit aucun ordre : sans ce tri, les lignes d'un favori pourraient
- * se réordonner d'un rejeu à l'autre. Rien ne planterait, et le plat n'aurait
- * simplement plus la même tête qu'on lui connaissait.
- */
+/** Les composants triés par position : `@Relation` ne garantit aucun ordre. */
 fun FavoriteWithComponents.toDomain() = FavoriteDish(
     id = FavoriteDishId(favorite.id),
     name = favorite.name,
@@ -76,12 +67,10 @@ private fun FavoriteComponentEntity.toDomain() = FavoriteComponent(
     foodId = foodId?.let(::FoodId),
     name = displayName,
     quantity = quantity,
-    // La portion nommee se reconstruit depuis ce qui a ete ecrit : la fiche a pu
-    // etre supprimee depuis, et le favori doit rester rejouable.
+    // L'unite se reconstruit depuis ce qui a ete ecrit.
     unit = QuantityUnit.of(unit, grams, quantity),
     grams = grams,
-    // Les six valeurs nullables traversent telles quelles : un `?: 0.0` ici ferait
-    // disparaitre la distinction entre inconnu et zero, silencieusement.
+    // Inconnu reste `null`.
     values = NutrientValues(
         kcal = kcal,
         protein = proteinG,
@@ -100,12 +89,7 @@ fun FavoriteDish.toEntity(now: Long) = FavoriteDishEntity(
     createdAt = now,
 )
 
-/**
- * La position est l'indice dans la liste, et elle fait partie de la clé.
- *
- * C'est ce qui permet à un favori de n'avoir aucun identifiant de composant : un
- * composant n'existe pas hors de son plat et n'est jamais désigné seul.
- */
+/** La position, indice dans la liste, fait partie de la clé. */
 fun FavoriteDish.toComponents(): List<FavoriteComponentEntity> = components.mapIndexed { index, component ->
     FavoriteComponentEntity(
         favoriteId = id.value,

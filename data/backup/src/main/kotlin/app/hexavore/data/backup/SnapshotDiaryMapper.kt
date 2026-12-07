@@ -30,8 +30,7 @@ internal fun DishDto.toDomain(entries: List<EntryDto>) = Dish(
     entries = entries.map { it.toDomain() },
     favoriteId = favoriteId?.let(::FavoriteDishId),
     title = title,
-    // Un moment inconnu -- fichier plus recent, valeur abimee -- laisse l'heure du
-    // plat decider, comme pour un plat d'avant les moments.
+    // Un moment inconnu laisse l'heure decider.
     moment = MealMoment.entries.firstOrNull { it.name == moment },
 )
 

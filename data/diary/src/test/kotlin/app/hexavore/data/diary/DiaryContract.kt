@@ -21,25 +21,14 @@ import java.time.Instant
 import java.time.LocalDate
 
 /**
- * Ce que **les deux** implémentations du journal doivent tenir.
- *
- * `DiaryRepository` est le plus ancien port à deux implémentations, donc celui
- * dont les deux côtés ont eu le plus de temps pour diverger sans que rien ne le dise.
- *
- * Ce jeu est écrit une fois et exécuté deux fois : sur `InMemoryDiaryRepository` et
- * sur `RoomDiaryRepository` sous Robolectric, côte à côte dans le même rapport.
- *
- * **Ce qu'il ne prouve pas.** Ni l'affichage, ni les cas d'usage qui appellent ce
- * port — c'est `DeleteEntry` et non le port qui décide de supprimer un plat vidé de
- * sa dernière ligne, et cette règle-là est éprouvée dans `:domain`.
+ * Ce que les deux journaux doivent tenir, joué sur `InMemoryDiaryRepository` et
+ * `RoomDiaryRepository`. La règle du plat vidé est dans `DeleteEntry`, éprouvée dans
+ * `:domain`.
  */
 abstract class DiaryContract {
     /**
-     * Le journal sous test, vide, **et ce qui s'y adosse**.
-     *
-     * Trois choses au même stockage, parce que la propriété qui compte pour
-     * [FoodCitations] est un lien : ce qu'on écrit d'un côté doit se compter de
-     * l'autre. Deux fabriques séparées rendraient ce lien indémontrable.
+     * Le journal sous test, vide, et ce qui s'y adosse ([FoodCitations]) : un seul
+     * stockage, pour éprouver le lien.
      */
     protected abstract fun open(): OpenJournal
 
@@ -53,12 +42,8 @@ abstract class DiaryContract {
         val diary: DiaryRepository,
         val citations: FoodCitations,
         /**
-         * Fait exister la fiche citée.
-         *
-         * Room le **doit** : `food_entry.food_id` porte une clé étrangère, et une
-         * citation vers rien est refusée. Le faux n'a pas de catalogue, donc rien à
-         * faire — asymétrie que ce contrat ne peut pas résorber, et qui est écrite
-         * ici plutôt que cachée.
+         * Fait exister la fiche citée : Room l'exige (clé étrangère), le faux n'a rien à
+         * faire.
          */
         val givenFood: suspend (FoodId) -> Unit,
     )
@@ -67,8 +52,7 @@ abstract class DiaryContract {
 
     @Test
     fun `une journee sans saisie rend une liste vide`() = runBlocking {
-        // Et non des plats a zero : le calendrier et l'adaptation hebdomadaire
-        // doivent distinguer « rien note » de « rien mange ».
+        // Un jour vide n'a pas de plat.
         assertEquals(emptyList<Dish>(), journal().observeDay(LUNDI).first())
     }
 
@@ -83,8 +67,7 @@ abstract class DiaryContract {
 
     @Test
     fun `les plats sortent du plus ancien au plus recent`() = runBlocking {
-        // L'ordre d'ecriture n'est pas l'ordre d'affichage : on peut noter le diner
-        // avant de rattraper le petit-dejeuner.
+        // L'ordre d'affichage n'est pas celui d'ecriture.
         val diary = journal()
         diary.save(petitDejeuner(LUNDI, plat = AUTRE_PLAT, loggedAt = SOIR))
         diary.save(petitDejeuner(LUNDI))
@@ -111,9 +94,7 @@ abstract class DiaryContract {
 
     @Test
     fun `une valeur inconnue le reste, elle ne devient jamais zero`() = runBlocking {
-        // La regle la plus couteuse a enfreindre du projet : une valeur absente
-        // confondue avec zero fausse des mois de journal en silence, et le fausse
-        // dans le sens rassurant.
+        // Inconnu reste inconnu.
         val diary = journal()
 
         diary.save(petitDejeuner(LUNDI))
@@ -137,8 +118,7 @@ abstract class DiaryContract {
 
     @Test
     fun `reecrire un plat remplace entierement ses lignes`() = runBlocking {
-        // Une ligne retiree a l'ecran doit disparaitre. Un rapprochement ligne a
-        // ligne laisserait la question ouverte pour chaque cas de figure.
+        // Une ligne retiree disparait.
         val diary = journal()
         diary.save(petitDejeuner(LUNDI))
 
@@ -171,9 +151,7 @@ abstract class DiaryContract {
 
     @Test
     fun `un plat sans titre ni moment les relit nuls`() = runBlocking {
-        // L'etat de tous les plats ecrits avant que les moments existent. Un defaut
-        // pose ici -- une chaine vide, un moment de repli -- affirmerait un choix que
-        // personne n'a fait, et l'heure du plat ne pourrait plus le corriger.
+        // Pas de moment par defaut.
         val diary = journal()
 
         diary.save(petitDejeuner(LUNDI))
@@ -185,8 +163,7 @@ abstract class DiaryContract {
 
     @Test
     fun `la source et la date d un plat se relisent telles quelles`() = runBlocking {
-        // La source est fixee a la creation et ne change jamais, meme apres vingt
-        // corrections a la main.
+        // La source ne change jamais.
         val diary = journal()
 
         diary.save(petitDejeuner(LUNDI, source = EntrySource.PHOTO_AI))
@@ -198,10 +175,8 @@ abstract class DiaryContract {
 
     @Test
     fun `les lignes relues sont rattachees a leur plat`() = runBlocking {
-        // L'invariant que la fixture de ce contrat a fait apparaitre : `dishId` est
-        // redondant avec le plat qui porte la ligne. Le faux ne le lit jamais, la base
-        // s'en sert pour rattacher -- donc seule une ligne coherente se relit pareil
-        // des deux cotes, et c'est ce que le port doit garantir a ses appelants.
+        // `dishId` doit correspondre au plat porteur : seule une ligne coherente se relit
+        // pareil des deux cotes.
         val diary = journal()
         diary.save(petitDejeuner(LUNDI))
         diary.save(petitDejeuner(LUNDI, plat = AUTRE_PLAT, loggedAt = SOIR))
@@ -218,9 +193,7 @@ abstract class DiaryContract {
 
     @Test
     fun `supprimer un plat emporte ses lignes`() = runBlocking {
-        // Une ligne orpheline n'a aucune existence dans le domaine. Cote base c'est
-        // une cascade ; cote memoire les lignes sont portees par le plat -- deux
-        // mecanismes, une seule regle observable.
+        // Les lignes partent avec leur plat.
         val diary = journal()
         diary.save(petitDejeuner(LUNDI))
 
@@ -269,10 +242,7 @@ abstract class DiaryContract {
 
     @Test
     fun `la journee se dement quand un plat perd une ligne`() = runBlocking {
-        // Le cas que la lecture unique laissait passer ailleurs : retirer une ligne
-        // ne change pas la liste des plats, seulement leur contenu. Depuis que le
-        // balayage a disparu, c'est `save` qui l'ecrit -- le brouillon relu part sans
-        // elle.
+        // Retirer une ligne change le contenu, et le flux le dit.
         val diary = journal()
         val plat = petitDejeuner(LUNDI)
         diary.save(plat)
@@ -288,26 +258,14 @@ abstract class DiaryContract {
     // --- Outillage --------------------------------------------------------------
 
     /**
-     * Deux lignes, dont une **sans valeur de fibres**.
-     *
-     * Le trou est délibéré et présent dans toutes les fixtures : c'est le cas le plus
-     * fréquent des produits emballés, et celui qu'une implémentation distraite
-     * comblerait avec un zéro.
-     *
-     * **Le plat se construit entier, il ne se `copy`e pas.** `FoodEntry.dishId` est
-     * redondant avec le plat qui porte la ligne, et les deux implémentations n'en font
-     * pas le même usage : le faux l'ignore — ses lignes sont dans le plat — là où Room
-     * s'en sert comme clé de rattachement. Un `copy(id = …)` sur un plat produit donc
-     * un objet que le faux accepte sans broncher et que la base refuse. C'est ce
-     * contrat qui l'a mis au jour, en écrivant précisément cette fixture-là.
+     * Deux lignes, dont une sans fibres. Le plat se construit entier : un `copy(id = …)`
+     * laisserait `FoodEntry.dishId` incohérent, accepté par le faux et refusé par Room.
      */
     // --- Combien d'entrées citent une fiche -------------------------------------
 
     @Test
     fun `noter un plat fait monter le compte`() = runBlocking {
-        // La propriete que l'ancien faux ne pouvait pas tenir : il lisait une carte
-        // posee a la main, que rien n'obligeait a suivre le journal. C'est le cas
-        // pour lequel ce port a ete separe du catalogue.
+        // Le compte suit le journal.
         val ouvert = open()
         ouvert.givenFood(PAIN_COMPLET)
 
@@ -318,8 +276,7 @@ abstract class DiaryContract {
 
     @Test
     fun `deux lignes du meme repas comptent deux`() = runBlocking {
-        // Des entrees, pas des plats : « utilisee dans 2 entrees » est ce que la
-        // phrase affichee annonce avant une suppression.
+        // Des entrees, pas des plats.
         val ouvert = open()
         ouvert.givenFood(PAIN_COMPLET)
 
@@ -341,8 +298,7 @@ abstract class DiaryContract {
 
     @Test
     fun `supprimer le plat fait redescendre le compte`() = runBlocking {
-        // Le compte se relit, il ne se retient pas : une valeur memorisee au premier
-        // appel passerait les quatre cas precedents et mentirait a partir d'ici.
+        // Le compte se relit a chaque fois.
         val ouvert = open()
         ouvert.givenFood(PAIN_COMPLET)
         ouvert.diary.save(repasCitant(LUNDI, listOf(PAIN_COMPLET)))
@@ -354,10 +310,8 @@ abstract class DiaryContract {
     }
 
     /**
-     * Un repas dont chaque ligne cite la fiche donnée, dans l'ordre.
-     *
-     * Une liste et non un `vararg` : [FoodId] est une `value class`, que Kotlin
-     * refuse en paramètre variadique.
+     * Un repas dont chaque ligne cite la fiche donnée. Une liste : une `value class` ne
+     * peut pas être variadique.
      */
     private fun repasCitant(date: LocalDate, cites: List<FoodId>) = Dish(
         id = PLAT,
@@ -409,8 +363,7 @@ abstract class DiaryContract {
                 quantity = 60.0,
                 unit = "g",
                 grams = 60.0,
-                // Sucres a zero et fibres inconnues, cote a cote : c'est la paire qui
-                // rend la confusion visible si elle a lieu.
+                // Sucres a zero, fibres inconnues.
                 macros = Macros(kcal = 41.0, protein = 1.0, carbs = 5.4, sugars = 0.0, fat = 1.6, fiber = null),
             ),
         ),
@@ -426,8 +379,7 @@ abstract class DiaryContract {
         val PLAT = DishId("plat-matin")
         val AUTRE_PLAT = DishId("plat-soir")
 
-        // Les identifiants de ligne derivent de celui du plat : deux plats ecrits
-        // dans la meme base ne peuvent pas se disputer une cle primaire.
+        // Les identifiants de ligne derivent de celui du plat.
         const val PAIN = "-pain"
         const val SAUCE = "-sauce"
         val LIGNE = EntryId("${PLAT.value}$PAIN")

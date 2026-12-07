@@ -21,33 +21,14 @@ import org.junit.Test
 import java.time.Instant
 
 /**
- * Ce que **les deux** implémentations du catalogue doivent tenir.
- *
- * Six des sept ports du projet sont portés par une même paire de classes —
- * `InMemoryFoodCatalog` et `RoomFoodCatalog` — et deux défauts livrés sont passés
- * par l'écart entre elles : le faux rendait des fiches qui **existent déjà**, le vrai
- * en fabrique qui n'y sont pas encore. Un test écrit contre le faux éprouvait donc un
- * chemin que l'application n'emprunte jamais, et il passait.
- *
- * Ce jeu est écrit une fois et exécuté deux fois. Une propriété que le faux
- * s'autorise à ne pas tenir devient un test rouge, et non une découverte sur
- * l'appareil.
- *
- * **Il tourne en JUnit 4** parce que Robolectric est un lanceur JUnit 4 et que le
- * vrai adaptateur a besoin de Room, donc d'Android — la même raison qui a fait
- * cohabiter les deux moteurs dans `:core:database`. Le moteur
- * vintage les rassemble sous `./gradlew check`.
- *
- * **Ce qu'il ne prouve pas.** Ni l'affichage, ni l'ergonomie, ni ce qu'un `ViewModel`
- * fait de ces flux. Il porte sur le contrat des ports et sur rien d'autre.
+ * Ce que les deux catalogues doivent tenir, joué sur `InMemoryFoodCatalog` et
+ * `RoomFoodCatalog` : le vrai fabrique des fiches pas encore copiées, et le faux doit le
+ * faire aussi. En JUnit 4, pour Robolectric.
  */
 abstract class FoodCatalogContract {
     /**
-     * Le catalogue sous test, garni.
-     *
-     * [stored] est ce qui est déjà écrit ; [reference] est ce que la table de l'ANSES
-     * propose **sans** l'avoir copié. La seconde liste est le cœur du dispositif :
-     * c'est la moitié du monde que le faux ignorait.
+     * Le catalogue sous test. [stored] est écrit ; [reference] est ce que la table de
+     * l'ANSES propose sans l'avoir copié.
      */
     protected abstract fun catalogue(
         stored: List<Food> = emptyList(),
@@ -58,8 +39,7 @@ abstract class FoodCatalogContract {
 
     @Test
     fun `epingler une fiche connue change les resultats sans relancer la recherche`() = runBlocking {
-        // Le defaut corrige : les raccourcis se rafraichissaient, les resultats non,
-        // parce qu'ils venaient d'une lecture unique.
+        // Les resultats suivent le catalogue.
         val catalogue = catalogue(stored = listOf(POMME_STOCKEE))
 
         val apres = catalogue.chercher(POMME).firstAfter(
@@ -109,10 +89,7 @@ abstract class FoodCatalogContract {
 
     @Test
     fun `l identifiant d une fiche de reference change a chaque recherche`() = runBlocking {
-        // La propriete dont tout le reste depend : un appelant qui garde cet
-        // identifiant garde une chose qui ne designe rien. Un faux qui en rendrait un
-        // stable rendrait le probleme invisible -- c'est ce qui a fait ouvrir un
-        // ecran de saisie vide.
+        // L'identifiant d'une fiche non copiee change a chaque recherche.
         val catalogue = catalogue(reference = listOf(POIRE_DE_REFERENCE))
 
         val premier = catalogue.chercher(POIRE).first().poire!!.id
@@ -123,9 +100,7 @@ abstract class FoodCatalogContract {
 
     @Test
     fun `epingler une fiche de reference l ecrit puis l etoile`() = runBlocking {
-        // Le geste que l'ecran fait : place, puis setFavorite sur l'identifiant
-        // definitif. Sur le provisoire, setFavorite ne touchait aucune ligne et
-        // l'etoile ne s'allumait jamais -- meme en relancant la recherche.
+        // Epingler apres `place`, sur l'identifiant definitif.
         val catalogue = catalogue(reference = listOf(POIRE_DE_REFERENCE))
         val propose = catalogue.chercher(POIRE).first().poire!!
 
@@ -143,8 +118,7 @@ abstract class FoodCatalogContract {
 
     @Test
     fun `verser deux fois la meme fiche de reference n en fait pas deux`() = runBlocking {
-        // Le rapprochement se fait par (source, source_ref) et non par l'identifiant,
-        // precisement parce que celui-ci est le provisoire.
+        // Le rapprochement se fait par (source, source_ref).
         val catalogue = catalogue(reference = listOf(POIRE_DE_REFERENCE))
 
         val premiere = catalogue.place(catalogue.chercher(POIRE).first().poire!!)
@@ -179,8 +153,7 @@ abstract class FoodCatalogContract {
 
     @Test
     fun `un produit en cache se retrouve par son code-barres`() = runBlocking {
-        // La propriete qui rend le deuxieme scan instantane : sans elle, chaque scan
-        // repartirait sur le reseau, et le defaut ne se verrait qu'en mode avion.
+        // Le second scan ne touche pas le reseau.
         val catalogue = catalogue(stored = listOf(JUS_EN_CACHE))
 
         assertEquals(JUS_EN_CACHE.id, catalogue.byBarcode(CODE_JUS)?.id)
@@ -195,12 +168,8 @@ abstract class FoodCatalogContract {
 
     @Test
     fun `une fiche de la table de l ANSES ne repond jamais a un scan`() = runBlocking {
-        // La fixture est **impossible aujourd'hui**, et c'est exactement le propos :
-        // un code de l'ANSES compte cinq chiffres, un code-barres huit ou treize, donc
-        // rien ne peut se heurter -- par coincidence de longueurs, pas par regle. Or
-        // `source_ref` range bel et bien deux espaces de noms dans une seule colonne,
-        // et rien dans le schema ne l'empeche. Sans cette fixture, la clause qui ecarte
-        // CIQUAL serait une regle qu'aucun test ne peut faire tomber.
+        // Une collision impossible en pratique, mais pas par regle : elle fait tomber la
+        // clause qui ecarte CIQUAL si elle disparait.
         val catalogue = catalogue(stored = listOf(POMME_STOCKEE.copy(sourceRef = CODE_JUS.value)))
 
         assertNull(catalogue.byBarcode(CODE_JUS))
@@ -208,10 +177,8 @@ abstract class FoodCatalogContract {
 
     @Test
     fun `un aliment personnel passe devant un produit en cache`() = runBlocking {
-        // Les deux existent : la fiche a ete creee hors ligne, puis le produit a ete
-        // recupere lors d'un scan connecte. L'index unique porte sur le couple
-        // (source, source_ref), donc il les laisse cohabiter -- et c'est ce que
-        // l'utilisateur a saisi lui-meme qui gagne.
+        // Une fiche personnelle et un produit en cache sous le meme code : la personnelle
+        // gagne.
         val catalogue = catalogue(stored = listOf(JUS_EN_CACHE, JUS_PERSONNEL))
 
         assertEquals(JUS_PERSONNEL.id, catalogue.byBarcode(CODE_JUS)?.id)
@@ -219,9 +186,7 @@ abstract class FoodCatalogContract {
 
     @Test
     fun `le cache retient sa date et son etat liquide`() = runBlocking {
-        // Les deux colonnes de la migration 5 -> 6. Un aller-retour qui les perdrait
-        // laisserait le rafraichissement de la tranche 6 sans age a comparer, et il
-        // faudrait reinterroger le service pour chaque produit deja en cache.
+        // `isLiquid` et `fetchedAt` survivent a l'aller-retour.
         val catalogue = catalogue(stored = listOf(JUS_EN_CACHE))
 
         val relu = catalogue.byBarcode(CODE_JUS)
@@ -231,8 +196,7 @@ abstract class FoodCatalogContract {
 
     @Test
     fun `un aliment qui n a pas ete recupere n a ni date ni etat liquide`() = runBlocking {
-        // `null` et non `false` : rien ne dit d'un aliment de la table de l'ANSES s'il
-        // est liquide, et un defaut l'affirmerait de 3 484 lignes.
+        // `null`, pas `false`.
         val catalogue = catalogue(stored = listOf(POMME_STOCKEE))
 
         val relue = catalogue.byId(POMME_STOCKEE.id)
@@ -262,8 +226,7 @@ abstract class FoodCatalogContract {
 
     @Test
     fun `noter l usage d une fiche de reference l ecrit d abord`() = runBlocking {
-        // L'ordre compte : une entree de journal qui designe une fiche absente est
-        // refusee par la base. C'est LogDish qui appelle remember, avant le plat.
+        // La fiche avant l'entree qui la cite.
         val catalogue = catalogue(reference = listOf(POIRE_DE_REFERENCE))
         val propose = catalogue.chercher(POIRE).first().poire!!
 
@@ -284,8 +247,7 @@ abstract class FoodCatalogContract {
 
     @Test
     fun `une valeur inconnue le reste d un bout a l autre`() = runBlocking {
-        // La regle du projet, eprouvee la ou elle peut se perdre sans bruit : un
-        // aller-retour par la base ne doit pas remplir les fibres avec un zero.
+        // Inconnu reste inconnu.
         val catalogue = catalogue(stored = listOf(POMME_STOCKEE))
 
         val relue = catalogue.byId(POMME_STOCKEE.id)
@@ -326,8 +288,7 @@ abstract class FoodCatalogContract {
 
     @Test
     fun `une pastille seule et un champ vide listent des aliments`() = runBlocking {
-        // Le mode parcours. Sans lui, une pastille sans frappe ne rendrait rien, et
-        // le bandeau ne servirait qu'a retrecir une recherche deja faite.
+        // Le mode parcours.
         val catalogue = catalogue(reference = listOf(POMME_DE_REFERENCE))
 
         assertTrue(catalogue.parcourir(FRUITS).first().isNotEmpty())
@@ -346,8 +307,7 @@ abstract class FoodCatalogContract {
 
     @Test
     fun `une qualite se pose en ET par-dessus un rayon`() = runBlocking {
-        // « Favori + Fruits » montre les fruits epingles. C'est la regle que le
-        // domaine porte, et les deux implementations doivent la tenir pareil.
+        // « Favori + Fruits » : les fruits epingles.
         val epinglee = POMME_STOCKEE.copy(favorite = true)
         val catalogue = catalogue(stored = listOf(epinglee), reference = listOf(POIRE_DE_REFERENCE))
         val favorisFruits = FoodFilter(setOf(FoodCategory.FRUITS), setOf(FoodTrait.FAVORITE))
@@ -359,9 +319,7 @@ abstract class FoodCatalogContract {
 
     @Test
     fun `une qualite ecarte ce qui n a pas ete verse au catalogue`() = runBlocking {
-        // Une ligne de la table de l'ANSES n'est ni personnelle ni epinglee tant
-        // qu'elle n'a pas ete copiee. La rendre sous « Mon aliment » serait proposer
-        // de supprimer une reference publiee.
+        // Une ligne de l'ANSES non copiee n'est pas personnelle.
         val catalogue = catalogue(stored = listOf(POMME_PERSONNELLE), reference = listOf(POIRE_DE_REFERENCE))
 
         val miennes = catalogue.parcourir(FoodFilter(traits = setOf(FoodTrait.PERSONAL))).first()
@@ -371,8 +329,7 @@ abstract class FoodCatalogContract {
 
     @Test
     fun `un aliment personnel ne porte aucun rayon`() = runBlocking {
-        // La decision, eprouvee sur les deux implementations : il ne repond qu'a
-        // « Mon aliment ».
+        // Un aliment personnel n'a pas de rayon.
         val catalogue = catalogue(stored = listOf(POMME_PERSONNELLE))
 
         assertNull(catalogue.byId(POMME_PERSONNELLE.id)?.category)
@@ -381,9 +338,7 @@ abstract class FoodCatalogContract {
 
     @Test
     fun `le rayon accompagne une fiche versee au catalogue`() = runBlocking {
-        // Il n'est pas stocke dans `food` : il se relit dans la table de reference.
-        // Si ce chemin cassait, une fiche copiee cesserait de repondre a sa pastille
-        // -- et seulement apres avoir ete ouverte une fois, donc jamais ici.
+        // Le rayon d'une fiche copiee se relit dans la reference.
         val catalogue = catalogue(reference = listOf(POMME_DE_REFERENCE))
         catalogue.place(catalogue.chercher(POMME).first().pomme!!)
 
@@ -400,8 +355,7 @@ abstract class FoodCatalogContract {
 
         val recents = catalogue.observeRecent(RECENTS).first()
 
-        // Le port rend tout ; c'est la regle du domaine qui trie, et elle a besoin
-        // que la categorie soit portee par la fiche pour pouvoir le faire.
+        // La fiche porte sa categorie.
         assertEquals(FoodCategory.FRUITS, recents.first { it.id == POMME_STOCKEE.id }.category)
         assertNull(recents.first { it.id == POMME_PERSONNELLE.id }.category)
         assertEquals(listOf(POMME_STOCKEE.id), recents.filter(FRUITS::matches).map { it.id })
@@ -409,8 +363,7 @@ abstract class FoodCatalogContract {
 
     @Test
     fun `sans pastille et sans mot, rien ne sort`() = runBlocking {
-        // Le catalogue entier n'est pas une reponse : c'est l'ecran des raccourcis
-        // qui occupe cet etat, pas une liste de 3 484 lignes.
+        // Sans requete ni filtre, rien.
         val catalogue = catalogue(stored = listOf(POMME_STOCKEE), reference = listOf(POIRE_DE_REFERENCE))
 
         assertTrue(catalogue.chercher("").first().isEmpty())
@@ -418,13 +371,7 @@ abstract class FoodCatalogContract {
 
     // --- Outillage -------------------------------------------------------------
 
-    /**
-     * Le mode parcours demande une limite large.
-     *
-     * La table de l'ANSES n'est pas garnissable : côté Room, « Fruits » rend les 191
-     * vrais fruits, et une limite de trente écarterait la fixture par la longueur de
-     * son libellé. Le contrat porterait alors sur le tri, pas sur le filtre.
-     */
+    /** Le parcours demande une limite large : « Fruits » rend 191 lignes côté Room. */
     private fun FoodCatalogView<*>.parcourir(filter: FoodFilter): Flow<List<Food>> = search("", filter, PARCOURS)
 
     private fun FoodCatalogView<*>.chercher(query: String, filter: FoodFilter = FoodFilter.NONE): Flow<List<Food>> =
@@ -435,15 +382,7 @@ abstract class FoodCatalogContract {
     private val List<Food>.poire: Food? get() = firstOrNull { it.sourceRef == CODE_POIRE }
 
     protected companion object {
-        /**
-         * Trois vraies lignes de la table livrée.
-         *
-         * De vraies lignes et non des inventions : la table de l'ANSES n'est pas
-         * injectable — elle est livrée dans l'APK — donc l'adaptateur Room ne peut
-         * jouer ce contrat que sur des fiches qui y sont réellement. Chaque sous-classe
-         * vérifie que les codes et les intitulés concordent, sinon le contrat
-         * n'éprouverait rien du tout d'un côté.
-         */
+        /** De vraies lignes de la table livrée, que chaque sous-classe vérifie. */
         const val CODE_POMME = "13039"
         const val CODE_POIRE = "13037"
         const val CODE_CREME = "39213"
@@ -490,12 +429,7 @@ abstract class FoodCatalogContract {
             per100g = NutrientValues(kcal = 54.0, protein = PROTEINES_POMME, fiber = null),
         )
 
-        /**
-         * Une fiche personnelle : elle seule se supprime, et elle n'a **aucun rayon**.
-         *
-         * C'est la décision, éprouvée plutôt que déclarée : des « pommes de mamie » ne
-         * sortent pas sous « Fruits », seulement sous « Mon aliment ».
-         */
+        /** Une fiche personnelle, sans rayon. */
         val POMME_PERSONNELLE = Food(
             id = FoodId("f-pomme-de-mamie"),
             source = FoodSource.CUSTOM,
@@ -505,10 +439,7 @@ abstract class FoodCatalogContract {
             per100g = NutrientValues(kcal = 60.0),
         )
 
-        /**
-         * Un produit scanné, mis en cache. Un vrai code-barres, pour que la clé de
-         * contrôle de [Barcode] ne le refuse pas.
-         */
+        /** Un vrai code-barres, à clé de contrôle valide. */
         val CODE_JUS: Barcode = requireNotNull(Barcode.of("5449000000996"))
 
         val RECUPERE_LE: Instant = Instant.parse("2026-08-09T08:30:00Z")

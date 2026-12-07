@@ -16,24 +16,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.withContext
 
 /**
- * Les réglages d'IA, rangés sur l'appareil — la clé chiffrée, le reste en clair.
+ * Les réglages d'IA sur l'appareil : seule la clé est chiffrée ([SecretCipher]), le modèle
+ * et l'URL ne sont pas des secrets.
  *
- * **Seule la clé passe par le chiffrement.** Le nom du modèle et l'URL de base ne sont
- * pas des secrets : les chiffrer coûterait deux déchiffrements par lecture pour
- * protéger « claude-opus-5 ». Ce qui engage l'argent de quelqu'un, et rien d'autre,
- * mérite le trousseau.
- *
- * **Un état en mémoire alimente le flux**, plutôt qu'une écoute des préférences. Ce
- * fichier n'a qu'un seul écrivain — cet objet —, et brancher un écouteur ferait
- * dépendre l'affichage d'un rappel qu'Android ne garantit pas de délivrer si personne
- * ne garde une référence forte dessus. C'est un piège classique de
- * `SharedPreferences`, payé par des écrans qui cessent de se rafraîchir au bout de
- * quelques minutes.
- *
- * **Une seule classe pour deux ports**, comme le catalogue d'aliments : la séparation
- * sert les appelants — le résolveur ne voit que [AiSettings] — pas le nombre d'objets.
- *
- * @see docs/ia.md § Sécurité des clés
+ * Un état en mémoire alimente le flux, plutôt qu'un écouteur de `SharedPreferences`,
+ * qu'Android peut laisser tomber faute de référence forte. Une classe pour deux ports.
  */
 internal class StoredAiCredentials(
     private val preferences: SharedPreferences,
@@ -60,27 +47,19 @@ internal class StoredAiCredentials(
             remove(provider.keyOf(SUFFIX_KEY))
             remove(provider.keyOf(SUFFIX_MODEL))
             remove(provider.keyOf(SUFFIX_URL))
-            // Effacer le fournisseur actif n'en laisse aucun : le designer encore
-            // ferait promettre a l'ecran un appel qui echouerait.
+            // Effacer le fournisseur actif n'en laisse aucun.
             if (preferences.getString(ACTIVE, null) == provider.name) remove(ACTIVE)
         }
     }
 
     override suspend fun activate(provider: AiProvider) = write {
-        // Activer ce qui n'est pas renseigne n'a pas de sens : on ne peut pas se
-        // servir d'une cle qui n'est pas la.
+        // On n'active qu'un fournisseur renseigne.
         if (provider in setup.value.credentials) preferences.edit { putString(ACTIVE, provider.name) }
     }
 
     override suspend fun current(): AiConfiguration? = setup.value.activeConfiguration()
 
-    /**
-     * Écrit hors du fil principal, puis **relit** pour rafraîchir le flux.
-     *
-     * Relire plutôt que recalculer l'état en mémoire : c'est ce qui fait que
-     * l'affichage montre ce que le disque contient, et non ce qu'on croit y avoir mis.
-     * Un chiffrement qui échouerait silencieusement se verrait ici.
-     */
+    /** Écrit hors du fil principal, puis relit : le flux montre ce que le disque contient. */
     private suspend fun write(block: () -> Unit) = withContext(dispatchers.io) {
         block()
         setup.value = preferences.readSetup(cipher)
@@ -88,15 +67,8 @@ internal class StoredAiCredentials(
 }
 
 /**
- * L'état complet, relu depuis les préférences.
- *
- * Hors de la classe, comme les lectures de la base de l'ANSES le sont du catalogue :
- * c'est une conversion de format, pas une capacité que le stockage expose.
- *
- * **Un fournisseur dont la clé ne se déchiffre pas est absent**, et non présent avec
- * une clé vide. Le trousseau peut avoir perdu sa clé — restauration sur un autre
- * appareil, verrou d'écran retiré — et la seule lecture honnête de ce chiffré est
- * « il n'y a rien ici ». Une chaîne vide ferait partir un appel voué au `401`.
+ * L'état relu. Un fournisseur dont la clé ne se déchiffre plus est absent, pas présent avec
+ * une clé vide (qui partirait en `401`).
  */
 private fun SharedPreferences.readSetup(cipher: SecretCipher): AiSetup {
     val credentials = AiProvider.entries.mapNotNull { provider ->
@@ -113,13 +85,7 @@ private fun SharedPreferences.readSetup(cipher: SecretCipher): AiSetup {
     return AiSetup(active = active.takeIf { it in credentials }, credentials = credentials)
 }
 
-/**
- * La clé de préférence d'un fournisseur.
- *
- * Préfixée par le nom de l'énumération : un fournisseur ajouté range ses valeurs sans
- * qu'aucune constante ne bouge, et un fournisseur retiré laisse des entrées que la
- * lecture ignore d'elle-même.
- */
+/** Préfixée par le nom de l'énumération : un fournisseur retiré laisse des entrées ignorées. */
 private fun AiProvider.keyOf(suffix: String) = "$name.$suffix"
 
 private const val ACTIVE = "active"

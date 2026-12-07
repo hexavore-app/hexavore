@@ -17,19 +17,9 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * La progression, adossée à Room.
- *
- * **Deux tables lues ensemble** : les planchers ne disent rien sans les paliers, et les
- * paliers ne se comprennent pas sans les planchers qui les ont fait tomber. Un appelant
- * qui les lirait séparément verrait, le temps d'une émission, un palier franchi sans
- * les points qu'il rapporte.
- *
- * **Une ligne absente vaut trois zéros**, et c'est le cas normal d'une installation
- * neuve — ou d'une base migrée, que [Migration7To8][migration] laisse volontairement
- * vide. Aucun chemin ne crée cette ligne « pour qu'elle existe » : elle apparaît au
- * premier relevé qui a quelque chose à figer.
- *
- * [migration]: app.hexavore.core.database.HexavoreDatabase
+ * La progression dans Room : planchers et paliers lus ensemble, pour ne jamais montrer un
+ * palier sans ses points. Une ligne absente vaut trois zéros ; elle naît au premier relevé
+ * utile.
  */
 @Singleton
 class RoomProgressStore @Inject constructor(
@@ -47,17 +37,8 @@ class RoomProgressStore @Inject constructor(
         }.flowOn(dispatchers.io)
 
     /**
-     * Relève les planchers, **et n'écrit que s'ils montent**.
-     *
-     * La comparaison est ici et non chez l'appelant, pour deux raisons qui vont
-     * ensemble : c'est ici qu'on sait ce qui est écrit, et une écriture inutile
-     * réémettrait le flux — donc relancerait le calcul de celui qui vient de le
-     * demander, indéfiniment.
-     *
-     * Aucune transaction : la ligne est unique, l'écriture est un seul `upsert`, et il
-     * n'y a rien à tenir ensemble. La lecture qui la précède peut être doublée par un
-     * relevé concurrent ; au pire, le même plancher est écrit deux fois avec la même
-     * valeur.
+     * Relève les planchers, et n'écrit que s'ils montent : une écriture inutile réémettrait
+     * le flux et relancerait le calcul indéfiniment. Un seul `upsert`, sans transaction.
      */
     override suspend fun raise(points: Long, bestStreak: Int, bestPerfectStreak: Int) = withContext(dispatchers.io) {
         val current = progress.observeProgress().first()
@@ -81,12 +62,8 @@ class RoomProgressStore @Inject constructor(
 }
 
 /**
- * Une ligne de palier, relue.
- *
- * **`null` quand le nom n'existe plus dans le code**, et la ligne reste en base : un
- * palier retiré d'une version laisse sa date tranquille, qu'une restauration sur une
- * version plus ancienne retrouvera. La lecture prudente est la même règle que celle des
- * sources d'entrée disparues.
+ * Une ligne de palier relue, ou `null` si le palier n'existe plus dans le code (la ligne
+ * reste en base).
  */
 private fun UnlockedBadgeEntity.toDomain(): Pair<Badge, LocalDate>? {
     val known = Badge.entries.firstOrNull { it.name == badge } ?: return null

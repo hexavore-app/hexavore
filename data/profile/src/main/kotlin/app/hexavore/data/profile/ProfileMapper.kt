@@ -18,15 +18,9 @@ import app.hexavore.domain.profile.WorkActivity
 import java.time.LocalDate
 
 /**
- * La correspondance entre le schéma et le domaine.
- *
- * **Les énumérations sont lues par leur nom, avec un repli explicite.** Une base
- * écrite par une version plus récente peut nommer une valeur que celle-ci ne connaît
- * pas ; planter à la lecture rendrait le profil inaccessible et l'application avec.
- * Le repli est choisi pour être le moins engageant : le niveau d'activité le plus bas
- * sous-estime la dépense plutôt que de la surestimer, et un sexe non reconnu applique
- * la moyenne des deux formules — exactement ce que « je préfère ne pas répondre »
- * demande déjà.
+ * Le schéma vers le domaine. Une énumération inconnue (base d'une version plus récente) se
+ * replie sur la valeur la moins engageante : activité la plus basse, et moyenne des deux
+ * formules pour le sexe.
  */
 fun ProfileEntity.toDomain() = UserProfile(
     birthDate = LocalDate.parse(birthDate),
@@ -50,17 +44,8 @@ fun UserProfile.toEntity(now: Long) = ProfileEntity(
 private fun String.toSex(): Sex = Sex.entries.firstOrNull { it.name == this } ?: Sex.UNSPECIFIED
 
 /**
- * L'activité : un métier et des séances, ou la traduction d'un ancien niveau unique.
- *
- * **Les deux colonnes se lisent ensemble**, et non chacune de son côté. Quand le métier
- * n'en est pas un, la ligne vient d'avant les séances : elle porte un niveau
- * unique, et sa colonne de séances vaut zéro parce que personne ne l'a jamais remplie.
- * Traduire le seul métier rendrait alors « debout, aucune séance » là où « modéré »
- * en valait trois — et le facteur perdrait un dixième au passage.
- *
- * La migration a déjà réécrit les lignes existantes ; ce repli couvre ce qu'aucune
- * migration ne couvre — un fichier bricolé, ou une base venue d'une version plus
- * récente. Une lecture prudente vaut mieux qu'un profil refusé.
+ * L'activité : un métier et des séances, lus ensemble. Un ancien niveau unique (fichier
+ * bricolé, base plus récente) se traduit en couple, plutôt que « debout, aucune séance ».
  */
 private fun activityOf(work: String, sessions: Int): Activity {
     val known = WorkActivity.entries.firstOrNull { it.name == work } ?: return Activity.ofLegacy(work)
@@ -95,9 +80,8 @@ fun Goal.toEntity(now: Long) = GoalEntity(
     id = id.value,
     startedAt = startedAt.toString(),
     endedAt = endedAt?.toString(),
-    // C'est cette colonne, et non `ended_at`, qui porte l'invariant : deux NULL ne se
-    // heurtent jamais en SQLite, donc un index unique sur la date de fin ne
-    // contraindrait rien.
+    // C'est `active_key`, pas `ended_at`, qui porte l'invariant : deux NULL ne se heurtent
+    // jamais en SQLite.
     activeKey = if (endedAt == null) GoalEntity.ACTIVE else id.value,
     origin = origin.name,
     strategy = strategy.name,

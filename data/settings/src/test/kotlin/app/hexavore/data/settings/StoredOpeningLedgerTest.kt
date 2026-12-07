@@ -14,13 +14,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.time.Instant
 
-/**
- * Le registre des ouvertures survit à l'objet qui l'a écrit.
- *
- * Sur de vraies `SharedPreferences`, sous Robolectric : un registre qui oublierait ses
- * astuces au redémarrage les remontrerait toutes, et une demande d'avis close
- * reviendrait — exactement ce que le registre existe pour empêcher.
- */
+/** Le registre des ouvertures, relu par une instance neuve. */
 @RunWith(RobolectricTestRunner::class)
 class StoredOpeningLedgerTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
@@ -70,8 +64,7 @@ class StoredOpeningLedgerTest {
 
     @Test
     fun `une astuce qui n existe plus s ignore a la lecture`() = runTest {
-        // Le nom d'une astuce retiree par une version d'apres, ou d'avant : l'accueil
-        // doit s'ouvrir quand meme, et les autres astuces garder leur souvenir.
+        // Une astuce inconnue est ignoree.
         file.edit().putStringSet("opening.tips_shown", setOf("ACCENTS", "UNE_ASTUCE_RETIREE")).commit()
 
         assertEquals(setOf(OpeningTip.ACCENTS), StoredOpeningLedger(file, dispatchers).read().tipsShown)

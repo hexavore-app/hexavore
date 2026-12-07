@@ -19,16 +19,8 @@ import org.robolectric.annotation.Config
 import java.time.LocalDate
 
 /**
- * Le dépôt de la progression, sur la vraie base.
- *
- * Deux règles s'y éprouvent, et aucune des deux ne se voit ailleurs : **un plancher ne
- * descend jamais**, et **un palier déjà pris garde sa date**. Elles vivent dans
- * l'adaptateur parce que c'est lui qui écrit, et un faux qui les respecterait sans que
- * le vrai les respecte laisserait passer un défaut qui ne se verrait que chez quelqu'un
- * venant de corriger un vieux plat.
- *
- * La troisième est une conséquence de la première, et c'est celle qui ferme la boucle :
- * **un relevé qui n'apporte rien n'écrit rien**.
+ * La progression sur la vraie base : un plancher ne descend jamais, un palier garde sa
+ * date, et un relevé qui n'apporte rien n'écrit rien.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [ROBOLECTRIC_SDK])
@@ -48,8 +40,7 @@ class RoomProgressStoreTest {
 
     @Test
     fun `une base neuve vaut trois zeros`() = runBlocking {
-        // L'absence de ligne **est** la valeur de depart : aucun chemin n'en ecrit une
-        // « pour qu'elle existe ».
+        // Pas de ligne : trois zeros.
         val range = magasin.observe().first()
 
         assertEquals(0L, range.points)
@@ -83,8 +74,7 @@ class RoomProgressStoreTest {
 
     @Test
     fun `un palier garde la date de son premier rangement`() = runBlocking {
-        // Sans quoi l'ecran annoncerait que la serie de trente jours a ete obtenue ce
-        // matin, a chaque releve.
+        // La date d'un palier ne bouge pas.
         magasin.unlock(Badge.STREAK_30, MARS)
 
         magasin.unlock(Badge.STREAK_30, SEPTEMBRE)

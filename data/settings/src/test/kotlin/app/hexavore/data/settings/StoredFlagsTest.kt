@@ -17,13 +17,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.time.LocalTime
 
-/**
- * Les petits réglages, sur de vraies préférences.
- *
- * Ce qui se juge est **la relecture par une instance neuve** : c'est ce que voit le
- * lancement suivant. Une valeur gardée en mémoire seulement passerait un test qui relit
- * la même instance, et serait perdue au premier redémarrage.
- */
+/** Les petits réglages, relus par une instance neuve. */
 @RunWith(RobolectricTestRunner::class)
 class StoredFlagsTest {
     private val preferences: SharedPreferences = ApplicationProvider

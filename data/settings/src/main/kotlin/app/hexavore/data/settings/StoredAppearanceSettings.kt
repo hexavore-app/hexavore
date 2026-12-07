@@ -11,21 +11,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.withContext
 
 /**
- * Ce qui a été réglé sur l'apparence, dans son propre fichier de préférences.
- *
- * **Lu au démarrage, sans suspendre.** `MutableStateFlow` porte déjà la valeur du disque
- * quand la première composition arrive : un thème lu de façon asynchrone ferait
- * apparaître l'application en clair pendant un instant avant de basculer, et ce
- * clignotement se voit.
- *
- * **Un nom inconnu retombe sur le défaut** plutôt que de faire tomber le démarrage. Le
- * fichier n'est pas contrôlé par l'application seule, et une valeur qu'on ne sait pas
- * lire se lit comme « on n'a rien choisi ».
- *
- * **La langue n'est pas ici**, alors qu'elle se règle sur le même écran. Elle vit dans
- * [StoredLanguageSettings], parce qu'elle est la seule des quatre préférences que
- * l'application n'applique pas elle-même : c'est la plateforme qui sélectionne un
- * `values-fr/`, et c'est donc elle qui doit détenir la réponse.
+ * L'apparence, dans son fichier. Lue au démarrage sans suspendre, pour que le thème ne
+ * clignote pas. Un nom inconnu retombe sur le défaut. La langue est dans
+ * [StoredLanguageSettings], car c'est la plateforme qui l'applique.
  */
 internal class StoredAppearanceSettings(
     private val preferences: SharedPreferences,
@@ -34,8 +22,7 @@ internal class StoredAppearanceSettings(
     private val theme = MutableStateFlow(preferences.readThemeMode())
     private val dishStyle = MutableStateFlow(preferences.readDishStyle())
 
-    // Allumee tant que rien n'a ete choisi : c'est elle qui porte l'information de la
-    // courbe.
+    // Allumee par defaut.
     private val weightTrend = MutableStateFlow(preferences.getBoolean(WEIGHT_TREND, true))
 
     override fun observeTheme(): Flow<ThemeMode> = theme

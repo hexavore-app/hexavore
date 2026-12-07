@@ -16,21 +16,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Ce que **les deux** implémentations des plats favoris doivent tenir.
- *
- * Le port naît avec deux implémentations, donc il naît avec son contrat : c'est la
- * règle de tous les ports. L'écrire après coup aurait laissé le temps aux deux côtés de
- * diverger, et c'est exactement ce qui a produit quatre défauts livrés.
- *
- * **Deux propriétés méritent d'être nommées ici**, parce qu'un faux les tient trop
- * facilement par accident : la comparaison de noms ignore la casse et les accents, et
- * l'ordre des composants survit à un aller-retour. La première décide d'un message
- * d'erreur, la seconde de la tête qu'aura un plat rejoué.
- *
- * **Ce qu'il ne prouve pas.** Ni le rejeu — c'est `GetFavoriteDraft` qui le fait, et il
- * relit des fiches que ce port ne connaît pas — ni la délision d'un plat du journal
- * quand son favori disparaît : celle-là est une clé étrangère, et elle est éprouvée
- * dans le test de migration, où la base est réelle.
+ * Ce que les deux implémentations des plats favoris doivent tenir, dont la comparaison des
+ * noms normalisés et l'ordre des composants. Le rejeu est dans `GetFavoriteDraft` ; la
+ * délision d'un plat, dans le test de migration.
  */
 abstract class FavoriteDishContract {
     /** Le magasin sous test, vide. Tout ce que les cas contiennent y entre par le port. */
@@ -47,8 +35,7 @@ abstract class FavoriteDishContract {
 
         magasin.save(PETIT_DEJ)
 
-        // L'objet entier, et non trois champs choisis : ce qui se perd dans un
-        // aller-retour se perd toujours dans le champ qu'on n'a pas regarde.
+        // L'objet entier.
         assertEquals(PETIT_DEJ, magasin.byId(PETIT_DEJ.id))
     }
 
@@ -59,8 +46,7 @@ abstract class FavoriteDishContract {
 
     @Test
     fun `l ordre des composants survit a l aller-retour`() = runBlocking {
-        // Rien ne planterait s'il se perdait : le plat rejoue n'aurait simplement
-        // plus la tete qu'on lui connaissait, un rejeu sur deux.
+        // L'ordre des composants survit.
         val magasin = favorites()
 
         magasin.save(PETIT_DEJ)
@@ -73,10 +59,7 @@ abstract class FavoriteDishContract {
 
     @Test
     fun `une valeur inconnue reste inconnue`() = runBlocking {
-        // La regle la plus couteuse du projet, a l'endroit ou une recopie de
-        // six colonnes la trahit le plus facilement. Les sucres a zero sont dans la
-        // meme ligne que les fibres nulles : c'est la paire qui rend la confusion
-        // visible si elle a lieu.
+        // Inconnu et zero restent distincts.
         val magasin = favorites()
 
         magasin.save(PETIT_DEJ)
@@ -101,9 +84,7 @@ abstract class FavoriteDishContract {
 
     @Test
     fun `un nom deja pris est signale, accents et casse compris`() = runBlocking {
-        // C'est ce qui decide du message « Un plat en favori porte deja ce nom ».
-        // Un faux qui comparerait la chaine brute laisserait passer le doublon, et
-        // seul l'index unique de la base le refuserait -- trop tard, et sans phrase.
+        // Le doublon est refuse ici, avec une phrase, avant l'index.
         val magasin = favorites()
         magasin.save(PETIT_DEJ)
 
@@ -169,8 +150,7 @@ abstract class FavoriteDishContract {
 
     @Test
     fun `le flux se dement apres une ecriture`() = runBlocking {
-        // Une relecture apres coup passerait meme si le flux n'avait jamais re-emis,
-        // c'est-a-dire meme si le port etait reste une lecture unique.
+        // Le flux re-emet.
         val magasin = favorites()
         magasin.save(PETIT_DEJ)
 

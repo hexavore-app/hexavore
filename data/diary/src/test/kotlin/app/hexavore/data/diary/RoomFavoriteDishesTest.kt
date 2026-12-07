@@ -13,15 +13,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.time.Instant
 
-/**
- * Le même contrat, joué sur Room.
- *
- * C'est ici que passent la transaction de `save`, la cascade vers les composants,
- * l'index unique sur le nom normalisé et le tri par position — c'est-à-dire tout ce
- * qu'un magasin en mémoire tient sans effort et qu'une base peut tenir autrement.
- *
- * Sous Robolectric, donc sans appareil.
- */
+/** Le contrat joué sur Room : transaction, cascade, index unique, tri par position. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [ROBOLECTRIC_SDK])
 class RoomFavoriteDishesTest : FavoriteDishContract() {

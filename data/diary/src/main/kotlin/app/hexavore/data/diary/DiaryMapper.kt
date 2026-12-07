@@ -15,16 +15,7 @@ import app.hexavore.domain.nutrition.Macros
 import java.time.Instant
 import java.time.LocalDate
 
-/**
- * La correspondance entre les tables et le domaine.
- *
- * Elle existe pour qu'aucun type Room ne remonte jusqu'à un cas d'usage ni à un
- * écran. C'est le prix à payer pour que le jour où la source de données change, le
- * domaine ne bouge pas — et c'est exactement ce que la tranche 1 vient de
- * démontrer en remplaçant une implémentation en mémoire par celle-ci.
- *
- * @see docs/architecture.md
- */
+/** Les tables vers le domaine : aucun type Room ne remonte au-delà. */
 fun DishWithEntries.toDomain(): Dish {
     val id = DishId(dish.id)
     return Dish(
@@ -47,9 +38,7 @@ private fun FoodEntryEntity.toDomain(dishId: DishId) = FoodEntry(
     quantity = quantity,
     unit = unit,
     grams = grams,
-    // Les cinq valeurs nullables traversent telles quelles : un `?: 0.0` ici
-    // ferait disparaitre la distinction entre inconnu et zero, silencieusement et
-    // pour de bon.
+    // Inconnu reste `null`.
     macros = Macros(
         kcal = kcal,
         protein = proteinG,
@@ -61,32 +50,18 @@ private fun FoodEntryEntity.toDomain(dishId: DishId) = FoodEntry(
 )
 
 /**
- * La source d'un plat, telle qu'elle est stockée.
- *
- * Une valeur inconnue retombe sur [EntrySource.MANUAL] plutôt que de faire planter
- * la lecture : une base écrite par une version plus récente ne doit pas rendre le
- * journal illisible. C'est la lecture la plus prudente — attribuer une saisie à la
- * main n'invente aucune provenance automatique.
+ * Une source inconnue retombe sur [EntrySource.MANUAL], qui n'invente aucune provenance
+ * automatique.
  */
 private fun String.toEntrySource(): EntrySource =
     EntrySource.entries.firstOrNull { it.name == this } ?: EntrySource.MANUAL
 
-/**
- * Le moment d'un plat, tel qu'il est stocké.
- *
- * Une valeur inconnue rend `null` plutôt que de choisir un moment : l'heure du plat
- * prend alors le relais, ce qui est exactement ce qui se passe pour les plats écrits
- * avant que les moments existent. Retomber sur `BREAKFAST` aurait affiché « Petit-
- * déjeuner » sur un dîner, avec l'aplomb d'une valeur choisie.
- */
+/** Un moment inconnu rend `null` : l'heure décide, comme pour un plat d'avant les moments. */
 private fun String.toMealMoment(): MealMoment? = MealMoment.entries.firstOrNull { it.name == this }
 
 /**
- * Le chemin inverse : du domaine vers les tables.
- *
- * [now] sert de date de création **et** de modification. Le DAO écrase la première
- * par celle qui existe déjà, le cas échéant : c'est lui qui sait si le plat est
- * nouveau, et la correspondance n'a aucune raison de poser la question.
+ * Le domaine vers les tables. [now] sert de création et de modification ; le DAO garde la
+ * création existante.
  */
 fun Dish.toEntity(now: Long) = DishEntity(
     id = id.value,
@@ -109,9 +84,7 @@ fun FoodEntry.toEntity(now: Long) = FoodEntryEntity(
     unit = unit,
     grams = grams,
     kcal = macros.kcal,
-    // Les cinq valeurs nullables descendent telles quelles. Un `?: 0.0` ici serait
-    // la derniere occasion de perdre la distinction entre inconnu et zero, et la
-    // seule ou plus rien ensuite ne pourrait la retrouver.
+    // Inconnu reste `null`.
     proteinG = macros.protein,
     carbG = macros.carbs,
     sugarG = macros.sugars,
