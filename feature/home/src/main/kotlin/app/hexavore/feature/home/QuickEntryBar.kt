@@ -58,23 +58,9 @@ import app.hexavore.feature.home.tour.TourTarget
 import app.hexavore.feature.home.tour.tourAnchorOrNot
 
 /**
- * La barre d'ajout, en bas et sur toute la largeur.
- *
- * **Elle remplace la colonne de boutons flottants**. Quatre boutons
- * empilés dans un coin demandaient de viser, puis de reconnaître un glyphe, puis
- * d'ouvrir un écran pour *commencer* à saisir : le geste le plus fréquent de
- * l'application coûtait trois décisions avant la première lettre. Ici, ce geste est le
- * champ lui-même — on écrit ce qu'on a mangé, et c'est parti.
- *
- * **Trois éléments, et leur ordre dit leur fréquence** : la phrase, l'appareil photo,
- * puis le reste sous un « + ». Les trois modes qui restent — scanner, chercher,
- * rejouer un favori — ne sont pas cachés : ils sont à un geste, et c'est le même geste
- * pour les trois.
- *
- * **Elle ne s'efface plus devant la bulle des sources**, contrairement à la colonne
- * qu'elle remplace : ancrée en bas, elle n'est plus posée sur ce
- * que la bulle a à dire — c'est le `Scaffold` qui lui réserve sa place, et la page
- * s'arrête au-dessus.
+ * La barre d'ajout, en bas, sur toute la largeur. Par ordre de fréquence : le champ où l'on
+ * écrit son repas, l'appareil photo, puis le « + » (scanner, chercher, rejouer un favori).
+ * Le `Scaffold` lui réserve sa place.
  */
 @Composable
 internal fun QuickEntryBar(
@@ -88,10 +74,8 @@ internal fun QuickEntryBar(
     var explaining by rememberSaveable { mutableStateOf(false) }
     var text by rememberSaveable { mutableStateOf("") }
 
-    // Le champ garde son texte lui-meme : le vider demande donc de le
-    // reconstruire, et c'est ce numero qui le fait. Il ne bouge qu'a un envoi reussi --
-    // un echec laisse la phrase, parce que la retaper serait la punition d'une panne
-    // dont l'utilisateur n'est pas l'auteur.
+    // Le numero qui reconstruit le champ, donc le vide, a un envoi reussi seulement : un
+    // echec garde la phrase.
     var round by rememberSaveable { mutableIntStateOf(0) }
     val keyboard = LocalSoftwareKeyboardController.current
 
@@ -130,8 +114,7 @@ internal fun QuickEntryBar(
                     entry.onSend(text)
                 },
                 onExplain = { explaining = true },
-                // Les trois ancres du tour guide : il parle de ces boutons-la, et il a
-                // besoin de savoir ou ils sont tombes.
+                // Les ancres du tour guide.
                 modifier = Modifier.weight(1f).tourAnchorOrNot(anchors, TourTarget.FIELD),
             )
             Box(modifier = Modifier.tourAnchorOrNot(anchors, TourTarget.CAMERA)) {
@@ -147,34 +130,19 @@ internal fun QuickEntryBar(
 }
 
 /**
- * Le contenant de la barre : sa forme, sa teinte, et **ce qu'elle laisse au système**.
- *
- * **Elle ne connaît pas le clavier**, et personne d'autre non plus : la fenêtre se
- * rétrécit d'elle-même, le manifeste le déclare, et c'est tout. La
- * barre ne garde que la
- * marge de la barre de navigation, **retranchée de celle du clavier** : quand celui-ci
- * est ouvert, la barre de navigation est dessous, et lui réserver de la place y
- * ajouterait une bande vide.
+ * Le contenant de la barre. Il ignore le clavier (la fenêtre se rétrécit d'elle-même) et ne
+ * réserve que la barre de navigation, moins le clavier.
  */
 @Composable
 private fun BarSurface(content: @Composable ColumnScope.() -> Unit) {
-    // **La barre de navigation, lue brute, et elle seule.**
-    //
-    // Le `Scaffold` leve deja cette barre de ce que le clavier prend, moins la
-    // navigation : il ne reste donc que la navigation a reserver, dans les deux etats.
-    //
-    // Lue brute, et non par `windowInsetsPadding`, parce que cette derniere tient compte
-    // de ce que les parents ont **consomme**. L'expression qui disait la meme chose en
-    // insets -- `navigationBars.exclude(ime)` -- rendait 820 points au lieu de zero des
-    // qu'une marge de clavier etait posee au-dessus, et la barre montait d'une hauteur
-    // de clavier de trop.
+    // La barre de navigation lue brute : `windowInsetsPadding` tient compte de ce que les
+    // parents ont consomme et rendait une hauteur de clavier de trop.
     val densite = LocalDensity.current
     val marge = with(densite) { WindowInsets.navigationBars.getBottom(densite).toDp() }
 
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        // Carree en bas, adoucie en haut : les deux coins du bas tombent hors de
-        // l'ecran, et les arrondir n'y decouperait que deux triangles de fond.
+        // Carree en bas, arrondie en haut.
         shape = RoundedCornerShape(topStart = Radius.card, topEnd = Radius.card),
     ) {
         Column(
@@ -189,14 +157,8 @@ private fun BarSurface(content: @Composable ColumnScope.() -> Unit) {
 }
 
 /**
- * Ce qui se pose **par-dessus** la barre : la feuille du « + », et l'explication.
- *
- * Sorties du corps de la barre quand le seuil de longueur a mordu, et le découpage suit
- * ce que les choses sont : deux couches qui recouvrent l'écran, là où le reste de la
- * barre est une ligne de trois éléments.
- *
- * **L'explication referme avant d'emmener** : quelqu'un qui revient des réglages ne
- * doit pas retrouver la boîte qui l'y a envoyé.
+ * Ce qui se pose par-dessus la barre : la feuille du « + » et l'explication, qui se referme
+ * avant d'emmener.
  */
 @Composable
 private fun EntryLayers(
@@ -219,11 +181,8 @@ private fun EntryLayers(
 }
 
 /**
- * La place du champ : celui où l'on écrit, ou celui qui explique.
- *
- * **Le champ se reconstruit à chaque envoi réussi**, et c'est ainsi qu'il se vide : il
- * garde son texte lui-même, donc personne ne peut le lui reprendre
- * de l'extérieur sans lui voler son curseur au passage.
+ * Le champ, reconstruit à chaque envoi réussi pour se vider (il tient son texte), ou celui
+ * qui explique.
  */
 @Composable
 private fun FieldSlot(
@@ -237,9 +196,7 @@ private fun FieldSlot(
     modifier: Modifier = Modifier,
 ) {
     Box(modifier = modifier) {
-        // `== false` et non `!aiConfigured` : tant qu'on ne sait pas, le champ reste
-        // celui de tout le monde. Montrer le verrou à ce moment-là revient à accuser
-        // d'une clé manquante quelqu'un qui en a une.
+        // `== false` : tant qu'on ne sait pas, le champ normal.
         if (aiConfigured == false) {
             LockedField(onClick = onExplain)
         } else {
@@ -251,19 +208,12 @@ private fun FieldSlot(
 }
 
 /**
- * L'appareil photo, et **ce qu'il devient sans clé**.
- *
- * Sorti du corps de la barre quand le seuil de longueur a mordu, et le découpage suit
- * ce que les choses sont : un bouton qui change de sens selon qu'une clé existe, là où
- * ce qui l'entoure est une ligne de trois éléments.
- *
- * La marque d'alerte est le second canal du rouge : une couleur ne
- * porte jamais seule une information dans ce projet.
+ * L'appareil photo, et sans clé : rouge, avec une marque (la couleur ne porte jamais seule
+ * l'information).
  */
 @Composable
 private fun ShootAction(aiConfigured: Boolean?, onShoot: () -> Unit, onExplain: () -> Unit) {
-    // Inconnu vaut disponible : une demi-seconde d'attente se passe mieux en gris
-    // qu'en rouge, et l'alerte arrive quand elle a quelque chose à dire.
+    // Inconnu vaut disponible.
     val verrouille = aiConfigured == false
 
     BarAction(onClick = { if (verrouille) onExplain() else onShoot() }, available = !verrouille) {
@@ -278,13 +228,7 @@ private fun ShootAction(aiConfigured: Boolean?, onShoot: () -> Unit, onExplain: 
     }
 }
 
-/**
- * Le champ, et **la touche qui envoie**.
- *
- * Le clavier porte « envoyer » plutôt que « suivant » : il n'y a pas de champ suivant,
- * et une touche qui n'emmène nulle part apprend à ne pas s'en servir. Le bouton dit la
- * même chose dans le champ, pour qui ne regarde pas son clavier.
- */
+/** Le champ et la touche « envoyer » du clavier, doublée d'un bouton. */
 @Composable
 private fun MealField(initial: String, analysing: Boolean, onValueChange: (String) -> Unit, onSend: () -> Unit) {
     var written by rememberSaveable { mutableStateOf(initial) }
@@ -297,19 +241,14 @@ private fun MealField(initial: String, analysing: Boolean, onValueChange: (Strin
         },
         label = stringResource(R.string.home_describe_label),
         modifier = Modifier.fillMaxWidth(),
-        // **Une ligne au repos, quatre au plus.** Une phrase de repas en fait souvent
-        // deux ou trois, et un champ d'une seule ligne les faisait defiler
-        // horizontalement : on ecrivait sans voir le debut de ce qu'on ecrivait. Il
-        // grandit donc avec le texte, et s'arrete avant de manger l'ecran.
+        // Une ligne au repos, quatre au plus.
         maxLines = TEXT_LINES,
         imeAction = ImeAction.Send,
         onImeAction = onSend,
-        // Une barre, pas un formulaire : le libelle devient une invite qui s'efface a
-        // la premiere lettre, et le champ descend a 48 dp.
+        // Compact : une invite, et 48 dp.
         compact = true,
         trailingIcon = {
-            // Rien tant qu'il n'y a rien a envoyer : un bouton grise dans un champ vide
-            // occupe la place et ne dit pas ce qui le reveillerait.
+            // Rien tant qu'il n'y a rien a envoyer.
             if (written.isNotBlank() && !analysing) {
                 IconButton(onClick = onSend) {
                     Icon(
@@ -323,13 +262,8 @@ private fun MealField(initial: String, analysing: Boolean, onValueChange: (Strin
 }
 
 /**
- * Le champ **sans clé d'IA** : il a la forme d'un champ, et il explique.
- *
- * Un champ désactivé ne se touche pas, donc n'apprend rien ; celui-ci se touche et dit
- * ce qui manque — comme les modes d'IA sans clé :
- * visibles, grisés, et une explication courte à l'appui. Ce n'est pas un champ de saisie
- * déguisé : rien ne s'y tape, et le lecteur d'écran l'annonce comme indisponible plutôt
- * que comme un endroit où écrire.
+ * Le champ sans clé d'IA : il se touche et explique ce qui manque. Le lecteur d'écran
+ * l'annonce indisponible.
  */
 @Composable
 private fun LockedField(onClick: () -> Unit) {
@@ -348,9 +282,7 @@ private fun LockedField(onClick: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // **La couleur ne travaille jamais seule** : l'icone est le second canal que le
-        // design system exige, et elle dit « il manque quelque chose » a qui ne
-        // distingue pas le rouge du gris.
+        // L'icone double la couleur.
         Icon(
             imageVector = Icons.Filled.Warning,
             contentDescription = null,
@@ -364,18 +296,7 @@ private fun LockedField(onClick: () -> Unit) {
     }
 }
 
-/**
- * Un bouton de la barre : plein quand il sert, effacé quand il explique.
- *
- * Il reste tapable dans les deux cas, et seule sa teinte change : un bouton caché ne
- * s'apprend jamais ; un bouton inerte n'apprend rien non plus. C'est la règle des
- * modes d'IA sans clé.
- *
- * **Sans clé, il passe en rouge** et non plus en gris. Le gris
- * disait « indisponible » ; il ne disait pas qu'il manque quelque chose à faire, et
- * personne n'allait le chercher. Le rouge le dit — et il vient avec une marque, parce
- * qu'une couleur ne porte jamais seule une information dans ce projet.
- */
+/** Un bouton de la barre, toujours tapable : plein quand il sert, rouge et marqué sans clé. */
 @Composable
 private fun BarAction(onClick: () -> Unit, available: Boolean, content: @Composable () -> Unit) {
     FilledIconButton(
@@ -398,12 +319,8 @@ private fun BarAction(onClick: () -> Unit, available: Boolean, content: @Composa
 }
 
 /**
- * Ce qui se passe pendant qu'une phrase part, **sans quitter l'accueil**.
- *
- * L'attente se lit sur une ligne au-dessus du champ plutôt que sur un écran : c'est
- * tout l'intérêt de l'envoi direct — la journée reste visible, et on peut encore
- * annuler. L'annulation coupe vraiment, comme sur l'écran d'IA : une requête abandonnée
- * qu'on laisse courir se paie quand même.
+ * L'attente d'une phrase envoyée, sur une ligne au-dessus du champ : la journée reste
+ * visible. L'annulation coupe la requête.
  */
 @Composable
 private fun Analysis(state: QuickEntryUiState, onCancel: () -> Unit) {
@@ -416,8 +333,7 @@ private fun Analysis(state: QuickEntryUiState, onCancel: () -> Unit) {
     ) {
         CircularProgressIndicator(modifier = Modifier.size(SpinnerSize))
         Text(
-            // Le meme emplacement pour les trois phrases : ce qui change est la raison
-            // d'attendre, pas le fait d'attendre.
+            // Le meme emplacement pour les trois phrases d'attente.
             text = stringResource(
                 when {
                     state.estimating -> R.string.home_analysing_estimating
@@ -434,13 +350,7 @@ private fun Analysis(state: QuickEntryUiState, onCancel: () -> Unit) {
     state.slow?.let { SlowAnalysisNote(it) }
 }
 
-/**
- * L'échec, et **la porte de sortie**.
- *
- * Un fournisseur en panne ne doit pas empêcher de noter
- * son repas. La phrase reste dans le champ — on réessaie sans retaper — et la recherche
- * est à un mot de là.
- */
+/** L'échec : la phrase reste dans le champ, et la recherche est proposée. */
 @Composable
 private fun Failure(state: QuickEntryUiState, onDismiss: () -> Unit, onManual: () -> Unit) {
     val error = state.error ?: return
@@ -467,13 +377,7 @@ private fun Failure(state: QuickEntryUiState, onDismiss: () -> Unit, onManual: (
     }
 }
 
-/**
- * Assez pour un pouce, et **plus bas qu'un champ**.
- *
- * 48 dp et non 56 : c'est la cible tactile minimale du projet, et la barre au repos est
- * ce qu'on voit en permanence au-dessus du pouce. Les huit dp gagnes sur chaque bouton
- * et sur les marges rendent a la page une ligne de plat entiere.
- */
+/** 48 dp, la cible tactile minimale : la barre est toujours à l'écran. */
 private val ActionSize: Dp = 48.dp
 
 /** La hauteur du champ compact : le faux champ a la même, pour que la barre ne saute pas. */

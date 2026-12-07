@@ -12,16 +12,8 @@ import app.hexavore.domain.nutrition.Macro
 import kotlin.math.roundToInt
 
 /**
- * **Vos six compteurs**, et le switch qui décide d'où ils viennent.
- *
- * Deux états, sans entre-deux. Calculés, ils suivent le profil, le
- * poids visé et l'échéance, et l'écran les montre en lecture. Saisis à la main, ils
- * deviennent six champs et **aucun recalcul n'y touche plus** — c'est la promesse du
- * mode manuel, sous une forme qui se voit d'un coup d'œil au lieu de se
- * déduire de six marqueurs.
- *
- * Rien tant que le formulaire est incomplet : six chiffres dérivés d'un profil à moitié
- * rempli seraient l'objectif de quelqu'un d'autre.
+ * Les six compteurs et le switch : calculés (en lecture) ou saisis (six champs qu'aucun
+ * recalcul ne touche). Rien tant que le formulaire est incomplet.
  */
 @Composable
 internal fun CountersSection(state: ProfileUiState, actions: ProfileActions) {
@@ -34,8 +26,7 @@ internal fun CountersSection(state: ProfileUiState, actions: ProfileActions) {
 
         val calculated = state.plan?.goal
         when {
-            // Un champ vide ne s'annonce pas ici : le bouton refusera et dira lequel
-            // des six manque, par une barre.
+            // Un champ vide se dit au refus, par la barre.
             state.form.manual -> Macro.entries.forEach { MacroField(it, state.form.macros[it], actions) }
             calculated == null -> Body(stringResource(R.string.profile_counters_unavailable))
             else -> Macro.entries.forEach { CounterLine(it, calculated[it]) }
@@ -55,14 +46,7 @@ private fun CounterLine(macro: Macro, value: Double) {
     )
 }
 
-/**
- * Un compteur saisi à la main.
- *
- * `initial` n'est relu qu'à la première composition, et c'est
- * exactement ce qu'il faut : le champ est posé au moment de la bascule, avec le chiffre
- * que le calcul proposait, et **plus rien ne le réécrit ensuite**. C'est tout le propos
- * du mode manuel, et le seul écran du projet où la quantité ne recalcule rien.
- */
+/** Un compteur saisi. `initial` n'est lu qu'à la bascule : rien ne le réécrit ensuite. */
 @Composable
 private fun MacroField(macro: Macro, value: Double?, actions: ProfileActions) {
     // Des entiers, et le champ dit pourquoi il refuse une virgule.

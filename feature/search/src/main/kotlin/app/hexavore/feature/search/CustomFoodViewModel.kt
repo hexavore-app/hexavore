@@ -26,15 +26,8 @@ import kotlinx.serialization.Serializable
 import javax.inject.Inject
 
 /**
- * Le formulaire d'aliment personnel.
- *
- * **Du texte et non des nombres**, pour la même raison que l'écran de validation :
- * un champ qui rendrait un `Double` reformaterait « 12, » en « 12 » à la frappe
- * suivante, et « 12,5 » deviendrait impossible à saisir.
- *
- * Il s'ouvre avec le nom déjà tapé dans la recherche : c'est le parcours « aucun
- * résultat », et retaper « pâtes de mamie » serait la première chose que
- * l'utilisateur reprocherait à cet écran.
+ * Le formulaire d'aliment personnel, en texte (« 12, » ne doit pas devenir « 12 »). Il
+ * s'ouvre avec le nom tapé dans la recherche.
  */
 @HiltViewModel
 internal class CustomFoodViewModel @Inject constructor(
@@ -43,20 +36,13 @@ internal class CustomFoodViewModel @Inject constructor(
     private val offerContribution: OfferContribution,
     private val sendContribution: SendContribution,
 ) : ViewModel() {
-    /**
-     * Le code-barres est relu **une fois** et ne devient jamais un champ : il n'a pas
-     * été tapé, il a été lu, et le laisser modifier ferait porter à la fiche un code
-     * qui n'est pas celui de l'emballage qu'on a devant soi.
-     */
+    /** Le code-barres, lu une fois depuis la route, jamais un champ. */
     private val barcode: Barcode? =
         savedStateHandle.get<String>(CustomFoodDestination.BARCODE)?.let(Barcode::of)
 
     /**
-     * Le formulaire tel qu'Android l'avait quand il a tué l'application.
-     *
-     * Relu avant le nom que la route propose : ce qu'on a tapé depuis vaut mieux que ce
-     * qu'on avait cherché. Le code-barres, lui, vient toujours de la route — il se lit et
-     * ne se tape pas.
+     * Le formulaire gardé à la mort du processus, relu avant le nom de la route. Le
+     * code-barres vient toujours de la route.
      */
     private val memory = FormMemory(savedStateHandle, MEMORY_KEY, CustomFoodMemory.serializer())
 
@@ -70,12 +56,8 @@ internal class CustomFoodViewModel @Inject constructor(
     private val status = MutableStateFlow(Status.EDITING)
 
     /**
-     * La proposition, quand il y en a une.
-     *
-     * Un flux a part plutot qu'un statut de plus : elle se superpose a
-     * l'enregistrement reussi, et l'ecran doit pouvoir la refuser sans defaire ce qui
-     * est ecrit. Un `Status.OFFERING` aurait fait de la contribution une etape de
-     * l'ecriture, alors qu'elle en est la suite facultative.
+     * La proposition d'envoi, à part du statut : elle suit l'enregistrement et se refuse
+     * sans le défaire.
      */
     private val offer = MutableStateFlow<CustomFoodUiState.Offering?>(null)
 
@@ -126,9 +108,7 @@ internal class CustomFoodViewModel @Inject constructor(
             // Enregistree, la fiche n'a plus rien a rendre.
             if (saved != null) memory.forget()
             status.value = if (written.isSuccess) Status.SAVED else Status.FAILED
-            // La proposition est cherchee **apres** l'ecriture, jamais avant : une
-            // fiche qui n'a pas ete enregistree n'a rien a offrir, et l'echec de la
-            // question ne doit pas faire echouer l'enregistrement.
+            // Cherchee apres l'ecriture : son echec ne fait pas echouer l'enregistrement.
             saved?.let { id ->
                 runCatching { offerContribution(id) }.getOrNull()?.let { contribution ->
                     offer.value = CustomFoodUiState.Offering(id, contribution)
@@ -137,12 +117,7 @@ internal class CustomFoodViewModel @Inject constructor(
         }
     }
 
-    /**
-     * L'envoi, une fois la proposition acceptee.
-     *
-     * L'ecran reste ouvert pendant et apres : ce qui part est public et definitif, et
-     * se refermer sur un ecran de recherche ne dirait pas si c'est parti.
-     */
+    /** L'envoi. L'ecran reste ouvert : on doit voir si c'est parti. */
     fun onContribute() {
         val pending = offer.value ?: return
         if (pending.sending) return
@@ -170,11 +145,7 @@ internal class CustomFoodViewModel @Inject constructor(
     }
 }
 
-/**
- * Le formulaire, sous une forme qu'Android range avec l'écran.
- *
- * Du texte, comme le formulaire : « 12, » revient « 12, ». Les compteurs par leur nom.
- */
+/** Le formulaire gardé à la mort du processus, en texte. */
 @Serializable
 internal data class CustomFoodMemory(
     val name: String = "",
@@ -213,9 +184,7 @@ internal data class CustomFoodForm(
         name = name,
         brand = brand,
         barcode = barcode,
-        // Un champ vide vaut inconnu, jamais zero. C'est la regle du projet,
-        // appliquee la ou elle est le plus facile a trahir : il suffirait de lire
-        // un champ vide comme « 0 » pour eviter tout traitement du cas nul.
+        // Un champ vide vaut inconnu, jamais zero.
         per100g = Macro.entries.fold(NutrientValues()) { values, macro ->
             values.with(macro, number(macros[macro].orEmpty()))
         },
@@ -235,12 +204,8 @@ internal sealed interface CustomFoodUiState {
     data class Saved(val id: FoodId) : CustomFoodUiState
 
     /**
-     * Enregistré, **et il y a quelque chose à offrir**.
-     *
-     * L'écran ne se referme pas encore : il montre ce qui partirait, et attend. C'est
-     * le seul moment où la question a un sens — la fiche vient d'être créée pour un
-     * produit que le scan n'a pas trouvé, donc pour un produit qui manque à Open Food
-     * Facts.
+     * Enregistré, avec une fiche à offrir à Open Food Facts : l'écran montre ce qui
+     * partirait et attend.
      */
     data class Offering(
         val id: FoodId,
@@ -251,10 +216,5 @@ internal sealed interface CustomFoodUiState {
     ) : CustomFoodUiState
 }
 
-/**
- * Un nombre tel qu'un clavier français le produit.
- *
- * La virgule est acceptée au même titre que le point. Une chaîne vide rend `null` :
- * le champ n'a pas été renseigné, ce qui n'est pas zéro.
- */
+/** Un nombre au point ou à la virgule. Vide rend `null`. */
 private fun number(text: String): Double? = text.trim().replace(',', '.').toDoubleOrNull()

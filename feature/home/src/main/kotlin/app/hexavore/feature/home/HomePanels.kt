@@ -16,13 +16,7 @@ import app.hexavore.domain.usecase.AdjustmentResponse
 import java.time.LocalDate
 import java.time.YearMonth
 
-/**
- * La barre du bas, en un seul objet : ce qu'elle montre et ce qu'elle déclenche.
- *
- * Regroupés plutôt que passés un par un, comme [HomeActions] : quatre paramètres de
- * plus sur une signature qui en compte déjà quinze ne se lisent plus, et ceux-ci vont
- * ensemble — un état d'envoi sans son annulation ne veut rien dire.
- */
+/** La barre du bas : ce qu'elle montre et ce qu'elle déclenche. */
 @Immutable
 data class QuickEntry(
     val state: QuickEntryUiState = QuickEntryUiState(),
@@ -31,33 +25,17 @@ data class QuickEntry(
     val onDismissError: () -> Unit = {},
 )
 
-/**
- * La progression, telle que l'accueil en a besoin : le bandeau et la célébration.
- *
- * Les deux vont ensemble parce qu'ils viennent du même modèle et se contredisent
- * autrement : un bandeau qui annoncerait un palier que la célébration n'a pas encore
- * fêté ferait lire deux fois la même nouvelle, dans le désordre.
- */
+/** La progression pour l'accueil : le bandeau et la célébration, du même modèle. */
 @Immutable
 data class ProgressPanel(
     val progress: Progress = Progress.NONE,
-    /**
-     * Le palier qui vient de tomber, ou `null` — ce qui est le cas normal.
-     *
-     * Un seul à la fois : la file vit dans le modèle, et chacun a droit à son animation.
-     */
+    /** Le palier qui vient de tomber, un à la fois, ou `null`. */
     val celebrating: Badge? = null,
     val onCelebrated: () -> Unit = {},
     val onOpen: () -> Unit = {},
 )
 
-/**
- * La barre du bas, branchée sur son modèle.
- *
- * **Sortie de [HomeRoute] quand le seuil de longueur a mordu**, et le découpage suit ce
- * que les choses sont : l'accueil assemble un écran, cette fonction câble un dispositif
- * — un champ, un envoi, une sortie vers la validation.
- */
+/** La barre du bas, branchée sur son modèle. */
 @Composable
 internal fun quickEntryPanel(onProposal: () -> Unit): QuickEntry {
     val viewModel: QuickEntryViewModel = hiltViewModel()
@@ -74,11 +52,8 @@ internal fun quickEntryPanel(onProposal: () -> Unit): QuickEntry {
 }
 
 /**
- * La progression, branchée sur son modèle — **et c'est ici qu'elle avance**.
- *
- * L'accueil est l'écran qu'on ouvre : figer un palier depuis celui qu'on visite une
- * fois par semaine le figerait une fois par semaine, et la célébration arriverait sept
- * jours après le geste qui l'a méritée.
+ * La progression, branchée sur son modèle. Elle avance ici, sur l'écran qu'on ouvre : la
+ * célébration suit le geste.
  */
 @Composable
 internal fun progressPanel(onOpen: () -> Unit): ProgressPanel {
@@ -94,14 +69,7 @@ internal fun progressPanel(onOpen: () -> Unit): ProgressPanel {
     )
 }
 
-/**
- * L'accueil cède la place à la validation, une fois.
- *
- * Exactement ce que l'écran d'IA fait pour la sienne : la proposition attend dans le
- * dépôt, et ce drapeau dit seulement qu'il y a quelque chose à aller y chercher.
- * `onNavigated` le referme, sans quoi revenir de la validation repartirait aussitôt
- * vers un dépôt qu'elle vient de vider.
- */
+/** L'accueil cède la place à la validation, une fois ; `onNavigated` referme le drapeau. */
 @Composable
 private fun ProposalHandoff(proposed: Boolean, onNavigated: () -> Unit, onProposal: () -> Unit) {
     LaunchedEffect(proposed) {
@@ -111,14 +79,7 @@ private fun ProposalHandoff(proposed: Boolean, onNavigated: () -> Unit, onPropos
     }
 }
 
-/**
- * La correction que l'adaptation propose, et ses trois réponses.
- *
- * Un morceau de l'accueil qui vient d'ailleurs, comme la barre du bas et la
- * progression : sortie de [HomeScreen] quand ses seuils ont mordu, à l'arrivée des
- * annonces. Trois rappels qui traduisent un bouton en réponse, là où
- * l'écran assemble une page.
- */
+/** La correction que l'adaptation propose, et ses trois réponses. */
 @Composable
 internal fun SuggestionCard(
     suggestion: AdjustmentSuggestion,
@@ -134,13 +95,7 @@ internal fun SuggestionCard(
     )
 }
 
-/**
- * Le calendrier que l'accueil pose sous son titre.
- *
- * Sorti de [HomeRoute] quand le seuil de longueur a mordu une nouvelle fois, à l'arrivée
- * des unités de la carte d'ajustement. Le découpage est celui du tour
- * guidé : l'accueil assemble des états, celle-ci compose un seul élément de la page.
- */
+/** Le calendrier sous le titre. */
 internal fun calendarSlot(
     state: CalendarUiState,
     day: LocalDate?,
@@ -150,13 +105,11 @@ internal fun calendarSlot(
 ): @Composable (Boolean, (Boolean) -> Unit) -> Unit = { expanded, onExpandedChange ->
     CalendarPane(
         state = state,
-        // Toucher une pastille ne navigue plus : elle change la date de l'ecran, et le
-        // calendrier reste ou il est.
+        // Toucher une pastille change la date de l'ecran, sans naviguer.
         onOpenDay = onSelectDay,
         onVisibleMonth = onVisibleMonth,
         selected = day,
-        // La pastille de la veille se pose sur la journee concernee, et non sur une
-        // icone : c'est la qu'on la touche pour agir.
+        // La pastille de la veille se pose sur ce jour.
         flagYesterday = Notice.YESTERDAY_EMPTY in notices,
         expanded = expanded,
         onExpandedChange = onExpandedChange,

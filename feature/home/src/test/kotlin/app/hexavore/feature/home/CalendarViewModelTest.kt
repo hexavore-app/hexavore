@@ -20,12 +20,7 @@ import org.junit.jupiter.api.Test
 import java.time.LocalDate
 import java.time.YearMonth
 
-/**
- * Le calendrier lit trois mois : celui qu'on regarde, et ses deux voisins.
- *
- * Les voisins sont lus d'avance pour qu'un glissement montre ses pastilles tout de
- * suite, et non après une lecture.
- */
+/** Le calendrier lit le mois regardé et ses deux voisins. */
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class CalendarViewModelTest {
     private val dispatcher = UnconfinedTestDispatcher()

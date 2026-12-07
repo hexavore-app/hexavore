@@ -44,11 +44,8 @@ data object AppearanceDestination
 data object PhotoSettingsDestination
 
 /**
- * Comment obtenir une clé chez ce fournisseur. Ouverte depuis les réglages d'IA.
- *
- * **Le fournisseur voyage en chaîne et non en énumération** : une route est un
- * identifiant sérialisé, et `AiProvider` est un type du domaine qui n'a aucune raison
- * d'apprendre à se sérialiser pour que la navigation en parle.
+ * Comment obtenir une clé chez ce fournisseur. Le fournisseur voyage en chaîne :
+ * `AiProvider` n'a pas à se sérialiser.
  */
 @Serializable
 data class AiKeyRetrievalDestination(val provider: String)
@@ -62,8 +59,8 @@ data object FavoritesSettingsDestination
 data object ContactDestination
 
 /**
- * La version, la politique de confidentialité, l'avertissement médical, la provenance
- * des données et les licences. Aucun argument.
+ * À propos : version, confidentialité, avertissement médical, provenance des données,
+ * licences.
  */
 @Serializable
 data object AboutDestination
@@ -71,17 +68,8 @@ data object AboutDestination
 fun NavController.navigateToSettings() = navigate(SettingsDestination)
 
 /**
- * « Obtenir ma clé » : le guide du fournisseur mis en avant, **posé sur les réglages d'IA**.
- *
- * **Deux écrans empilés, et l'ordre compte.** On lit le guide, on part sur le site du
- * fournisseur — le guide se referme alors de lui-même —, et c'est
- * sur les réglages d'IA qu'on revient, la carte du fournisseur déjà dépliée : là où se
- * colle la clé. Le guide seul ferait revenir à l'accueil, loin du bouton « Coller la
- * clé » ; les réglages seuls laissaient quelqu'un qui ne sait pas ce qu'est une clé
- * d'API devant six noms de fournisseurs et un champ vide.
- *
- * Sans fournisseur mis en avant — aucun ne l'est que `AiProviderTest` laisse passer —,
- * les réglages seuls : la liste dit le reste.
+ * « Obtenir ma clé » : le guide du fournisseur recommandé, posé sur les réglages d'IA, où
+ * l'on revient pour coller la clé. Sans recommandé, les réglages seuls.
  */
 fun NavController.navigateToKeyGuide() {
     navigate(AiSettingsDestination)
@@ -89,20 +77,14 @@ fun NavController.navigateToKeyGuide() {
 }
 
 /**
- * Déclare les écrans de réglages dans un graphe.
- *
- * Ensemble parce qu'ils partagent une sortie et une seule : **le retour rend l'écran
- * précédent**. Le module ne sait pas lequel c'est, ce qui lui évite de dépendre de
- * `:feature:home`.
+ * Les écrans de réglages. Le retour rend l'écran précédent, quel qu'il soit : pas de
+ * dépendance à `:feature:home`.
  */
 fun NavGraphBuilder.settingsScreens(
     navController: NavController,
     /**
-     * Ouvre un favori pour le corriger.
-     *
-     * Elle vient de `:app` parce que l'écran est celui de la saisie : ce module ne
-     * dépend pas de `:feature:entry`, et c'est ce qui l'empêche de devenir le carrefour
-     * de tous les autres.
+     * Ouvre un favori sur l'écran de saisie, fourni par `:app` (pas de dépendance à
+     * `:feature:entry`).
      */
     onEditFavorite: (FavoriteDishId) -> Unit,
 ) {
@@ -154,31 +136,21 @@ fun NavGraphBuilder.settingsScreens(
 }
 
 /**
- * Les deux écrans de l'IA : les fournisseurs, et comment obtenir une clé.
- *
- * **Sortis du graphe des réglages quand son seuil de longueur a mordu**, et le découpage
- * suit ce que les choses sont : les neuf autres destinations se déclarent en deux lignes
- * chacune — une route, un retour — là où celles-ci en demandent dix, parce qu'elles se
- * passent quelque chose : l'une ouvre l'autre en lui nommant un fournisseur, et l'autre
- * se referme d'elle-même une fois le site ouvert.
+ * Les deux écrans de l'IA : l'un ouvre l'autre sur un fournisseur, l'autre se referme une
+ * fois le site ouvert.
  */
 private fun NavGraphBuilder.aiScreens(navController: NavController) {
     composable<AiSettingsDestination> {
         AiSettingsRoute(
             onClose = { navController.popBackStack() },
             onGetKey = { navController.navigate(AiKeyRetrievalDestination(it.name)) },
-            // **Un simple retour.** La nouvelle est deja partie par `KeyAcceptance`, et
-            // c'est l'ecran sur lequel on revient qui la dit. Elle etait posee sur
-            // l'ecran precedent dans l'etat de navigation, et seul le hub savait l'y
-            // lire : venus de l'accueil -- c'est-a-dire presque tout le monde --, on ne
-            // voyait rien.
+            // Un simple retour : la nouvelle est partie par `KeyAcceptance`.
             onValidated = { navController.popBackStack() },
         )
     }
     composable<AiKeyRetrievalDestination> { entry ->
-        // Le fournisseur est relu par son nom plutot que par `valueOf` : une route
-        // forgee a la main ou survivante d'une version ou l'entree existait ne doit pas
-        // faire tomber l'application. Sans fournisseur, il n'y a rien a expliquer.
+        // Relu par son nom, pas par `valueOf` : une route forgee ou ancienne ne fait pas
+        // tomber l'application.
         val named = entry.toRoute<AiKeyRetrievalDestination>().provider
         val provider = AiProvider.entries.firstOrNull { it.name == named }
 

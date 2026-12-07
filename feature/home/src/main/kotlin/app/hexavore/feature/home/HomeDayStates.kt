@@ -14,25 +14,7 @@ import app.hexavore.domain.diary.DaySummary
 import app.hexavore.domain.nutrition.Macro
 import kotlin.math.roundToInt
 
-/**
- * Ce que la journée affiche à la place de ses jauges, quand elle n'en a pas.
- *
- * **Aucun de ces états n'est une liste vide silencieuse.** Chacun dit ce qui se
- * passe et, quand il y a quelque chose à faire, comment le faire — c'est la règle que
- * ce projet applique partout : une absence de réponse ne s'affiche jamais comme un zéro.
- *
- * Sortis de `HomeScreen.kt`, qui atteignait le seuil de fonctions par fichier. La
- * coupure existait déjà dans la lecture : d'un côté la structure de l'écran, de l'autre
- * ce qu'il montre quand il n'a rien à montrer.
- */
-
-/**
- * Ce qu'on voit tant qu'aucun objectif n'a été posé.
- *
- * Une invitation, pas une jauge à zéro : afficher six barres vides laisserait croire
- * qu'un objectif existe et qu'il n'est pas atteint. Le bouton mène aux cinq questions
- * qui permettent de le calculer.
- */
+/** Sans objectif : une invitation à le calculer, pas six jauges vides. */
 @Composable
 internal fun NoGoal(onSetUpGoal: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
@@ -51,13 +33,8 @@ internal fun NoGoal(onSetUpGoal: () -> Unit) {
 }
 
 /**
- * Ce qu'on voit sur une journée antérieure au premier objectif.
- *
- * **Une explication, et aucun bouton.** Cette journée affichait l'invitation de
- * [NoGoal] — « Cinq questions suffisent… », puis « Définir mon objectif » — chez
- * quelqu'un qui venait d'y répondre et revenait rattraper le repas d'avant son
- * installation. Le bouton relançait alors l'onboarding entier. Ce qu'il faut dire ici
- * n'est pas qu'un objectif manque, mais qu'il n'en courait pas encore ce jour-là.
+ * Une journée d'avant le premier objectif : une explication, sans bouton (il relançait
+ * l'onboarding).
  */
 @Composable
 internal fun BeforeFirstGoal() {
@@ -75,13 +52,7 @@ internal fun BeforeFirstGoal() {
     }
 }
 
-/**
- * Les six totaux, sans référence à quoi que ce soit.
- *
- * Ce qui a été mangé reste une information exacte même sans objectif ; c'est la
- * **comparaison** qui manque, pas la mesure. Les afficher en texte plutôt qu'en jauge
- * dit exactement cela.
- */
+/** Les six totaux sans référence : la mesure reste, la comparaison manque. */
 @Composable
 internal fun MacroTotalsOnly(summary: DaySummary) {
     Column(
@@ -104,15 +75,8 @@ internal fun MacroTotalsOnly(summary: DaySummary) {
 }
 
 /**
- * L'écran qui dit « je n'ai pas pu lire », plutôt que de montrer zéro.
- *
- * Sans lui, un échec de lecture s'afficherait comme une journée vide — et une
- * journée vide est une affirmation, pas une absence de réponse. C'est exactement
- * le genre de mensonge que le reste de l'application s'interdit sur les valeurs
- * inconnues ; il n'y a aucune raison de se l'autoriser sur la journée entière.
- *
- * Encart inline et non dialogue : rien n'est détruit, rien n'est irréversible, et
- * un dialogue bloquerait un écran qu'il suffit de relire.
+ * « Je n'ai pas pu lire », plutôt qu'une journée vide. Un encart, pas un dialogue : il
+ * suffit de relire.
  */
 @Composable
 internal fun UnreadableDay(onRetry: () -> Unit) {
@@ -132,12 +96,7 @@ internal fun UnreadableDay(onRetry: () -> Unit) {
 }
 
 /**
- * Une journée sans saisie.
- *
- * **Le passé ne se dit pas au présent**. « Rien de noté aujourd'hui »
- * s'affichait sous le titre « Hier », et promettait des compteurs qui se rempliraient à
- * la première saisie — sur une journée d'avant le premier objectif, qui n'en a pas. Ce
- * qu'il faut dire d'un jour passé vide, c'est qu'on peut encore y noter l'oubli.
+ * Une journée sans saisie. Un jour passé vide se dit au passé, et invite à noter l'oubli.
  *
  * @param past `true` pour une journée antérieure à aujourd'hui.
  */

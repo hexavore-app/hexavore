@@ -47,12 +47,8 @@ internal fun ContributionSettingsRoute(onClose: () -> Unit) {
 }
 
 /**
- * Le compte sous lequel on contribue, et où l'on envoie.
- *
- * **Le compte de l'utilisateur, jamais un compte de l'application** : celui-ci aurait
- * son mot de passe dans un APK publié sous GPL. Sans compte
- * renseigné ici, la proposition de contribuer n'apparaît simplement pas — comme les
- * modes d'IA sans clé.
+ * Le compte Open Food Facts de l'utilisateur, jamais un compte de l'application. Sans
+ * compte, la proposition de contribuer n'apparaît pas.
  */
 @Composable
 internal fun ContributionSettingsScreen(
@@ -88,14 +84,7 @@ private fun Header(onClose: () -> Unit) {
     )
 }
 
-/**
- * Les deux champs, et ce que « enregistrer » veut dire ici.
- *
- * **Le mot de passe part vide à chaque composition** et n'est jamais relu : on ne
- * corrige pas un mot de passe, on le remplace. La clé de composition le fait renaître
- * quand le compte change, sans quoi le champ garderait le texte d'avant après un
- * oubli.
- */
+/** Les deux champs. Le mot de passe part vide à chaque composition et n'est jamais relu. */
 @Composable
 private fun AccountCard(state: ContributionUiState, onSave: (String, String) -> Unit, onForget: () -> Unit) {
     var userId by remember(state.userId) { mutableStateOf(state.userId) }
@@ -135,8 +124,7 @@ private fun AccountCard(state: ContributionUiState, onSave: (String, String) -> 
                 text = stringResource(R.string.contribution_save),
                 onClick = { onSave(userId, password) },
                 modifier = Modifier.fillMaxWidth(),
-                // Inerte plutot qu'explicatif : ce qui manque est visible juste
-                // au-dessus, dans les deux champs vides.
+                // Inerte : ce qui manque se voit au-dessus.
                 availability = when {
                     userId.isBlank() || password.isBlank() -> NeonButtonAvailability.DISABLED
                     else -> NeonButtonAvailability.AVAILABLE
@@ -153,13 +141,7 @@ private fun AccountCard(state: ContributionUiState, onSave: (String, String) -> 
     }
 }
 
-/**
- * L'instance visée.
- *
- * **Éteint par défaut**, et c'est le bon défaut malgré la prudence qu'on pourrait
- * vouloir : une contribution qui partirait par défaut vers un bac à sable serait une
- * contribution qui n'existe pas, offerte à quelqu'un qui croit contribuer.
- */
+/** Le bac à sable, éteint par défaut : sinon la contribution n'existerait pas. */
 @Composable
 private fun SandboxCard(sandbox: Boolean, onSandboxChange: (Boolean) -> Unit) {
     Card(modifier = Modifier.fillMaxWidth()) {

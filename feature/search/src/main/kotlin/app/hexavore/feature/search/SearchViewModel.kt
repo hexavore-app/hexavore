@@ -34,22 +34,9 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
- * L'écran de recherche.
- *
- * **L'anti-rebond et le seuil de deux caractères vivent ici**, et non dans le port.
- * Ce sont des règles d'ergonomie de saisie : les mettre dans le
- * contrat les imposerait au résolveur de la tranche 6, qui interroge la même
- * recherche avec un mot déjà complet et n'a pas de clavier.
- *
- * Deux caractères parce que la recherche est locale — le coût d'une requête inutile
- * est une lecture SQLite, pas un aller-retour réseau — et parce que « riz », « thé »
- * et « œuf » sont des aliments courants qu'un seuil à trois rendrait introuvables
- * tant que le mot n'est pas fini.
- *
- * 120 ms parce que sans attente, taper « chocolat » lance huit recherches dont sept
- * sont jetées, et les résultats clignotent pendant la frappe. Une frappe qui arrive
- * avant l'échéance annule la précédente : c'est ce que fait [flatMapLatest], et
- * c'est ce qui rend la liste lisible pendant qu'on écrit.
+ * L'écran de recherche. L'anti-rebond (120 ms) et le seuil de deux caractères vivent ici,
+ * pas dans le port, que le résolveur d'IA interroge sans clavier. Deux caractères :
+ * « riz », « thé », « œuf ». [flatMapLatest] abandonne la recherche précédente.
  */
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 @HiltViewModel
@@ -67,28 +54,15 @@ internal class SearchViewModel @Inject constructor(
     val query: StateFlow<String> = typed
 
     /**
-     * La fiche choisie, une fois **versée au catalogue**.
-     *
-     * Un résultat de la table de l'ANSES n'y est pas encore : il porte un
-     * identifiant provisoire, régénéré à chaque recherche. Le rendre tel quel à
-     * l'écran de validation le faisait chercher une fiche inexistante, et l'écran
-     * s'ouvrait vide — c'était le défaut. La fiche est donc écrite ici, et c'est son
-     * identifiant définitif qui voyage.
+     * La fiche choisie, versée au catalogue : son identifiant définitif voyage, pas le
+     * provisoire.
      */
     private val chosen = MutableStateFlow<FoodId?>(null)
     val picked: StateFlow<FoodId?> = chosen
 
     /**
-     * Où en est la recherche distante.
-     *
-     * **Hors de [uiState], comme [query] et [filter]**, et pour la même raison : elle
-     * se pose *par-dessus* les résultats locaux plutôt qu'à leur place. La faire
-     * entrer dans l'état d'écran obligerait `Results` et `Empty` à la porter toutes
-     * les deux, et les trois autres variantes à expliquer pourquoi elles ne l'ont pas.
-     *
-     * **Elle repart à zéro dès que la requête change.** Sans cela, des résultats
-     * distants d'un mot qu'on vient d'effacer resteraient affichés sous la liste
-     * locale du mot suivant.
+     * La recherche distante, hors de [uiState] (elle se pose sous les résultats). Remise à
+     * zéro quand la requête change.
      */
     private val remoteSearch = MutableStateFlow<RemoteSearch>(RemoteSearch.Offered)
     val remote: StateFlow<RemoteSearch> = remoteSearch
@@ -97,22 +71,11 @@ internal class SearchViewModel @Inject constructor(
     private val pendingDeletion = MutableStateFlow<FoodDeletion?>(null)
     val deletion: StateFlow<FoodDeletion?> = pendingDeletion
 
-    /**
-     * Les pastilles retenues.
-     *
-     * Hors de [uiState], comme [query], parce que le bandeau doit rester à l'écran
-     * dans les cinq états — y compris pendant la recherche et sur une erreur. Le
-     * faire transiter par l'état d'écran obligerait chaque variante à le porter.
-     */
+    /** Les pastilles retenues, hors de [uiState] : le bandeau reste dans les cinq états. */
     private val active = MutableStateFlow(FoodFilter.NONE)
     val filter: StateFlow<FoodFilter> = active
 
-    /**
-     * **L'anti-rebond ne porte que sur la frappe.** Un tap sur une pastille est un
-     * geste unique et délibéré : le retarder de 120 ms ferait paraître le bandeau
-     * mou, alors que l'attente existe pour empêcher huit recherches pendant qu'on
-     * écrit « chocolat ».
-     */
+    /** L'anti-rebond ne porte que sur la frappe, pas sur une pastille. */
     private val results: Flow<SearchUiState?> =
         combine(
             typed.map { it.trim() }.distinctUntilChanged().debounce(DEBOUNCE_MILLIS),
@@ -120,12 +83,10 @@ internal class SearchViewModel @Inject constructor(
         ) { query, filter -> query to filter }
             .flatMapLatest { (query, filter) ->
                 if (query.length < MINIMUM_CHARACTERS && filter.isEmpty) {
-                    // `null` et non un etat : c'est l'absence de recherche, et c'est
-                    // ce qui laisse les raccourcis reprendre la main.
+                    // `null` : pas de recherche, les raccourcis reprennent la main.
                     flow<SearchUiState?> { emit(null) }
                 } else {
-                    // Une pastille seule, champ vide, est un mode parcours : c'est
-                    // une demande explicite, et elle merite une liste.
+                    // Une pastille seule, champ vide : le mode parcours.
                     foodSearch.resultsFor(query, filter)
                 }
             }
@@ -149,15 +110,8 @@ internal class SearchViewModel @Inject constructor(
     }
 
     /**
-     * Chercher ce nom chez Open Food Facts.
-     *
-     * **Sur un tap, jamais toute seule.** La recherche locale part à la frappe parce
-     * qu'elle coûte une lecture SQLite ; celle-ci coûte un aller-retour réseau, et
-     * huit requêtes pour taper « chocolat » seraient huit de trop.
-     *
-     * **La ligne est offerte même hors ligne.** Un test de connectivité ment — un portail captif se déclare
-     * connecté — et une ligne qui disparaît sans raison visible est plus déroutante
-     * qu'une phrase qui dit « pas de connexion ».
+     * Cherche ce nom chez Open Food Facts, sur un tap seulement (réseau). La ligne est
+     * offerte même hors ligne : un test de connectivité ment.
      */
     fun onSearchRemotely() {
         val query = typed.value.trim()
@@ -182,16 +136,8 @@ internal class SearchViewModel @Inject constructor(
     }
 
     /**
-     * Épingler, y compris une fiche que le catalogue ne connaît pas encore.
-     *
-     * Le [FoodStore.place] n'est pas une précaution : un résultat de la table de
-     * l'ANSES porte un identifiant provisoire tant qu'il n'y est pas écrit,
-     * et `setFavorite` sur cet identifiant ne mettait à jour
-     * **aucune ligne**. L'étoile ne s'allumait donc jamais sur un aliment neuf, et
-     * relancer la recherche n'y changeait rien.
-     *
-     * L'état épinglé est lu sur la fiche **rendue par le catalogue** et non sur
-     * celle qu'on affiche : c'est elle qui fait foi.
+     * Épingler, après [FoodStore.place] : sur l'identifiant provisoire, `setFavorite` ne
+     * touchait aucune ligne. L'état se lit sur la fiche rendue par le catalogue.
      */
     fun onToggleFavorite(food: Food) {
         viewModelScope.launch {
@@ -204,21 +150,14 @@ internal class SearchViewModel @Inject constructor(
 
     fun onPick(food: Food) {
         viewModelScope.launch {
-            // En cas d'echec d'ecriture, la fiche presentee sert de repli : l'ecran
-            // de validation la retrouvera par son identifiant provisoire s'il le
-            // peut, et sinon proposera une saisie vierge plutot qu'une impasse.
+            // En cas d'echec d'ecriture, la fiche presentee sert de repli.
             chosen.value = runCatching { store.place(food).id }.getOrDefault(food.id)
         }
     }
 
     /**
-     * Demande la suppression d'une fiche personnelle.
-     *
-     * Elle n'est jamais immédiate : le dialogue est réservé à ce qui
-     * est destructif, et supprimer un aliment utilisé dans l'historique en fait
-     * partie. Le nombre d'entrées concernées est lu avant de demander, parce que
-     * c'est lui qui fait la différence entre « êtes-vous sûr » et une vraie
-     * information.
+     * Demande la suppression d'une fiche personnelle, avec le nombre d'entrées qui la
+     * citent.
      */
     fun onDeleteRequested(food: Food) {
         viewModelScope.launch {
@@ -252,10 +191,7 @@ internal class SearchViewModel @Inject constructor(
         /** Les vingt derniers aliments distincts. */
         const val RECENT_COUNT = 20
 
-        /**
-         * Moins que la recherche locale : chaque ligne est un aller-retour payé en
-         * octets, et personne ne fait défiler trente produits de marque.
-         */
+        /** Moins que la recherche locale : chaque ligne passe par le réseau. */
         const val REMOTE_LIMIT = 20
 
         const val SUBSCRIPTION_TIMEOUT_MILLIS = 5_000L
@@ -263,21 +199,8 @@ internal class SearchViewModel @Inject constructor(
 }
 
 /**
- * `Searching` avant la lecture, et pas seulement pendant.
- *
- * Émis dans le flux plutôt que posé avant lui : ainsi une frappe qui annule la
- * recherche en cours annule aussi son état de chargement, et l'écran ne reste jamais
- * à « je cherche » pour une requête abandonnée.
- *
- * Le port rend un flux : les résultats suivent les écritures du
- * catalogue sans qu'on relance la recherche. `onStart` et non une émission manuelle,
- * parce qu'il n'y a plus une lecture mais une suite.
- *
- * **Hors du `ViewModel`** : c'est une façon de construire un flux, pas une chose que
- * l'écran déclenche. La sortir est la réponse du projet au seuil de fonctions —
- * découper selon ce que les choses sont ([docs/developpement.md][qualite]).
- *
- * [qualite]: docs/developpement.md
+ * `Searching` émis dans le flux (`onStart`) : une frappe qui annule la recherche annule
+ * aussi son chargement. Le flux suit les écritures du catalogue.
  */
 private fun FoodSearch.resultsFor(query: String, filter: FoodFilter): Flow<SearchUiState> =
     search(query, filter, SearchLimits.RESULTS)
@@ -288,22 +211,11 @@ private fun FoodSearch.resultsFor(query: String, filter: FoodFilter): Flow<Searc
 
 /** Les bornes de lecture, hors du `ViewModel` parce que la fonction ci-dessus en lit une. */
 private object SearchLimits {
-    /**
-     * Assez pour faire défiler, pas assez pour que le tri coûte.
-     *
-     * Le budget est de 150 ms à partir de la fin de l'anti-rebond, et il se dépense
-     * surtout dans les deux lectures ; classer trente fiches est négligeable, en
-     * classer trois cents ne le serait plus.
-     */
+    /** Assez pour défiler ; trier trente fiches reste négligeable. */
     const val RESULTS = 30
 }
 
-/**
- * Ce que la dernière ligne des résultats propose, et ce qu'elle devient.
- *
- * Quatre états et non trois : « offerte » et « rien trouvé » ne disent pas la même
- * chose, et confondre les deux ferait reproposer une recherche qu'on vient de faire.
- */
+/** La ligne Open Food Facts : quatre états, « offerte » n'est pas « rien trouvé ». */
 internal sealed interface RemoteSearch {
     /** La ligne est là, personne ne l'a touchée. */
     data object Offered : RemoteSearch
@@ -316,11 +228,5 @@ internal sealed interface RemoteSearch {
     data object Unreachable : RemoteSearch
 }
 
-/**
- * Une suppression en attente de confirmation.
- *
- * [usedEntries] est ce qui change la phrase posée : une fiche jamais servie se
- * supprime sans conséquence, une fiche citée par douze entrées demande qu'on dise
- * ce qu'elles deviennent — elles survivent, avec leurs valeurs figées.
- */
+/** Une suppression à confirmer. [usedEntries] change la phrase. */
 internal data class FoodDeletion(val food: Food, val usedEntries: Int)

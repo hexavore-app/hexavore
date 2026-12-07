@@ -29,29 +29,9 @@ import app.hexavore.core.designsystem.theme.NeonTheme
 import app.hexavore.domain.progress.Progress
 
 /**
- * Le niveau, en anneau, dans la barre du haut.
- *
- * ### Ce qu'il remplace
- *
- * Un bandeau pleine largeur posé au-dessus de l'hexagone. Il disait
- * la même chose en dix fois plus de place, et il la disait **partout** — y compris en
- * remontant dans l'historique, où un niveau n'a aucun sens : la progression est une
- * chose du présent, et l'afficher au-dessus d'une journée d'il y a trois semaines
- * laissait croire qu'il en parlait.
- *
- * Il ne paraît donc que sur aujourd'hui, et il tient dans la ligne du titre, à côté des
- * deux portes qui y étaient déjà.
- *
- * ### Pourquoi un anneau et pas une barre
- *
- * Une barre horizontale a besoin de largeur pour dire quelque chose ; un anneau dit la
- * même fraction dans un carré de 44 dp, et son centre est libre — c'est là que va le
- * numéro, qui devient ainsi ce qu'on lit d'abord. C'est exactement la forme que le
- * calendrier emploie déjà pour ses pastilles, à la même taille.
- *
- * **En `primary`, et non dans une teinte de macro.** Les six teintes désignent les six
- * compteurs et rien d'autre ; emprunter celle des calories pour un niveau ferait croire
- * à un septième compteur.
+ * Le niveau en anneau dans la barre du haut, aujourd'hui seulement (un niveau au-dessus
+ * d'une vieille journée laisserait croire qu'il en parle). Le numéro au centre. En
+ * `primary` : une teinte de macro ferait croire à un septième compteur.
  */
 @Composable
 internal fun LevelRing(progress: Progress, onOpen: () -> Unit, modifier: Modifier = Modifier) {
@@ -62,8 +42,7 @@ internal fun LevelRing(progress: Progress, onOpen: () -> Unit, modifier: Modifie
         pluralStringResource(R.plurals.home_streak_days, days, days),
     )
 
-    // La jauge glisse jusqu'a sa nouvelle valeur plutot que d'y sauter : c'est le seul
-    // endroit de l'ecran ou un progres se voit *arriver*, et un saut le ferait manquer.
+    // La jauge glisse : le progres se voit arriver.
     val fraction by animateFloatAsState(
         targetValue = progress.level.fraction.coerceIn(0f, 1f),
         animationSpec = tween(NeonTheme.motion.gaugeValueMillis),
@@ -77,11 +56,8 @@ internal fun LevelRing(progress: Progress, onOpen: () -> Unit, modifier: Modifie
             .size(RingSize)
             .clip(CircleShape)
             .clickable(onClick = onOpen)
-            // `semantics` et non `clearAndSetSemantics` : celui-ci efface aussi
-            // **l'action** que `clickable` vient de poser, et le lecteur d'ecran se
-            // retrouvait devant un bouton qu'il annonce sans pouvoir l'activer. La
-            // fusion suffit a ce qu'on voulait -- une seule phrase a la place du
-            // chiffre nu du centre.
+            // `semantics` et non `clearAndSetSemantics`, qui effacerait l'action de
+            // `clickable`.
             .semantics(mergeDescendants = true) { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
@@ -101,8 +77,7 @@ internal fun LevelRing(progress: Progress, onOpen: () -> Unit, modifier: Modifie
             )
             drawArc(
                 color = ink,
-                // Depuis le haut, dans le sens des aiguilles : c'est le sens de
-                // lecture d'une jauge ronde, et celui des pastilles du calendrier.
+                // Depuis le haut, dans le sens des aiguilles.
                 startAngle = TOP,
                 sweepAngle = FULL_TURN * fraction,
                 useCenter = false,

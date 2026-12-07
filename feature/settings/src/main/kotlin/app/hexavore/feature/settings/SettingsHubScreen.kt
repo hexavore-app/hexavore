@@ -49,22 +49,8 @@ import app.hexavore.domain.food.CONTRIBUTION_OFFERED
 import app.hexavore.domain.notice.Notice
 
 /**
- * Le hub de réglages. Un écran de transit qui ne désignerait qu'une seule destination
- * serait un écran de trop, et une entrée qui n'ouvre rien n'est pas une avance.
- *
- * **Sauvegarde arrive avec son écran**, et pas avant : c'est la même règle qui l'avait
- * tenue dehors. **Apparence arrive de la même façon**, le jour où le thème est devenu
- * réglable. **À propos arrive en dernier** : elle n'ouvrait rien
- * tant qu'on la pensait faite d'une version et d'un lien de dépôt ; elle porte
- * désormais ce que la publication exige — la politique de confidentialité, les
- * attributions des deux bases et les licences.
- */
-/**
- * Le hub, branché sur les pastilles.
- *
- * Il emprunte le modèle de l'écran des notifications plutôt que d'en avoir un à lui :
- * c'est le même flux, lu au lieu d'être écrit, et un second modèle aurait fait deux
- * abonnements pour une seule question.
+ * Le hub de réglages. Il emprunte le modèle de l'écran des notifications pour les
+ * pastilles.
  */
 @Composable
 internal fun SettingsHubRoute(
@@ -85,14 +71,7 @@ internal fun SettingsHubRoute(
     )
 }
 
-/**
- * Les sept portes du hub, réunies.
- *
- * **Nées quand le seuil de paramètres a mordu**, à la septième section, et le
- * regroupement suit ce que les choses sont : sept lambdas qui font toutes la même chose,
- * ouvrir un écran. C'est la forme de `HomeActions` et de `EntryActions`, appliquée
- * là où le même symptôme est apparu.
- */
+/** Les portes du hub, chacune ouvre un écran. */
 @Immutable
 internal data class SettingsSections(
     val onOpenProfile: () -> Unit,
@@ -113,14 +92,7 @@ internal fun SettingsHubScreen(
     onClose: () -> Unit,
     /** La section d'IA porte une pastille : aucune clé ne sert, ou la dernière a été refusée. */
     aiFlagged: Boolean = false,
-    /**
-     * Non nul quand une clé vient d'être acceptée sur l'écran d'IA, qui s'est refermé.
-     *
-     * **La confirmation se lit où l'on revient.** Une boîte posée sur l'écran d'IA
-     * aurait demandé un appui de plus pour une bonne nouvelle, et l'écran se referme de
-     * toute façon : la nouvelle le suit plutôt que de le retenir. Le hub n'est qu'un des
-     * deux endroits où l'on revient — l'accueil est l'autre, et le plus fréquent.
-     */
+    /** Non nul quand une clé vient d'être acceptée : la confirmation se lit où l'on revient. */
     keyAccepted: AcceptedKey? = null,
     onKeyAcceptedShown: () -> Unit = {},
 ) {
@@ -142,10 +114,7 @@ internal fun SettingsHubScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                // **La liste defile**, et il a fallu une neuvieme entree pour s'en
-                // apercevoir : les sept premieres tenaient a l'ecran, si bien qu'une
-                // colonne sans defilement se comportait comme une colonne qui defile.
-                // « Contact » tombait dessous, et rien ne permettait d'y arriver.
+                // La liste defile : « Contact » tombait sous l'ecran.
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = Spacing.screenMargin),
             verticalArrangement = Arrangement.spacedBy(Spacing.betweenCards),
@@ -155,13 +124,7 @@ internal fun SettingsHubScreen(
     }
 }
 
-/**
- * Les entrées, dans l'ordre où l'on va les chercher.
- *
- * Sortie du corps de l'écran quand le seuil de longueur a mordu, et le découpage suit
- * ce que les choses sont : une liste de destinations, là où ce qui l'entoure est un
- * écran — une barre, une colonne, des marges.
- */
+/** Les entrées, dans l'ordre où l'on va les chercher. */
 @Composable
 private fun HubSections(sections: SettingsSections, aiFlagged: Boolean) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.betweenCards)) {
@@ -171,12 +134,10 @@ private fun HubSections(sections: SettingsSections, aiFlagged: Boolean) {
             subtitleRes = R.string.settings_profile_subtitle,
             onClick = sections.onOpenProfile,
         )
-        // Les deux etincelles, et non l'etoile : l'etoile designe les favoris dans
-        // toute l'application, et la section juste en dessous est la leur.
+        // Les etincelles : l'etoile designe les favoris.
         SectionCard(
             titleRes = R.string.settings_ai_title,
-            // Muet, comme les autres icones de cette liste : le titre est juste a
-            // cote, et le repeter ferait deux arrets pour une seule entree.
+            // Muet, le titre est a cote.
             glyph = { SparkleGlyph(contentDescription = "") },
             subtitleRes = R.string.settings_ai_subtitle,
             onClick = sections.onOpenAi,
@@ -195,8 +156,7 @@ private fun HubSections(sections: SettingsSections, aiFlagged: Boolean) {
             subtitleRes = R.string.settings_backup_subtitle,
             onClick = sections.onOpenBackup,
         )
-        // Juste apres la sauvegarde : les deux parlent de ce que l'application
-        // garde sur le telephone, et de ce qu'on peut en effacer.
+        // Juste apres la sauvegarde : ce qui est garde sur le telephone.
         SectionCard(
             titleRes = R.string.settings_photos_title,
             icon = Icons.Filled.Face,
@@ -219,14 +179,7 @@ private fun HubSections(sections: SettingsSections, aiFlagged: Boolean) {
     }
 }
 
-/**
- * Les deux entrées qui ne règlent rien, en dernier.
- *
- * On ne va pas les chercher pour changer quelque chose : on y va quand on a quelque
- * chose à dire au projet, ou à apprendre de lui. Sorties de [HubSections] quand « À
- * propos » l'a fait passer au seuil de longueur, et le découpage suit, là encore, ce que
- * les entrées sont.
- */
+/** Les deux entrées qui ne règlent rien, en dernier. */
 @Composable
 private fun ProjectSections(sections: SettingsSections) {
     SectionCard(
@@ -235,8 +188,7 @@ private fun ProjectSections(sections: SettingsSections) {
         subtitleRes = R.string.settings_contact_subtitle,
         onClick = sections.onOpenContact,
     )
-    // Apres Contact : c'est la page qu'on ouvre le moins souvent, et la seule qu'on
-    // vienne y chercher -- la politique de confidentialite, une licence.
+    // A propos, la moins ouverte, en dernier.
     SectionCard(
         titleRes = R.string.settings_about_title,
         icon = Icons.Filled.Info,
@@ -246,11 +198,8 @@ private fun ProjectSections(sections: SettingsSections) {
 }
 
 /**
- * Open Food Facts, **tenu en réserve**.
- *
- * Aucun envoi réel n'a encore atteint la vraie base, et c'est la seule écriture publique
- * de l'application : la section se tait tant que la contribution n'a pas été éprouvée.
- * L'écran existe toujours, et la section revient avec le drapeau.
+ * Open Food Facts, en réserve : aucun envoi réel n'a encore atteint la vraie base. La
+ * section revient avec le drapeau.
  */
 @Composable
 private fun ContributionSection(onClick: () -> Unit) {
@@ -264,29 +213,14 @@ private fun ContributionSection(onClick: () -> Unit) {
     )
 }
 
-/**
- * Une section : son icône, son nom, et ce qu'elle règle.
- *
- * **L'icône se cherche, le nom se lit.** Sept cartes de texte se parcourent en lisant
- * les sept titres ; sept icônes se parcourent d'un coup d'œil, et c'est à ce prix
- * qu'une liste de réglages cesse d'être une liste.
- *
- * **Elle est muette pour un lecteur d'écran** : le titre est juste à côté, et une
- * icône qui répéterait « profil » ferait deux arrêts pour une seule entrée.
- */
+/** Une section : son icône (muette), son nom, et ce qu'elle règle. */
 @Composable
 private fun SectionCard(
     @StringRes titleRes: Int,
     @StringRes subtitleRes: Int,
     onClick: () -> Unit,
     icon: ImageVector? = null,
-    /**
-     * Le signe, quand `material-icons-core` n'en a pas.
-     *
-     * Deux formes pour une seule place : la plupart des sections tiennent avec un
-     * vecteur de Material, et celles qui n'y sont pas — les étincelles de l'IA —
-     * apportent leur tracé. Deux cartes auraient divergé au premier changement de marge.
-     */
+    /** Le signe, quand `material-icons-core` n'en a pas (les étincelles de l'IA). */
     glyph: (@Composable () -> Unit)? = null,
     flagged: Boolean = false,
 ) {

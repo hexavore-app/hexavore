@@ -14,16 +14,8 @@ import androidx.compose.ui.res.stringResource
 import app.hexavore.core.designsystem.theme.Spacing
 
 /**
- * Ce que les analyses ont consommé — **des appels et des jetons, jamais un montant**.
- *
- * **Rien tant que rien n'a été consommé** : un compteur à zéro sur une installation
- * neuve n'apprend rien et occupe le bas de l'écran de quelqu'un qui cherche où coller
- * sa clé.
- *
- * L'estimation de coût est retirée. Elle reposait sur une table de tarifs embarquée,
- * relevée un jour donné : elle vieillit sans prévenir, personne ne la corrige, et un
- * montant approximatif affiché avec l'autorité d'un chiffre est pire qu'aucun montant.
- * Le fournisseur, lui, facture exactement — et c'est chez lui qu'on lit sa facture.
+ * Ce que les analyses ont consommé : appels et jetons, jamais un montant. Rien tant que
+ * rien n'a été consommé.
  */
 @Composable
 internal fun UsageCounter(rows: List<UsageRow>) {

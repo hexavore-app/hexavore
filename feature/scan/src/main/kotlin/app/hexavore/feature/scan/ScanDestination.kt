@@ -7,10 +7,7 @@ import app.hexavore.domain.food.Barcode
 import app.hexavore.domain.food.FoodId
 import kotlinx.serialization.Serializable
 
-/**
- * Le scan, comme destination. Aucun argument : on arrive avec la caméra, pas avec une
- * intention.
- */
+/** Le scan, sans argument. */
 @Serializable
 data object ScanDestination
 
@@ -20,11 +17,8 @@ fun NavController.navigateToScan() {
 }
 
 /**
- * Déclare l'écran dans un graphe.
- *
- * Trois sorties : le produit
- * trouvé part vers la validation, le produit absent vers la création — **avec son
- * code** —, et « chercher par nom » vers la recherche ordinaire.
+ * Déclare l'écran : produit trouvé vers la validation, produit absent vers la création
+ * (avec son code), « chercher par nom » vers la recherche.
  */
 fun NavGraphBuilder.scanScreen(
     onProduct: (FoodId) -> Unit,

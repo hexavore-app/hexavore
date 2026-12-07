@@ -19,17 +19,8 @@ import app.hexavore.core.designsystem.theme.Spacing
 import kotlinx.coroutines.launch
 
 /**
- * Une destination hors de l'application : ce que c'est, éventuellement ce qu'on y
- * trouve, et l'adresse elle-même.
- *
- * **L'adresse est écrite en toutes lettres** et non cachée derrière un libellé. Elle
- * sert deux fois : elle dit où l'on va avant d'y aller — ce qui compte quand on
- * s'apprête à quitter l'application —, et elle reste lisible pour qui voudra la
- * recopier ailleurs.
- *
- * **Sortie de l'écran Contact** quand « À propos » en a eu besoin à son tour:
- * deux cartes qui disent la même chose de la même façon, écrites
- * deux fois, auraient divergé à la première marge retouchée.
+ * Une destination hors de l'application : ce que c'est, et l'adresse en toutes lettres (on
+ * sait où l'on va, et on peut la recopier).
  */
 @Composable
 internal fun LinkCard(title: String, address: String, detail: String? = null, onClick: () -> Unit) {
@@ -56,13 +47,8 @@ internal fun LinkCard(title: String, address: String, detail: String? = null, on
 }
 
 /**
- * Ouvre une adresse, et dit quand rien ne sait l'ouvrir.
- *
- * `openUri` lève une exception quand aucune application ne prend l'adresse : un
- * téléphone sans navigateur, ou sans messagerie pour un `mailto:`. L'appui sur une carte
- * faisait alors tomber l'application. L'échec se dit maintenant dans une barre, qui
- * renvoie à l'adresse : elle est écrite sur la carte, en toutes lettres, justement pour
- * qu'on puisse la recopier.
+ * Ouvre une adresse, et dit dans une barre quand aucune application ne la prend (`openUri`
+ * lève alors).
  */
 @Composable
 internal fun rememberLinkOpener(host: SnackbarHostState): (String) -> Unit {
@@ -74,8 +60,7 @@ internal fun rememberLinkOpener(host: SnackbarHostState): (String) -> Unit {
         { adresse ->
             runCatching { liens.openUri(adresse) }.onFailure {
                 scope.launch {
-                    // Une seule barre a la fois : trois appuis n'empilent pas trois
-                    // fois la meme phrase.
+                    // Une seule barre a la fois.
                     host.currentSnackbarData?.dismiss()
                     host.showSnackbar(message)
                 }

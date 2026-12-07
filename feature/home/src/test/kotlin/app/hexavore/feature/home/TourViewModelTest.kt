@@ -27,14 +27,8 @@ import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
 /**
- * Quand le tour revient, et quand il s'arrête pour de bon.
- *
- * La règle tient en une phrase : **il revient tant qu'on n'y a pas répondu**. Passer,
- * aller au bout et partir poser une clé sont les trois réponses ; fermer l'application au
- * milieu n'en est pas une.
- *
- * C'est la règle la plus facile à casser sans s'en apercevoir — un `markSeen()` déplacé
- * d'une ligne, et le tour disparaît pour quelqu'un qui ne l'a jamais vu.
+ * Le tour revient tant qu'on n'y a pas répondu (Passer, aller au bout, Configurer) ; fermer
+ * l'application n'est pas une réponse.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class TourViewModelTest {
@@ -134,8 +128,7 @@ class TourViewModelTest {
             settings = reglages,
             showSample = ShowTourSample(journal, clock),
             hideSample = HideTourSample(journal),
-            // Le rejeu d'essai est ce que `:app` n'accorde qu'a la variante `debug` :
-            // ces tests disent ce que le tour fait pour un utilisateur, donc jamais.
+            // Jamais de rejeu, comme pour un utilisateur.
             replay = TourReplay.NEVER,
         )
     }

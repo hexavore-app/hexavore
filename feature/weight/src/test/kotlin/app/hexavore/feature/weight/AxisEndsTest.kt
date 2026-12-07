@@ -9,17 +9,8 @@ import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
 /**
- * Les deux bouts écrits sous la courbe.
- *
- * **Ce cas naît d'une panne, pas d'une précaution.** Ces libellés associaient la
- * première date au poids le plus bas de l'axe vertical et la dernière au plus haut :
- * deux plages indépendantes, collées par un format « date · poids » qui se lit comme
- * une mesure. Sur une trajectoire descendante — le cas dominant d'une application qui
- * calcule des objectifs de perte — ils annonçaient donc une prise de poids sous une
- * courbe qui descend, au-dessus d'une liste qui disait le contraire.
- *
- * Rien ne tombait, parce que rien ne regardait : `ChartScaleTest` éprouve l'échelle,
- * et l'échelle était juste. C'est l'appariement qui était faux.
+ * Les deux bouts sous la courbe : le poids écrit à côté d'une date est celui de cette date
+ * (sur une descente, les bornes de l'axe annonçaient une hausse).
  */
 class AxisEndsTest {
     @Test
@@ -34,8 +25,6 @@ class AxisEndsTest {
 
     @Test
     fun `chaque bout porte le poids de sa propre date`() {
-        // L'invariant que l'ancien code violait : le poids ecrit a cote d'une date
-        // doit etre celui de cette date, et non une borne de l'axe vertical.
         val courbe = descente()
 
         val (premier, dernier) = courbe.axisEnds()!!

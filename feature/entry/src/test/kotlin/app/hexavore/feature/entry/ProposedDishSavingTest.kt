@@ -29,28 +29,15 @@ import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
 /**
- * Le chemin complet d'un plat proposé : reconnaître, résoudre, **passer par l'écran**,
- * enregistrer.
- *
- * **C'est le test qui manquait**, et son absence a coûté deux diagnostics. Chaque
- * morceau était éprouvé de son côté — la résolution rendait bien des lignes avec leur
- * fiche, l'enregistrement versait bien les fiches qu'on lui donnait — et le défaut
- * vivait exactement dans la couture : le formulaire de l'écran ne portait pas la fiche,
- * donc le brouillon qui ressortait n'en avait plus aucune à verser, et l'entrée citait
- * une fiche absente du catalogue.
- *
- * Il traverse volontairement `EntryForm`, qui n'est pas du domaine : c'est là que la
- * chose se perdait, et un test qui l'aurait contourné serait resté vert.
+ * Le chemin complet d'un plat proposé : reconnaître, résoudre, passer par `EntryForm`,
+ * enregistrer. C'est dans le formulaire que la fiche se perdait, et l'entrée citait une
+ * fiche absente.
  */
 class ProposedDishSavingTest {
     private val ids = SequentialIdGenerator()
     private val clock = FixedClock.atNoon(JOUR)
 
-    /**
-     * La table de l'ANSES, **non copiée dans le catalogue** : c'est ce que fait le
-     * vrai, et c'est ce qui rend les identifiants provisoires possibles. Un faux qui
-     * rangerait ses fiches d'emblée n'aurait jamais montré le défaut.
-     */
+    /** La table de l'ANSES non copiée : identifiants provisoires, comme le vrai. */
     private val catalogue = InMemoryFoodCatalog(reference = listOf(RIZ, POULET))
     private val diary = InMemoryDiaryRepository()
     private val favoris = InMemoryFavoriteDishes()
@@ -70,8 +57,7 @@ class ProposedDishSavingTest {
 
     @Test
     fun `plusieurs lignes proposees s enregistrent ensemble`() = runTest {
-        // Le cas rapporte : l'IA rend un repas de plusieurs aliments, et rien ne
-        // s'enregistre.
+        // Plusieurs aliments s'enregistrent.
         val brouillon = resolved(item("riz"), item("poulet"))
 
         val apresEcran = EntryForm.of(brouillon).toDraft()
@@ -84,9 +70,7 @@ class ProposedDishSavingTest {
 
     @Test
     fun `la fiche versee porte l identifiant que la ligne citait`() = runTest {
-        // Les deux doivent coincider, et c'est **tout** ce que la base demande. Le
-        // reste -- reference source, valeurs, portions -- n'entre pas dans la
-        // contrainte ; l'identifiant, si.
+        // L'identifiant cite est celui de la fiche versee.
         val brouillon = resolved(item("riz"))
         val cite = brouillon.lines.single().foodId
 
@@ -98,8 +82,7 @@ class ProposedDishSavingTest {
 
     @Test
     fun `une ligne que le catalogue ne connait pas s enregistre sans fiche`() = runTest {
-        // Le repli de l'etape 4 : la ligne porte ses valeurs et aucune fiche. Elle ne
-        // doit rien citer, et surtout pas echouer.
+        // Une ligne sans fiche ne cite rien.
         val brouillon = resolved(item("tofu fume au sesame"))
         val complete = EntryForm.of(brouillon).let { form ->
             form.copy(lines = form.lines.map { it.copy(macros = it.macros + (KCAL to "180")) })

@@ -18,15 +18,8 @@ import app.hexavore.core.designsystem.component.DraftTextField
 import app.hexavore.core.designsystem.theme.Spacing
 
 /**
- * « Restaurer remplace tout. »
- *
- * **Un dialogue avant le sélecteur et non après.** Poser la question une fois le
- * fichier choisi obligerait à revenir en arrière pour rien ; la poser avant coûte un
- * geste à celui qui abandonne, et zéro à celui qui continue. Ce qu'il annonce est vrai
- * dans les deux cas : le remplacement est complet, jamais une fusion.
- *
- * Il dit aussi ce qui **ne** sera pas perdu — la copie de sécurité prise juste avant
- * l'écrasement. C'est ce qui distingue un avertissement d'une menace.
+ * « Restaurer remplace tout », demandé avant le sélecteur. Il dit aussi que la copie de
+ * sécurité est prise juste avant.
  */
 @Composable
 internal fun RestoreWarningDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
@@ -43,13 +36,7 @@ internal fun RestoreWarningDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) 
     )
 }
 
-/**
- * « Revenir à l'état d'avant ? »
- *
- * Le geste remplace le journal présent, comme une restauration, et la boîte le dit. Elle
- * dit aussi ce qui le rend sans risque : l'état qu'on quitte devient à son tour la copie
- * de sécurité, et le retour se défait de la même façon.
- */
+/** « Revenir à l'état d'avant ? » : l'état quitté devient à son tour la copie de sécurité. */
 @Composable
 internal fun UndoWarningDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
@@ -66,22 +53,8 @@ internal fun UndoWarningDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
 }
 
 /**
- * « Effacer toutes mes données », et il faut écrire le mot.
- *
- * **La friction est intentionnelle** ([docs/donnees.md][donnees]). C'est le seul geste du
- * projet qui détruit sans retour possible : la barre d'annulation ne le rattrape pas,
- * la copie de sécurité d'avant restauration part avec le reste, et
- * une double confirmation par boutons s'apprend à traverser en deux frappes.
- *
- * Taper un mot est le seul verrou qui demande de **lire**. Le champ est un
- * [DraftTextField] comme partout ailleurs — non contrôlé, et il refuse une frappe
- * plutôt que de la nettoyer.
- *
- * La comparaison ignore la casse et les espaces de bord : quelqu'un qui écrit
- * « supprimer » sur un clavier sans majuscules automatiques a lu la phrase et l'a
- * comprise, et lui refuser le geste ne protège plus rien — cela punit son clavier.
- *
- * [donnees]: docs/donnees.md
+ * « Effacer toutes mes données », en écrivant le mot : le seul geste sans retour du projet,
+ * et taper un mot oblige à lire. Casse et espaces de bord ignorés.
  */
 @Composable
 internal fun EraseConfirmDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
@@ -116,11 +89,5 @@ internal fun EraseConfirmDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     )
 }
 
-/**
- * Le mot est-il écrit ?
- *
- * Une fonction nommée plutôt qu'une comparaison en ligne, parce que c'est une **règle**
- * et qu'elle a deux tolérances à justifier : la casse et les espaces de bord. Elles ne
- * se relisent pas dans un `equals` posé au milieu d'un `enabled`.
- */
+/** Le mot est-il écrit, sans casse ni espaces de bord ? */
 internal fun String.matches(word: String): Boolean = trim().equals(word, ignoreCase = true)

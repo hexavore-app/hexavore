@@ -36,17 +36,9 @@ import java.time.Instant
 import java.time.LocalDate
 
 /**
- * L'écran de sauvegarde : ce qu'il produit, ce qu'il rapporte, ce qu'il refuse.
- *
- * **L'export en deux temps est la règle qui casserait en silence.** Les octets sont
- * produits *avant* que le sélecteur de document s'ouvre ; l'ordre inverse écrirait
- * l'état de l'application au moment où l'utilisateur a fini de parcourir ses dossiers.
- * La différence est invisible en démonstration, réelle si une saisie arrive entre les
- * deux — donc invisible aussi pour un test qui ne la cherche pas.
- *
- * Ce qui n'est **pas** éprouvé ici : les dialogues de confirmation, le sélecteur de
- * documents, et la mise en mots des comptes rendus — trois choses d'écran. Le mot du
- * verrou, lui, se teste : voir `BackupWordTest`.
+ * L'écran de sauvegarde. La règle qui casserait en silence : la capture précède l'ouverture
+ * du document. Les dialogues et le sélecteur ne sont pas éprouvés ici ; le mot du verrou
+ * l'est dans `BackupWordTest`.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class BackupViewModelTest {
@@ -88,9 +80,7 @@ internal class BackupViewModelTest {
 
     @Test
     fun `exporter capture avant que le document soit choisi`() = runTest {
-        // **La regle de l'ordre.** On simule une saisie arrivee pendant que
-        // l'utilisateur parcourait ses dossiers : ce qui est ecrit doit decrire
-        // l'instant de la demande, pas celui du choix.
+        // Une saisie arrive pendant le choix du document : l'archive decrit la demande.
         store.content = PLEIN
 
         viewModel.onExport {
@@ -110,8 +100,7 @@ internal class BackupViewModelTest {
 
     @Test
     fun `un document qui refuse l ecriture se dit`() = runTest {
-        // Plein, retire, ou refuse par son fournisseur : sans message, l'utilisateur
-        // croit avoir une sauvegarde.
+        // Un document qui ne s'ouvre pas se dit.
         viewModel.onExport { null }
 
         assertEquals(BackupMessage.ExportFailed, viewModel.uiState.value.message)
@@ -129,8 +118,7 @@ internal class BackupViewModelTest {
 
     @Test
     fun `un fichier trop recent se dit avec sa version`() = runTest {
-        // Le message porte le numero : « ca n'a pas marche » ne dit pas s'il faut
-        // chercher un autre fichier ou mettre l'application a jour.
+        // Le message porte le numero de version.
         codec.read = SnapshotRead.TooRecent(formatVersion = 9)
 
         viewModel.onImport { FICHIER.inputStream() }
@@ -204,8 +192,7 @@ internal class BackupViewModelTest {
 
     @Test
     fun `le compte rendu ne revient pas une fois lu`() = runTest {
-        // Sans cela, la barre reapparaitrait a chaque rotation de l'ecran et
-        // annoncerait un effacement qui date de la veille.
+        // Le compte rendu se consomme.
         viewModel.onErase()
 
         viewModel.onMessageShown()
@@ -215,8 +202,7 @@ internal class BackupViewModelTest {
 
     @Test
     fun `l ecran ne travaille pas deux fois a la fois`() = runTest {
-        // Les trois gestes touchent la meme base : un effacement lance au milieu d'une
-        // restauration laisserait un journal a moitie ecrit.
+        // Un seul travail a la fois.
         var exports = 0
         store.retenu = CompletableDeferred()
 
@@ -292,9 +278,7 @@ internal class BackupViewModelTest {
         val MAINTENANT: Instant = Instant.parse("2026-08-24T10:00:00Z")
         val FICHIER = "peu importe".toByteArray()
 
-        // Trois instantanes **distincts**, et c'est necessaire : deux `Snapshot` aux
-        // memes champs sont egaux, et un cas qui comparerait deux vides passerait
-        // meme en capturant le mauvais.
+        // Trois instantanes distincts : deux `Snapshot` aux memes champs sont egaux.
         val VIDE = Snapshot(exportedAt = MAINTENANT, appVersion = "vide")
         val PLEIN = Snapshot(exportedAt = MAINTENANT, appVersion = "plein")
         val AUTRE = Snapshot(exportedAt = MAINTENANT.plusSeconds(60), appVersion = "autre")

@@ -28,15 +28,8 @@ import app.hexavore.core.designsystem.theme.Spacing
 import app.hexavore.domain.nutrition.Macro
 
 /**
- * L'étoile qui met le plat en favori.
- *
- * **Une seule icône pour les deux états**, teintée ou éteinte. `material-icons-core`
- * n'a pas de `StarBorder` — il n'y a qu'une trentaine d'icônes dans ce paquet — et
- * embarquer la bibliothèque étendue pour un contour aurait coûté plusieurs mégaoctets.
- * La couleur ne travaille donc pas seule : `stateDescription` dit l'état à TalkBack,
- * et c'est de toute façon ce que la charte exige partout ([docs/interface.md][design]).
- *
- * [design]: docs/interface.md
+ * L'étoile du favori : une icône teintée ou éteinte (`material-icons-core` n'a pas
+ * `StarBorder`), et `stateDescription` pour TalkBack.
  */
 @Composable
 internal fun FavoriteStar(favorite: Boolean, onToggle: () -> Unit) {
@@ -63,16 +56,8 @@ internal fun FavoriteStar(favorite: Boolean, onToggle: () -> Unit) {
 }
 
 /**
- * La boîte qui demande son nom au favori.
- *
- * **Le nom est proposé, pas imposé** : « Flocons, Lait, Banane » décrit le plat sans
- * qu'on ait rien à taper, et « Petit-déj » se retrouve en trois caractères dans une
- * liste. Un nom entièrement dérivé aurait rendu deux plats aux mêmes aliments
- * indiscernables ; un champ vide aurait fait renoncer à l'étoile une fois sur deux.
- *
- * **Un nom déjà pris laisse la boîte ouverte**, avec le nom refusé dedans. C'est ce qui
- * permet de le corriger plutôt que de tout retaper, et c'est la raison pour laquelle la
- * réponse revient par l'état et non par la valeur de retour de l'appel.
+ * La boîte qui demande son nom au favori. Un nom proposé, modifiable. Un nom pris laisse la
+ * boîte ouverte avec lui ; la réponse revient par l'état.
  */
 @Composable
 internal fun FavoriteNameDialog(

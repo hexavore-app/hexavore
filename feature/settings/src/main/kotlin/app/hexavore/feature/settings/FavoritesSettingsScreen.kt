@@ -25,21 +25,8 @@ import app.hexavore.domain.diary.FavoriteDish
 import app.hexavore.domain.diary.FavoriteDishId
 
 /**
- * Les plats enregistrés, et le chemin pour les corriger.
- *
- * ### Pourquoi ils ont leur entrée dans les réglages
- *
- * Un favori se crée depuis l'étoile d'un plat, et se rejoue depuis le « + ». Le
- * corriger, lui, n'avait aucun chemin : il fallait le rejouer dans une journée, le
- * modifier, puis effacer le plat qu'on venait d'écrire — trois gestes, dont deux qui
- * salissent le journal.
- *
- * ### Toucher ouvre le plat lui-même
- *
- * Pas un éditeur à part : **l'écran de saisie**, sur le favori. Il sait déjà tout faire —
- * ajouter une ligne, changer une quantité, vérifier qu'un nom n'est pas pris —, et un
- * second éditeur aurait fait deux endroits où écrire la même chose. Ce qui change est
- * seulement ce qu'enregistrer veut dire.
+ * Les favoris enregistrés. Toucher ouvre l'écran de saisie sur le favori lui-même, où
+ * enregistrer le réécrit.
  */
 @Composable
 internal fun FavoritesSettingsRoute(
@@ -72,8 +59,7 @@ internal fun FavoritesSettingsScreen(state: FavoritesUiState, onClose: () -> Uni
                 .padding(horizontal = Spacing.screenMargin),
             verticalArrangement = Arrangement.spacedBy(Spacing.betweenCards),
         ) {
-            // Rien pendant la lecture : une liste vide affichee une demi-seconde
-            // annoncerait « vous n'avez aucun favori » a quelqu'un qui en a douze.
+            // Rien pendant la lecture : pas de « aucun favori » qui se dement.
             if (favoris == null) return@LazyColumn
 
             if (favoris.isEmpty()) {
@@ -87,12 +73,7 @@ internal fun FavoritesSettingsScreen(state: FavoritesUiState, onClose: () -> Uni
     }
 }
 
-/**
- * Ce qu'on lit d'un favori sans l'ouvrir : son nom, et ce qu'il y a dedans.
- *
- * Les lignes sont énumérées plutôt que comptées — « Flocons, Lait, Banane » dit
- * lequel c'est, là où « 3 aliments » demande de l'ouvrir pour savoir.
- */
+/** Le nom et les aliments, énumérés. */
 @Composable
 private fun FavoriteCard(favori: FavoriteDish, onClick: () -> Unit) {
     val ouvrir = stringResource(R.string.settings_favorites_edit)

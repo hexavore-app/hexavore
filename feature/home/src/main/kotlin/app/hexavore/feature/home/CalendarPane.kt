@@ -53,20 +53,9 @@ import java.time.temporal.WeekFields
 import java.util.Locale
 
 /**
- * Le calendrier de l'accueil : une semaine, qui grandit en mois.
- *
- * **Le même calendrier qui change de hauteur**, et non deux écrans à tenir d'accord.
- * Replié, il montre la semaine en cours ; une poignée tirée vers le bas le déplie en
- * mois défilant, et la même poignée tirée vers le haut le replie.
- *
- * **La poignée plutôt que le calendrier lui-même** : déplié, le mois défile
- * verticalement, et un geste vertical sur lui appartient à son défilement. Poser le
- * geste d'ouverture au même endroit aurait fait se disputer les deux, et le perdant
- * aurait changé selon la vitesse du doigt.
- *
- * **Tout est paresseux.** `WeekCalendar` et `VerticalCalendar` sont bâtis sur
- * `LazyRow` et `LazyColumn` : seules les cellules visibles existent. La lecture du
- * journal suit le mois affiché plutôt que de tout charger d'avance.
+ * Le calendrier de l'accueil : une semaine qui se déplie en mois, par une poignée (un geste
+ * vertical sur le mois appartient à son défilement). Bâti sur des listes paresseuses ; le
+ * journal se lit autour du mois affiché.
  */
 @Composable
 internal fun CalendarPane(
@@ -76,20 +65,9 @@ internal fun CalendarPane(
     modifier: Modifier = Modifier,
     /** Le jour affiché par l'écran, marqué d'un cerne. `null` : aujourd'hui. */
     selected: LocalDate? = null,
-    /**
-     * Déplié ou non — **porté par l'écran et non par ce panneau**.
-     *
-     * C'est l'accueil qui reçoit le défilement de la page, donc lui seul peut replier
-     * le calendrier quand le doigt part vers le haut. L'état vit là où le geste arrive.
-     */
-    /**
-     * La veille n'a aucune ligne, et porte donc une pastille.
-     *
-     * Un booléen plutôt qu'une date : c'est **toujours** la veille du jour courant qui
-     * est regardée, jamais une liste de jours oubliés. Le calendrier connaît déjà
-     * aujourd'hui, il n'a pas besoin qu'on lui dise lequel.
-     */
+    /** La veille n'a aucune ligne et porte une pastille. Toujours la veille d'aujourd'hui. */
     flagYesterday: Boolean = false,
+    /** Déplié ou non, porté par l'écran : c'est lui qui reçoit le défilement de la page. */
     expanded: Boolean = false,
     onExpandedChange: (Boolean) -> Unit = {},
 ) {
@@ -107,13 +85,7 @@ internal fun CalendarPane(
     }
 }
 
-/**
- * La semaine en cours, sur un `LazyRow` qui ne charge que ce qui se voit.
- *
- * Le calendrier de la bibliothèque défile horizontalement de semaine en semaine ; on
- * le borne à quelques semaines autour d'aujourd'hui, parce qu'un bandeau n'est pas
- * fait pour remonter loin — c'est le rôle du mois déplié.
- */
+/** La semaine sur un `LazyRow`. */
 @Composable
 private fun WeekStrip(
     state: CalendarUiState,
@@ -122,15 +94,12 @@ private fun WeekStrip(
     onOpenDay: (LocalDate) -> Unit,
 ) {
     val firstDayOfWeek = WeekFields.of(displayedLocale()).firstDayOfWeek
-    // Indexe par le premier jour de la semaine : l'etat se garde d'une recreation a
-    // l'autre, premier jour compris, et un changement de langue -- qui recree l'ecran --
-    // restaurait l'ancien sous l'en-tete du nouveau.
+    // Indexe par le premier jour de la semaine : un changement de langue garderait sinon
+    // l'ancien.
     val weeks = key(firstDayOfWeek.value) {
         rememberWeekCalendarState(
-            // La meme periode que le mois deplie, et non quelques semaines : depuis que
-            // le glissement change de jour, on peut arriver ici sur une semaine d'il y a
-            // six mois, et un bandeau qui ne sait pas la montrer laisserait le jour
-            // affiche sans pastille.
+            // La meme periode que le mois deplie : le glissement peut amener loin en
+            // arriere.
             startDate = state.today.minusMonths(MONTHS_BACK),
             endDate = state.today.plusWeeks(1),
             firstVisibleWeekDate = state.today,
@@ -138,8 +107,7 @@ private fun WeekStrip(
         )
     }
 
-    // Le bandeau suit le jour affiche. Sans cela, changer de jour au glissement
-    // laisserait le cerne hors champ : on ne saurait plus ou l'on est.
+    // Le bandeau suit le jour affiche.
     LaunchedEffect(selected) {
         weeks.animateScrollToWeek(selected ?: state.today)
     }
@@ -154,11 +122,8 @@ private fun WeekStrip(
 }
 
 /**
- * Les mois, sur un `LazyColumn` borné à la période où l'application a servi.
- *
- * **Le mois visible remonte au modèle**, qui relit le journal autour de lui : c'est
- * ce qui évite de charger une année pour en montrer trente jours. `snapshotFlow`
- * n'émet qu'au changement réel, et `distinctUntilChanged` absorbe le reste.
+ * Les mois sur un `LazyColumn` borné. Le mois visible remonte au modèle, qui relit autour
+ * de lui.
  */
 @Composable
 private fun MonthPager(
@@ -188,8 +153,7 @@ private fun MonthPager(
             .collect(onVisibleMonth)
     }
 
-    // Meme raison que pour le bandeau : le jour affiche doit rester visible quand il
-    // change sans qu'on ait touche le calendrier.
+    // Le jour affiche reste visible.
     LaunchedEffect(selected) {
         months.animateScrollToMonth(YearMonth.from(selected ?: state.today))
     }
@@ -213,70 +177,29 @@ private fun MonthPager(
 }
 
 /**
- * La place qu'occupe une cellule : **sept d'entre elles font exactement la largeur**.
- *
- * Une simple division, et c'est tout le propos. Le calcul précédent réservait les
- * marges ici pendant que [DayCell] les dépensait de son côté — huit intervalles contre
- * quatorze. La largeur demandée dépassait la place, le parent la rognait sans toucher à
- * la hauteur, et les pastilles sortaient ovales. **Une pastille plus haute que large
- * est le symptôme d'une largeur refusée, jamais d'un dessin ovale** : l'anneau, lui, a
- * toujours été rond.
- *
- * La cellule prend cette place, l'anneau tient dedans ([ringDiameter]), et il n'y a
- * plus deux comptes de marges à tenir d'accord — il n'y en a qu'un.
+ * La place d'une cellule : sept font exactement la largeur. Les marges ne se comptent
+ * qu'une fois ([ringDiameter]) : deux comptes rendaient les pastilles ovales (largeur
+ * rognée, hauteur intacte).
  */
 internal fun cellFootprint(available: Dp): Dp = available / DAYS_PER_WEEK
 
-/**
- * Le diamètre de l'anneau dans la place d'une cellule, ses marges retirées.
- *
- * Borné des deux côtés : assez grand pour que le chiffre du jour reste lisible, assez
- * petit pour qu'une tablette ne montre pas sept médaillons. **Et jamais plus grand que
- * sa place** — sur un écran très étroit la borne basse la dépasserait, et mieux vaut
- * une pastille qui touche ses voisines qu'une pastille écrasée.
- */
+/** Le diamètre de l'anneau, marges retirées, borné, et jamais plus grand que sa place. */
 internal fun ringDiameter(footprint: Dp): Dp =
     (footprint - CellPadding * 2).coerceIn(MinCellDiameter, MaxCellDiameter).coerceAtMost(footprint)
 
 /**
- * La hauteur d'une cellule, qui est aussi le diamètre du disque du jour regardé.
- *
- * **La largeur se partage en sept, la hauteur n'a pas à suivre**.
- * L'anneau était borné pour qu'une tablette ne montre pas sept médaillons ; la cellule
- * et son disque, non. Sur une tablette, ou un téléphone couché, une cellule carrée de
- * 130 dp portait un anneau de 48 dp dans un disque gris de 130, et la semaine prenait
- * la hauteur de l'écran — il restait au journal une bande de quelques pixels.
- *
- * La borne laisse le téléphone tenu debout tel qu'il était : sa cellule, plus étroite,
- * reste carrée.
+ * La hauteur d'une cellule, bornée : sur une tablette, une cellule carrée prenait tout
+ * l'écran.
  */
 internal fun cellHeight(footprint: Dp): Dp = footprint.coerceAtMost(MaxCellHeight)
 
-/**
- * L'air autour d'une pastille, **de chaque côté**.
- *
- * Un seul endroit la dépense désormais : [ringDiameter] la retire de la place offerte.
- * C'est le désaccord entre deux comptes de marges qui a produit les pastilles ovales,
- * et la façon sûre de ne pas les laisser se contredire est qu'il n'y en ait qu'un.
- */
+/** L'air autour d'une pastille, de chaque côté, retiré par [ringDiameter] seul. */
 internal val CellPadding: Dp = Spacing.xs
 
 /**
- * Ce qui sépare le geste d'ouverture du défilement du mois — et **ce qui dit qu'il
- * existe**.
- *
- * Trois défauts rapportés ensemble, sous une seule phrase : « peu de personnes
- * comprennent que le calendrier est développable et cliquable ».
- *
- * - **Elle ne se voyait pas.** Le trait était en `outline`, qui tient 1,4:1 sur le fond
- *   sombre — très en dessous des 3:1 qu'un élément d'interface doit tenir. En
- *   `onSurfaceVariant`, il en tient 7.
- * - **Elle ne disait pas ce qu'elle fait.** Un trait est une poignée pour qui en a
- *   déjà vu une ; le chevron dit dans quel sens, et se retourne une fois ouvert.
- * - **Elle ne répondait pas au doigt.** `semantics { onClick }` déclare une action au
- *   lecteur d'écran sans en installer aucune : toucher la poignée ne faisait
- *   strictement rien, et seul le glissement ouvrait le mois. C'est `clickable` qui
- *   pose les deux à la fois.
+ * La poignée qui déplie le calendrier, visible (`onSurfaceVariant`, 7:1), avec un chevron
+ * qui dit le sens, et `clickable` : `semantics { onClick }` seul n'installe aucune action
+ * au toucher.
  */
 @Composable
 private fun ExpandHandle(expanded: Boolean, onToggle: () -> Unit) {
@@ -292,8 +215,7 @@ private fun ExpandHandle(expanded: Boolean, onToggle: () -> Unit) {
             .draggable(
                 orientation = Orientation.Vertical,
                 state = rememberDraggableState { delta ->
-                    // Un seul basculement par geste : le sens du doigt suffit, et un
-                    // suivi continu ferait clignoter le calendrier pendant le glissement.
+                    // Un seul basculement par geste.
                     if (delta > DRAG_THRESHOLD && !expanded) onToggle()
                     if (delta < -DRAG_THRESHOLD && expanded) onToggle()
                 },
@@ -309,8 +231,7 @@ private fun ExpandHandle(expanded: Boolean, onToggle: () -> Unit) {
         )
         Icon(
             imageVector = Icons.Filled.KeyboardArrowDown,
-            // Rien a annoncer : la ligne entiere porte deja son libelle, et le
-            // chevron n'ajoute rien qui se dise.
+            // La ligne porte deja son libelle.
             contentDescription = null,
             tint = ink,
             modifier = Modifier
@@ -357,12 +278,7 @@ private const val DRAG_THRESHOLD = 8f
 
 private const val DAYS_PER_WEEK = 7
 
-/**
- * Jusqu'où le calendrier — et donc le glissement — remonte.
- *
- * Partagée avec l'accueil : se promener dans des journées que le calendrier ne sait
- * pas montrer laisserait quelqu'un loin en arrière sans pastille pour revenir.
- */
+/** Jusqu'où le calendrier, donc le glissement, remonte. */
 internal const val MONTHS_BACK = 24L
 
 /** Le mois et l'annee, dans la langue que l'ecran affiche. */
@@ -370,12 +286,8 @@ internal fun YearMonth.monthLabel(locale: Locale): String =
     "${month.getDisplayName(java.time.format.TextStyle.FULL_STANDALONE, locale)} $year"
 
 /**
- * La langue que l'écran affiche, et non celle du processus.
- *
- * `Locale.getDefault()` est une valeur globale, que la langue choisie dans
- * l'application rejoint par un autre chemin que l'écran. La configuration de l'écran,
- * elle, est par définition celle des textes qu'il affiche : les initiales des jours et le
- * premier jour de la semaine ne peuvent plus se lire dans deux langues différentes.
+ * La langue de l'écran, pas `Locale.getDefault()` : initiales et premier jour dans la même
+ * langue que les textes.
  */
 @Composable
 @ReadOnlyComposable

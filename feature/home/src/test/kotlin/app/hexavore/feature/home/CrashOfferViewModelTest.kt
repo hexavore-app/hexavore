@@ -17,12 +17,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
-/**
- * Proposer d'envoyer le dernier plantage, une fois.
- *
- * Envoyé ou refusé, le rapport s'oublie : une proposition qui revient à chaque
- * lancement punirait pour un plantage dont on n'est pas l'auteur.
- */
+/** Proposer le dernier plantage, une fois : envoyé ou refusé, il s'oublie. */
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class CrashOfferViewModelTest {
     private val dispatcher = UnconfinedTestDispatcher()

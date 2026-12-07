@@ -34,16 +34,8 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
 /**
- * Les quatre rappels, leurs interrupteurs et leurs heures.
- *
- * **Sous les pastilles, sur le même écran**. Les deux répondent à la
- * même question — *de quoi l'application a-t-elle le droit de me parler* — et les
- * séparer obligerait à chercher dans deux endroits pour faire taire ce qui agace. Ce
- * qui les distingue est dit en une phrase en tête de section, parce que c'est une vraie
- * différence : les unes se voient en ouvrant l'application, les autres sonnent dehors.
- *
- * **L'heure se touche.** Un rappel dont on ne peut pas déplacer l'heure est un rappel
- * qu'on éteint : personne ne déjeune à la même heure, et 12 h 30 n'est qu'un défaut.
+ * Les rappels, leurs interrupteurs et leurs heures, sous les pastilles. L'heure se règle :
+ * 12 h 30 n'est qu'un défaut.
  */
 @Composable
 internal fun ReminderSection(
@@ -61,8 +53,7 @@ internal fun ReminderSection(
 
         PermissionNotice(anyEnabled = setup.enabled.isNotEmpty())
 
-        // L'ordre de l'enumeration, comme pour les pastilles : un cinquieme rappel
-        // apparait ici sans qu'une ligne d'affichage bouge.
+        // L'ordre de l'enumeration.
         Reminder.entries.forEach { reminder ->
             ReminderRow(
                 reminder = reminder,
@@ -76,21 +67,9 @@ internal fun ReminderSection(
 }
 
 /**
- * Ce qu'on dit quand le système, lui, s'y oppose.
- *
- * **Demandée ici et pas au démarrage** : une permission réclamée avant qu'on sache à
- * quoi elle sert se refuse, et Android ne la redemande plus. Celle-ci arrive à
- * l'endroit où quelqu'un vient de régler un rappel — le seul moment où la question a un
- * sens.
- *
- * Rien du tout quand les notifications sonneront : une ligne qui dit « tout va bien »
- * est une ligne de trop.
- *
- * **Le bouton mène toujours quelque part**. Quand Android ne rouvre
- * plus sa boîte, ou qu'il n'y en a pas — avant Android 13 —, il ouvre l'écran des
- * notifications d'Hexavore dans Android. **Et l'avertissement se relit au retour** :
- * accordée là-bas, l'autorisation laissait la phrase affichée jusqu'à ce qu'on quitte
- * l'écran.
+ * Ce qu'on dit quand le système bloque les notifications, rien sinon. La permission se
+ * demande ici, au moment où elle a un sens. Le bouton mène toujours quelque part (la boîte,
+ * ou l'écran d'Android), et l'avertissement se relit au retour.
  */
 @Composable
 private fun PermissionNotice(anyEnabled: Boolean) {
@@ -151,8 +130,7 @@ private fun ReminderRow(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                // Grise quand le rappel est eteint, mais toujours tapable : regler
-                // l'heure avant d'allumer est un ordre de gestes comme un autre.
+                // Grise quand le rappel est eteint, mais toujours tapable.
                 TextButton(onClick = { context.pickTime(time, onTime) }) {
                     Text(text = time.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)))
                 }
@@ -163,11 +141,8 @@ private fun ReminderRow(
 }
 
 /**
- * Le sélecteur d'heure du système, et **pas un champ à taper**.
- *
- * C'est la règle que l'onboarding applique déjà à la date de naissance : un vrai
- * sélecteur, jamais une saisie au format imposé. Celui du système apporte le format
- * 12 ou 24 heures de l'appareil, que l'application n'a pas à deviner.
+ * Le sélecteur d'heure du système (12 ou 24 heures selon l'appareil), jamais un champ à
+ * taper.
  */
 private fun Context.pickTime(current: LocalTime, onPicked: (LocalTime) -> Unit) {
     TimePickerDialog(
@@ -179,12 +154,7 @@ private fun Context.pickTime(current: LocalTime, onPicked: (LocalTime) -> Unit) 
     ).show()
 }
 
-/**
- * Le titre d'un rappel, et ce qu'il dit.
- *
- * Deux tables plutôt qu'un `when` dans la composable, comme pour les pastilles : un
- * cinquième rappel **ne compile pas** tant que ses deux libellés n'existent pas.
- */
+/** Sans `else` : un rappel sans libellés ne compile pas. */
 private val Reminder.titleRes: Int
     get() = when (this) {
         Reminder.BREAKFAST -> R.string.reminders_breakfast_title

@@ -29,22 +29,14 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
- * **2. Vous.** Date de naissance, sexe, taille, poids actuel.
- *
- * Rien n'est pré-rempli, et **tout est exigé**. Une valeur plausible
- * affichée dans un champ serait acceptée par distraction, et une valeur par défaut
- * appliquée en silence donnerait l'objectif de quelqu'un d'autre.
- *
- * **Et tout est borné** : la naissance par le sélecteur lui-même, la
- * taille et le poids par une phrase sous le champ, qui donne la plage en chiffres. Le
- * poids se juge sur la taille — c'est leur couple qui fait un IMC impossible.
+ * **2. Toi.** Naissance, sexe, taille, poids : rien de prérempli, tout exigé et borné (le
+ * poids se juge sur la taille).
  */
 @Composable
 internal fun AboutYouStep(answers: OnboardingAnswers, today: LocalDate, onAnswers: (OnboardingAnswers) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
         StepTitle(stringResource(R.string.onboarding_you_title))
-        // **A l'endroit ou l'on commence a saisir**, et une seule fois : ce qu'on
-        // demande ici ne part nulle part, et personne n'a a le deviner.
+        // La confidentialite, la ou l'on commence a saisir.
         Body(stringResource(R.string.onboarding_privacy))
 
         BirthDateField(
@@ -62,12 +54,10 @@ internal fun AboutYouStep(answers: OnboardingAnswers, today: LocalDate, onAnswer
             label = { stringResource(it.labelRes) },
             onSelect = { onAnswers(answers.copy(sex = it)) },
         )
-        // La troisieme option applique la moyenne des deux formules, et l'ecran le
-        // dit : cacher ce detail produirait un chiffre inexplicable.
+        // La troisieme option applique la moyenne des deux formules, et l'ecran le dit.
         if (answers.sex == Sex.UNSPECIFIED) Body(stringResource(R.string.onboarding_sex_unspecified_note))
 
-        // Les champs du design system, en metrique : ce sont ceux du profil et du
-        // journal, et leurs bornes se disent avec les memes phrases.
+        // Les champs du design system, ceux du profil.
         HeightFields(
             centimetres = answers.heightCm,
             units = UnitSystem.METRIC,
@@ -85,17 +75,7 @@ internal fun AboutYouStep(answers: OnboardingAnswers, today: LocalDate, onAnswer
     }
 }
 
-/**
- * **3. Activité.** Deux questions : le métier, puis le sport.
- *
- * **Une seule question mélangeait deux choses**. Un maçon qui ne
- * fait aucun sport dépense davantage qu'un cadre qui court trois fois par semaine, et
- * les deux se reconnaissaient dans « modérément actif » : chacun choisissait au jugé.
- *
- * Le métier se dit par un exemple concret et non par un adjectif — « debout, sans
- * porter de charge » se répond en une seconde. Le sport se compte en séances, ce qui
- * ne demande de se comparer à personne.
- */
+/** **3. Activité.** Le métier, par un exemple concret, puis le sport, en séances. */
 @Composable
 internal fun ActivityStep(answers: OnboardingAnswers, onAnswers: (OnboardingAnswers) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.xl)) {
@@ -122,12 +102,9 @@ internal fun ActivityStep(answers: OnboardingAnswers, onAnswers: (OnboardingAnsw
 }
 
 /**
- * **4. Objectif.** Trois cartes, puis poids cible et échéance.
- *
- * L'échéance est **trois pastilles** et non un calendrier : une date
- * exacte n'a aucune valeur en soi, ce qui compte est le rythme. Une quatrième pastille
- * apparaît quand les garde-fous ont calculé une date atteignable — c'est ce qui
- * remplace la « date libre » que la conception prévoyait.
+ * **4. Objectif.** Trois cartes, puis poids cible et échéance en pastilles (le rythme
+ * compte, pas la date). Une quatrième pastille porte la date atteignable calculée par les
+ * garde-fous.
  */
 @Composable
 internal fun ObjectiveStep(
@@ -165,10 +142,7 @@ internal fun ObjectiveStep(
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
-            // La date que les garde-fous ont calculee, quand ils ont mordu. Elle ne
-            // correspond a aucune des trois, donc elle merite sa propre pastille --
-            // sans quoi s'y caler donnerait un bandeau ou rien n'est selectionne. Pas
-            // pour un poids vise refuse : ce serait la date d'un objectif impossible.
+            // La date atteignable, sauf pour un poids vise refuse.
             plan?.reachableOn?.takeIf { answers.targetProblem == null }?.let { date ->
                 NeonChip(
                     label = stringResource(R.string.onboarding_horizon_reachable, date.formatLong()),
@@ -178,22 +152,16 @@ internal fun ObjectiveStep(
                 )
             }
 
-            // L'apercu de rythme. Il vient du plan et non d'un
-            // calcul local : deux calculs du meme nombre finissent par diverger, et
-            // celui-ci doit dire la meme chose que l'ecran suivant. Il se tait sur un
-            // poids vise refuse : son rythme serait celui d'un objectif qu'on ne
-            // pourra pas enregistrer.
+            // L'apercu de rythme vient du plan, comme l'ecran suivant. Muet sur un poids
+            // vise refuse.
             if (answers.targetDate != null && plan != null && answers.targetProblem == null) Pace(plan)
         }
     }
 }
 
 /**
- * Le rythme que l'objectif produit — ou pourquoi il n'en produit aucun.
- *
- * Quand la dépense estimée est déjà sous le plancher calorique, aucun déficit ne tient:
- * l'aperçu annonçait alors « 0,00 kg par semaine » sous « Perdre du
- * poids », ce qui se lisait comme une panne.
+ * Le rythme que l'objectif produit, ou pourquoi il n'y en a pas (dépense déjà sous le
+ * plancher).
  */
 @Composable
 internal fun Pace(plan: GoalPlan) {

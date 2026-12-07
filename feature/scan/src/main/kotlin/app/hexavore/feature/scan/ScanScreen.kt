@@ -45,15 +45,9 @@ import app.hexavore.integration.scanner.BarcodeCamera
 import androidx.core.content.ContextCompat as AndroidPermissions
 
 /**
- * La modale de scan.
- *
- * **Quatre écrans en un** : on vise, on
- * attend, on n'a rien trouvé, ou la caméra est refusée. Les trois derniers proposent
- * tous une porte de sortie utile — créer la fiche à la main, avec son code-barres.
- *
- * **Rien ici n'est vérifiable sans appareil.** L'aperçu, la permission, la lampe et
- * le retour haptique ne s'éprouvent pas sur la JVM ; ce qui pouvait l'être est dans
- * [ScanViewModel] et dans `SteadyBarcode`.
+ * Le scan : on vise, on attend, rien trouvé, ou caméra refusée. Chaque échec propose de
+ * créer la fiche à la main avec son code. Seul [ScanViewModel] (et `SteadyBarcode`) se
+ * teste sans appareil.
  */
 @Composable
 internal fun ScanRoute(
@@ -67,9 +61,7 @@ internal fun ScanRoute(
     val resumeKey by viewModel.resumeKey.collectAsStateWithLifecycle()
     val haptics = LocalHapticFeedback.current
 
-    // Le produit trouve fait quitter l'ecran : c'est une navigation, pas un etat a
-    // afficher. La laisser dans l'etat obligerait a dessiner un ecran qu'on ne voit
-    // jamais.
+    // Le produit trouve fait quitter l'ecran : une navigation, pas un etat.
     LaunchedEffect(state) {
         val found = state as? ScanUiState.Found ?: return@LaunchedEffect
         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -92,14 +84,7 @@ internal fun ScanRoute(
     )
 }
 
-/**
- * Ce que l'écran de scan peut faire, réuni.
- *
- * **Né quand le seuil de paramètres a mordu**, à l'arrivée de la trame figée, et le
- * regroupement suit ce que les choses sont : six lambdas, toutes des réactions de
- * l'écran. C'est la forme d'`EntryActions` et de `HomeActions`, appliquée là où le même
- * symptôme est apparu.
- */
+/** Ce que l'écran de scan peut faire, réuni. */
 @Immutable
 internal data class ScanActions(
     val onBarcode: (Barcode) -> Unit,
@@ -121,9 +106,7 @@ private fun ScanScreen(state: ScanUiState, resumeKey: Int, actions: ScanActions)
     }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted = it }
 
-    // Demandee a l'ouverture plutot que derriere un bouton : l'ecran n'a **aucun**
-    // contenu sans camera, et faire tapoter une explication avant la seule question
-    // qui compte est un ecran de transit de plus.
+    // Demandee a l'ouverture : sans camera, l'ecran n'a aucun contenu.
     LaunchedEffect(Unit) { if (!granted) ask.launch(Manifest.permission.CAMERA) }
 
     Box(Modifier.fillMaxSize()) {
@@ -140,16 +123,13 @@ private fun ScanScreen(state: ScanUiState, resumeKey: Int, actions: ScanActions)
                 onCreateFood = actions.onCreateFood,
                 onSearchByName = actions.onSearchByName,
             )
-            // Le bouton flotte sur l'apercu, seul de tout l'ecran a n'avoir aucun
-            // panneau sous lui. Un libelle cyan pose sur un rayon de supermarche
-            // eclaire ne se lit pas : il lui faut son propre voile.
+            // Un voile sous le bouton : un libelle pose sur un rayon eclaire ne se lit pas.
             ScrimSurface(modifier = Modifier.align(Alignment.TopStart).belowStatusBar(), shape = Radius.pill) {
                 CloseButton(actions.onClose)
             }
         } else {
             PermissionRefused(onAsk = { context.openAppSettings() })
-            // Pas de voile ici : l'ecran de refus n'a pas de camera derriere lui, et
-            // un panneau sombre y serait une pastille posee sur rien.
+            // Pas de camera derriere, pas de voile.
             CloseButton(actions.onClose, Modifier.align(Alignment.TopStart).belowStatusBar())
         }
     }
@@ -163,12 +143,8 @@ private fun CloseButton(onClose: () -> Unit, modifier: Modifier = Modifier) {
 }
 
 /**
- * Ce qui se pose par-dessus l'aperçu.
- *
- * En surimpression et jamais à la place : un dialogue qui masquerait l'image ferait croire que la caméra a lâché.
- * Ce que la surimpression recouvre, dès la lecture confirmée, est la **trame figée**
- * sur laquelle le code a été lu — c'est `BarcodeCamera` qui la pose, et elle reste
- * là jusqu'à la reprise, y compris sous les deux issues d'échec.
+ * Ce qui se pose sur l'aperçu, jamais à sa place. Après la lecture, l'aperçu est la trame
+ * figée posée par `BarcodeCamera`, jusqu'à la reprise.
  */
 @Composable
 private fun BoxScope.Viewfinder(
@@ -208,10 +184,8 @@ private fun BoxScope.Viewfinder(
 }
 
 /**
- * Les trois issues quand le produit n'est pas là.
- *
- * « Créer cet aliment » d'abord, parce que c'est celle qui fait avancer : la fiche
- * gardera le code, et le produit cessera d'être un cas particulier au prochain scan.
+ * Les trois issues quand le produit n'est pas là, « Créer cet aliment » d'abord : la fiche
+ * gardera le code.
  */
 @Composable
 private fun BoxScope.Outcome(
@@ -271,13 +245,10 @@ private fun BoxScope.Overlay(content: @Composable () -> Unit) {
         modifier = Modifier
             .align(Alignment.BottomCenter)
             .fillMaxWidth(),
-        // Le panneau est au ras du bord bas : seuls ses coins hauts s'arrondissent,
-        // et c'est ce qui le fait lire comme une feuille posee sur l'image plutot
-        // que comme un assombrissement de l'apercu.
+        // Coins hauts arrondis : une feuille posee sur l'image.
         shape = RoundedCornerShape(topStart = Radius.sheet, topEnd = Radius.sheet),
     ) {
-        // Le panneau descend sous la barre de geste, comme une feuille ; son contenu
-        // s'arrete au-dessus d'elle.
+        // Le panneau descend sous la barre de geste ; son contenu s'arrete au-dessus.
         Column(
             modifier = Modifier.aboveNavigationBar().padding(Spacing.lg),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
@@ -289,9 +260,8 @@ private fun BoxScope.Overlay(content: @Composable () -> Unit) {
 }
 
 /**
- * Une permission refusée deux fois ne se redemande plus : Android ne rouvre pas la
- * boîte système. Le seul chemin restant passe par les réglages de l'application, et
- * l'écran le dit plutôt que de laisser un bouton sans effet.
+ * Une permission refusée deux fois ne se redemande plus : seuls les réglages de
+ * l'application restent.
  */
 private fun android.content.Context.openAppSettings() {
     startActivity(

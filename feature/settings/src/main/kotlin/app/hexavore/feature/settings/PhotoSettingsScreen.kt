@@ -32,17 +32,8 @@ import app.hexavore.core.designsystem.theme.Spacing
 import app.hexavore.domain.diary.PhotoWeight
 
 /**
- * Les photos gardées avec les plats.
- *
- * **Deux gestes et non un.** L'interrupteur décide de ce qui s'écrira ; le bouton
- * efface ce qui est écrit. Les fondre aurait fait disparaître des mois d'images à qui
- * voulait seulement cesser d'en accumuler.
- *
- * **Le poids est dit.** C'est la seule information qui permette de décider : « garder
- * les photos » ne veut rien dire tant qu'on ne sait pas ce que ça coûte, et personne ne
- * va compter ses fichiers.
- *
- * @see docs/donnees.md
+ * Les photos gardées avec les plats. L'interrupteur décide de ce qui s'écrira, le bouton
+ * efface ce qui est écrit. Le poids est affiché.
  */
 @Composable
 internal fun PhotoSettingsRoute(onClose: () -> Unit, viewModel: PhotoSettingsViewModel = hiltViewModel()) {
@@ -126,12 +117,7 @@ private fun KeepingCard(keeping: Boolean, onKeeping: (Boolean) -> Unit) {
     }
 }
 
-/**
- * Ce que les photos occupent, et de quoi les effacer.
- *
- * Le bouton disparaît quand il n'y a rien à effacer : un bouton qui ne fait rien
- * apprend à ne plus lire les boutons.
- */
+/** Ce que les photos occupent ; le bouton disparaît quand il n'y a rien à effacer. */
 @Composable
 private fun StorageCard(weight: PhotoWeight, onErase: () -> Unit) {
     Card(modifier = Modifier.fillMaxWidth()) {
@@ -163,12 +149,7 @@ private fun PurgeConfirmation(weight: PhotoWeight, onConfirm: () -> Unit, onDism
     )
 }
 
-/**
- * « 12 photos, 2,4 Mo », ou l'absence de photo.
- *
- * Le nombre **et** le poids : l'un dit combien de repas on retrouverait, l'autre ce que
- * ça coûte. Les mégaoctets seuls ne disent rien à qui ne compte pas en octets.
- */
+/** Le nombre et le poids. */
 @Composable
 private fun weightText(weight: PhotoWeight): String = when (weight.count) {
     0 -> stringResource(R.string.photos_storage_empty)

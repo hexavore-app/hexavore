@@ -25,15 +25,8 @@ import app.hexavore.domain.nutrition.Macro
 import kotlin.math.roundToInt
 
 /**
- * Un résultat : nom, marque, et calories pour 100 g — assez pour choisir sans ouvrir.
- *
- * **Une énergie inconnue s'affiche « — » et non « 0 kcal ».** 143 aliments de la
- * table sont dans ce cas, et ce ne sont pas des rebuts : la feta, les câpres, la
- * canneberge. Les montrer à zéro calorie serait mentir sur une donnée qui manque.
- *
- * **Ce que l'utilisateur a saisi lui-même se voit**, et lui seul porte une corbeille.
- * C'est la seule fiche qu'il puisse corriger ou retirer, et la seule dont les valeurs
- * n'engagent que lui ; une ligne de la table de l'ANSES est une référence publiée.
+ * Un résultat : nom, marque, calories pour 100 g. Une énergie inconnue s'affiche « — »,
+ * jamais « 0 kcal ». Seule une fiche personnelle porte une corbeille.
  */
 @Composable
 internal fun FoodRow(food: Food, actions: SearchActions) {

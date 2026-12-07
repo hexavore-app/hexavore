@@ -50,9 +50,7 @@ internal fun ProfileRoute(onClose: () -> Unit, viewModel: ProfileViewModel = hil
                 onForm = viewModel::onForm,
                 onManual = viewModel::onManual,
                 onMacroChange = viewModel::onMacroChange,
-                // L'ecran se referme sur l'accueil une fois l'ecriture aboutie, et
-                // seulement alors : un retour immediat laisserait croire qu'un echec
-                // d'ecriture a ete pris en compte.
+                // Ferme seulement une fois l'ecriture aboutie.
                 onSave = { viewModel.onSave(onClose) },
                 onConfirm = { viewModel.onConfirm(onClose) },
                 onDismissConfirmation = viewModel::onDismissConfirmation,
@@ -63,17 +61,8 @@ internal fun ProfileRoute(onClose: () -> Unit, viewModel: ProfileViewModel = hil
 }
 
 /**
- * **On consulte par défaut ; le crayon ouvre la modification**.
- *
- * Un écran de réglages en édition permanente invite à corriger ce qu'on venait relire,
- * et il n'offre aucun moment où l'on puisse simplement vérifier un chiffre. Le crayon
- * est la seule porte, switch de mode compris — deux portes vers le même état auraient
- * fait de la bascule calculé/manuel une modification qui ne se déclare pas.
- *
- * Le refus se voit : appuyer sur « Enregistrer » alors qu'il manque quelque chose
- * affiche une barre qui dit **quoi**, par une barre —
- * ce qui interrompt le regard est ce qui se lit. Il referme
- * aussi le clavier : le champ qu'on quitte se colore et dit sa plage.
+ * On consulte par défaut ; le crayon est la seule porte vers la modification. Enregistrer
+ * avec un manque affiche une barre qui dit quoi, et ferme le clavier.
  */
 @Composable
 internal fun ProfileScreen(state: ProfileUiState, actions: ProfileActions) {
@@ -107,9 +96,7 @@ internal fun ProfileScreen(state: ProfileUiState, actions: ProfileActions) {
                 ActionArea(state, actions) {
                     focus.clearFocus()
                     scope.launch {
-                        // Une seule barre a la fois : trois appuis empilaient trois
-                        // fois le meme message, le troisieme arrivant dix secondes
-                        // plus tard.
+                        // Une seule barre a la fois.
                         snackbarHostState.currentSnackbarData?.dismiss()
                         snackbarHostState.showSnackbar(blocked.orEmpty())
                     }
@@ -157,8 +144,7 @@ private fun Header(state: ProfileUiState, onEdit: () -> Unit) {
 private fun Sections(state: ProfileUiState, actions: ProfileActions) {
     when {
         state.unreadable -> Unreadable()
-        // Rien tant qu'on ne sait pas : un formulaire vide affiche une seconde
-        // laisserait croire qu'aucun profil n'existe.
+        // Rien tant qu'on ne sait pas.
         !state.loaded -> Unit
         state.editing -> ProfileEditor(state, actions)
         else -> ProfileSummary(state)
@@ -166,10 +152,8 @@ private fun Sections(state: ProfileUiState, actions: ProfileActions) {
 }
 
 /**
- * L'écran qui dit « je n'ai pas pu lire », plutôt que d'afficher un profil vide.
- *
- * Un formulaire vide serait ici plus qu'un mensonge d'affichage : enregistré, il
- * écraserait le profil qui est en base par des champs que personne n'a saisis.
+ * « Je n'ai pas pu lire », plutôt qu'un formulaire vide qui écraserait le profil à
+ * l'enregistrement.
  */
 @Composable
 private fun Unreadable() {
@@ -195,8 +179,7 @@ private fun ActionArea(state: ProfileUiState, actions: ProfileActions, onBlocked
         if (state.editing) {
             NeonButton(
                 text = stringResource(if (state.saving) R.string.profile_saving else R.string.profile_save),
-                // Le bouton indisponible reagit et **repond** : c'est lui qui declenche
-                // l'explication, pas un texte permanent.
+                // Le bouton indisponible repond par la barre.
                 onClick = { if (state.canSave) actions.onSave() else onBlocked() },
                 modifier = Modifier.fillMaxWidth(),
                 style = NeonButtonStyle.FILLED,
@@ -208,10 +191,8 @@ private fun ActionArea(state: ProfileUiState, actions: ProfileActions, onBlocked
             )
         }
         NeonButton(
-            // Renoncer ferme l'ecran plutot que de revenir a la consultation : les
-            // corrections vivent dans le ViewModel, et un retour qui les garderait a
-            // l'ecran sans les avoir ecrites laisserait un profil affiche qui n'est
-            // pas celui qui est enregistre.
+            // Renoncer ferme l'ecran : les corrections non ecrites ne restent pas
+            // affichees.
             text = stringResource(if (state.editing) R.string.profile_cancel else R.string.profile_close),
             onClick = actions.onClose,
             modifier = Modifier.fillMaxWidth(),
@@ -220,13 +201,7 @@ private fun ActionArea(state: ProfileUiState, actions: ProfileActions, onBlocked
     }
 }
 
-/**
- * La phrase de la barre, pour ce qui bloque.
- *
- * **Une valeur invraisemblable reprend la phrase de son champ** : la
- * barre et le rouge sous le champ disent la même plage, dans les mêmes unités, parce
- * qu'ils la tiennent de la même fonction.
- */
+/** La phrase de la barre ; une valeur invraisemblable reprend celle de son champ. */
 @Composable
 private fun blockerMessage(blocker: ProfileBlocker, state: ProfileUiState): String {
     val form = state.form

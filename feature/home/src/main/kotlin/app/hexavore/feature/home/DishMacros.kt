@@ -25,29 +25,13 @@ import app.hexavore.domain.nutrition.Macro
 import app.hexavore.domain.nutrition.MacroTotal
 
 /**
- * Ce qu'un plat a apporté, et la part que cela prend sur la journée.
- *
- * Sorti de `HomeDishes.kt` quand le seuil de fonctions par fichier a mordu, et le
- * découpage suit ce que les choses sont : ce fichier porte les **apports** d'un plat —
- * cinq chiffres, cinq parts —, là où l'autre porte le plat lui-même, ses gestes et ses
- * boîtes.
- */
-
-/**
- * Ce que le plat a apporté, au-delà des calories.
- *
- * Sans cette ligne, un plat ne se lit que par son énergie — or la question qu'on se
- * pose en relisant sa journée est rarement « combien de calories », c'est « d'où
- * viennent mes protéines » ou « qu'est-ce qui a fait grimper les sucres ».
- *
- * La couleur reprend celle des barres du haut, et l'initiale porte la même
- * information : une couleur ne renseigne jamais seule.
+ * Ce que le plat a apporté au-delà des calories, chaque chiffre à la couleur et à
+ * l'initiale de sa macro.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun DishMacros(summary: DishSummary, goal: DailyGoal?) {
-    // `map` est inline, donc stringResource y reste appelable ; `joinToString` ne
-    // l'est pas, d'ou les deux etapes.
+    // `map` est inline (stringResource y est appelable), `joinToString` non.
     val parts = CHIP_MACROS.map { macro ->
         val value = stringResource(R.string.home_macro_grams, formatGrams(summary.totals[macro].value))
         "${stringResource(macro.labelRes)} $value"
@@ -83,24 +67,13 @@ private fun MacroChip(macro: Macro, total: MacroTotal) {
 }
 
 /**
- * Un chiffre, et sous lui la part qu'il prend sur la journée.
- *
- * **La barre fait la largeur du chiffre**, et c'est ce qui la garde discrète : elle
- * souligne une valeur, elle ne prétend pas former une colonne avec ses voisines. Une
- * grille régulière aurait fait un tableau, donc quelque chose à lire.
- *
- * `null` quand la journée n'a pas d'objectif : une barre suppose une cible, et une
- * journée antérieure au premier objectif n'en a aucune. Le chiffre,
- * lui, reste exact et reste affiché.
+ * Un chiffre et, sous lui, une barre de sa largeur pour la part de la journée. `null` sans
+ * objectif : pas de barre, le chiffre reste.
  */
 @Composable
 internal fun Shared(macro: Macro, share: Float?, value: @Composable () -> Unit) {
     Column(
-        // **`IntrinsicSize.Max` et non rien du tout.** Le `fillMaxWidth` de la barre
-        // prendrait sinon toute la largeur que le parent lui offre -- la ligne entiere
-        // dans une rangee, la place restante dans l'en-tete d'un plat -- et la colonne
-        // s'etirerait avec elle. Ici, la largeur est celle du texte qu'elle souligne,
-        // qui est le seul enfant a avoir une largeur naturelle.
+        // `IntrinsicSize.Max` : sinon la barre `fillMaxWidth` etirerait la colonne.
         modifier = Modifier.width(IntrinsicSize.Max),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Spacing.xs),
@@ -111,10 +84,8 @@ internal fun Shared(macro: Macro, share: Float?, value: @Composable () -> Unit) 
 }
 
 /**
- * La part d'une macro sur l'objectif du jour, plafonnée à 1.
- *
- * `null` sans objectif, et `null` aussi sur un objectif nul — une part de quelque chose
- * qui vaut zéro n'existe pas, et le rapport serait infini.
+ * La part d'une macro sur l'objectif du jour, plafonnée à 1. `null` sans objectif ou sur un
+ * objectif nul.
  */
 internal fun DishSummary.share(macro: Macro, goal: DailyGoal?): Float? = shareOf(totals[macro].value, macro, goal)
 

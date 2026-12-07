@@ -14,13 +14,8 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
- * Le compte Open Food Facts et la cible d'envoi.
- *
- * **Le mot de passe n'est jamais rendu à l'écran.** L'état ne dit que s'il y en a un,
- * pas lequel : un `StateFlow` qui le porterait le ferait vivre en mémoire pour rien, et
- * la première capture d'écran d'un rapport de bogue l'emporterait. C'est plus strict
- * que pour les clés d'IA, où le champ se révèle à la demande — ici
- * rien ne le demande, puisqu'on ne relit pas un mot de passe, on le remplace.
+ * Le compte Open Food Facts et la cible d'envoi. Le mot de passe n'est jamais rendu à
+ * l'écran : l'état dit seulement s'il y en a un.
  */
 @HiltViewModel
 internal class ContributionSettingsViewModel @Inject constructor(private val settings: ContributionSettings) :
@@ -53,13 +48,7 @@ internal class ContributionSettingsViewModel @Inject constructor(private val set
     }
 }
 
-/**
- * Ce que l'écran des réglages de contribution montre.
- *
- * [userId] s'affiche — il est public sur le site, et le voir est la seule façon de
- * savoir sous quel nom on contribue. Le mot de passe, lui, n'est représenté que par
- * [connected].
- */
+/** Ce que l'écran montre. [userId] est public ; le mot de passe n'est que [connected]. */
 internal data class ContributionUiState(
     val userId: String = "",
     val connected: Boolean = false,

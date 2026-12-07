@@ -51,12 +51,7 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import kotlin.math.roundToInt
 
-/**
- * Les plats de la journée, du plus ancien au plus récent.
- *
- * Chaque plat porte un nom, déduit de son heure ou écrit à la main :
- * c'est ce qui permet de lire une journée sans lire chaque aliment.
- */
+/** Les plats de la journée, du plus ancien au plus récent, chacun avec son nom. */
 @Composable
 internal fun DishList(
     content: HomeUiState.Content,
@@ -64,12 +59,7 @@ internal fun DishList(
     actions: HomeActions,
     favoriteNameTaken: Boolean,
     onDismissFavoriteError: () -> Unit,
-    /**
-     * Le jour de l'horloge, pour borner le calendrier de la copie.
-     *
-     * Il descend jusqu'ici plutôt que d'être relu : deux sources pour « aujourd'hui »,
-     * c'est une application qui change de jour à deux moments différents.
-     */
+    /** Le jour de l'horloge, descendu jusqu'ici : une seule source pour « aujourd'hui ». */
     today: LocalDate,
 ) {
     val timeFormatter = remember { DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT) }
@@ -94,16 +84,8 @@ internal fun DishList(
 }
 
 /**
- * Un plat, du badge de source à ses apports.
- *
- * **Le plat entier est la cible tactile.** Il l'est parce qu'il est l'unité de
- * saisie : ses lignes ont été entrées ensemble et se corrigent
- * ensemble. Restreindre le tap aux seules lignes d'aliment laissait l'heure, la
- * pastille, le total et les apports inertes — c'est-à-dire la moitié de la surface
- * du plat, sans que rien ne dise pourquoi elle ne répond pas.
- *
- * **Plus aucun balayage ici.** Celui qui supprimait une ligne a été retiré, et
- * l'horizontal appartient désormais à la journée entière : il change de jour.
+ * Un plat. Il est entier la cible tactile : ses lignes se corrigent ensemble. Aucun
+ * balayage : l'horizontal change de jour.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -127,10 +109,7 @@ private fun DishBlock(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            // Aucun rognage : les coins arrondis coupaient la pastille de source et
-            // le total de calories, qui sont aux deux extremites de la premiere
-            // ligne. L'ondulation deborde donc en rectangle, ce qui est le prix a
-            // payer pour que rien ne soit tronque.
+            // Aucun rognage : les coins coupaient la pastille et le total.
             .combinedClickable(
                 onClickLabel = stringResource(R.string.home_dish_edit),
                 onLongClickLabel = stringResource(R.string.home_dish_menu),
@@ -146,8 +125,7 @@ private fun DishBlock(
             onEdit = { actions.onEditDish(summary.dish.id) },
             onCopy = { asked = DishAsk.COPY },
             onDelete = { asked = DishAsk.DELETE },
-            // Retirer ne demande pas de nom : le favori est deja designe par le
-            // plat. Le mettre en demande un, et c'est la boite qui le fait saisir.
+            // Retirer ne demande pas de nom.
             onToggleFavorite = {
                 if (favorite) actions.onToggleFavorite(summary.dish, null) else asked = DishAsk.NAME
             },
@@ -161,15 +139,12 @@ private fun DishBlock(
             onDismissFavoriteError = onDismissFavoriteError,
             today = today,
         )
-        // La vignette a gauche et le reste a droite. Elle n'est la que quand elle
-        // existe : reserver sa place pour les plats qui n'en ont pas decalerait
-        // chaque titre d'une journee entiere pour un seul plat photographie.
+        // La vignette seulement si elle existe.
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
             photo?.let { DishThumbnail(it) }
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 DishHeader(summary, zone, goal, timeFormatter)
-                // Le trait et les lignes d'aliments vont ensemble : sans lignes, le
-                // trait ne separerait plus rien de rien.
+                // Le trait va avec les lignes d'aliments.
                 if (style == DishDisplayStyle.DETAILED) {
                     HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                     summary.entries.forEach { entry -> EntryRow(entry = entry) }
@@ -180,15 +155,7 @@ private fun DishBlock(
     }
 }
 
-/**
- * La photo d'un plat, à la taille d'une ligne de liste.
- *
- * **Décorative au sens de [docs/interface.md][design]** : le plat dit déjà son nom, son heure et
- * ses calories juste à côté, et « photo du plat » annoncé par un lecteur d'écran
- * n'apprendrait rien à personne.
- *
- * [design]: docs/interface.md
- */
+/** La photo d'un plat, décorative : le texte à côté dit déjà tout. */
 @Composable
 private fun DishThumbnail(photo: PhotoFile) {
     DishPhoto(
@@ -207,16 +174,8 @@ private val ThumbnailSize: Dp = 56.dp
 private enum class DishAsk { NAME, COPY, DELETE }
 
 /**
- * Les trois boîtes du plat : nommer un favori, choisir le jour d'une copie, confirmer
- * une suppression.
- *
- * Sorties de [DishBlock] pour que celui-ci reste lisible — il portait déjà le clic, le
- * clic long, le menu, l'en-tête, les lignes et les apports.
- *
- * **Un seul état pour les trois**, depuis que la copie a rejoint les deux autres:
- * elles ne peuvent pas être ouvertes ensemble, et trois booléens
- * auraient laissé croire le contraire. C'est la forme que l'en-tête de l'écran de
- * saisie a déjà prise, pour la même raison.
+ * Les trois boîtes du plat (favori, copie, suppression), sous un seul état : elles ne
+ * s'ouvrent pas ensemble.
  */
 @Composable
 @Suppress("LongParameterList")
@@ -231,18 +190,14 @@ private fun DishDialogs(
 ) {
     val favorite = summary.dish.favoriteId != null
 
-    // La boite de nom se referme des que le plat porte son favori : c'est le seul
-    // signal fiable que l'ecriture a abouti.
+    // Se referme quand le plat porte son favori : l'ecriture a abouti.
     LaunchedEffect(favorite) {
         if (favorite && asked == DishAsk.NAME) onAsked(null)
     }
 
     when (asked) {
         DishAsk.NAME -> FavoriteNameDialog(
-            // Le titre du plat, et non ses trois premiers aliments : c'est le nom que
-            // l'utilisateur a sous les yeux, et celui qu'il reconnaitra dans sa liste
-            // de modeles. Les libelles de l'ANSES faisaient des titres de cinquante
-            // caracteres qu'on efface au lieu de les corriger.
+            // Le titre du plat comme nom propose.
             proposal = dishTitleText(summary.title),
             nameTaken = favoriteNameTaken,
             onConfirm = { actions.onToggleFavorite(summary.dish, it) },
@@ -252,9 +207,7 @@ private fun DishDialogs(
             },
         )
 
-        // **Le meme calendrier que l'ecran de saisie** : meme titre, meme phrase qui dit
-        // que l'original reste, memes jours permis. Le jour du plat est deja
-        // choisi -- dupliquer un plat sur sa propre journee tient en un appui.
+        // Le meme calendrier que l'ecran de saisie, jour du plat preselectionne.
         DishAsk.COPY -> CopyDateDialog(
             today = today,
             source = summary.dish.date,
@@ -278,13 +231,7 @@ private fun DishDialogs(
     }
 }
 
-/**
- * Le titre du plat, sa pastille de source, son heure et son total.
- *
- * **Le titre est ce qui a manqué le plus longtemps.** Un plat se lisait par ses
- * aliments, ce qui oblige à tous les lire pour savoir de quel repas il s'agit ; il
- * porte désormais un nom, déduit de son moment ou écrit à la main.
- */
+/** Le titre du plat, sa pastille de source, son heure et son total. */
 @Composable
 private fun DishHeader(summary: DishSummary, zone: ZoneId, goal: DailyGoal?, timeFormatter: DateTimeFormatter) {
     Row(
@@ -316,18 +263,7 @@ private fun DishHeader(summary: DishSummary, zone: ZoneId, goal: DailyGoal?, tim
     }
 }
 
-/**
- * Le menu de l'appui long : modifier, copier, mettre en favori, supprimer.
- *
- * **Il double le tap plutôt que de le remplacer.** Le tap ouvre la modification, qui
- * reste le geste courant ; l'appui long donne accès à ce qui n'a pas sa place sur la
- * surface du plat. « Modifier » y figure quand même — un menu dont la moitié des
- * entrées manque oblige à se souvenir de quel geste sert à quoi.
- *
- * **« Copier » est arrivé en deuxième**, juste après « Modifier » : les deux gardent le
- * plat, là où le favori le transforme en modèle et la suppression l'emporte. La
- * suppression reste en dernier, là où le doigt ne tombe pas par hasard.
- */
+/** Le menu de l'appui long : modifier, copier, mettre en favori, supprimer (en dernier). */
 @Composable
 @Suppress("LongParameterList")
 private fun DishMenu(
@@ -377,13 +313,7 @@ private fun DishMenu(
     }
 }
 
-/**
- * La confirmation avant de supprimer un plat entier.
- *
- * Un dialogue, là où le balayage d'une ligne se contente de sa barre d'annulation :
- * celui-ci emporte *n* lignes d'un coup, et le nombre est dit. La barre reste offerte
- * ensuite — la confirmation évite l'accident, la barre rattrape le regret.
- */
+/** La confirmation avant de supprimer un plat entier, avec le nombre de lignes. */
 @Composable
 private fun DeleteDishConfirmation(lines: Int, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
@@ -401,15 +331,7 @@ private fun DeleteDishConfirmation(lines: Int, onConfirm: () -> Unit, onDismiss:
 
 private val DishSummary.entries: List<FoodEntry> get() = dish.entries
 
-/**
- * Une ligne d'aliment.
- *
- * Elle ne porte pas le clic : c'est le plat qui l'a, et il l'a en entier. Ce qu'elle
- * garde est sa **phrase** — nom, quantité, calories en une fois plutôt qu'en trois
- * arrêts. Le plat étant devenu une cible tactile, il fusionne les nœuds qu'il
- * contient ; cette phrase est ce qui rend l'annonce du plat lisible au lieu d'être
- * une suite de fragments.
- */
+/** Une ligne d'aliment, sans clic propre, dite en une phrase. */
 @Composable
 private fun EntryRow(entry: FoodEntry) {
     val kcal = entry.macros.kcal.roundToInt()

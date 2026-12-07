@@ -8,15 +8,9 @@ import kotlinx.serialization.Serializable
 import java.time.LocalDate
 
 /**
- * Les réponses et l'étape, sous une forme qu'Android range avec l'écran.
- *
- * L'onboarding est la première chose qu'on fait, souvent en allant chercher sa taille ou
- * son poids dans une autre application : c'est le moment où Android tue le plus volontiers
- * la nôtre, et elle repartait de l'accueil de l'onboarding. Le plan, lui, ne se garde pas :
- * il se recalcule depuis les réponses, comme à chaque réponse.
- *
- * Les énumérations par leur nom, les dates en jours : un nom inconnu rend la mémoire
- * illisible, et l'onboarding repart alors du début, comme avant.
+ * Les réponses et l'étape, gardées à la mort du processus (fréquente quand on va chercher
+ * sa taille ailleurs). Le plan se recalcule. Un nom inconnu rend la mémoire illisible : on
+ * repart du début.
  */
 @Serializable
 internal data class OnboardingMemory(

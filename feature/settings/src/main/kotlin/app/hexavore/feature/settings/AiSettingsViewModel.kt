@@ -29,36 +29,15 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-/**
- * L'écran des fournisseurs d'IA.
- *
- * **Le formulaire n'est pas dans les réglages enregistrés**, et c'est la distinction
- * qui structure cette classe : ce qu'on tape est un brouillon, ce qui est rangé est
- * une configuration. Les confondre aurait fait qu'une frappe atteigne le trousseau, et
- * qu'un test porte sur autre chose que ce qu'on lit à l'écran.
- *
- * **Valider teste puis enregistre, dans cet ordre, et s'arrête au premier refus.**
- * C'étaient deux boutons — « Tester » et « Utiliser » —, et les deux se sont révélés
- * des pièges : tester sans enregistrer laissait quelqu'un sur un « clé valide » en
- * croyant avoir fini, et enregistrer sans tester laissait découvrir le refus devant une
- * assiette. Un seul geste, et rien n'est rangé que le fournisseur n'ait accepté.
- */
-/**
- * Les fournisseurs proposés, le gratuit d'abord.
- *
- * **Deux et non six.** Le code des six existe et passe ses tests ; ce qui manque aux
- * quatre autres est un appel réel avec une vraie clé, et leur statut le dit déjà. Les
- * afficher quand même, grisés, revenait à poser six questions à quelqu'un qui n'en
- * cherchait aucune — et à noyer le seul qui soit gratuit.
- *
- * L'ordre n'est pas celui de l'énumération : le gratuit passe devant, parce que c'est
- * la seule information qui décide vraiment — et parce que **c'est lui qu'on déplie à
- * l'arrivée**.
- */
+/** Les fournisseurs proposés (pas ceux en réserve), le gratuit d'abord, déplié à l'arrivée. */
 private val OFFERED = AiProvider.entries
     .filter { it.status != ProviderStatus.SUSPENDED }
     .sortedByDescending { it.free }
 
+/**
+ * L'écran des fournisseurs d'IA. Ce qu'on tape est un brouillon, ce qui est rangé une
+ * configuration. Valider teste puis enregistre, et s'arrête au premier refus.
+ */
 @HiltViewModel
 class AiSettingsViewModel @Inject constructor(
     private val credentials: AiCredentials,
@@ -70,29 +49,15 @@ class AiSettingsViewModel @Inject constructor(
     private val editor = MutableStateFlow(Editor())
 
     /**
-     * Ce qui est enregistré, **ou `null` tant que le trousseau n'a pas répondu**.
-     *
-     * La valeur nulle n'est pas une commodité : c'est elle qui empêche le formulaire de
-     * s'ouvrir sur un champ vide. Le champ de saisie du projet ne lit sa valeur initiale
-     * qu'à sa première composition ([DraftTextField][app.hexavore.core.designsystem.component.DraftTextField],
-     * et pour de bonnes raisons) ; or le fournisseur recommandé est désormais déplié
-     * d'office, donc le champ se composerait avant la lecture du trousseau et garderait
-     * la clé vide d'une personne qui en a une.
-     *
-     * **`Eagerly` et non `WhileSubscribed`.** Cet objet vit exactement le temps de
-     * l ecran ; suspendre la collecte cinq secondes apres que la vue s en detache
-     * n economise rien et rend `value` dependant de l existence d un abonne -- une
-     * subtilite qui se paie au premier test comme au premier bug d affichage.
+     * Ce qui est enregistré, ou `null` tant que le trousseau n'a pas répondu : le champ
+     * ([DraftTextField][app.hexavore.core.designsystem.component.DraftTextField]) ne lit sa
+     * valeur qu'à sa naissance, et garderait sinon une clé vide. `Eagerly` : l'objet vit le
+     * temps de l'écran.
      */
     private val setup: StateFlow<AiSetup?> =
         credentials.observe().stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    /**
-     * Le compteur, observé et non relu.
-     *
-     * L'écran reste ouvert pendant qu'on valide : un compteur qui ne bougerait qu'à la
-     * réouverture laisserait croire que la vérification n'a rien coûté.
-     */
+    /** Le compteur, observé : la vérification fait bouger le compteur. */
     private val usage: StateFlow<List<UsageRow>> = usageLog
         .observe()
         .map { entries -> entries.map { it.toRow() } }
@@ -101,16 +66,12 @@ class AiSettingsViewModel @Inject constructor(
 
     val uiState: StateFlow<AiSettingsUiState> =
         combine(setup, editor, usage) { stored, edited, counted ->
-            // **Rien ne s'affiche avant la lecture du trousseau**, cartes comprises :
-            // un ecran qui annonce « aucune cle » puis se corrige dit deux choses
-            // contradictoires en un clin d'oeil, et la premiere est celle qui inquiete.
+            // Rien avant la lecture du trousseau : pas de « aucune cle » qui se dement.
             if (stored == null) return@combine AiSettingsUiState()
 
             val form = edited.formFor(stored)
             AiSettingsUiState(
-                // **Les fournisseurs en reserve ne s'affichent plus**. Les
-                // montrer griss avec « bientot » donnait six choix a faire a qui n'en
-                // cherchait pas un : il en reste deux, le gratuit d'abord.
+                // Les fournisseurs en reserve ne s'affichent pas.
                 rows = OFFERED.map {
                     ProviderRow(
                         provider = it,
@@ -123,10 +84,7 @@ class AiSettingsViewModel @Inject constructor(
                 form = form,
                 check = edited.check,
                 usage = counted,
-                // « Utilise » et non « Valider la cle » : le fournisseur ouvert sert
-                // deja, et rien n'a bouge depuis. La comparaison porte sur le formulaire
-                // prerempli -- actif seul dirait « Utilise » sous une cle qu'on vient de
-                // modifier.
+                // Le fournisseur sert deja et rien n'a bouge.
                 inUse = edited.open != null &&
                     edited.open == stored.active &&
                     form.sameValuesAs(stored.formFor(edited.open)),
@@ -134,12 +92,7 @@ class AiSettingsViewModel @Inject constructor(
             )
         }.stateIn(viewModelScope, SharingStarted.Eagerly, AiSettingsUiState())
 
-    /**
-     * Ouvre un fournisseur, **rempli de ce qui est enregistré**.
-     *
-     * Rouvrir le même le referme : c'est le geste attendu d'un panneau dépliant, et
-     * cela évite un second bouton dont personne ne chercherait la place.
-     */
+    /** Ouvre un fournisseur, prérempli. Rouvrir le même le referme. */
     fun onOpen(provider: AiProvider) {
         editor.value = if (editor.value.open == provider) Editor(open = null) else Editor(open = provider)
     }
@@ -153,25 +106,11 @@ class AiSettingsViewModel @Inject constructor(
     fun onReveal() = editForm { it.copy(revealed = !it.revealed) }
 
     /**
-     * Un appel réel avec **ce qui est dans le formulaire**, puis l'enregistrement.
-     *
-     * ### Pourquoi l'ordre ne s'inverse pas
-     *
-     * Enregistrer d'abord rendrait le fournisseur actif avec une clé que personne n'a
-     * éprouvée : les boutons d'analyse s'allumeraient, et le refus se découvrirait
-     * devant une assiette. C'est le pire moment pour l'apprendre, et c'était la raison
-     * d'être du bouton « Tester » — qu'on ne demande plus d'appuyer, puisque la
-     * validation le fait.
-     *
-     * ### Ce qu'un refus laisse derrière lui
-     *
-     * **Rien.** Ni clé rangée, ni fournisseur activé : l'écran garde le formulaire tel
-     * quel, affiche ce que le fournisseur a répondu, et on reste là. Une clé mal
-     * recopiée se corrige à l'endroit où elle est fausse.
+     * Un appel réel avec le formulaire, puis l'enregistrement, jamais l'inverse : une clé
+     * non éprouvée allumerait les boutons d'analyse. Un refus ne laisse rien derrière lui.
      */
     fun onValidate() {
-        // Les trois conditions en une : pas de fournisseur ouvert, pas de trousseau lu,
-        // ou un formulaire incomplet -- et dans les trois cas, rien ne part au reseau.
+        // Rien ne part sans fournisseur ouvert, trousseau lu et formulaire complet.
         val provider = editor.value.open
         val form = setup.value?.let { editor.value.formFor(it) }
         if (provider == null || form == null || !form.complete) return
@@ -188,27 +127,14 @@ class AiSettingsViewModel @Inject constructor(
         }
     }
 
-    /**
-     * L'écran s'est refermé : il n'y a plus rien à consommer.
-     *
-     * Sans cela, revenir sur l'écran — le geste de quelqu'un qui veut vérifier ce qu'il
-     * vient d'enregistrer — le refermerait aussitôt.
-     */
+    /** L'écran s'est refermé : plus rien à consommer. */
     fun onValidationShown() {
         editor.value = editor.value.copy(validated = false)
     }
 
     /**
-     * Range la clé que le fournisseur vient d'accepter, et annonce la nouvelle.
-     *
-     * **La nouvelle part avant que l'écran ne se referme**, et elle part ailleurs que
-     * dans son état : cet écran ne survit pas à son propre succès. C'est l'écran sur
-     * lequel on revient — l'accueil le plus souvent, le hub parfois — qui la dira.
-     *
-     * La pastille de refus est éteinte au passage : la clé qui avait été refusée n'est
-     * plus celle-là, et la pastille n'a plus rien à désigner. Elle se rallumera d'elle-
-     * même si la neuve est refusée en analyse — ce qui est une information, et non un
-     * souvenir.
+     * Range la clé acceptée et annonce la nouvelle, qui s'affichera sur l'écran où l'on
+     * revient. La pastille de refus s'éteint.
      */
     private suspend fun keep(provider: AiProvider, form: ProviderForm, vision: Boolean) {
         credentials.save(provider, form.credentials())
@@ -217,12 +143,7 @@ class AiSettingsViewModel @Inject constructor(
         editor.value = editor.value.copy(check = KeyCheck.Idle, validated = true)
     }
 
-    /**
-     * Toute frappe efface le refus du dernier essai.
-     *
-     * Sans cela, un « clé refusée » resterait affiché sous une clé qu'on vient de
-     * corriger — la pire forme d'information périmée, puisqu'elle a l'air fraîche.
-     */
+    /** Toute frappe efface le refus du dernier essai. */
     private fun editForm(change: (ProviderForm) -> ProviderForm) {
         val current = editor.value
         val stored = setup.value ?: return
@@ -231,18 +152,8 @@ class AiSettingsViewModel @Inject constructor(
 }
 
 /**
- * Le brouillon de l'écran : quel fournisseur est ouvert, ce qu'on y a tapé, et l'essai.
- *
- * **[draft] est nul tant que personne n'a tapé**, et c'est ce qui permet au formulaire
- * d'être prérempli sans que le modèle attende les réglages pour s'ouvrir : la valeur
- * affichée est alors celle qui est enregistrée, relue à chaque recomposition. Un
- * brouillon initialisé à vide aurait affiché un champ vide le temps que le trousseau
- * réponde, puis l'aurait gardé vide — un formulaire qui efface la clé de quelqu'un
- * parce qu'il s'est ouvert trop vite.
- *
- * **[open] démarre sur le fournisseur qu'on met en avant** : c'est
- * lui qu'on vient configurer dans la quasi-totalité des cas, et le déplier d'office
- * retire un appui qu'il fallait deviner.
+ * Le brouillon de l'écran. [draft] est nul tant que personne n'a tapé : l'affichage lit
+ * alors ce qui est enregistré. [open] démarre sur le fournisseur recommandé.
  */
 private data class Editor(
     val open: AiProvider? = OFFERED.firstOrNull(),
@@ -254,13 +165,7 @@ private data class Editor(
     fun formFor(stored: AiSetup): ProviderForm = draft ?: open?.let(stored::formFor) ?: ProviderForm()
 }
 
-/**
- * Le formulaire d'un fournisseur, prérempli.
- *
- * Une clé absente donne des champs vides et **l'URL par défaut du fournisseur** :
- * c'est la valeur juste dans tous les cas sauf le relais, et celui qui monte un relais
- * saura la remplacer. La laisser vide aurait fait d'un champ obligatoire une énigme.
- */
+/** Le formulaire prérempli ; sans clé, l'URL par défaut du fournisseur. */
 private fun AiSetup.formFor(provider: AiProvider): ProviderForm {
     val stored = credentials[provider]
     return ProviderForm(
@@ -270,13 +175,7 @@ private fun AiSetup.formFor(provider: AiProvider): ProviderForm {
     )
 }
 
-/**
- * Les trois valeurs saisies sont-elles celles d'un autre formulaire ?
- *
- * **La révélation ne compte pas.** Montrer sa clé ne la modifie pas, et un
- * `equals` de structure ferait passer le bouton de « Utilisé » à « Valider la clé »
- * parce qu'on a appuyé sur l'œil.
- */
+/** Les trois valeurs saisies, sans la révélation. */
 private fun ProviderForm.sameValuesAs(other: ProviderForm): Boolean =
     apiKey == other.apiKey && model == other.model && baseUrl == other.baseUrl
 

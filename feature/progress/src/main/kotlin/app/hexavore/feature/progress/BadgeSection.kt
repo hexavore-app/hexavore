@@ -26,17 +26,8 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
 /**
- * Les paliers, pris et à prendre.
- *
- * **Tous affichés, y compris ceux qui ne sont pas pris.** Un palier caché tant qu'il
- * n'est pas atteint ne donne envie de rien : c'est la liste entière qui dit ce que
- * l'application récompense, donc ce qu'elle attend. Ceux qui ne sont pas pris sont
- * estompés et sans date — la même distinction qu'entre un chiffre connu et un chiffre
- * manquant, faite par le ton et non par l'absence.
- *
- * **Groupés par famille**, dans l'ordre où on les rencontre : la régularité, le volume,
- * la justesse, puis la découverte. Mélangés, dix-huit paliers seraient une liste ; par
- * famille, ce sont quatre échelles dont on voit où l'on se situe.
+ * Les paliers, tous affichés (estompés et sans date tant qu'ils ne sont pas pris), groupés
+ * par famille : régularité, volume, justesse, découverte.
  */
 @Composable
 internal fun BadgeSection(progress: Progress, modifier: Modifier = Modifier) {
@@ -58,20 +49,12 @@ internal fun BadgeSection(progress: Progress, modifier: Modifier = Modifier) {
     }
 }
 
-/**
- * Un palier : sa pastille, son nom, et **ce qui le débloque ou l'a débloqué**.
- *
- * La date d'obtention remplace la description une fois le palier pris. C'est ce qui
- * fait de cette liste une histoire plutôt qu'un catalogue : « le 3 mars » dit quelque
- * chose que « sept jours d'affilée » ne dit plus une fois que c'est fait.
- */
+/** Un palier : sa pastille, son nom, et ce qui le débloque ou la date où il l'a été. */
 @Composable
 private fun BadgeRow(badge: Badge, progress: Progress) {
     val taken = badge in progress
     val discovery = badge.family == Badge.Family.DISCOVERY
-    // Le nom se construit du seuil pour les trois familles chiffrees : dix-huit
-    // libelles diraient dix-huit fois la meme phrase avec un nombre different, et la
-    // traduction les porterait tous. Des pluriels, parce qu'un seuil vaut un.
+    // Le nom se construit du seuil pour les familles chiffrees, au pluriel.
     val name = if (discovery) {
         stringResource(badge.discoveryName())
     } else {
@@ -111,16 +94,7 @@ private fun BadgeRow(badge: Badge, progress: Progress) {
     }
 }
 
-/**
- * La pastille d'un palier.
- *
- * **Le seuil est écrit dedans**, et c'est le second canal : un disque allumé et un
- * disque éteint se distinguent par la teinte, ce qu'une règle du projet interdit de
- * laisser travailler seul ([docs/interface.md][design]). Le chiffre dit aussi ce que le palier vaut,
- * ce qu'aucune couleur ne dirait.
- *
- * [design]: docs/interface.md
- */
+/** La pastille d'un palier, le seuil écrit dedans : la teinte ne distingue jamais seule. */
 @Composable
 private fun Medal(taken: Boolean, badge: Badge) {
     Surface(
@@ -166,12 +140,7 @@ private fun Badge.nameOf(): Int = when (family) {
     Badge.Family.DISCOVERY -> R.plurals.progress_name_streak
 }
 
-/**
- * Ce qui reste à faire pour le prendre.
- *
- * Une phrase par famille et non par palier : dix-huit chaînes diraient dix-huit fois
- * la même chose avec un nombre différent, et la traduction les porterait toutes.
- */
+/** Ce qui reste à faire, une phrase par famille. */
 private fun Badge.hint(): Int = when (family) {
     Badge.Family.STREAK -> R.plurals.progress_hint_streak
     Badge.Family.VOLUME -> R.plurals.progress_hint_volume

@@ -30,21 +30,9 @@ import app.hexavore.domain.usecase.CalendarDay
 import java.time.LocalDate
 
 /**
- * Une journée, réduite à ce qui tient sous le pouce.
- *
- * **Trois états, et ils ne se confondent pas.**
- *
- * - Une journée **notée** porte son anneau segmenté, rempli selon l'objectif du jour.
- * - Une journée **sans saisie** n'a pas d'anneau du tout — ni vide, ni gris :
- *   **absent**. C'est la seule façon de ne pas confondre « je n'ai rien noté » avec
- *   « je n'ai rien mangé ».
- * - Une journée **à venir** s'affiche en retrait et ne s'ouvre pas : on ne note
- *   rien dans le futur, et un écran Journée d'un jour à venir ne pourrait
- *   rien proposer d'utile tout en laissant croire le contraire.
- *
- * **Elle ne calcule pas sa taille.** Elle prend la place que `CalendarPane` lui donne
- * et y loge un anneau. C'est le désaccord entre deux comptes de marges — un ici, un
- * dans le calcul — qui rendait les pastilles ovales ; il ne reste qu'un compte.
+ * Une journée dans le calendrier : notée, un anneau rempli selon l'objectif ; sans saisie,
+ * aucun anneau (pas un anneau vide) ; à venir, en retrait et inerte. Elle prend la place
+ * que `CalendarPane` lui donne.
  */
 @Composable
 internal fun DayCell(
@@ -59,26 +47,18 @@ internal fun DayCell(
 ) {
     val future = state.isFuture(date)
     val day = state.days[date]
-    // Le jour affiche par l'ecran. `null` veut dire aujourd'hui : c'est la meme
-    // convention que partout ailleurs, et elle evite qu'un ecran laisse ouvert
-    // pendant la nuit garde son cerne sur la veille.
+    // `null` veut dire aujourd'hui : un ecran ouvert la nuit ne reste pas sur la veille.
     val shown = date == (selected ?: state.today)
     val flagged = flagYesterday && date == state.today.minusDays(1)
-    // **Seulement sur un jour revolu.** Une journee en cours peut etre dans sa
-    // fourchette a midi et en sortir au diner : fermer l'anneau avant la fin
-    // promettrait quelque chose que la soiree peut defaire.
+    // Seulement sur un jour revolu : la soiree peut encore defaire la journee.
     val parfaite = day?.perfect == true && date.isBefore(state.today)
 
     Box(
         contentAlignment = Alignment.TopEnd,
         modifier = Modifier
-            // La cellule prend sa place, sans en retirer ni en ajouter : c'est ce
-            // qui garantit que sept tiennent dans la largeur. Elle ne compte rien
-            // elle-meme, elle consomme ce que `CalendarPane` a calcule -- la hauteur
-            // comprise, bornee.
+            // La place calculee par `CalendarPane`, hauteur bornee.
             .size(width = footprint, height = cellHeight(footprint))
-            // Un jour a venir n'est pas cliquable : pas de ride au toucher, pas de
-            // navigation, et le lecteur d'ecran ne l'annonce pas comme un bouton.
+            // Un jour a venir n'est pas cliquable.
             .let { base -> if (future) base else base.clickable { onOpenDay(date) } },
     ) {
         SelectedDisc(shown = shown, diameter = cellHeight(footprint))
@@ -95,9 +75,7 @@ internal fun DayCell(
                     style = MaterialTheme.typography.labelSmall,
                     color = when {
                         future -> MaterialTheme.colorScheme.outline
-                        // Le jour affiche, et non plus seulement aujourd'hui : c'est
-                        // lui que les six compteurs decrivent, et sur lui que le
-                        // bouton d'ajout ecrit.
+                        // Le jour affiche.
                         shown -> MaterialTheme.colorScheme.onSurface
                         else -> MaterialTheme.colorScheme.onSurfaceVariant
                     },
@@ -116,21 +94,8 @@ internal fun DayCell(
 }
 
 /**
- * Le cercle d'or d'une journée tenue de bout en bout.
- *
- * ### Autour, et non à la place
- *
- * L'or remplaçait les six couleurs. La journée perdait alors tout ce qu'elle disait, et
- * un cercle uni ressemblait surtout à une pastille vide : la récompense coûtait
- * l'information. Il se pose donc **à l'extérieur** de l'anneau, dans
- * la marge que la cellule garde déjà autour de lui — les six teintes restent, et l'or se
- * lit par-dessus.
- *
- * ### Dessiné plutôt que bordé
- *
- * Une bordure de `Modifier` se poserait sur le bord d'une boîte dont la taille est déjà
- * prise ; un cercle tracé se place au rayon qu'on lui donne, qui est le seul moyen de
- * tomber **entre** l'anneau et le bord de la cellule.
+ * Le cercle d'or d'une journée tenue de bout en bout, tracé autour de l'anneau et non à sa
+ * place : les six teintes restent lisibles.
  */
 @Composable
 private fun BoxScope.GoldenHalo(visible: Boolean, diameter: Dp) {
@@ -144,18 +109,8 @@ private fun BoxScope.GoldenHalo(visible: Boolean, diameter: Dp) {
 }
 
 /**
- * Le disque du jour regardé, sous son anneau.
- *
- * **Un chiffre en gras ne suffisait pas.** C'était tout ce qui distinguait le jour
- * affiché de ses six voisins, au milieu de sept anneaux colorés qui attirent l'œil bien
- * davantage — « on ne sait pas trop où on se situe » commençait là. Un disque plein se
- * voit sans être cherché, et il ne coûte aucune couleur de plus : c'est la teinte du
- * texte, très assourdie.
- *
- * **Il grandit à sa place plutôt que de glisser jusqu'à elle.** Celui qu'on quitte se
- * rétracte pendant que celui qu'on rejoint s'ouvre, et l'œil lit un déplacement — sans
- * qu'aucune des deux cellules ait à connaître la position de l'autre, ce qu'un
- * `LazyRow` ne dit de toute façon pas.
+ * Le disque du jour regardé, sous son anneau : il grandit ou se rétracte sur place, et
+ * l'œil lit un déplacement.
  */
 @Composable
 private fun BoxScope.SelectedDisc(shown: Boolean, diameter: Dp) {
@@ -185,12 +140,7 @@ private fun BoxScope.SelectedDisc(shown: Boolean, diameter: Dp) {
 /** Assez pour se voir contre le fond, trop peu pour concurrencer l'anneau qu'il porte. */
 private const val DISC_ALPHA = 0.14f
 
-/**
- * Ce que le lecteur d'écran annonce : un anneau absent ne s'entend pas.
- *
- * **Et un anneau fermé non plus.** La journée parfaite se dit par la forme, qui ne se
- * lit pas à voix haute : elle a donc sa phrase.
- */
+/** Ce que le lecteur d'écran annonce, y compris la journée parfaite. */
 private fun LocalDate.labelOf(day: CalendarDay?, future: Boolean, perfect: Boolean): Int = when {
     future -> R.string.calendar_day_future_a11y
     day == null -> R.string.calendar_day_empty_a11y
@@ -199,12 +149,8 @@ private fun LocalDate.labelOf(day: CalendarDay?, future: Boolean, perfect: Boole
 }
 
 /**
- * Ce que l'anneau doit remplir, macro par macro.
- *
- * Vide quand la journée n'existe pas **ou** qu'aucun objectif ne la couvrait : dans les
- * deux cas il n'y a rien à comparer, et un anneau plein dirait le contraire. Une
- * journée notée avant qu'un objectif existe garde donc ses chiffres — ils se lisent
- * dans l'écran Journée — sans que la pastille prétende les juger.
+ * Ce que l'anneau remplit, macro par macro. Vide sans journée ou sans objectif : rien à
+ * comparer.
  */
 internal fun CalendarDay?.progress(): Map<Macro, Float> {
     val goal = this?.goal ?: return emptyMap()

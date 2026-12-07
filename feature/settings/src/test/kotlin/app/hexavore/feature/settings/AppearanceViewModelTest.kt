@@ -29,11 +29,8 @@ import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
 /**
- * Le thème, lu et écrit.
- *
- * **Le défaut est « suivre le système »**, et c'est la règle qui casserait le plus
- * discrètement : quelqu'un qui installe la mise à jour ne doit pas voir son application
- * changer de couleur parce qu'un réglage neuf a pris une valeur arbitraire.
+ * L'apparence, lue et écrite. Le thème par défaut suit le système : une mise à jour ne
+ * change pas les couleurs.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class AppearanceViewModelTest {
@@ -65,8 +62,7 @@ internal class AppearanceViewModelTest {
 
     @Test
     fun `revenir au systeme est un choix comme un autre`() = runTest(dispatcher) {
-        // Et non un effacement : « suivre le systeme » se range explicitement, sans
-        // quoi il faudrait savoir ce qu'un vide veut dire pour le relire.
+        // « Suivre le systeme » se range explicitement.
         val modele = modele()
 
         modele.onTheme(ThemeMode.LIGHT)
@@ -86,9 +82,7 @@ internal class AppearanceViewModelTest {
 
     @Test
     fun `un magasin illisible laisse l ecran ouvert, sur le systeme`() = runTest(dispatcher) {
-        // L apparence est un confort : rien n y justifie de refuser l ecran a quelqu un
-        // dont le fichier de preferences a ete abime. C est ce repli qui donne son sens
-        // au defaut de l etat -- sans lui, il ne serait jamais observe.
+        // Un fichier abime retombe sur le defaut.
         val modele = modeleDe(InMemoryAppearanceSettings(initial = ThemeMode.DARK, failure = true))
         advanceUntilIdle()
 
@@ -97,8 +91,7 @@ internal class AppearanceViewModelTest {
 
     @Test
     fun `sans profil, l ecran montre le metrique`() = runTest(dispatcher) {
-        // L etat d une installation neuve : le reglage vit sur le profil, et il n y en
-        // a pas encore.
+        // Sans profil, metrique.
         assertEquals(UnitSystem.METRIC, modele().uiState.value.units)
     }
 
@@ -116,8 +109,7 @@ internal class AppearanceViewModelTest {
 
     @Test
     fun `sans profil, choisir ne fait rien et ne casse rien`() = runTest(dispatcher) {
-        // L ecran est atteignable avant l onboarding en theorie ; il ne doit ni creer un
-        // profil vide, ni tomber.
+        // Sans profil, ni profil vide cree ni chute.
         val modele = modele()
 
         modele.onUnits(UnitSystem.IMPERIAL)
@@ -130,8 +122,7 @@ internal class AppearanceViewModelTest {
 
     @Test
     fun `sans rien de choisi, les plats s affichent en simplifie`() = runTest(dispatcher) {
-        // Le defaut d'une installation neuve : le detaille cite chaque aliment de
-        // chaque plat, ce qui fait beaucoup de texte des qu'une journee est chargee.
+        // Le style simple par defaut.
         assertEquals(DishDisplayStyle.SIMPLE, modele().uiState.value.dishStyle)
     }
 
@@ -152,16 +143,15 @@ internal class AppearanceViewModelTest {
 
     @Test
     fun `un magasin illisible laisse l ecran ouvert, sur le simplifie`() = runTest(dispatcher) {
-        // Le detaille serait le pire des deux replis : plus long a lire, et un reglage
-        // qu'on croit avoir mis se retrouverait ignore sans un mot.
+        // Le repli est le simple.
         val abime = InMemoryAppearanceSettings(initialStyle = DishDisplayStyle.DETAILED, failure = true)
 
         assertEquals(DishDisplayStyle.SIMPLE, modeleDe(abime).uiState.value.dishStyle)
     }
 
     /**
-     * Trois sources pour un ecran : le profil porte les unites, le magasin d'apparence le
-     * theme et le style, et la plateforme la langue.
+     * Trois sources : profil (unites), magasin d'apparence (theme, style), plateforme
+     * (langue).
      */
     private fun modeleDe(
         apparence: InMemoryAppearanceSettings,

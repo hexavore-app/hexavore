@@ -41,13 +41,8 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
 /**
- * La barre du bas, sans écran.
- *
- * Ce qui s'éprouve ici est ce que l'envoi direct invente : une
- * phrase part **sans écran intermédiaire**, donc sans rien pour rattraper une erreur
- * de trajet. Le blanc qui ne part pas, le double appui qui ne paie pas deux fois,
- * l'annulation qui coupe vraiment et l'échec qui ne dépose rien sont les quatre cas où
- * l'absence d'écran coûterait quelque chose — de l'argent, ou un plat fantôme.
+ * La barre du bas, sans écran intermédiaire : le blanc ne part pas, un double appui ne paie
+ * pas deux fois, l'annulation coupe, l'échec ne dépose rien.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class QuickEntryViewModelTest {
@@ -83,8 +78,7 @@ internal class QuickEntryViewModelTest {
 
     @Test
     fun `une phrase notee vient du texte, jamais de la photo`() = runTest {
-        // La source est un fait sur le plat : l'accueil ne la declare pas, elle
-        // se deduit de ce qui est parti.
+        // La source se deduit de ce qui est parti.
         val viewModel = viewModel()
 
         viewModel.onSend("deux oeufs")
@@ -95,9 +89,7 @@ internal class QuickEntryViewModelTest {
 
     @Test
     fun `une phrase seule ecarte la photo qui trainait`() = runTest {
-        // Le depot n'a qu'un emplacement, et l'ecran de validation le lit sans savoir
-        // laquelle des deux analyses l'a rempli : une assiette photographiee puis
-        // abandonnee ne doit pas s'attacher au repas qu'on vient de decrire.
+        // Une photo abandonnee dans le depot ne s'attache pas au repas decrit.
         photos.stage(byteArrayOf(1, 2, 3))
         val viewModel = viewModel()
 
@@ -109,8 +101,7 @@ internal class QuickEntryViewModelTest {
 
     @Test
     fun `le blanc ne part pas`() = runTest {
-        // La touche d'envoi du clavier arrive par le meme chemin que le bouton, et elle
-        // ne consulte pas l'etat d'un bouton grise.
+        // La touche du clavier n'envoie pas de blanc.
         val viewModel = viewModel()
 
         viewModel.onSend("   ")
@@ -200,8 +191,7 @@ internal class QuickEntryViewModelTest {
 
     @Test
     fun `l estimation se dit sur la barre, puis la validation s ouvre`() = runTest {
-        // La meme phrase que l'ecran d'IA : l'estimation s'attendait derriere l'ecran de
-        // validation, noir le temps qu'elle revienne.
+        // L'estimation se dit sur la barre.
         val reponse = CompletableDeferred<EstimationOutcome>()
         val viewModel = QuickEntryViewModel(
             AnalyseMeal(recognizer, pending, stagePhoto, resolutionForTests(estimate = { reponse.await() })),

@@ -27,23 +27,9 @@ import androidx.compose.ui.unit.dp
 import app.hexavore.core.designsystem.theme.Spacing
 
 /**
- * La légende de la courbe, et la case de la tendance.
- *
- * ### Pourquoi une légende
- *
- * Deux traits sans nom — un gris, un coloré — se lisaient mal : on se demandait lequel
- * était la mesure et lequel la moyenne. Chaque tracé est nommé ici,
- * avec une pastille dessinée **exactement** comme lui, tirée de la même encre
- * ([ChartInk]).
- *
- * ### Pourquoi la case est dans la légende
- *
- * Le geste qui éteint la tendance se pose à côté de son nom : une case « tendance »
- * ailleurs sur l'écran demanderait de deviner à quel trait elle s'applique. Toute
- * l'entrée bascule, et TalkBack l'annonce comme une case à cocher nommée « Tendance ».
- *
- * La trajectoire visée n'apparaît dans la légende que quand elle est tracée : nommer un
- * trait absent ferait chercher ce qui n'est pas là.
+ * La légende, avec une pastille tirée de la même encre que chaque tracé ([ChartInk]). La
+ * case de la tendance s'y pose, à côté de son nom. La trajectoire n'est nommée que si elle
+ * est tracée.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -73,8 +59,7 @@ internal fun ChartLegend(ink: ChartInk, aimShown: Boolean, trendShown: Boolean, 
             }
         }
 
-        // Ce que « tendance » veut dire, en une ligne : le mot seul ne dit pas pourquoi
-        // le trait colore ne passe pas par les points.
+        // Ce que « tendance » veut dire.
         Text(
             text = stringResource(R.string.weight_legend_trend_hint),
             style = MaterialTheme.typography.labelSmall,
@@ -101,11 +86,8 @@ private fun LegendEntry(label: String, modifier: Modifier = Modifier, swatch: @C
 }
 
 /**
- * L'entrée de la tendance, **qui se coche**.
- *
- * Toute l'entrée bascule et non la seule case : une cible de 24 dp sous un graphique est
- * une cible qu'on rate. `onCheckedChange = null` : la case ne reçoit plus le clic, c'est
- * l'entrée qui le porte — sans quoi TalkBack annoncerait deux cibles pour une décision.
+ * L'entrée de la tendance, cochable en entier (`onCheckedChange = null` : une cible pour
+ * TalkBack).
  */
 @Composable
 private fun TrendEntry(color: Color, shown: Boolean, onShown: (Boolean) -> Unit, modifier: Modifier = Modifier) {

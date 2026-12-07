@@ -11,16 +11,8 @@ import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
 /**
- * Où en est la progression, pour l'écran qui la déplie.
- *
- * **Il n'écrit rien.** Faire avancer la progression — figer un palier, relever un
- * plancher — appartient à l'accueil, qui est l'écran qu'on ouvre. Le faire ici aussi
- * donnerait deux endroits qui écrivent la même chose au même moment, pour un écran
- * qu'on visite une fois de temps en temps.
- *
- * `Progress.NONE` en valeur initiale plutôt qu'un état de chargement : la progression
- * d'une installation neuve *est* zéro partout, et un voile de chargement sur un écran
- * qui s'ouvre en quelques millisecondes se verrait comme un clignotement.
+ * La progression pour l'écran qui la déplie. Il n'écrit rien (l'accueil fait avancer).
+ * `Progress.NONE` d'abord : une installation neuve est à zéro.
  */
 @HiltViewModel
 class ProgressViewModel @Inject constructor(observeProgress: ObserveProgress) : ViewModel() {

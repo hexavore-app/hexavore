@@ -15,24 +15,9 @@ import app.hexavore.domain.food.FoodId
 import kotlinx.serialization.Serializable
 
 /**
- * L'écran de validation, comme destination.
- *
- * `dishId` nul veut dire « nouvelle saisie » ; `foodId` renseigné veut dire qu'elle
- * démarre sur une fiche choisie ailleurs.
- *
- * **Ce sont deux identités, pas deux modes.** L'écran ne reçoit toujours rien qui
- * lui permette de brancher sur la provenance : il ne lit ni l'un ni l'autre, c'est
- * le `ViewModel` qui en fait un brouillon, et le brouillon reste la seule chose que
- * l'écran connaisse. C'est ce qui évite d'avoir à le généraliser à chaque mode.
- *
- * Des identifiants plutôt que le brouillon lui-même : une route est sérialisée dans
- * l'état de navigation, et y faire transiter un plat entier reviendrait à en tenir
- * une seconde copie que rien ne tiendrait à jour.
- *
- * **Ce chemin s'arrête à une ligne.** La photo de la tranche 6 en produira cinq, et
- * une route ne les portera pas : il faudra un brouillon en attente, partagé entre
- * l'écran qui le produit et celui qui le valide. Ajouter ici un argument par mode
- * serait la première marche vers l'écran à quatre branches que le projet refuse.
+ * L'écran de validation. `dishId` nul : nouvelle saisie ; `foodId` : elle démarre sur une
+ * fiche. L'écran ne lit ni l'un ni l'autre : le `ViewModel` en fait un brouillon. Des
+ * identifiants, pas le brouillon : une route est sérialisée.
  */
 @Serializable
 data class EntryDestination(
@@ -41,49 +26,25 @@ data class EntryDestination(
     /** Le favori à rejouer, quand la saisie part de la liste des favoris. */
     val favoriteId: String? = null,
     /**
-     * La fiche d'un produit **scanné**, déjà versée au catalogue.
-     *
-     * Un argument de plus que [foodId] pour la même charge, et ce n'est pas une
-     * redite : ce qui diffère est la **source** du plat, `BARCODE` au lieu de
-     * `MANUAL`, et elle ne se réécrit jamais. Une seule route
-     * pour les deux obligerait l'écran à deviner d'où vient la fiche, c'est-à-dire à
-     * connaître les modes de saisie — précisément ce qu'il ne fait pas.
+     * La fiche d'un produit scanné, déjà au catalogue. À part de [foodId] parce que la
+     * source du plat diffère (`BARCODE`).
      */
     val scannedFoodId: String? = null,
     /**
-     * `true` quand le brouillon attend dans le dépôt des propositions.
-     *
-     * **Un drapeau et non une charge**, seul de tous les arguments de cette route :
-     * ce qu'un modèle a proposé ne tient pas dans un état de navigation, et
-     * `PendingProposal` le porte à côté, déjà résolu. C'est ce que le paragraphe ci-dessus
-     * annonçait — « il faudra un brouillon en attente, partagé entre l'écran qui le
-     * produit et celui qui le valide » —, et ça n'a pas ajouté de mode à l'écran :
-     * une cinquième origine, comme les quatre autres.
+     * `true` quand le brouillon attend dans le dépôt des propositions, `PendingProposal`
+     * (une proposition ne tient pas dans une route).
      */
     val proposal: Boolean = false,
     /**
-     * `true` quand on vient **modifier le favori lui-même**, et non le rejouer.
-     *
-     * Le brouillon est le même — c'est le contenu du favori —, mais l'enregistrement
-     * change de sens : il réécrit le modèle et n'ajoute aucun repas au journal. Un
-     * drapeau plutôt qu'une seconde destination, parce que c'est le même écran, la
-     * même liste de lignes et la même étoile ; seul le bouton d'enregistrement répond
-     * à une autre question.
+     * `true` pour modifier le favori lui-même : enregistrer le réécrit et n'ajoute rien au
+     * journal.
      */
     val editingFavorite: Boolean = false,
 ) {
     companion object {
         /**
-         * Le nom sous lequel l'argument arrive dans le `SavedStateHandle`.
-         *
-         * Lu dans le descripteur du sérialiseur plutôt que recopié : c'est le nom
-         * de la propriété ci-dessus, et le recopier créerait deux endroits à
-         * renommer là où le compilateur n'en signalerait qu'un.
-         *
-         * Pourquoi ne pas passer par `toRoute<EntryDestination>()`, qui donnerait
-         * l'objet entier : son décodeur construit un `android.os.Bundle`, donc il
-         * exige un appareil ou Robolectric. Un `ViewModel` qu'on ne peut pas
-         * instancier dans un test JVM pour lire un argument est un mauvais échange.
+         * Le nom de l'argument dans le `SavedStateHandle`, lu sur la propriété. `toRoute`
+         * construirait un `Bundle`, impossible dans un test JVM.
          */
         internal val DISH_ID: String = EntryDestination::dishId.name
 
@@ -103,21 +64,9 @@ data class EntryDestination(
         internal val PROPOSAL: String = EntryDestination::proposal.name
 
         /**
-         * La clé sous laquelle la recherche dépose la fiche choisie pour cet écran.
-         *
-         * **Elle se lit sur le `NavBackStackEntry`, jamais dans le `ViewModel`.** Le
-         * `SavedStateHandle` qu'un `ViewModel` reçoit et celui que porte l'entrée de
-         * pile sont deux objets **différents**, construits chacun de leur côté
-         * depuis le même registre : écrire dans l'un ne se voit pas dans l'autre. Le
-         * `ViewModel` observait donc une clé que personne ne remplissait, et
-         * « Ajouter un aliment » ne faisait rien.
-         *
-         * Les arguments de route, eux, passent bien par les deux : ils sont dans le
-         * `Bundle` d'arguments par défaut. C'est pourquoi le **premier** aliment
-         * arrivait et pas les suivants.
-         *
-         * Ce chemin ne porte **qu'une** fiche, et c'est tout ce qu'on lui demande :
-         * un brouillon entier passe par le dépôt des propositions, pas par ici.
+         * La clé où la recherche dépose la fiche choisie. Elle se lit sur le
+         * `NavBackStackEntry`, jamais dans le `ViewModel` : leurs `SavedStateHandle` sont
+         * deux objets différents, et le second ne la voyait pas.
          */
         const val PICKED_FOOD: String = "picked_food"
     }
@@ -133,11 +82,7 @@ fun NavController.navigateToEntryForFavorite(favoriteId: FavoriteDishId) {
     navigate(EntryDestination(favoriteId = favoriteId.value))
 }
 
-/**
- * Ouvre le **favori lui-même**, pour le corriger.
- *
- * Même écran, même contenu ; ce qui change est ce qu'enregistrer veut dire.
- */
+/** Ouvre le favori lui-même, pour le corriger. */
 fun NavController.navigateToFavoriteEditor(favoriteId: FavoriteDishId) {
     navigate(EntryDestination(favoriteId = favoriteId.value, editingFavorite = true))
 }
@@ -146,12 +91,7 @@ fun NavController.navigateToEntryFor(foodId: FoodId) {
     navigate(EntryDestination(foodId = foodId.value))
 }
 
-/**
- * Ouvre la validation sur ce qu'un modèle vient de proposer.
- *
- * Sans argument : la proposition est déjà déposée, et la nommer ici en ferait une
- * seconde copie.
- */
+/** Ouvre la validation sur la proposition déjà déposée. */
 fun NavController.navigateToEntryForProposal() {
     navigate(EntryDestination(proposal = true))
 }
@@ -161,12 +101,7 @@ fun NavController.navigateToEntryForScan(foodId: FoodId) {
     navigate(EntryDestination(scannedFoodId = foodId.value))
 }
 
-/**
- * Déclare l'écran dans un graphe.
- *
- * Le module expose son entrée plutôt que sa composable : `:app` assemble des
- * graphes sans avoir à connaître les arguments de chaque écran.
- */
+/** Déclare l'écran dans un graphe. */
 fun NavGraphBuilder.entryScreen(onAddFood: () -> Unit, onClose: () -> Unit) {
     composable<EntryDestination> { entry ->
         val handle = entry.savedStateHandle
@@ -184,16 +119,8 @@ fun NavGraphBuilder.entryScreen(onAddFood: () -> Unit, onClose: () -> Unit) {
 }
 
 /**
- * Ce que devient l'écran qu'on quitte : **gardé peint dessous quand on va vers la
- * validation**, sinon [otherwise].
- *
- * Le temps que la validation se compose, elle ne peint rien, pas même son fond. Sans
- * cette règle, l'écran quitté s'effaçait pendant ce temps, et c'est un aplat presque
- * noir qu'on voyait entre les deux, à chaque ouverture. L'écran quitté reste donc
- * entier jusqu'à la fin du fondu, et la validation paraît par-dessus.
- *
- * Exposée ici plutôt qu'écrite dans `:app` : c'est une règle de cet écran, et `:app`
- * n'a pas à savoir pourquoi il en faut une.
+ * L'écran quitté reste peint dessous quand on va vers la validation, sinon [otherwise] : la
+ * validation ne peint rien le temps de se composer, et l'on voyait un aplat noir.
  */
 fun AnimatedContentTransitionScope<NavBackStackEntry>.keptUnderEntry(otherwise: ExitTransition): ExitTransition =
     if (targetState.destination.hasRoute<EntryDestination>()) ExitTransition.KeepUntilTransitionsFinished else otherwise

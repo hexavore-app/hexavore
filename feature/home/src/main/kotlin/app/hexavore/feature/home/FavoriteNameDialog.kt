@@ -18,18 +18,9 @@ import app.hexavore.core.designsystem.component.DraftTextField
 import app.hexavore.core.designsystem.theme.Spacing
 
 /**
- * La boîte qui demande son nom au favori.
- *
- * **Une seconde copie de celle de `:feature:entry`**, et c'est une duplication choisie.
- * Les deux écrans mettent un plat en favori, chacun depuis son propre geste — l'étoile
- * pendant la saisie, le menu long depuis la journée — et un `:feature` ne dépend jamais
- * d'un autre. La mettre en commun aurait demandé un module partagé pour une boîte de
- * quarante lignes, ou de faire descendre des chaînes métier dans `:core:designsystem`,
- * qui ne connaît ni les plats ni les favoris.
- *
- * Ce qu'elle porte est en revanche identique, et volontairement : un nom **proposé**
- * depuis les aliments du plat, et un nom déjà pris qui laisse la boîte ouverte avec le
- * texte refusé dedans, pour qu'on le corrige au lieu de tout retaper.
+ * La boîte qui demande son nom au favori. Copie de celle de `:feature:entry` : un
+ * `:feature` ne dépend pas d'un autre. Nom proposé ; un nom pris laisse la boîte ouverte
+ * avec lui.
  */
 @Composable
 internal fun FavoriteNameDialog(

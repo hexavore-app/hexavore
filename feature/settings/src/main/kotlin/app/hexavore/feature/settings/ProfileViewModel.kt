@@ -26,18 +26,9 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
- * Relire son profil, le corriger, et voir l'objectif suivre.
- *
- * **Le profil, la pesée et l'objectif sont lus une seule fois**, à l'ouverture, et non
- * observés. Un flux ferait revenir l'état enregistré par-dessus une saisie en cours :
- * il suffirait que l'écriture aboutisse pendant qu'on tape pour que le champ reparte en
- * arrière. C'est le même raisonnement que pour la destination de
- * départ — ce qui se décide à l'ouverture se lit à l'ouverture.
- *
- * **Deux modes, et un seul décide des six chiffres**. En calculé,
- * ils suivent le profil en direct ; en manuel, ils viennent de la saisie et **aucun
- * recalcul n'y touche**. Le plan continue d'être calculé dans les deux cas, parce que
- * revenir au calcul ne doit pas demander de quitter l'écran.
+ * Relire son profil, le corriger, voir l'objectif suivre. Profil, pesée et objectif sont
+ * lus une fois, pas observés : une écriture ferait reculer une saisie en cours. Le plan est
+ * calculé dans les deux modes.
  */
 @HiltViewModel
 internal class ProfileViewModel @Inject constructor(
@@ -53,9 +44,8 @@ internal class ProfileViewModel @Inject constructor(
     val uiState: StateFlow<ProfileUiState> = state
 
     /**
-     * Les corrections pas encore enregistrées, gardées à travers la mort du processus.
-     * L'objectif enregistré, lui, se relit toujours dans la base :
-     * c'est contre lui que la boîte de confirmation compare.
+     * Les corrections non enregistrées, à travers la mort du processus. L'objectif
+     * enregistré se relit dans la base.
      */
     private val memory = FormMemory(savedStateHandle, MEMORY_KEY, ProfileMemory.serializer())
 
@@ -79,9 +69,7 @@ internal class ProfileViewModel @Inject constructor(
                             )
                             .planned(calculate)
                     },
-                    // Un echec de lecture se dit. Presenter un formulaire vide
-                    // laisserait croire qu'aucun profil n'existe, et l'enregistrer
-                    // ecraserait celui qui est en base.
+                    // Un echec de lecture se dit : un formulaire vide ecraserait le profil.
                     onFailure = { current.copy(loaded = true, unreadable = true) },
                 )
             }
@@ -98,13 +86,7 @@ internal class ProfileViewModel @Inject constructor(
         state.update { it.copy(editing = true) }
     }
 
-    /**
-     * Les réponses, remplacées en bloc.
-     *
-     * Choisir « Maintenir » efface le poids cible et l'échéance, comme aux cinq
-     * questions : les garder ferait calculer un écart calorique pour une stratégie qui
-     * n'en veut pas, et l'utilisateur verrait un déficit sous une étiquette « maintien ».
-     */
+    /** Les réponses, remplacées en bloc. « Maintenir » efface le poids visé et l'échéance. */
     fun onForm(form: ProfileForm) {
         val cleaned = if (form.strategy == GoalStrategy.MAINTAIN) {
             form.copy(targetWeightKg = null, targetDate = null)
@@ -115,12 +97,8 @@ internal class ProfileViewModel @Inject constructor(
     }
 
     /**
-     * Bascule entre objectif calculé et objectif saisi à la main.
-     *
-     * Passer en manuel **part des six chiffres affichés** plutôt que de six champs
-     * vides : ce qu'on veut corriger est presque toujours ce qui est là, de quelques
-     * grammes. Revenir au calcul les jette — les garder ferait réapparaître une vieille
-     * saisie au prochain aller-retour, sans que rien ne dise d'où elle sort.
+     * Calculé ou manuel. Le manuel part des chiffres affichés ; revenir au calcul les
+     * jette.
      */
     fun onManual(manual: Boolean) {
         state.update { current ->
@@ -134,16 +112,8 @@ internal class ProfileViewModel @Inject constructor(
     }
 
     /**
-     * Demande à enregistrer.
-     *
-     * **Si les six chiffres changent, l'écran le dit avant d'écrire** : la correction
-     * part en attente et la boîte de confirmation les montre face aux anciens. Corriger
-     * sa taille de deux centimètres déplace un objectif quotidien, et c'est le genre de
-     * conséquence qu'on ne doit pas découvrir sur l'accueil.
-     *
-     * Quand ils ne changent pas, il n'y a rien à annoncer et l'écriture part
-     * directement — un dialogue qui répète ce qu'on vient de lire s'apprend à fermer
-     * sans le lire.
+     * Demande à enregistrer. Si les six chiffres changent, la boîte les montre avant
+     * d'écrire ; sinon l'écriture part.
      */
     fun onSave(onDone: () -> Unit) {
         val current = state.value
@@ -189,8 +159,7 @@ internal class ProfileViewModel @Inject constructor(
             birthDate = profile?.birthDate,
             sex = profile?.sex,
             heightCm = profile?.heightCm,
-            // Le poids vient du journal de pesees et non du profil : c'est la
-            // derniere mesure connue qui entre dans le calcul.
+            // La derniere pesee, pas le profil.
             currentWeightKg = weight?.weightKg,
             work = profile?.activity?.work,
             sessions = profile?.activity?.sessions ?: WeeklySessions.NONE,
@@ -208,16 +177,7 @@ internal class ProfileViewModel @Inject constructor(
     }
 }
 
-// Hors de la classe : ce sont des conversions d'etat, pas des capacites de l'ecran.
-// C'est aussi la reponse du projet au seuil de fonctions de detekt -- sortir ce qui
-// n'appartient pas au type plutot que relever le seuil (docs/developpement.md).
-
-/**
- * Ce que le calcul propose pour ce formulaire, ou `null` s'il y manque une réponse.
- *
- * Calculé **même en mode manuel** : c'est ce qui permet de revenir au calcul sans
- * quitter l'écran, et de montrer au passage ce qu'il proposerait.
- */
+/** Ce que le calcul propose, même en manuel, ou `null` s'il manque une réponse. */
 private fun ProfileUiState.planned(calculate: CalculateDailyGoal): ProfileUiState {
     val profile = form.toProfile()
     val request = form.toRequest()

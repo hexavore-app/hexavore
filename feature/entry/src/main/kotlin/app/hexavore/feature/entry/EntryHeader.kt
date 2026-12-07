@@ -39,12 +39,8 @@ import app.hexavore.domain.diary.MealMoment
 import java.time.format.DateTimeFormatter
 
 /**
- * Le haut d'une validation : ce qu'on est en train de faire, et sur quoi.
- *
- * Sorti de `EntryScreen` quand le seuil de fonctions par fichier a mordu, et le
- * decoupage suit ce que les choses sont : l'en-tete dit **de quoi il s'agit** -- un
- * plat neuf, un plat modifie, un favori reecrit -- et **ou cela ira**. Le reste du
- * fichier d'origine dit comment on le saisit.
+ * Le haut d'une validation : de quoi il s'agit (plat neuf, modifié, favori réécrit) et où
+ * cela ira.
  */
 
 @Composable
@@ -71,8 +67,7 @@ internal fun DraftHeader(state: EntryUiState.Content, actions: EntryActions, dat
             HeaderActions(state, actions, titre)
         }
 
-        // Rien a titrer quand on reecrit un modele : un favori porte deja son nom, et
-        // il se change dans la liste ou on le lit.
+        // Un favori porte deja son nom : pas de titre.
         if (!state.editingFavorite) {
             DishTitleField(state, actions, titre)
         }
@@ -82,8 +77,7 @@ internal fun DraftHeader(state: EntryUiState.Content, actions: EntryActions, dat
                 proposal = proposal,
                 nameTaken = state.favoriteNameTaken,
                 onConfirm = actions.onFavorite,
-                // Refermer remet l'etat entier a zero, message de nom pris compris :
-                // il ne s'applique plus a rien.
+                // Refermer remet tout a zero, refus compris.
                 onDismiss = actions.onDismissNaming,
             )
         }
@@ -91,40 +85,24 @@ internal fun DraftHeader(state: EntryUiState.Content, actions: EntryActions, dat
     }
 }
 
-/**
- * Les deux gestes du coin : signaler, et retenir.
- *
- * ### Pourquoi ensemble
- *
- * Ce sont les deux choses qu'on fait **a** une proposition plutot qu'avec : dire qu'elle
- * est fausse, ou dire qu'elle est bonne au point de la rejouer. Elles apparaissent aux
- * memes moments et disparaissent aux memes moments, et les separer en deux coins
- * demanderait de lire l'ecran pour les trouver.
- *
- * Le decoupage suit aussi un seuil : l'en-tete touchait la longueur maximale au moment
- * ou le signalement arrivait. La reponse du projet est de sortir ce
- * qui forme un tout, pas de relever le seuil.
- */
+/** Les deux gestes du coin, faits à une proposition : la signaler, la retenir. */
 @Composable
 private fun HeaderActions(state: EntryUiState.Content, actions: EntryActions, titre: String) {
     val context = LocalContext.current
     var asked by remember { mutableStateOf<HeaderAsk?>(null) }
 
-    // Les libelles se lisent ici : le ViewModel ne connait pas de ressources, comme
-    // pour la proposition de plantage.
+    // Les libelles se lisent ici : le ViewModel ne connait pas de ressources.
     val sujet = stringResource(R.string.entry_report_subject)
     val corps = stringResource(R.string.entry_report_body)
 
     HeaderDialogs(state, actions, sujet, corps, asked) { asked = it }
 
     Row(verticalAlignment = Alignment.CenterVertically) {
-        // Copier et supprimer ne valent que sur un plat deja ecrit : il n'y a rien a
-        // recopier ni a supprimer d'une saisie qu'on est en train de faire.
+        // Copier et supprimer seulement sur un plat deja ecrit.
         if (state.form.dishId != null) {
             IconButton(onClick = { asked = HeaderAsk.COPY }) {
-                // Les deux feuilles superposees, et non un calendrier : le calendrier
-                // dit « choisir une date », qui est l'ecran d'apres, la ou ce bouton
-                // dit ce qu'il fait -- recopier.
+                // Deux feuilles superposees : l'icone dit « recopier », pas « choisir une
+                // date ».
                 CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant) {
                     CopyGlyph(contentDescription = stringResource(R.string.entry_copy))
                 }
@@ -137,8 +115,7 @@ private fun HeaderActions(state: EntryUiState.Content, actions: EntryActions, ti
                 )
             }
         }
-        // Le signalement n'apparait que sur ce qu'un modele a propose : il n'y a rien a
-        // signaler d'une saisie qu'on a faite soi-meme.
+        // Le signalement seulement sur une proposition d'un modele.
         if (state.reportable) {
             IconButton(onClick = { asked = HeaderAsk.REPORT }) {
                 Icon(
@@ -148,9 +125,7 @@ private fun HeaderActions(state: EntryUiState.Content, actions: EntryActions, ti
                 )
             }
         }
-        // L'etoile n'apparait que sur un brouillon complet : un favori sans ligne
-        // enregistrable ne rejouerait rien, et il n'y a rien a expliquer sur un plat
-        // qu'on est en train de remplir.
+        // L'etoile seulement sur un brouillon enregistrable.
         if (state.favoritable) {
             FavoriteStar(
                 favorite = state.favorite,
@@ -171,12 +146,7 @@ private fun HeaderActions(state: EntryUiState.Content, actions: EntryActions, ti
 /** Laquelle des trois questions est posée, ou aucune. */
 internal enum class HeaderAsk { COPY, DELETE, REPORT }
 
-/**
- * Les boîtes des trois gestes, sorties de l'en-tête quand le seuil de longueur a mordu.
- *
- * Un seul état pour les trois : elles ne peuvent pas être ouvertes ensemble, et trois
- * booléens auraient laissé croire le contraire.
- */
+/** Les boîtes des trois gestes : un seul état, elles ne s'ouvrent pas ensemble. */
 @Composable
 private fun HeaderDialogs(
     state: EntryUiState.Content,
@@ -188,9 +158,7 @@ private fun HeaderDialogs(
 ) {
     when (asked) {
         HeaderAsk.COPY -> CopyDateDialog(
-            // Aujourd'hui, et non la date du plat : c'est la limite du calendrier, et
-            // la confondre avec le jour ouvert interdisait de recopier vers aujourd'hui
-            // des qu'on modifiait un plat passe.
+            // Aujourd'hui, limite du calendrier, et non la date du plat.
             today = state.today ?: state.form.date,
             source = state.form.date,
             onPick = {
@@ -221,21 +189,10 @@ private fun HeaderDialogs(
 }
 
 /**
- * Le nom du plat, et les quatre moments qui le proposent.
- *
- * **Le champ montre le nom du moment sans l'avoir enregistré.** Tant que personne n'y
- * touche, le plat s'appelle du nom de son moment et rien n'est écrit : ce qui est
- * proposé n'est pas ce qui est saisi. C'est la même distinction
- * qu'entre une valeur estimée et une valeur corrigée à la main.
- *
- * **Les quatre pastilles existent parce que l'heure d'un plat est celle de sa saisie.**
- * Le dîner d'hier noté ce matin s'appellerait « Petit-déjeuner », et personne n'a envie
- * de retaper un mot que l'application connaît. Un tap remplace le titre.
- *
- * **Le champ est recréé à chaque pastille**, et seulement là : il est non contrôlé
- * et garde donc le texte de sa première composition. Le recréer à
- * chaque frappe ramènerait le curseur à la fin au milieu d'une correction ; ne jamais
- * le recréer rendrait les pastilles inertes à l'œil.
+ * Le nom du plat et les quatre moments qui le proposent. Le nom du moment s'affiche sans
+ * s'enregistrer. Une pastille remplace le titre (un dîner noté le lendemain matin). Le
+ * champ, non contrôlé, est recréé à chaque pastille et seulement là, pour ne pas déplacer
+ * le curseur.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -253,10 +210,7 @@ private fun DishTitleField(state: EntryUiState.Content, actions: EntryActions, m
             )
         }
 
-        // `FlowRow` et non `Row` : les quatre libelles mis bout a bout font 329 dp, et
-        // un ecran de 360 dp n'en offre que 328 une fois ses marges prises. La
-        // difference tient dans un cheveu, donc elle basculerait d'un telephone a
-        // l'autre -- et ce qui deborde d'une rangee ne se voit pas, il se fait rogner.
+        // `FlowRow` : les quatre libelles font 329 dp, et un ecran de 360 dp en offre 328.
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
             verticalArrangement = Arrangement.spacedBy(Spacing.xs),
@@ -278,17 +232,7 @@ private fun DishTitleField(state: EntryUiState.Content, actions: EntryActions, m
 /** Un titre tient sur deux lignes : « Poke bowl saumon avocat » n'est pas un cas rare. */
 private const val TITLE_LINES = 2
 
-/**
- * D'ou vient ce plat, et quel jour il ira.
- *
- * **La meme ligne, deux tons.** Aujourd'hui, la date est un rappel discret ; un autre
- * jour, elle dit ce que l'appui va faire et se lit comme le reste du texte.
- *
- * Depuis qu'on peut rattraper un repas oublie, c'est le dernier endroit avant
- * l'ecriture. L'accueil annonce bien le jour en titre, mais entre les deux il y a eu
- * la recherche, un scan, ou une modale d'IA -- et une date en petit gris a cote d'un
- * badge est exactement ce qu'on ne lit pas.
- */
+/** La source et le jour visé, la date mise en avant quand ce n'est pas aujourd'hui. */
 @Composable
 private fun SourceAndDay(state: EntryUiState.Content, dateFormatter: DateTimeFormatter) {
     val jour = state.otherDay

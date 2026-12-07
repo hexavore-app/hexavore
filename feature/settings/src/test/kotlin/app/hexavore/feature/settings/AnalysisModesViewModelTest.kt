@@ -18,15 +18,8 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
 /**
- * Ce que la section d'analyse approfondie annonce.
- *
- * **Ce n'est pas un reglage** : l'analyse approfondie se fait des qu'elle est possible,
- * et l'ecran ne fait que dire laquelle des deux voies sera prise. Ce qui
- * s'eprouve ici est donc une lecture -- le fournisseur actif sait-il appeler des outils
- * -- et non une bascule.
- *
- * Le mode de mise au point vivait dans le meme modele ; il est parti avec l'ecran qu'il
- * ouvrait.
+ * Ce que la section d'analyse approfondie annonce : une lecture (le fournisseur actif
+ * sait-il appeler des outils), pas une bascule.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class AnalysisModesViewModelTest {

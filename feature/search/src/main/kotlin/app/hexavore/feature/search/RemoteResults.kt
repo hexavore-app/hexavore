@@ -12,25 +12,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 
 /**
- * La suggestion Open Food Facts : la dernière ligne des résultats, et ce qu'elle
- * devient.
- *
- * Dans son propre fichier parce que c'est une **source** de plus, pas un morceau de
- * l'écran de recherche : elle a son port, son état et ses quatre phrases. Le seuil de
- * fonctions de detekt a posé la question ; la coupure existait déjà dans la lecture.
- *
- * @see docs/aliments.md
- */
-
-/**
- * La dernière ligne des résultats, et ce qu'elle devient une fois touchée.
- *
- * **En bas et non en tête** : ce que l'utilisateur mange vraiment est local, et une
- * proposition qui demande le réseau ne passe pas devant une fiche déjà là.
- *
- * Les produits distants portent une clé préfixée : leurs identifiants sont
- * provisoires, comme ceux de la table de l'ANSES, et pourraient croiser ceux de la
- * liste locale.
+ * La ligne Open Food Facts, en bas des résultats (le local passe devant), et ce qu'elle
+ * devient. Les clés distantes sont préfixées : leurs identifiants sont provisoires.
  */
 internal fun LazyListScope.remoteSection(remote: RemoteSearch, actions: SearchActions) {
     when (remote) {
@@ -50,9 +33,8 @@ internal fun LazyListScope.remoteSection(remote: RemoteSearch, actions: SearchAc
         }
 
         RemoteSearch.Unreachable -> {
-            // Une phrase plutot qu'une ligne qui disparait : la ligne est offerte meme
-            // hors ligne, parce qu'un test de connectivite ment -- un portail captif se
-            // declare connecte.
+            // Une phrase plutot qu'une ligne qui disparait : un portail captif se declare
+            // connecte.
             item {
                 Text(
                     text = stringResource(R.string.search_open_food_facts_offline),
@@ -60,9 +42,7 @@ internal fun LazyListScope.remoteSection(remote: RemoteSearch, actions: SearchAc
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            // Et de quoi reessayer sans retaper la requete : la recherche d'Open
-            // Food Facts repond « indisponible » par intermittence, et la phrase seule
-            // laissait l'echec sans issue.
+            // Et « Reessayer » : le service est indisponible par intermittence.
             item {
                 TextButton(onClick = actions.onSearchRemotely, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.search_open_food_facts_retry))
@@ -83,10 +63,4 @@ private fun RemoteHeading(empty: Boolean) {
     )
 }
 
-/**
- * Rien ne correspond — et la phrase dit **pourquoi**.
- *
- * Sans mot tapé, ce sont les pastilles qui ont vidé la liste. Garder « aucun aliment
- * ne correspond à "" » laisserait croire que le catalogue est vide, alors qu'il suffit
- * de retirer une pastille.
- */
+/** Rien ne correspond, et la phrase dit pourquoi : sans mot tapé, ce sont les pastilles. */

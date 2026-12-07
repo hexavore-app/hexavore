@@ -14,19 +14,11 @@ import kotlinx.serialization.Serializable
 import java.time.LocalDate
 
 /**
- * Ce que l'écran de validation garde pour survivre à la mort du processus.
- *
- * **Le formulaire tel qu'il est tapé**, champs de texte compris : « 12, » doit revenir
- * « 12, », pas « 12 ». Et le formulaire tel qu'il s'était ouvert, sans quoi la question
- * « quitter perd-il quelque chose ? » n'aurait plus de point de comparaison.
- *
- * **Le chemin de la photo, jamais ses octets** : elle attend dans le dépôt, que le
- * balayage du lancement épargne.
- *
- * **Des types à part et non le domaine** : `Food` et `Suggestion` ne sont pas
- * sérialisables, et les rendre tels ferait dépendre le domaine d'un format qui ne regarde
- * que cet écran. Les énumérations passent par leur nom ; un nom inconnu rend la mémoire
- * illisible, et l'écran repart alors de sa route.
+ * Ce que la validation garde pour survivre à la mort du processus : le formulaire tapé
+ * (« 12, » reste « 12, ») et celui d'ouverture (pour savoir si quitter perd quelque chose).
+ * Le chemin de la photo, pas ses octets. Des types à part : `Food` et `Suggestion` ne sont
+ * pas sérialisables. Un nom d'énumération inconnu rend la mémoire illisible, et l'écran
+ * repart de sa route.
  */
 @Serializable
 internal data class EntryMemory(

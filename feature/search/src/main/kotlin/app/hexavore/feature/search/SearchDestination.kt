@@ -10,48 +10,22 @@ import app.hexavore.domain.food.FoodId
 import kotlinx.serialization.Serializable
 
 /**
- * La recherche, comme destination.
- *
- * **C'est le seul point d'entrée d'une saisie**, et la saisie manuelle en est une
- * branche plutôt qu'une porte à côté : un aliment tapé à la main devient une fiche,
- * donc il se cherche, se reprend et se recalcule comme les autres.
- *
- * [addToDraft] dit **à qui rendre le choix**, et c'est la seule chose qui distingue
- * ses deux usages : ouverte depuis l'accueil elle commence un plat, ouverte depuis
- * une saisie en cours elle y ajoute une ligne. L'écran lui-même ne le lit pas — il
- * rend un aliment, et c'est le graphe qui sait quoi en faire.
+ * La recherche, seul point d'entrée d'une saisie (la saisie manuelle en est une branche).
+ * [addToDraft] dit à qui rendre le choix : commencer un plat, ou ajouter une ligne.
  */
 @Serializable
 data class SearchDestination(val addToDraft: Boolean = false)
 
-/**
- * Le formulaire d'aliment personnel, c'est-à-dire la saisie manuelle.
- *
- * Il reçoit le nom déjà tapé dans la recherche. C'est le parcours « aucun résultat »,
- * et retaper « pâtes de mamie » serait la première chose que l'utilisateur
- * reprocherait à cet écran.
- */
+/** Le formulaire d'aliment personnel, avec le nom tapé dans la recherche. */
 @Serializable
 data class CustomFoodDestination(
     val name: String = "",
     val addToDraft: Boolean = false,
-    /**
-     * Le code-barres, quand le formulaire s'ouvre depuis un scan infructueux.
-     *
-     * C'est ce qui fait tenir « un produit absent d'Open Food Facts se crée à la main
-     * **en conservant son code-barres** » : la fiche devient scannable comme n'importe
-     * quelle autre, et le produit cesse d'être un cas particulier après une seule
-     * saisie.
-     */
+    /** Le code-barres, depuis un scan infructueux : la fiche créée sera scannable. */
     val barcode: String? = null,
 ) {
     internal companion object {
-        /**
-         * Le nom sous lequel l'argument arrive dans le `SavedStateHandle`.
-         *
-         * Lu dans la propriété plutôt que recopié : le recopier créerait deux
-         * endroits à renommer là où le compilateur n'en signalerait qu'un.
-         */
+        /** Le nom de l'argument dans le `SavedStateHandle`, lu sur la propriété. */
         val NAME: String = CustomFoodDestination::name.name
 
         /** Idem, pour le code lu quand le formulaire vient d'un scan. */
@@ -59,14 +33,7 @@ data class CustomFoodDestination(
     }
 }
 
-/**
- * Les plats favoris, comme destination. Aucun argument.
- *
- * Elle vit dans ce module et non dans un `:feature:favorites` : on
- * range les favoris — aliments **et** plats — dans la modale de sélection, et c'est
- * bien ce que fait cet écran. Un module de plus pour une liste et un champ aurait
- * ajouté un `build.gradle.kts` sans rien séparer.
- */
+/** Les plats favoris, sans argument. */
 @Serializable
 data object FavoritesDestination
 
@@ -96,14 +63,8 @@ fun NavController.navigateToManualEntryFor(barcode: Barcode) {
 }
 
 /**
- * Déclare les deux écrans dans un graphe.
- *
- * Le module expose son entrée plutôt que ses composables : `:app` assemble des
- * graphes sans avoir à connaître les arguments de chaque écran.
- *
- * [onPick] reçoit la fiche choisie **et la façon de la rendre**. Les deux chemins —
- * choisir dans le catalogue, ou créer puis utiliser — aboutissent au même endroit,
- * ce qui évite au formulaire de création d'être une impasse.
+ * Déclare les deux écrans. [onPick] reçoit la fiche et la façon de la rendre : créer puis
+ * utiliser mène au même endroit.
  */
 fun NavGraphBuilder.searchScreens(
     onPick: (FoodId, addToDraft: Boolean) -> Unit,

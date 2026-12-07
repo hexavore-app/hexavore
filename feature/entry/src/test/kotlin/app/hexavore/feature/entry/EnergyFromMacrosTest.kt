@@ -28,16 +28,8 @@ import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
 /**
- * Le calcul d'énergie **tel que l'écran le fait vivre**.
- *
- * La règle est éprouvée dans le domaine ; ce qui se joue ici est le reste — que le
- * champ montre la nouvelle valeur, qu'elle cesse de suivre la quantité, et qu'elle
- * survive à la mise en favori. Les trois derniers défauts trouvés à l'usage avaient
- * tous la même forme : la donnée était juste, l'écran ne la montrait pas.
- *
- * Le dernier cas traverse volontairement la couture jusqu'au rejeu d'un favori, sur
- * le modèle de [ProposedDishSavingTest] : c'est là qu'une valeur corrigée s'était
- * déjà perdue une fois.
+ * Le calcul d'énergie tel que l'écran le fait vivre : le champ montre la valeur, elle cesse
+ * de suivre la quantité, et elle survit au favori (comme [ProposedDishSavingTest]).
  */
 class EnergyFromMacrosTest {
     private val ids = SequentialIdGenerator()
@@ -61,8 +53,7 @@ class EnergyFromMacrosTest {
 
     @Test
     fun `l energie calculee cesse de suivre la quantite`() {
-        // C'est la consequence de la marque, et c'est la seule coherente : les macros
-        // dont elle se deduit ne suivent deja plus.
+        // Elle ne suit plus la quantite.
         val calculee = feta(reference = NutrientValues(kcal = 264.0, protein = 17.0, fat = 25.0))
             .apply(LineEdit.AcceptEnergy)
 
@@ -73,9 +64,7 @@ class EnergyFromMacrosTest {
 
     @Test
     fun `accepter le calcul fait revivre le champ`() {
-        // **Sans ce compteur, rien ne se verrait.** Un champ de saisie ne relit sa
-        // valeur initiale qu'a la premiere composition : le brouillon porterait
-        // la nouvelle energie pendant que le champ afficherait l'ancienne.
+        // La revision avance : sinon le champ garderait l'ancienne valeur.
         val line = feta()
 
         assertEquals(line.revision + 1, line.apply(LineEdit.AcceptEnergy).revision)
@@ -91,9 +80,7 @@ class EnergyFromMacrosTest {
 
     @Test
     fun `sans proposition, le geste ne change rien`() {
-        // L'ecran ne montre pas la pastille dans ce cas, mais la ligne ne doit pas
-        // dependre de l'ecran pour se proteger : une energie coherente reste telle
-        // quelle, et le champ ne renait pas pour rien.
+        // Une energie coherente reste telle quelle.
         val coherente = feta(kcal = "297")
 
         val inchangee = coherente.apply(LineEdit.AcceptEnergy)
@@ -111,10 +98,8 @@ class EnergyFromMacrosTest {
 
     @Test
     fun `une energie calculee survit a la mise en favori et au rejeu`() = runTest {
-        // **La couture.** Un favori est un modele vivant : une ligne qui cite une
-        // fiche se reconstruit depuis la fiche courante au rejeu. Or la fiche
-        // de la feta n'a toujours pas d'energie -- c'est pour ca qu'on l'a calculee.
-        // Sans le deliement que `edited` declenche, le rejeu la reprendrait vide.
+        // Le favori garde l'energie calculee : `edited` delie la ligne de sa fiche, qui
+        // n'en a pas.
         val favoris = InMemoryFavoriteDishes()
         val catalogue = InMemoryFoodCatalog(initial = listOf(FETA))
         val ligne = feta(foodId = FETA.id).apply(LineEdit.AcceptEnergy)
@@ -135,8 +120,7 @@ class EnergyFromMacrosTest {
 
     @Test
     fun `sans calcul, la ligne suit toujours sa fiche au rejeu`() {
-        // La contrepartie, et elle est voulue : le deliement ne doit pas s'etendre a
-        // une ligne que personne n'a corrigee, sans quoi le favori ne vaudrait plus rien.
+        // Une ligne non corrigee reste liee.
         val intacte = feta(foodId = FETA.id)
 
         assertEquals(FETA.id, intacte.toDraftLine().foodId)
@@ -145,8 +129,7 @@ class EnergyFromMacrosTest {
 
     @Test
     fun `corriger un champ efface sa marque d estimation`() {
-        // La valeur est celle de l'utilisateur desormais : le contour en pointilles
-        // designerait un chiffre que personne n'a devine.
+        // La marque d'estimation tombe.
         val estimee = feta().copy(estimated = setOf(Macro.CALORIES, Macro.FIBER))
 
         val corrigee = estimee.apply(LineEdit.MacroValue(Macro.CALORIES, "300"))
@@ -156,8 +139,7 @@ class EnergyFromMacrosTest {
 
     @Test
     fun `accepter le calcul efface la marque de l energie`() {
-        // Meme regle par un autre geste : si l'energie venait d'une fiche completee,
-        // elle n'en vient plus.
+        // Par ce geste aussi.
         val estimee = feta().copy(estimated = setOf(Macro.CALORIES))
 
         assertEquals(emptySet<Macro>(), estimee.apply(LineEdit.AcceptEnergy).estimated)
@@ -165,9 +147,7 @@ class EnergyFromMacrosTest {
 
     @Test
     fun `la marque traverse le formulaire sans se perdre`() {
-        // La couture que le formulaire a deja perdue une fois : un brouillon portait
-        // la fiche, l'ecran la perdait, et l'enregistrement citait un aliment absent.
-        // Le meme aller-retour, pour la provenance.
+        // La provenance survit a l'aller-retour.
         val ligne = feta().copy(estimated = setOf(Macro.CALORIES))
 
         assertEquals(setOf(Macro.CALORIES), EntryFormLine.of(ligne.toDraftLine()).estimated)
@@ -180,11 +160,7 @@ class EnergyFromMacrosTest {
         moment = MealMoment.LUNCH,
     )
 
-    /**
-     * Une ligne de feta : ses protéines et ses lipides sont mesurés, **son énergie
-     * ne l'est pas**. C'est une fiche réelle de l'ANSES, et le cas que cette règle
-     * vient débloquer.
-     */
+    /** Une feta de l'ANSES : protéines et lipides mesurés, énergie absente. */
     private fun feta(
         kcal: String = "",
         protein: String = "17",

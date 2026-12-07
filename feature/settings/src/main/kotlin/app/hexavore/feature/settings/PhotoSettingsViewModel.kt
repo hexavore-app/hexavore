@@ -21,16 +21,8 @@ import javax.inject.Inject
 internal data class PhotoSettingsUiState(val keeping: Boolean = true, val weight: PhotoWeight = PhotoWeight.NOTHING)
 
 /**
- * Garder les photos, et les effacer.
- *
- * **Le poids est relu, jamais observé.** Un dossier ne notifie pas, et l'entourer d'une
- * surveillance pour un chiffre qu'on regarde deux fois dans une vie coûterait plus que
- * ce qu'il rapporte. Il est donc relu à l'ouverture et après chaque effacement, ce qui
- * couvre les deux moments où il change sous les yeux de quelqu'un.
- *
- * **Éteindre n'efface rien**, et effacer n'éteint rien : ce sont deux gestes, et les
- * confondre ferait disparaître des mois d'images à qui voulait seulement cesser d'en
- * accumuler.
+ * Garder les photos, et les effacer. Le poids est relu à l'ouverture et après chaque
+ * effacement (un dossier ne notifie pas). Éteindre n'efface rien.
  */
 @HiltViewModel
 internal class PhotoSettingsViewModel @Inject constructor(
@@ -42,9 +34,7 @@ internal class PhotoSettingsViewModel @Inject constructor(
     private val weight = MutableStateFlow(PhotoWeight.NOTHING)
 
     val uiState: StateFlow<PhotoSettingsUiState> = observeKeeping()
-        // Un fichier de preferences illisible retombe sur le defaut plutot que sur un
-        // ecran vide : c'est la regle du projet, et rien ici ne justifie de refuser
-        // l'ecran a quelqu'un dont un fichier a ete abime.
+        // Un fichier illisible retombe sur le defaut.
         .catch { emit(true) }
         .combine(weight) { keeping, weight -> PhotoSettingsUiState(keeping, weight) }
         .stateIn(
@@ -62,10 +52,8 @@ internal class PhotoSettingsViewModel @Inject constructor(
     }
 
     /**
-     * L'effacement, une fois la confirmation obtenue.
-     *
-     * Le poids est relu **après**, et non remis à zéro à la main : un effacement qui
-     * échoue à moitié doit se voir, et le seul moyen de le savoir est de recompter.
+     * L'effacement confirmé. Le poids est recompté, pas remis à zéro : un effacement
+     * partiel doit se voir.
      */
     fun onPurge() {
         viewModelScope.launch {

@@ -21,25 +21,9 @@ import app.hexavore.domain.profile.UnitSystem
 import java.time.LocalDate
 
 /**
- * Ajouter une pesée : un poids, une date, et c'est tout.
- *
- * **La date par défaut est aujourd'hui**, et le poids proposé est le dernier connu :
- * une pesée varie de quelques centaines de grammes d'une fois sur l'autre, et
- * reproposer le dernier chiffre transforme la saisie en correction.
- *
- * **Aucune date à venir n'est proposable.** [NeonDateField] borne son sélecteur à
- * aujourd'hui plutôt que de refuser après coup : un choix impossible qu'on peut faire
- * quand même est un choix qu'il faut ensuite expliquer.
- *
- * **Un poids que ce corps ne peut pas peser se dit sous le champ**,
- * jugé sur la taille du profil, avec la phrase de l'onboarding et du profil : c'est le
- * même champ. Le bouton s'éteint avec lui — et la phrase dit pourquoi, ce qu'un bouton
- * éteint seul ne fait pas.
- *
- * Le champ est **non contrôlé** : il garde sa propre valeur, et
- * l'écran n'y écrit rien pendant la frappe. Un champ décimal contrôlé par un `Double`
- * efface la virgule que l'on vient de taper, parce que « 82, » ne se relit pas en
- * nombre.
+ * Ajouter une pesée : aujourd'hui par défaut, le dernier poids proposé, aucune date future.
+ * Un poids invraisemblable pour la taille se dit sous le champ et éteint le bouton. Le
+ * champ est non contrôlé : un `Double` effacerait la virgule de « 82, ».
  */
 @Composable
 internal fun RecordWeightDialog(
@@ -50,12 +34,10 @@ internal fun RecordWeightDialog(
     onConfirm: (LocalDate, Double) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    // Gardes avec l'ecran : Android peut tuer l'application pendant qu'on va
-    // chercher son poids ailleurs. Le jour en nombre de jours, le poids en kilogrammes.
+    // Gardes avec l'ecran.
     var epochDay by rememberSaveable { mutableLongStateOf(today.toEpochDay()) }
     val date = LocalDate.ofEpochDay(epochDay)
-    // Ce qui est tape est dans le systeme choisi ; ce qui est enregistre reste en
-    // kilogrammes, comme la colonne qui l accueille. Le champ fait la conversion.
+    // Tape dans le systeme choisi, garde en kilogrammes.
     var weightKg by rememberSaveable { mutableStateOf(initialKg) }
     val accepted = weightKg?.takeIf { it in BodyBounds.weightsFor(heightCm) }
 
@@ -65,9 +47,7 @@ internal fun RecordWeightDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
                 BodyWeightField(
-                    // Le poids garde et non celui d'ouverture : apres une recreation, le
-                    // champ repart de ce qui etait tape. Il ne le lit qu'a la premiere
-                    // composition, et la frappe ne le reinitialise donc pas.
+                    // Le poids garde, relu seulement a la premiere composition.
                     kilograms = weightKg,
                     units = units,
                     label = stringResource(R.string.weight_field),
@@ -84,8 +64,7 @@ internal fun RecordWeightDialog(
             }
         },
         confirmButton = {
-            // Desactive plutot que refuse : le domaine garde la meme regle en filet,
-            // mais un bouton qui echoue en silence ne dit pas ce qui manque.
+            // Desactive, avec la phrase qui dit pourquoi.
             TextButton(onClick = { accepted?.let { onConfirm(date, it) } }, enabled = accepted != null) {
                 Text(stringResource(R.string.weight_add_confirm))
             }

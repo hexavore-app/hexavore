@@ -29,18 +29,9 @@ internal data class AppearanceUiState(
 )
 
 /**
- * Les quatre réglages de l'apparence, qui ne vivent pourtant pas au même endroit.
- *
- * **Le thème et le style d'affichage sont des préférences d'appareil, les unités une
- * propriété du profil, la langue une propriété de la plateforme.** L'écran
- * les montre côte à côte parce que c'est là qu'on les cherche ; le modèle, lui, va les
- * chercher chacun chez soi. Les réunir dans un magasin commun aurait fait voyager le
- * thème dans la sauvegarde, empêché les unités d'y voyager, ou fait croire qu'une langue
- * se lit dans un fichier à nous.
- *
- * **Un magasin illisible retombe sur les défauts plutôt que sur un écran vide.** C'est la
- * même règle que partout : l'apparence est un confort, et rien n'y justifie de refuser
- * l'écran à quelqu'un dont un fichier a été abîmé.
+ * Les réglages de l'apparence, chacun chez soi : thème et style sur l'appareil, unités dans
+ * le profil (elles voyagent dans la sauvegarde), langue dans la plateforme. Un magasin
+ * illisible retombe sur les défauts.
  */
 @HiltViewModel
 internal class AppearanceViewModel @Inject constructor(
@@ -63,9 +54,8 @@ internal class AppearanceViewModel @Inject constructor(
             .stateIn(viewModelScope, SharingStarted.Eagerly, AppearanceUiState())
 
     /**
-     * **L'écran ne se ferme pas, il est recréé.** Imposer une langue recrée les activités
-     * pour que chaque texte soit relu ; ce modèle survit à cette recréation, et c'est ce
-     * qui fait que l'écran revient sur lui-même, dans la nouvelle langue.
+     * Imposer une langue recrée les activités ; le modèle survit, et l'écran revient dans
+     * la nouvelle langue.
      */
     fun onLanguage(mode: LanguageMode) {
         viewModelScope.launch { languages.choose(mode) }
@@ -75,13 +65,7 @@ internal class AppearanceViewModel @Inject constructor(
         viewModelScope.launch { settings.setThemeMode(mode) }
     }
 
-    /**
-     * **Sans profil, rien ne bouge**, et le bouton reste où il était.
-     *
-     * Le cas ne se présente pas dans l'application — l'onboarding précède le hub — mais
-     * le réglage vit sur le profil, et inventer un profil vide pour y ranger une
-     * préférence y écrirait un poids et une taille que personne n'a donnés.
-     */
+    /** Sans profil, rien ne bouge : on n'invente pas un profil pour y ranger une préférence. */
     fun onUnits(system: UnitSystem) {
         viewModelScope.launch { chooseUnits(system) }
     }

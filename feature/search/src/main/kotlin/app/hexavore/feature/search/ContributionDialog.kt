@@ -15,16 +15,9 @@ import app.hexavore.domain.nutrition.Macro
 import kotlin.math.roundToInt
 
 /**
- * La question posée **au moment où la fiche vient d'être écrite**.
- *
- * C'est tout le choix de ce dialogue : ni un bouton dans une liste, ni une entrée de
- * menu, mais l'instant qui suit la création d'une fiche pour un produit que le scan
- * n'a pas trouvé. À ce moment-là, le travail vient d'être fait, on sait pourquoi on
- * l'a fait, et c'est celui où il a le plus de valeur pour quelqu'un d'autre.
- *
- * **Le récapitulatif montre les champs exacts**, et à chaque fois. Un accord donné une
- * seule fois pour toutes porterait sur des données qu'on n'avait pas encore saisies ;
- * ici on lit ce qui part avant que ça parte, parce que c'est public et définitif.
+ * La proposition d'envoyer la fiche à Open Food Facts, juste après sa création pour un
+ * produit que le scan n'a pas trouvé. Le récapitulatif montre chaque fois les champs
+ * exacts : c'est public et définitif.
  */
 @Composable
 internal fun ContributionDialog(state: CustomFoodUiState.Offering, actions: CustomFoodActions) {
@@ -54,12 +47,8 @@ private fun ContributionOffer(state: CustomFoodUiState.Offering, actions: Custom
 }
 
 /**
- * Ce qui part, champ par champ.
- *
- * **Les teneurs inconnues ne figurent pas**, parce qu'elles ne partent pas. Les
- * afficher vides laisserait croire qu'on envoie des blancs là où l'on n'envoie
- * simplement rien — et sur une base publique, envoyer un blanc effacerait ce que
- * quelqu'un d'autre y aurait mis.
+ * Ce qui part, champ par champ. Les teneurs inconnues ne partent pas : un blanc effacerait
+ * la valeur de quelqu'un d'autre.
  */
 @Composable
 private fun ContributionSummary(contribution: FoodContribution) {
@@ -95,13 +84,8 @@ private fun Line(label: String, value: String) {
 }
 
 /**
- * Ce que le service a répondu.
- *
- * Quatre issues et quatre phrases : réessayer n'a de sens que pour deux d'entre elles,
- * et proposer de réessayer à quelqu'un dont le mot de passe est faux le ferait
- * recommencer sans fin. Le refus du service garde **sa propre phrase**, en anglais
- * s'il le veut : la traduire demanderait de connaître à l'avance ce qu'il peut
- * refuser.
+ * La réponse du service : quatre phrases, « Réessayer » seulement pour deux. Un refus du
+ * service garde sa propre phrase.
  */
 @Composable
 private fun ContributionResult(outcome: ContributionOutcome, actions: CustomFoodActions) {

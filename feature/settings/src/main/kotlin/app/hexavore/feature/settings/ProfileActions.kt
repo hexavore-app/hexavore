@@ -4,12 +4,8 @@ import androidx.compose.runtime.Immutable
 import app.hexavore.domain.nutrition.Macro
 
 /**
- * Ce que l'écran « Profil et objectifs » peut déclencher.
- *
- * **Une seule sortie pour les huit réponses du profil**, comme aux cinq questions : les
- * sections modifient l'objet de formulaire et le rendent. Les autres portent chacune
- * une décision — ouvrir l'édition, basculer de mode, corriger un compteur, demander à
- * enregistrer, confirmer, renoncer — et méritent donc leur nom.
+ * Ce que l'écran « Profil et objectifs » peut déclencher. Une seule sortie pour les
+ * réponses du profil ([onForm]).
  */
 @Immutable
 internal data class ProfileActions(

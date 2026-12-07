@@ -54,17 +54,8 @@ internal fun FavoritesRoute(
 }
 
 /**
- * Choisir un plat déjà composé, pour le rejouer.
- *
- * **Un appui long y ouvre « Modifier » et « Supprimer »**, comme sur un plat de
- * l'accueil. La liste est le seul endroit où l'on regarde ses favoris **en tant que liste**, donc le
- * seul où l'on s'aperçoit qu'il y en a un de trop ou un à corriger — et y arriver par
- * l'étoile demandait de rejouer le favori, c'est-à-dire d'ouvrir un repas qu'on ne
- * voulait pas noter.
- *
- * Choisir ouvre l'écran de validation **prérempli et modifiable** : un favori est un
- * modèle, pas un raccourci d'écriture. Corriger la quantité avant d'enregistrer est le
- * cas courant, pas l'exception.
+ * Choisir un favori pour le rejouer : l'écran de validation s'ouvre prérempli et
+ * modifiable. Un appui long ouvre « Modifier » et « Supprimer ».
  */
 @Composable
 internal fun FavoritesScreen(
@@ -79,8 +70,7 @@ internal fun FavoritesScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                // Comme la recherche, sa voisine : sans cela, le titre passait sous
-                // l'heure et « Retour » sous la barre de geste.
+                // Hors de l'heure et de la barre de geste.
                 .safeDrawingPadding()
                 .padding(horizontal = Spacing.screenMargin),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
@@ -125,8 +115,8 @@ private fun ColumnScope.FavoriteList(
     onDelete: (FavoriteDishId) -> Unit,
 ) {
     if (state.favorites.isEmpty()) {
-        // Une liste vide dit quoi faire, pas seulement qu'elle est vide -- et elle
-        // distingue « rien ne correspond » de « vous n'en avez pas encore ».
+        // Une liste vide dit quoi faire, et distingue « rien ne correspond » de « aucun
+        // favori ».
         Body(stringResource(if (state.filteredOut) R.string.favorites_none_matching else R.string.favorites_empty))
         return
     }
@@ -146,14 +136,7 @@ private fun ColumnScope.FavoriteList(
     }
 }
 
-/**
- * Une ligne : le nom, puis ce qu'il contient.
- *
- * Les aliments sous le nom plutôt qu'un total de calories : le total serait celui du
- * jour de l'enregistrement, et un favori qui cite des fiches vivantes ne vaut pas
- * forcément la même chose aujourd'hui. Annoncer un chiffre qui peut avoir bougé est
- * pire que ne pas en annoncer.
- */
+/** Le nom, puis les aliments : pas de total, qui peut avoir bougé depuis. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun FavoriteRow(favorite: FavoriteDish, onPick: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit) {
@@ -202,15 +185,8 @@ private fun Body(text: String) {
 }
 
 /**
- * Les deux gestes qu'un appui long ouvre.
- *
- * **« Modifier » ouvre l'écran de validation sur le favori lui-même** : même écran,
- * même liste de lignes, mais enregistrer y réécrit le modèle au lieu de noter un
- * repas. C'est ce qui évite un second éditeur pour la même chose.
- *
- * La suppression **ne demande pas confirmation**, à la différence d'un plat du
- * journal : un favori est un modèle, pas un fait. Le supprimer ne perd aucune donnée
- * — les repas déjà notés gardent leurs lignes — et le refaire coûte une étoile.
+ * Les gestes de l'appui long. « Modifier » ouvre la validation sur le favori lui-même.
+ * Supprimer sans confirmation : un favori est un modèle, aucun repas ne se perd.
  */
 @Composable
 private fun FavoriteMenu(expanded: Boolean, onDismiss: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit) {

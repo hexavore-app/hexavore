@@ -45,8 +45,7 @@ internal fun CustomFoodRoute(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
-    // Enregistre : l'ecran se referme sur la fiche. Un effet plutot qu'un rappel
-    // depuis onSave, pour que la fermeture suive l'etat reellement atteint.
+    // Enregistre : l'ecran se referme sur la fiche.
     LaunchedEffect(state) {
         val saved = state as? CustomFoodUiState.Saved ?: return@LaunchedEffect
         onSaved(saved.id)
@@ -71,14 +70,8 @@ internal fun CustomFoodRoute(
 }
 
 /**
- * Créer un aliment réutilisable.
- *
- * **Ce que l'utilisateur a pris la peine de saisir est ce qu'il mange vraiment** :
- * une fiche personnelle passe devant les lignes de la table dans les résultats. C'est
- * ce qui rend cet écran utile plutôt que consolant — sans réutilisation, créer un
- * aliment ne vaudrait pas mieux que de le retaper.
- *
- * @see docs/aliments.md
+ * Créer un aliment réutilisable, qui passera devant les lignes de la table dans les
+ * résultats.
  */
 @Composable
 internal fun CustomFoodScreen(state: CustomFoodUiState, actions: CustomFoodActions, modifier: Modifier = Modifier) {
@@ -87,8 +80,7 @@ internal fun CustomFoodScreen(state: CustomFoodUiState, actions: CustomFoodActio
             is CustomFoodUiState.Saved -> Unit
             is CustomFoodUiState.Error -> WriteFailed(actions)
             is CustomFoodUiState.Editing -> Form(state, actions)
-            // Le formulaire reste dessous : le dialogue se pose par-dessus une fiche
-            // deja ecrite, et le refuser ne defait rien.
+            // Le formulaire reste dessous ; refuser ne defait rien.
             is CustomFoodUiState.Offering -> ContributionDialog(state, actions)
         }
     }
@@ -124,9 +116,7 @@ private fun Form(state: CustomFoodUiState.Editing, actions: CustomFoodActions) {
 /** Ce qui identifie la fiche : son nom, sa marque, la quantité qu'on en prend. */
 @Composable
 private fun ColumnScope.IdentityFields(form: CustomFoodForm, actions: CustomFoodActions) {
-    // Affiche et non saisissable : ce code n'a pas ete tape, il a ete lu. Le rendre
-    // modifiable ferait porter a la fiche un code qui n'est pas celui de l'emballage
-    // qu'on a devant soi, et le prochain scan ne la retrouverait pas.
+    // Le code lu est affiche, pas modifiable : le prochain scan doit retrouver la fiche.
     form.barcode?.let { code ->
         Text(
             text = stringResource(R.string.custom_barcode_kept, code.value),
@@ -139,8 +129,7 @@ private fun ColumnScope.IdentityFields(form: CustomFoodForm, actions: CustomFood
         onValueChange = actions.onNameChange,
         label = stringResource(R.string.custom_field_name),
         modifier = Modifier.fillMaxWidth(),
-        // Deux lignes, comme sur l'ecran de validation : un nom recopie d'un
-        // emballage depasse souvent la largeur d'un champ.
+        // Deux lignes pour un nom d'emballage.
         maxLines = NAME_LINES,
     )
     DraftTextField(
@@ -159,13 +148,7 @@ private fun ColumnScope.IdentityFields(form: CustomFoodForm, actions: CustomFood
     )
 }
 
-/**
- * Les six valeurs pour 100 g.
- *
- * Dans l'ordre angulaire de l'hexagone, comme partout ailleurs : la position sert de
- * second canal en cas de daltonisme, et elle ne renseigne que si elle est la même
- * partout. Chaque libellé porte la teinte de sa macro, la même que sur l'accueil.
- */
+/** Les six valeurs pour 100 g, dans l'ordre de l'hexagone, à la teinte de leur macro. */
 @Composable
 private fun ColumnScope.NutrientFields(form: CustomFoodForm, actions: CustomFoodActions) {
     Text(
@@ -174,9 +157,7 @@ private fun ColumnScope.NutrientFields(form: CustomFoodForm, actions: CustomFood
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     FORM_MACROS.forEach { macro ->
-        // Des entiers, comme sur l'ecran de saisie : les deux ecrans decrivent les memes
-        // six valeurs, et deux regles pour la meme chose divergent. Le champ dit pourquoi
-        // il refuse la virgule qu'on tape en recopiant une etiquette.
+        // Des entiers, comme sur l'ecran de saisie.
         WholeNumberField(
             initial = form.macros[macro].orEmpty(),
             onValueChange = { actions.onMacroChange(macro, it) },
@@ -187,13 +168,7 @@ private fun ColumnScope.NutrientFields(form: CustomFoodForm, actions: CustomFood
     }
 }
 
-/**
- * Les deux issues, et l'explication de ce qui manque.
- *
- * L'explication est la **réponse** du bouton indisponible à un appui, comme sur
- * l'écran de validation : affichée en permanence, elle occuperait
- * quatre lignes à chaque fiche neuve pour dire ce que les champs vides disent déjà.
- */
+/** Les deux issues. Le bouton indisponible répond par l'explication de ce qui manque. */
 @Composable
 private fun ColumnScope.FormActions(state: CustomFoodUiState.Editing, actions: CustomFoodActions) {
     var explaining by remember { mutableStateOf(false) }

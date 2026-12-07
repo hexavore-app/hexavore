@@ -46,16 +46,8 @@ internal fun ProfileEditor(state: ProfileUiState, actions: ProfileActions) {
 }
 
 /**
- * **Vous.** Les quatre réponses dont le calcul de la dépense a besoin.
- *
- * Le poids est ici et non dans une section « pesée » : c'est la dernière mesure connue,
- * c'est elle qui entre dans le calcul, et la corriger est le geste le plus fréquent de
- * cet écran. Le corriger enregistre une pesée du jour — le laisser tel quel n'en invente
- * aucune, et l'écran le dit.
- *
- * **Les bornes sont celles de l'onboarding**, écrites une fois dans
- * le domaine et dites avec les mêmes phrases : un profil qu'on corrige ne doit pas
- * accepter ce que les cinq questions ont refusé.
+ * « Vous » : les quatre réponses du calcul. Le poids est la dernière pesée ; le corriger
+ * enregistre une pesée du jour. Mêmes bornes et phrases que l'onboarding.
  */
 @Composable
 private fun YouSection(form: ProfileForm, today: LocalDate, units: UnitSystem, onForm: (ProfileForm) -> Unit) {
@@ -97,13 +89,7 @@ private fun YouSection(form: ProfileForm, today: LocalDate, units: UnitSystem, o
     }
 }
 
-/**
- * **Votre activité.** Le métier, puis le sport.
- *
- * Deux questions là où il n'y en avait qu'une : un maçon sans sport
- * dépense davantage qu'un cadre qui court trois fois par semaine, et les deux se
- * reconnaissaient dans « modérément actif ».
- */
+/** « Votre activité » : le métier, puis le sport. */
 @Composable
 private fun ActivitySection(form: ProfileForm, onForm: (ProfileForm) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
@@ -128,16 +114,9 @@ private fun ActivitySection(form: ProfileForm, onForm: (ProfileForm) -> Unit) {
 }
 
 /**
- * **Votre objectif.** La stratégie, le poids visé, et l'échéance.
- *
- * L'échéance en cours s'affiche **telle qu'elle est**, en toutes lettres, et les trois
- * pastilles servent à la déplacer. Elle a été choisie un autre jour : la traduire en
- * « dans 6 mois » la ferait glisser de la durée écoulée depuis, ce qui est faux.
- *
- * **En saisie manuelle, ces deux champs restent modifiables mais ne pilotent plus
- * rien**, et une phrase le dit. Les masquer aurait fait disparaître
- * le cap annoncé, dont le journal de poids tire sa trajectoire ; les laisser sans rien
- * dire aurait laissé croire qu'une correction d'échéance déplace les six compteurs.
+ * « Votre objectif ». L'échéance est montrée telle quelle (une durée glisserait) ; les
+ * pastilles la déplacent. En manuel, ces champs ne pilotent plus que la trajectoire du
+ * journal de poids, et une phrase le dit.
  */
 @Composable
 private fun ObjectiveSection(
@@ -172,24 +151,16 @@ private fun ObjectiveSection(
             Body(stringResource(R.string.profile_horizon_label))
             Horizons(form, today, plan, onForm)
 
-            // Le rythme et les garde-fous decrivent ce que le calcul ferait : en
-            // saisie manuelle, ils annonceraient un objectif qui n'est pas celui
-            // qu'on enregistre. Sur un poids vise refuse non plus : ce serait le
-            // rythme d'un objectif qu'on ne pourra pas enregistrer.
+            // Pas de rythme en manuel ni sur un poids vise refuse : il decrirait un autre
+            // objectif.
             if (plan != null && !form.manual && form.targetProblem == null) PlanNotes(form, plan, units)
         }
     }
 }
 
 /**
- * Ce que le calcul dit de l'objectif : son rythme, la date sûre, les glucides rognés.
- *
- * **Ou pourquoi il n'y a pas de rythme** : quand la dépense estimée est déjà sous le
- * plancher calorique, aucun déficit ne tient, et « 0,00 kg par
- * semaine » sous « Perdre du poids » se lisait comme une panne.
- *
- * **Le rythme se dit dans le système choisi** : il s'annonçait en
- * kilos sous un poids visé saisi en livres.
+ * Le rythme, la date sûre, les glucides rognés, dans le système choisi. Ou pourquoi il n'y
+ * a pas de rythme (dépense sous le plancher).
  */
 @Composable
 private fun PlanNotes(form: ProfileForm, plan: GoalPlan, units: UnitSystem) {
@@ -216,9 +187,7 @@ private fun Horizons(form: ProfileForm, today: LocalDate, plan: GoalPlan?, onFor
             modifier = Modifier.fillMaxWidth(),
         )
     }
-    // La date que les garde-fous ont calculee, quand ils ont mordu. Elle ne
-    // correspond a aucune des trois, donc elle merite sa propre pastille -- sauf pour
-    // un poids vise refuse, dont elle serait la date impossible.
+    // La date des garde-fous a sa pastille, sauf sur un poids vise refuse.
     if (!form.manual && form.targetProblem == null) {
         plan?.reachableOn?.let { date ->
             NeonChip(
@@ -231,13 +200,7 @@ private fun Horizons(form: ProfileForm, today: LocalDate, plan: GoalPlan?, onFor
     }
 }
 
-/**
- * Le switch qui bascule d'un objectif calculé à un objectif saisi à la main.
- *
- * **La ligne entière est la cible tactile**, comme l'avertissement de l'onboarding :
- * une cible de 24 dp à droite d'une phrase est une cible qu'on rate, et TalkBack
- * annonce ainsi une seule case à cocher au lieu de deux.
- */
+/** Le switch calculé/manuel. La ligne entière est la cible (une seule pour TalkBack). */
 @Composable
 internal fun ModeSwitch(manual: Boolean, onManual: (Boolean) -> Unit) {
     Row(
@@ -249,8 +212,7 @@ internal fun ModeSwitch(manual: Boolean, onManual: (Boolean) -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Body(stringResource(R.string.profile_mode_switch))
-        // `onCheckedChange = null` : le switch ne recoit plus le clic, c'est la ligne
-        // qui le porte. Sans cela, TalkBack annoncerait deux cibles pour une decision.
+        // C'est la ligne qui porte le clic.
         Switch(checked = manual, onCheckedChange = null)
     }
 }

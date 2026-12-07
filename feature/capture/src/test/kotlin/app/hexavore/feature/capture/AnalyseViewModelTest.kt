@@ -43,16 +43,8 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
 /**
- * L'écran d'IA, sans appareil.
- *
- * Il ne voit ni caméra, ni galerie, ni `Uri` : l'écran lui remet un JPEG déjà réduit.
- * C'est ce qui rend éprouvable **tout ce qui coûte de l'argent ou expose une donnée** —
- * le consentement, l'annulation, ce qui est déposé et ce qui survit à un échec — alors
- * que la prise de vue elle-même ne s'éprouve qu'en tenant le téléphone.
- *
- * **Ces cas viennent de deux fichiers**, ceux des deux modales fusionnées.
- * Ce qui s'y ajoute est la seule chose que la fusion invente : ce
- * qui décide **ce qui part** — une photo, une phrase, ou une photo et sa précision.
+ * L'écran d'IA sans appareil : consentement, annulation, ce qui part et ce qui survit à un
+ * échec.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class AnalyseViewModelTest {
@@ -67,8 +59,7 @@ internal class AnalyseViewModelTest {
         outcome
     }
 
-    // Le depot des photos, et le reglage qui decide s'il se remplit. Allume, comme sur
-    // une installation neuve.
+    // Le depot des photos et son reglage, allume.
     private val photos = InMemoryDishPhotos()
     private val keeping = InMemoryPhotoSettings()
     private val stagePhoto = StageDishPhoto(photos, keeping)
@@ -95,8 +86,7 @@ internal class AnalyseViewModelTest {
 
     @Test
     fun `avec photo, la phrase devient la precision`() = runTest {
-        // Le levier de justesse le moins couteux qui existe : un modele voit mal les
-        // quantites sans reference d'echelle.
+        // Le texte precise la photo.
         consent.given = true
         val viewModel = viewModel()
         viewModel.onPhoto(JPEG)
@@ -112,8 +102,7 @@ internal class AnalyseViewModelTest {
 
     @Test
     fun `une precision vide n est pas une precision`() = runTest {
-        // Une chaine vide jointe au prompt ferait deux lignes vides dans la demande,
-        // pour dire qu'il n'y a rien a dire.
+        // Pas de precision vide.
         consent.given = true
         val viewModel = viewModel()
         viewModel.onPhoto(JPEG)
@@ -156,9 +145,7 @@ internal class AnalyseViewModelTest {
 
     @Test
     fun `rien ne part avant que l avertissement soit accepte`() = runTest {
-        // La regle de docs/ia.md : le mode photo envoie une image de son repas a un tiers,
-        // et ca se dit avant, une fois. Un envoi qui precede l'accord rendrait
-        // l'avertissement decoratif.
+        // L'accord avant tout envoi de photo.
         val viewModel = viewModel()
         viewModel.onPhoto(JPEG)
 
@@ -172,8 +159,7 @@ internal class AnalyseViewModelTest {
 
     @Test
     fun `une phrase part sans avertissement`() = runTest {
-        // Celui qui ecrit sait exactement ce qu'il envoie ; une image emporte aussi ce
-        // qui entoure l'assiette. L'accord porte sur la photo, pas sur l'IA.
+        // Une phrase part sans accord.
         val viewModel = viewModel()
         viewModel.onText("un bol de riz")
 
@@ -187,8 +173,7 @@ internal class AnalyseViewModelTest {
 
     @Test
     fun `l avertissement nomme le fournisseur`() = runTest {
-        // « votre photo part chez Anthropic » se verifie ; « chez votre fournisseur »
-        // ne se verifie pas.
+        // Le fournisseur est nomme.
         val viewModel = viewModel()
         viewModel.onPhoto(JPEG)
 
@@ -244,9 +229,7 @@ internal class AnalyseViewModelTest {
 
     @Test
     fun `un echec garde la photo et la phrase`() = runTest {
-        // Ce qui a ete saisi est conserve le temps de proposer Reessayer.
-        // Sans ca, un reseau absent obligerait a ressortir le telephone au-dessus
-        // d'une assiette qu'on est peut-etre en train de manger.
+        // La saisie survit a l'echec.
         consent.given = true
         outcome = RecognitionOutcome.Failed(AiError.NoNetwork)
         val viewModel = viewModel()
@@ -318,11 +301,7 @@ internal class AnalyseViewModelTest {
 
     @Test
     fun `annuler coupe l appel en vol`() = runTest {
-        // C'est une question d'argent : une requete
-        // abandonnee qu'on laisse courir se paie quand meme.
-        // Ce qui se mesure est **l'appel**, et non l'etat du bouton : un ecran qui
-        // cesse d'afficher « analyse en cours » pendant que la requete continue a
-        // exactement la meme apparence, et se paie pareil.
+        // Annuler coupe l'appel, pas seulement l'affichage.
         consent.given = true
         var coupe = false
         val viewModel = AnalyseViewModel(
@@ -352,8 +331,7 @@ internal class AnalyseViewModelTest {
 
     @Test
     fun `l estimation se dit pendant qu elle se fait, et se tait apres`() = runTest {
-        // L'estimation s'attend ici, et non plus derriere un ecran de validation reste
-        // noir : la phrase change, l'indicateur reste.
+        // L'estimation s'attend sur cet ecran.
         val reponse = CompletableDeferred<EstimationOutcome>()
         val viewModel = estimating { reponse.await() }
         viewModel.onText("un bol de riz")
@@ -370,8 +348,7 @@ internal class AnalyseViewModelTest {
 
     @Test
     fun `annuler pendant l estimation remet l ecran au repos`() = runTest {
-        // « Annuler » couvre toute l'attente, estimation comprise : la phrase ne doit pas
-        // survivre sous un ecran qui n'attend plus.
+        // « Annuler » couvre l'estimation.
         val viewModel = estimating { awaitCancellation() }
         viewModel.onText("un bol de riz")
         viewModel.onAnalyse()
@@ -385,8 +362,7 @@ internal class AnalyseViewModelTest {
 
     @Test
     fun `passe dix secondes, l ecran nomme le fournisseur qui fait attendre`() = runTest {
-        // La reponse a « est-ce que ca marche ? » : oui, et c'est le prix de la gratuite.
-        // Le fournisseur est nomme, et la gratuite n'est dite qu'a une offre gratuite.
+        // Le fournisseur gratuit est nomme, et la gratuite dite seulement pour lui.
         val viewModel = waiting(settings = GEMINI)
         viewModel.onText("un bol de riz")
         viewModel.onAnalyse()
@@ -468,20 +444,14 @@ internal class AnalyseViewModelTest {
 
     @Test
     fun `la phrase en cours survit a la mort du processus`() {
-        // Android recree l'ecran avec ce qu'il avait range : la phrase revient, et la photo
-        // n'y est pas -- elle ne tiendrait pas dans ce qu'un ecran garde.
+        // La phrase survit a la recreation, pas la photo.
         val handle = SavedStateHandle()
         viewModel(handle).onText("deux oeufs et une tartine")
 
         assertEquals("deux oeufs et une tartine", viewModel(handle).uiState.value.text)
     }
 
-    /**
-     * Un consentement qui se souvient, comme le vrai — sans fichier.
-     *
-     * Le champ ne s'appelle pas `accepted` : Kotlin distingue la propriété de la
-     * fonction du même nom, mais un lecteur, non.
-     */
+    /** Un consentement qui se souvient, sans fichier. */
     private class RecordingConsent(var given: Boolean = false) : PhotoConsent {
         override suspend fun accepted(): Boolean = given
 

@@ -20,28 +20,9 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
- * La permission de notifier, demandée **une fois**, à la première ouverture.
- *
- * ### Pourquoi l'accueil et pas seulement l'onboarding
- *
- * L'onboarding la demande déjà, au dernier geste des cinq questions.
- * Mais il ne se rejoue pas : quelqu'un qui utilisait Hexavore **avant** que les rappels
- * existent ne le reverra jamais, et ses quatre rappels resteraient donc muets sans que
- * rien ne le dise.
- *
- * L'accueil rattrape ce cas, et lui seul : une fois la demande faite — ici ou dans
- * l'onboarding — elle ne se repose plus.
- *
- * ### Ce qu'elle ne fait pas
- *
- * **Elle ne bloque rien et n'explique rien.** Une boîte d'explication avant la boîte du
- * système ferait deux questions pour une, à l'ouverture, chez quelqu'un qui venait
- * regarder sa journée. Le refus n'a aucune conséquence visible : les réglages le disent
- * quand on y passe, et c'est là que la question se repose vraiment.
- *
- * En dessous d'Android 13, il n'y a rien à demander — mais la demande est quand même
- * **notée comme faite**, pour qu'une mise à jour du téléphone ne la fasse pas surgir un
- * beau matin sur une application installée depuis deux ans.
+ * La permission de notifier, demandée une fois, pour qui n'a pas vu l'onboarding la poser.
+ * Sans explication préalable. Sous Android 13, rien à demander, mais la demande est notée
+ * faite, pour qu'une mise à jour du système ne la fasse pas surgir.
  */
 @Composable
 internal fun FirstRunNotificationRequest(viewModel: NotificationPermissionViewModel = hiltViewModel()) {
@@ -57,13 +38,7 @@ internal fun FirstRunNotificationRequest(viewModel: NotificationPermissionViewMo
     }
 }
 
-/**
- * Sait si la question reste à poser.
- *
- * `false` au départ plutôt qu'un état « on ne sait pas encore » : la lecture prend
- * quelques millisecondes, et une boîte système qui surgit après coup est moins gênante
- * qu'un écran qui attend une préférence pour s'afficher.
- */
+/** Sait si la question reste à poser. `false` d'abord. */
 @HiltViewModel
 class NotificationPermissionViewModel @Inject constructor(private val settings: ReminderSettings) : ViewModel() {
     private val toAsk = MutableStateFlow(false)
@@ -73,13 +48,7 @@ class NotificationPermissionViewModel @Inject constructor(private val settings: 
         viewModelScope.launch { toAsk.value = !settings.permissionAsked() }
     }
 
-    /**
-     * Notée **avant** d'ouvrir la boîte, et non après la réponse.
-     *
-     * Quelqu'un qui balaie la boîte sans répondre n'a rien accordé, mais la question lui
-     * a bien été posée : la reposer au lancement suivant serait la reposer à chaque
-     * lancement.
-     */
+    /** Notée avant d'ouvrir la boîte : balayée sans réponse, elle a été posée. */
     fun onAsked() {
         toAsk.value = false
         viewModelScope.launch { settings.markPermissionAsked() }

@@ -8,20 +8,11 @@ import org.junit.jupiter.api.Test
 import java.time.DayOfWeek
 import java.time.LocalDate
 
-/**
- * La semaine que le bandeau montre, et les jours qu'il n'ouvre pas.
- *
- * **Une semaine calendaire, pas sept jours glissants.** Le bandeau plaçait
- * aujourd'hui toujours à droite, ce qui se lisait « il y a six jours, il y a cinq
- * jours… » et obligeait à compter pour retrouver hier. Une semaine se lit d'un coup
- * d'œil, et sa géométrie ne bouge pas d'un jour à l'autre.
- */
+/** La semaine calendaire du bandeau, et les jours qu'il n'ouvre pas. */
 class CalendarUiStateTest {
     @Test
     fun `la semaine commence au premier jour donne`() {
-        // **Deux locales et non une**, et c'est ce qui fait le test : sur une machine
-        // francaise, comparer au premier jour de la locale laissait passer un « lundi »
-        // ecrit en dur. La campagne de defaite l'a montre.
+        // Deux locales : sur une machine francaise, un « lundi » en dur passerait.
         assertEquals(DayOfWeek.MONDAY, semaine(DayOfWeek.MONDAY).first().dayOfWeek)
         assertEquals(DayOfWeek.SUNDAY, semaine(DayOfWeek.SUNDAY).first().dayOfWeek)
     }
@@ -35,8 +26,7 @@ class CalendarUiStateTest {
 
     @Test
     fun `la semaine d un premier jour dominical commence la veille du lundi`() {
-        // Un mercredi, avec la semaine commencant dimanche : elle part du dimanche
-        // precedent, pas du lundi.
+        // Semaine commencant dimanche.
         assertEquals(MERCREDI.minusDays(3), semaine(DayOfWeek.SUNDAY).first())
     }
 
@@ -59,9 +49,7 @@ class CalendarUiStateTest {
 
     @Test
     fun `la semaine ne bouge pas d un jour a l autre`() {
-        // La geometrie du bandeau est stable : sept cases, aux memes dates, tant qu'on
-        // reste dans la meme semaine. Avec sept jours glissants, tout se decalait
-        // chaque matin.
+        // Sept cases aux memes dates toute la semaine.
         val lundi = CalendarUiState(today = MERCREDI.with(DayOfWeek.MONDAY), firstDayOfWeek = DayOfWeek.MONDAY).week
         val jeudi = CalendarUiState(today = MERCREDI.with(DayOfWeek.THURSDAY), firstDayOfWeek = DayOfWeek.MONDAY).week
 
@@ -81,16 +69,8 @@ class CalendarUiStateTest {
 
     @Test
     fun `sept cellules font exactement la largeur`() {
-        // **Le defaut rapporte a l'usage** : la largeur demandee depassait la place, le
-        // parent la rognait sans toucher a la hauteur, et les pastilles sortaient ovales.
-        //
-        // **Ce cas comptait faux, exactement comme le code.** Il reservait huit
-        // intervalles la ou `DayCell` en depensait deux par cellule, soit quatorze : il
-        // passait donc pendant que les pastilles etaient ecrasees a l'ecran. Un cas qui
-        // reprend l'arithmetique de ce qu'il verifie ne verifie rien.
-        //
-        // L'egalite, et non l'inegalite : trop petit gaspille la largeur, trop grand la
-        // depasse, et les deux se voient.
+        // Sept cellules font exactement la largeur. L'egalite : trop petit gaspille, trop
+        // grand deborde.
         LARGEURS.forEach { largeur ->
             assertEquals(largeur.value, (cellFootprint(largeur) * JOURS).value, EPSILON, "sur $largeur")
         }
@@ -98,9 +78,7 @@ class CalendarUiStateTest {
 
     @Test
     fun `l anneau tient dans la place de sa cellule`() {
-        // La regle qui remplace le compte partage : `DayCell` ne calcule plus rien, elle
-        // prend sa place et loge l'anneau dedans. Le desaccord des deux comptes est
-        // devenu impossible parce qu'il n'y a plus qu'un compte.
+        // L'anneau tient dans sa cellule.
         LARGEURS.forEach { largeur ->
             val place = cellFootprint(largeur)
 
@@ -130,9 +108,7 @@ class CalendarUiStateTest {
 
     @Test
     fun `une cellule de tablette ne prend pas la hauteur de l ecran`() {
-        // L'anneau etait borne, la cellule et son disque non : couche, un telephone
-        // montrait une semaine de 130 dp de haut, et il ne restait au journal qu'une
-        // bande de quelques pixels.
+        // La hauteur est bornee, telephone couche.
         val place = cellFootprint(914.dp)
 
         assertEquals(MaxCellHeight, cellHeight(place))
@@ -144,8 +120,7 @@ class CalendarUiStateTest {
 
     @Test
     fun `une cellule de telephone reste carree`() {
-        // La borne ne touche pas le telephone tenu debout : sa cellule, plus etroite
-        // que la borne, garde la hauteur de sa largeur.
+        // Debout, la cellule reste carree.
         listOf(320.dp, 360.dp, 411.dp).forEach { largeur ->
             val place = cellFootprint(largeur)
 
@@ -155,8 +130,7 @@ class CalendarUiStateTest {
 
     @Test
     fun `la pastille ne descend jamais sous sa taille minimale`() {
-        // En deca, le chiffre du jour cesse d'etre lisible : mieux vaut une pastille qui
-        // touche ses voisines que sept points illisibles.
+        // Le plancher du diametre.
         assertEquals(MinCellDiameter, ringDiameter(cellFootprint(240.dp)))
     }
 
@@ -171,11 +145,7 @@ class CalendarUiStateTest {
 
         const val JOURS = 7
 
-        /**
-         * Un cheveu de tolérance : `Dp` porte un flottant, et `120 / 7 × 7` ne retombe
-         * pas forcément sur `120` au bit près. Ce que le cas garde, c'est qu'aucune
-         * marge oubliée ne s'ajoute — pas la précision de l'IEEE 754.
-         */
+        /** `Dp` est un flottant : `120 / 7 × 7` ne retombe pas toujours sur 120. */
         const val EPSILON = 0.01f
     }
 }

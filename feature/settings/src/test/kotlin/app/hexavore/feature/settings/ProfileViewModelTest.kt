@@ -40,12 +40,9 @@ import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
 /**
- * L'écran des réglages profil : ce qu'il relit, ce qu'il recalcule, ce qu'il écrit.
- *
- * L'écran lui-même n'est pas éprouvé ici — il n'y a pas d'émulateur. Ce qui l'est, c'est
- * ce dont il dépend et qui casserait en silence : on **consulte** avant de modifier, un
- * objectif saisi à la main ne bouge pas quand le profil change, et une correction qui
- * déplace les six chiffres ne s'écrit pas sans avoir été montrée.
+ * L'écran « Profil et objectifs » : on consulte avant de modifier, un objectif manuel ne
+ * bouge pas avec le profil, et un changement des six chiffres est montré avant d'être
+ * écrit.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class ProfileViewModelTest {
@@ -64,8 +61,7 @@ internal class ProfileViewModelTest {
 
     @Test
     fun `l ecran ouvre en consultation, sur ce qui est enregistre`() = runTest(dispatcher) {
-        // On relit avant de corriger. Un ecran de reglages en edition permanente
-        // invite a modifier ce qu'on venait seulement verifier.
+        // On consulte d'abord.
         val viewModel = viewModel(objectifCourant())
         val state = viewModel.uiState.value
 
@@ -87,8 +83,7 @@ internal class ProfileViewModelTest {
 
     @Test
     fun `un objectif saisi a la main rouvre en manuel, avec ses six chiffres`() = runTest(dispatcher) {
-        // L'aller-retour de `origin` en base : c'est lui qui decide du mode, et sans
-        // lui l'ecran rouvrirait en calcule et proposerait de tout recalculer.
+        // `origin` decide du mode a la reouverture.
         val viewModel = viewModel(objectifManuel())
         val state = viewModel.uiState.value
 
@@ -98,8 +93,7 @@ internal class ProfileViewModelTest {
 
     @Test
     fun `en saisie manuelle, corriger le profil ne bouge aucun compteur`() = runTest(dispatcher) {
-        // La taille change, donc la depense change,
-        // donc le plan change -- et les six chiffres, eux, ne bougent pas d'un gramme.
+        // En manuel, la taille change le plan, pas les six chiffres.
         val viewModel = viewModel(objectifManuel())
         viewModel.onEdit()
         val avant = viewModel.uiState.value.plan?.goal
@@ -113,8 +107,7 @@ internal class ProfileViewModelTest {
 
     @Test
     fun `en objectif calcule, corriger le profil deplace les six compteurs`() = runTest(dispatcher) {
-        // La contrepartie, et elle compte autant : un mode manuel qui figerait aussi
-        // le mode calcule passerait le test d'a cote sans rien protoger.
+        // En calcule, ils suivent.
         val viewModel = viewModel(objectifCourant())
         viewModel.onEdit()
         val avant = viewModel.uiState.value.daily
@@ -126,9 +119,7 @@ internal class ProfileViewModelTest {
 
     @Test
     fun `basculer en manuel part des chiffres affiches, revenir au calcul les jette`() = runTest(dispatcher) {
-        // Ce qu'on veut corriger est presque toujours ce qui est la, de quelques
-        // grammes. Et garder la saisie apres un retour au calcul la ferait
-        // reapparaitre au prochain aller-retour, sans que rien ne dise d'ou elle sort.
+        // Le manuel part des chiffres affiches ; revenir au calcul jette la saisie.
         val viewModel = viewModel(objectifCourant())
         viewModel.onEdit()
         val propose = viewModel.uiState.value.plan?.goal
@@ -158,9 +149,7 @@ internal class ProfileViewModelTest {
 
     @Test
     fun `en manuel, le poids cible et l echeance ne sont plus exiges`() = runTest(dispatcher) {
-        // Ils restent modifiables et enregistres -- le journal de poids en tirera sa
-        // trajectoire -- mais ils ne pilotent plus les six chiffres. Exiger une date
-        // qui ne sert a rien serait exiger pour la forme.
+        // En manuel, poids vise et echeance ne sont pas exiges.
         val viewModel = viewModel(objectifManuel())
         viewModel.onEdit()
 
@@ -184,8 +173,7 @@ internal class ProfileViewModelTest {
 
     @Test
     fun `un poids qu aucun adulte ne pese refuse l enregistrement`() = runTest(dispatcher) {
-        // Les bornes de l'onboarding : un profil qu'on corrige n'accepte pas ce que les
-        // cinq questions ont refuse.
+        // Les bornes de l'onboarding.
         val viewModel = viewModel(objectifCourant())
         viewModel.onEdit()
 
@@ -218,8 +206,7 @@ internal class ProfileViewModelTest {
 
     @Test
     fun `en saisie manuelle aussi, le poids vise suit la strategie`() = runTest(dispatcher) {
-        // Il n'y pilote aucun compteur, mais il trace la trajectoire du journal : une
-        // perte vers la maigreur y serait dessinee comme un cap.
+        // Le poids vise est juge meme en manuel.
         val viewModel = viewModel(objectifManuel())
         viewModel.onEdit()
 
@@ -230,8 +217,7 @@ internal class ProfileViewModelTest {
 
     @Test
     fun `enregistrer demande confirmation quand les six chiffres changent`() = runTest(dispatcher) {
-        // Corriger sa taille de quatre centimetres deplace un objectif quotidien. Ca
-        // ne se decouvre pas sur l'accueil le lendemain.
+        // Un changement des six chiffres passe par la confirmation.
         val viewModel = viewModel(objectifCourant())
         viewModel.onEdit()
         viewModel.onForm(viewModel.uiState.value.form.copy(heightCm = 178.0))
@@ -279,9 +265,8 @@ internal class ProfileViewModelTest {
 
     @Test
     fun `basculer en manuel a chiffres identiques enregistre sans confirmation`() = runTest(dispatcher) {
-        // Les six chiffres ne bougent pas : il n'y a rien a montrer, et un dialogue
-        // qui repete ce qu'on vient de lire s'apprend a fermer sans le lire. Le
-        // changement de mode, lui, est bien une nouvelle version.
+        // Sans changement des chiffres, pas de boite ; le changement de mode ouvre bien une
+        // version.
         val viewModel = viewModel(objectifCourant())
         viewModel.onEdit()
         viewModel.onManual(true)
@@ -298,8 +283,7 @@ internal class ProfileViewModelTest {
 
     @Test
     fun `un echec de lecture se dit au lieu d afficher un formulaire vide`() = runTest(dispatcher) {
-        // Un formulaire vide enregistre ecraserait le profil qui est en base par des
-        // champs que personne n'a saisis. C'est plus qu'un mensonge d'affichage.
+        // Profil illisible : rien ne s'enregistre.
         val viewModel = viewModel(objectifCourant(), unreadable = true)
 
         assertTrue(viewModel.uiState.value.unreadable)

@@ -39,21 +39,8 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
 /**
- * La barre du jour : ce qu'on regarde, et les deux portes de l'accueil.
- *
- * Sortie de `HomeScreen` quand le seuil de fonctions par fichier a mordu, et le
- * decoupage suit ce que les choses sont : cette barre dit **quel jour** l'ecran
- * montre -- depuis que l'accueil en porte un -- la ou le reste du fichier dit ce que
- * ce jour contient.
- */
-
-/**
- * Le titre du jour, et les deux portes de la barre : le poids et le profil.
- *
- * **Le titre est la date quand ce n'est pas aujourd'hui.** C'est le seul endroit de
- * l'écran qui dise quel jour on regarde, et c'est ce que le bouton d'ajout va écrire.
- *
- * En dessous, et seulement alors, le chemin du retour ([TodayChip]).
+ * Le titre du jour, et les deux portes : le poids et le profil. Hors d'aujourd'hui, le
+ * titre est la date, et [TodayChip] apparaît dessous.
  */
 @Composable
 internal fun DayHeader(
@@ -64,36 +51,22 @@ internal fun DayHeader(
     onBackToToday: () -> Unit,
     notices: Set<Notice> = emptySet(),
     /**
-     * La progression, pour l'anneau de niveau.
-     *
-     * **Sans valeur par défaut, et c'est délibéré.** Elle en avait une — une progression
-     * vide —, et l'unique appelant l'a oubliée : l'anneau affichait le niveau 1 et ne
-     * répondait pas au doigt, parce qu'il montrait `Progress.NONE` et son `onOpen` vide.
-     * Rien ne le signalait, ni le compilateur ni un test d'écran qui n'existe pas. Un
-     * défaut sur un paramètre que tout appelant doit fournir ne protège de rien : il
-     * transforme un oubli en écran silencieusement faux.
+     * La progression, pour l'anneau de niveau. Sans défaut : un appelant qui l'oubliait
+     * montrait un niveau 1 inerte.
      */
     progress: ProgressPanel,
     anchors: TourAnchors? = null,
 ) {
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         DayTitle(actions, day, today, swipe, notices, progress, anchors)
-        // Rien du tout quand on est aujourd'hui : un bouton grise qui ne fait rien
-        // occuperait la place et poserait la question de ce qu'il fait la.
+        // Rien quand on est aujourd'hui.
         AnimatedVisibility(visible = day != null) { TodayChip(onBackToToday) }
     }
 }
 
 /**
- * Le chemin visible du retour à aujourd'hui.
- *
- * Le bouton retour du système y ramène aussi, mais **un geste sans représentation
- * visible est introuvable pour qui ne le connaît pas** — c'est la règle de
- * tout balayage. Il reste le
- * raccourci de celui qui le connaît, jamais le seul chemin.
- *
- * La pastille d'aujourd'hui est un troisième chemin, mais elle sort du calendrier dès
- * qu'on remonte de plus d'une semaine.
+ * Le chemin visible du retour à aujourd'hui (le retour du système y ramène aussi, sans se
+ * voir).
  */
 @Composable
 private fun TodayChip(onBackToToday: () -> Unit) {
@@ -137,11 +110,9 @@ private fun DayTitle(
                 .travelling(swipe)
                 .pulsing(day),
         )
-        // Des icones seules, sans libelle : ce sont les portes les moins frequentees
-        // de l'ecran, et le titre du jour doit rester ce qu'on lit en premier.
+        // Des icones seules : le titre du jour reste ce qu'on lit d'abord.
         Row(verticalAlignment = Alignment.CenterVertically) {
-            // **Aujourd'hui seulement** : un niveau au-dessus d'une journee d'il y a
-            // trois semaines laisserait croire qu'il en parle.
+            // Aujourd'hui seulement.
             if (day == null || day == today) {
                 LevelRing(progress = progress.progress, onOpen = progress.onOpen)
             }
@@ -154,8 +125,7 @@ private fun DayTitle(
                 }
             }
             IconButton(onClick = actions.onOpenSettings) {
-                // Les deux pastilles d'IA se posent au meme endroit : le geste a faire
-                // est le meme -- ouvrir les reglages et s'occuper de la cle.
+                // Les deux pastilles d'IA au meme endroit : le meme geste.
                 WithNoticeDot(
                     visible = notices.any { it == Notice.AI_NOT_CONFIGURED || it == Notice.AI_KEY_REJECTED },
                     label = stringResource(
@@ -179,16 +149,8 @@ private fun DayTitle(
 }
 
 /**
- * Ce que le titre dit du jour regardé.
- *
- * **Deux jours ont un nom, et c'est celui-là qu'on emploie.** « Hier » se lit plus vite
- * qu'une date qu'il faut décoder, et c'est exactement ce qu'on cherchait : savoir où
- * l'on est sans avoir à lire. Au-delà d'avant-hier, aucun mot ne s'impose et la date
- * longue reprend la main.
- *
- * Un jour égal à aujourd'hui se dit comme aujourd'hui, alors que la convention de
- * l'écran est de porter `null` : les deux existent — le calendrier peut renvoyer la
- * date du jour —, et se contredire d'un chemin à l'autre serait pire que la redondance.
+ * Ce que le titre dit du jour : « Aujourd'hui », « Hier », puis la date longue. Une date
+ * égale à aujourd'hui se dit comme aujourd'hui.
  */
 internal fun dayLabelOf(day: LocalDate?, today: LocalDate): DayLabel = when (day) {
     null, today -> DayLabel.Today
@@ -208,13 +170,7 @@ internal sealed interface DayLabel {
     data class On(val date: LocalDate) : DayLabel
 }
 
-/**
- * Le libellé écrit.
- *
- * « lundi 10 août 2026 » en format long et non abrégé : le titre est ce qui dit sur quel
- * jour le bouton d'ajout va écrire, et « 10/08 » se confond avec le mois d'à côté d'un
- * coup d'œil trop rapide.
- */
+/** La date en format long : « 10/08 » se confond trop vite. */
 @Composable
 private fun DayLabel.text(): String = when (this) {
     DayLabel.Today -> stringResource(R.string.home_title)
@@ -224,16 +180,8 @@ private fun DayLabel.text(): String = when (this) {
 }
 
 /**
- * Le titre s'en va avec la journée.
- *
- * **Il glisse moins loin qu'elle, et s'efface en chemin.** Le suivre au pixel près le
- * ferait sortir de l'écran par le côté, alors qu'il est le seul repère qui dise où l'on
- * va : un tiers du déplacement suffit à le rendre solidaire du geste, et l'effacement
- * fait le reste du travail — c'est lui qui donne le sentiment que le titre change, là où
- * une substitution nette passerait inaperçue.
- *
- * Les deux valeurs sont lues au tracé et non en composition : un titre qui se
- * recomposerait à chaque image du geste coûterait bien plus qu'il ne rapporte.
+ * Le titre suit la journée d'un tiers et s'efface en chemin. Lu au tracé, pas en
+ * composition.
  */
 private fun Modifier.travelling(swipe: DaySwipeState): Modifier = graphicsLayer {
     translationX = swipe.offset.value * TITLE_DRIFT
@@ -244,15 +192,8 @@ private fun Modifier.travelling(swipe: DaySwipeState): Modifier = graphicsLayer 
 private const val TITLE_DRIFT = 0.35f
 
 /**
- * Le titre marque le coup en arrivant.
- *
- * Un glissement lâché à mi-course ramène la même journée, et un changement de jour
- * décidé depuis le calendrier ne fait glisser personne : dans les deux cas, la
- * pulsation est ce qui distingue « il s'est passé quelque chose » de « rien n'a bougé ».
- *
- * **Rien du tout quand l'appareil demande moins de mouvement.** Ce n'est pas une
- * animation qu'on raccourcit — un grossissement instantané suivi d'un retour instantané
- * serait un clignotement —, c'est un effet qu'on supprime.
+ * Le titre marque son arrivée d'une pulsation. Rien si l'appareil demande moins de
+ * mouvement.
  */
 @Composable
 private fun Modifier.pulsing(day: LocalDate?): Modifier {
@@ -268,8 +209,7 @@ private fun Modifier.pulsing(day: LocalDate?): Modifier {
     return graphicsLayer {
         scaleX = pulse.value
         scaleY = pulse.value
-        // Depuis le bord gauche : centre, le titre deborderait de la marge d'ecran
-        // d'un cote comme de l'autre.
+        // Depuis le bord gauche.
         transformOrigin = TransformOrigin(0f, PIVOT_MIDDLE)
     }
 }

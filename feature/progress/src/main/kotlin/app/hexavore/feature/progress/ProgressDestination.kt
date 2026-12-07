@@ -11,13 +11,7 @@ data object ProgressDestination
 
 fun NavController.navigateToProgress() = navigate(ProgressDestination)
 
-/**
- * Déclare la progression dans un graphe.
- *
- * Une seule sortie, et c'est la fermeture : rien ne s'atteint depuis cet écran. On y
- * regarde où l'on en est, on n'y décide rien — ce qui fait avancer la progression est
- * ailleurs, dans le fait de noter ses repas.
- */
+/** Déclare la progression : on la regarde, on n'y décide rien. */
 fun NavGraphBuilder.progressScreen(onClose: () -> Unit) {
     composable<ProgressDestination> { ProgressRoute(onClose = onClose) }
 }
