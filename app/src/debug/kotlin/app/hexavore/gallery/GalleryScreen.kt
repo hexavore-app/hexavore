@@ -29,13 +29,7 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
-/**
- * La galerie, branchée sur le graphe d'injection.
- *
- * La bascule de thème est locale à cet écran : elle sert à vérifier les deux thèmes
- * sur un appareil sans passer par les réglages système. Le vrai réglage d'apparence
- * arrivera avec l'écran de réglages.
- */
+/** La galerie branchée sur le graphe. La bascule de thème est locale à l'écran. */
 @Composable
 fun GalleryRoute(viewModel: GalleryViewModel = hiltViewModel()) {
     val systemDark = isSystemInDarkTheme()
@@ -50,13 +44,7 @@ fun GalleryRoute(viewModel: GalleryViewModel = hiltViewModel()) {
     }
 }
 
-/**
- * La galerie elle-même, sans état.
- *
- * Sans état pour la même raison que tous les écrans du projet : elle reçoit ce
- * qu'elle affiche et émet ce qui se passe, donc elle se teste et s'affiche en
- * aperçu sans graphe d'injection.
- */
+/** La galerie, sans état. */
 @Composable
 fun GalleryScreen(today: LocalDate, darkTheme: Boolean, onToggleTheme: () -> Unit, modifier: Modifier = Modifier) {
     Surface(color = MaterialTheme.colorScheme.background, modifier = modifier.fillMaxSize()) {
@@ -96,8 +84,7 @@ private fun GalleryHeader(today: LocalDate, darkTheme: Boolean, onToggleTheme: (
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        // Cette date ne peut venir que du port Clock, résolu par Hilt : c'est la
-        // preuve visible que la chaîne d'injection tient de bout en bout.
+        // La date vient du port `Clock` : l'injection tient.
         Text(
             text = stringResource(R.string.gallery_today, formatter.format(today)),
             style = MaterialTheme.typography.labelLarge,

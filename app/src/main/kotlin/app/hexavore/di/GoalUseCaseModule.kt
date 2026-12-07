@@ -20,14 +20,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 
-/**
- * Construction des cas d'usage de l'**objectif**.
- *
- * Même raisonnement que [DomainModule], dont il a été séparé : les cas d'usage du
- * journal et ceux de l'objectif ne se lisent pas ensemble et ne changent pas pour les
- * mêmes raisons. La tranche 7 y a ajouté le journal de poids, qui appartient au
- * même sujet : la courbe se lit contre la trajectoire annoncée par l'objectif.
- */
+/** Les cas d'usage de l'objectif et du journal de poids. */
 @Module
 @InstallIn(SingletonComponent::class)
 object GoalUseCaseModule {
@@ -50,11 +43,8 @@ object GoalUseCaseModule {
     fun restoreWeight(weights: WeightLog): RestoreWeight = RestoreWeight(weights)
 
     /**
-     * L'adaptation hebdomadaire.
-     *
-     * Cinq sources, et chacune répond à une des conditions : les pesées donnent la
-     * pente, le journal l'adhérence, l'objectif le cap annoncé, le profil la dépense
-     * dont les garde-fous ont besoin, et les réglages le silence après une réponse.
+     * L'adaptation hebdomadaire : pesées (pente), journal (adhérence), objectif (cap),
+     * profil (dépense) et réglages (silence après une réponse).
      */
     @Suppress("LongParameterList")
     @Provides

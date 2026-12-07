@@ -8,21 +8,8 @@ import app.hexavore.core.designsystem.theme.systemIsDark
 import dagger.hilt.android.AndroidEntryPoint
 
 /**
- * La galerie des composants, accessible depuis le lanceur en variante `debug`.
- *
- * Une seconde icône plutôt qu'un écran caché derrière un geste : elle se trouve
- * sans documentation, et elle n'existe pas du tout en `release` — pas masquée,
- * absente du binaire.
- *
- * C'est l'écran qui a servi à valider l'itération 0, et il continue de servir à
- * chaque composant ajouté au design system.
- *
- * **`AppCompatActivity` comme l'activité principale**, pour la même raison et non par
- * symétrie : elle porte le thème de fenêtre `Theme.Hexavore`, qui descend désormais de
- * `Theme.AppCompat`. Une `ComponentActivity` sous ce thème démarre
- * encore, mais la galerie sert justement à regarder le design system dans les deux
- * thèmes et les deux langues — autant qu'elle le fasse par le même chemin que
- * l'application.
+ * La galerie des composants, une seconde icône en `debug`, absente du binaire `release`.
+ * `AppCompatActivity`, comme l'activité principale, sous `Theme.Hexavore`.
  */
 @AndroidEntryPoint
 class GalleryActivity : AppCompatActivity() {

@@ -12,14 +12,8 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 
 /**
- * Les deux rapports par courriel : un plantage, une proposition d'IA incorrecte.
- *
- * **Rien ne part tout seul** : ces adaptateurs préparent un
- * courriel et l'ouvrent dans l'application de messagerie. Ce qui part, part parce que
- * quelqu'un a appuyé sur « envoyer » en ayant lu ce qu'il envoyait — la contrainte
- * ferme de [docs/produit.md][perimetre] tient, et aucun serveur n'est né.
- *
- * [perimetre]: docs/produit.md
+ * Les rapports par courriel, plantage et proposition d'IA. Rien ne part sans que
+ * l'utilisateur appuie sur « envoyer ».
  */
 @Module
 @InstallIn(SingletonComponent::class)

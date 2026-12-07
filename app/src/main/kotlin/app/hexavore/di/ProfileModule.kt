@@ -12,14 +12,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 
-/**
- * Le profil, le poids et les objectifs : trois ports, un adaptateur.
- *
- * Même forme que [FoodModule], et pour la même raison : la séparation paie du côté
- * des **appelants**. L'accueil ne voit que [Goals] ; l'onboarding écrit les trois.
- *
- * @see docs/architecture.md
- */
+/** Le profil, le poids et les objectifs : trois ports, un adaptateur. */
 @Module
 @InstallIn(SingletonComponent::class)
 object ProfileModule {
@@ -32,13 +25,7 @@ object ProfileModule {
     @Provides
     fun goals(store: RoomProfileStore): Goals = store
 
-    /**
-     * Le systeme d unites, lu et choisi.
-     *
-     * Ici et non dans un module d apparence : le reglage est une colonne du profil, et
-     * c est ce qui le fait voyager dans la sauvegarde -- contrairement au theme, qui
-     * est une preference d appareil.
-     */
+    /** Le systeme d'unites : une colonne du profil, qui voyage dans la sauvegarde. */
     @Provides
     fun observeUnitSystem(profiles: Profiles): ObserveUnitSystem = ObserveUnitSystem(profiles)
 

@@ -9,13 +9,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 
-/**
- * Le catalogue, tel qu un modele peut l interroger.
- *
- * Un module a part, et ici plutot que dans `:integration:ai` : c est `:app` qui
- * assemble, et l integration d IA n a pas a connaitre le cas d usage qui la sert -- ni
- * le port de recherche sur lequel il repose.
- */
+/** Le catalogue tel qu'un modèle l'interroge, assemblé par `:app`. */
 @Module
 @InstallIn(SingletonComponent::class)
 object ToolingModule {

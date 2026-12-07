@@ -23,22 +23,8 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 
 /**
- * Construction des cas d'usage du **journal**.
- *
- * Ils vivent dans `:domain`, qui est du Kotlin pur et ne connaît donc pas Hilt —
- * c'est exactement la propriété qu'on veut. `:app` assemble : il sait quels ports
- * sont liés à quoi, et il monte les cas d'usage par-dessus.
- *
- * Un cas d'usage n'est pas un singleton : il ne porte aucun état, et l'instancier
- * coûte moins que de le retenir.
- *
- * **Séparé de [GoalUseCaseModule] puis de [FoodUseCaseModule]**, chaque fois parce
- * qu'un seul module atteignait le seuil de fonctions de detekt. La réponse du projet
- * est de découper selon ce que les choses sont, pas de relever le seuil
- * ([docs/developpement.md][qualite]) — et les deux fois, la coupure existait déjà dans la lecture :
- * ces cas d'usage parlent de plats, les autres d'objectifs et de fiches.
- *
- * [qualite]: docs/developpement.md
+ * Les cas d'usage du journal, montés ici : `:domain` ne connaît pas Hilt. Pas de
+ * singletons, ils sont sans état.
  */
 @Module
 @InstallIn(SingletonComponent::class)
@@ -47,12 +33,7 @@ object DomainModule {
     fun getDaySummary(diary: DiaryRepository, goals: Goals, clock: Clock): GetDaySummary =
         GetDaySummary(diary, goals, clock)
 
-    /**
-     * Le calendrier, qui lit une plage la ou [GetDaySummary] lit un jour.
-     *
-     * Pas d'horloge ici : les bornes viennent de l'appelant, qui sait quel mois il
-     * affiche. Lui en donner une l'inviterait a decider tout seul de la plage.
-     */
+    /** Le calendrier, sans horloge : l'appelant donne les bornes du mois qu'il affiche. */
     @Provides
     fun getCalendar(diary: DiaryRepository, goals: Goals): GetCalendar = GetCalendar(diary, goals)
 
@@ -82,13 +63,7 @@ object DomainModule {
     @Provides
     fun deleteDish(diary: DiaryRepository): DeleteDish = DeleteDish(diary)
 
-    /**
-     * La recopie d'un plat sur un autre jour.
-     *
-     * Elle a besoin d'une horloge et d'un générateur d'identifiants parce que la copie
-     * est **un autre plat** : son heure est celle de la copie, et ses identifiants sont
-     * neufs.
-     */
+    /** La recopie d'un plat : un autre plat, avec son heure et ses identifiants neufs. */
     @Provides
     fun copyDishToDate(diary: DiaryRepository, clock: Clock, ids: IdGenerator): CopyDishToDate =
         CopyDishToDate(diary, clock, ids)

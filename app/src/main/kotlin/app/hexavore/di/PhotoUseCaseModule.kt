@@ -15,15 +15,8 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 
 /**
- * Construction des cas d'usage des **photos de plats** : le dossier et son réglage.
- *
- * Un module à part et non huit fonctions de plus dans [DomainModule], pour la raison
- * que ce dernier explique : le projet découpe selon ce que les choses sont plutôt que
- * de relever le seuil de detekt. Ces cas d'usage parlent d'un dossier et d'un réglage,
- * les autres de plats. L'image d'un **brouillon** — la déposer, l'ouvrir, la ranger —
- * vit dans [DraftPhotoUseCaseModule] depuis qu'elle survit à la mort du processus.
- *
- * @see docs/donnees.md
+ * Les cas d'usage des photos de plats : le dossier et son réglage. L'image d'un brouillon
+ * est dans [DraftPhotoUseCaseModule].
  */
 @Module
 @InstallIn(SingletonComponent::class)
