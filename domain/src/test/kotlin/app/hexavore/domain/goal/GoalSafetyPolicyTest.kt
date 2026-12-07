@@ -213,6 +213,30 @@ class GoalSafetyPolicyTest {
     }
 
     @Test
+    fun `deja au poids vise, il n'y a pas de date a proposer`() {
+        val budget = GoalSafetyPolicy.apply(
+            rawDeltaKcal = -2_000.0,
+            tdee = 2_400.0,
+            currentWeightKg = 72.0,
+            targetWeightKg = 72.0,
+            sex = Sex.MALE,
+            from = AUJOURD_HUI,
+        )
+
+        assertTrue(budget.capped)
+        assertNull(budget.reachableOn)
+    }
+
+    @Test
+    fun `une prise pile au plafond ne declenche pas le garde-fou`() {
+        // 20 % de 2 400 = 480, sans que la vitesse (1 100) ni l'ecart (600) ne mordent.
+        val budget = apply(rawDeltaKcal = 480.0, tdee = 2_400.0, currentWeightKg = 200.0)
+
+        assertEquals(480.0, budget.dailyDeltaKcal, TOLERANCE)
+        assertFalse(budget.capped)
+    }
+
+    @Test
     fun `la date proposee est arrondie au jour superieur`() {
         val budget = GoalSafetyPolicy.apply(
             rawDeltaKcal = -5_000.0,

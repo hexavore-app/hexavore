@@ -48,6 +48,13 @@ class AdjustmentRulesTest {
         assertFalse(journal.adherentOn(AUJOURD_HUI))
     }
 
+    @Test
+    fun `un jour apres celui qu'on juge ne compte pas`() {
+        val journal = jours(0..8) + setOf(AUJOURD_HUI.plusDays(1))
+
+        assertFalse(journal.adherentOn(AUJOURD_HUI))
+    }
+
     // --- La correction ------------------------------------------------------------
 
     @Test

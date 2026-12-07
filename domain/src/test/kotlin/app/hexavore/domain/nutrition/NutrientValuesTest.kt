@@ -21,6 +21,17 @@ class NutrientValuesTest {
     }
 
     @Test
+    fun `les six valeurs suivent la quantite`() {
+        val portion = NutrientValues(kcal = 100.0, protein = 10.0, carbs = 20.0, sugars = 5.0, fat = 4.0, fiber = 2.0)
+            .per(250.0)
+
+        assertEquals(
+            NutrientValues(kcal = 250.0, protein = 25.0, carbs = 50.0, sugars = 12.5, fat = 10.0, fiber = 5.0),
+            portion,
+        )
+    }
+
+    @Test
     fun `une valeur inconnue le reste, quelle que soit la quantite`() {
         val feta = NutrientValues(protein = 17.0, fat = 25.0)
 

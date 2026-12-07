@@ -4,6 +4,7 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 plugins {
     // Kotlin/JVM sans plugin Android : android.* n'est pas sur le classpath.
     id("hexavore.jvm.library")
+    alias(libs.plugins.pitest)
 }
 
 dependencies {
@@ -15,6 +16,9 @@ dependencies {
     testImplementation(libs.junit.jupiter)
     testImplementation(libs.kotlinx.coroutines.test)
     testRuntimeOnly(libs.junit.platform.launcher)
+
+    // Le filtre maison des mutants que genere la mecanique des coroutines.
+    pitest(libs.hexavore.pitest.kotlin)
 }
 
 // Couverture : un plancher un peu sous l'atteint. Le relever, ne jamais le baisser.
@@ -27,6 +31,24 @@ kover {
             }
         }
     }
+}
+
+// Mutation : la couverture dit qu'une ligne a tourne, PIT qu'un test l'a verifiee.
+// `./gradlew :domain:pitest`, hors de `check` (job CI a part).
+pitest {
+    pitestVersion.set(libs.versions.pitest)
+    junit5PluginVersion.set(libs.versions.pitestJunit5)
+    targetClasses.set(listOf("app.hexavore.domain.*"))
+    threads.set(Runtime.getRuntime().availableProcessors())
+    outputFormats.set(listOf("HTML", "XML"))
+    timestampedReports.set(false)
+    exportLineCoverage.set(false)
+    // Les appels que Kotlin ajoute seul (nullite, `throwOnFailure` des coroutines) :
+    // les retirer ne change rien qu'un test puisse voir.
+    avoidCallsTo.set(listOf("kotlin.jvm.internal", "kotlin.ResultKt"))
+    // Un peu sous ce qui est atteint (84 % tues, 92 % des mutants atteints).
+    mutationThreshold.set(83)
+    testStrengthThreshold.set(91)
 }
 
 // Purete du domaine : cette tache explique l'interdit avant que le compilateur dise

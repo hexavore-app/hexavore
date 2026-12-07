@@ -136,5 +136,6 @@ kover {
 tasks.named("check") {
     dependsOn(":koverVerifyHexavore")
     dependsOn(gradle.includedBuild("build-logic").task(":detekt-rules:check"))
+    dependsOn(gradle.includedBuild("build-logic").task(":pitest-kotlin:check"))
     dependsOn(gradle.includedBuild("build-logic").task(":convention:check"))
 }
