@@ -29,7 +29,13 @@ import kotlinx.coroutines.withContext
  * @see app.hexavore.domain.diary.DishPhotos
  */
 @Composable
-fun DishPhoto(path: String, contentDescription: String?, modifier: Modifier = Modifier, revision: Int = 0) {
+fun DishPhoto(
+    path: String,
+    contentDescription: String?,
+    modifier: Modifier = Modifier,
+    revision: Int = 0,
+    contentScale: ContentScale = ContentScale.Crop,
+) {
     BoxWithConstraints(modifier) {
         val target = longestSide(constraints)
         // Cle sur fichier, taille et revision : une vignette recyclee ne montre pas l'image
@@ -43,7 +49,7 @@ fun DishPhoto(path: String, contentDescription: String?, modifier: Modifier = Mo
             Image(
                 bitmap = it,
                 contentDescription = contentDescription,
-                contentScale = ContentScale.Crop,
+                contentScale = contentScale,
                 modifier = Modifier.fillMaxSize(),
             )
         }

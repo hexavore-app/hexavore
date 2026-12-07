@@ -78,6 +78,10 @@
     <!-- Le plat entier est tapable. Ce libellé est ce que TalkBack annonce après
          « appuyer deux fois pour » : sans lui, il dirait « activer ». -->
     <string name="home_dish_edit">modifier ce plat</string>
+    <!-- La photo du plat s'ouvre en grand ; son seul bouton mène au plat. -->
+    <string name="home_dish_photo">Photo du plat</string>
+    <string name="home_dish_photo_open">voir la photo</string>
+    <string name="home_dish_photo_edit">Modifier le plat</string>
 
     <!-- L'appui long double le tap plutôt que de le remplacer : le tap ouvre la
          modification, le menu donne accès à ce qui n'a pas sa place sur le plat. -->

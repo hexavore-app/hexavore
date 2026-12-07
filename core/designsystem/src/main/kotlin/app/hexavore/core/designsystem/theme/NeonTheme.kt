@@ -125,6 +125,12 @@ internal val ScrimBackground: Color = DarkSurfaces.surface.copy(alpha = SCRIM_AL
 /** L'encre du voile. Elle vient du thème sombre parce que le fond en vient aussi. */
 internal val ScrimInk: Color = DarkSurfaces.onSurface
 
+/** Le rouge du voile : celui du thème clair perdrait son contraste sur ce fond. */
+internal val ScrimError: Color = DarkSurfaces.error
+
+/** Le fond d'une photo regardée en grand, opaque et sombre dans les deux thèmes. */
+internal val ViewerBackground: Color = DarkSurfaces.background
+
 /**
  * Opaque pour le bruit plus que le contraste : la texture de l'image passerait sous les
  * lettres.

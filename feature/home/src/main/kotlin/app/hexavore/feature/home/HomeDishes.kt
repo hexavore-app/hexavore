@@ -1,6 +1,7 @@
 package app.hexavore.feature.home
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,10 +10,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -27,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -34,6 +39,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.hexavore.core.designsystem.component.CopyDateDialog
 import app.hexavore.core.designsystem.component.DishPhoto
+import app.hexavore.core.designsystem.component.PhotoViewer
+import app.hexavore.core.designsystem.component.PhotoViewerAction
 import app.hexavore.core.designsystem.component.SourceBadge
 import app.hexavore.core.designsystem.component.dishTitleText
 import app.hexavore.core.designsystem.theme.NeonTheme
@@ -141,7 +148,7 @@ private fun DishBlock(
         )
         // La vignette seulement si elle existe.
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-            photo?.let { DishThumbnail(it) }
+            photo?.let { DishThumbnail(it, onEdit = { actions.onEditDish(summary.dish.id) }) }
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 DishHeader(summary, zone, goal, timeFormatter)
                 // Le trait va avec les lignes d'aliments.
@@ -155,16 +162,37 @@ private fun DishBlock(
     }
 }
 
-/** La photo d'un plat, décorative : le texte à côté dit déjà tout. */
+/**
+ * La photo d'un plat : un appui l'ouvre en grand. Elle ne se change que dans le plat, où
+ * Annuler protège le geste ; le seul bouton y mène.
+ */
 @Composable
-private fun DishThumbnail(photo: PhotoFile) {
+private fun DishThumbnail(photo: PhotoFile, onEdit: () -> Unit) {
+    var viewing by remember { mutableStateOf(false) }
+    val description = stringResource(R.string.home_dish_photo)
+
     DishPhoto(
         path = photo.path,
-        contentDescription = null,
+        contentDescription = description,
         modifier = Modifier
             .size(ThumbnailSize)
-            .clip(RoundedCornerShape(Radius.card)),
+            .clip(RoundedCornerShape(Radius.card))
+            .clickable(role = Role.Button, onClickLabel = stringResource(R.string.home_dish_photo_open)) {
+                viewing = true
+            },
     )
+
+    if (viewing) {
+        PhotoViewer(path = photo.path, contentDescription = description, onDismiss = { viewing = false }) {
+            PhotoViewerAction(
+                label = stringResource(R.string.home_dish_photo_edit),
+                onClick = {
+                    viewing = false
+                    onEdit()
+                },
+            ) { Icon(Icons.Filled.Edit, contentDescription = null) }
+        }
+    }
 }
 
 /** Assez pour reconnaitre une assiette, assez peu pour que le titre reste le sujet. */

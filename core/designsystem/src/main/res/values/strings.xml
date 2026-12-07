@@ -164,6 +164,9 @@
          sentence that commits the project would end up saying two different things.
          Its two sentences are the ones Google Play requires of a health app
          that is not a medical device, and the store listing repeats them. -->
+    <!-- The close button of a photo shown full screen. -->
+    <string name="ds_photo_viewer_close">Close photo</string>
+
     <string name="ds_medical_disclaimer">Hexavore is a personal tracking tool. It is not a medical device and does not diagnose, treat, cure, or prevent any medical condition. Consult a healthcare professional for medical advice, diagnosis, or treatment.</string>
 
 </resources>
