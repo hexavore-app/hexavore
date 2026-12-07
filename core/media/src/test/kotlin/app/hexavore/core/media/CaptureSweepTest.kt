@@ -6,14 +6,7 @@ import org.junit.jupiter.api.Test
 import java.time.Duration
 import java.time.Instant
 
-/**
- * Ce que le balayage du lancement emporte, et ce qu'il laisse.
- *
- * Android tue Hexavore pendant que l'appareil photo du système est ouvert, et c'est le
- * lancement suivant — celui que provoque l'écriture du fichier, ou le retour de
- * l'appareil photo — qui balaie. Il effaçait la photo qu'on venait de prendre. La règle
- * se juge sur deux instants, donc sur la JVM ; le fichier, lui, demande un appareil.
- */
+/** Le balayage du lancement épargne une prise récente. */
 class CaptureSweepTest {
     @Test
     fun `une prise qu on vient de faire n est pas un residu`() {

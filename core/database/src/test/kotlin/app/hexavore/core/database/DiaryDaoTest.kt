@@ -46,9 +46,7 @@ class DiaryDaoTest {
 
     @Test
     fun `une valeur inconnue ressort nulle et non a zero`() = runBlocking {
-        // Le seul endroit ou la distinction peut se perdre sans que rien ne le
-        // signale : un NOT NULL DEFAULT 0 sur ces colonnes fausserait des mois de
-        // journal en silence.
+        // Inconnu reste NULL.
         database.diaryDao().saveDish(dish(), listOf(entry("Sauce", fiberG = null)))
 
         val ligne = database.diaryDao().observeDay(JOUR).first().single().entries.single()
@@ -87,9 +85,7 @@ class DiaryDaoTest {
 
     @Test
     fun `reecrire un plat lui laisse sa date de premiere ecriture`() = runBlocking {
-        // created_at qui devient egal a updated_at des la premiere correction est un
-        // created_at qui ne dit plus rien -- or c'est lui qui rendra une fusion de
-        // sauvegardes possible.
+        // created_at survit a la reecriture.
         database.diaryDao().saveDish(dish(), listOf(entry("Riz", id = "ligne-fixe")))
 
         database.diaryDao().saveDish(dish(updatedAt = PLUS_TARD), listOf(entry("Riz", id = "ligne-fixe")))
@@ -115,8 +111,6 @@ class DiaryDaoTest {
     private fun entry(nom: String, fiberG: Double? = 2.0, id: String = "ligne-${suivant++}") = FoodEntryEntity(
         id = id,
         dishId = DISH_ID,
-        // Une ligne tapee a la main ne vient d'aucune fiche, et c'est le cas de
-        // toutes celles de ce test.
         foodId = null,
         displayName = nom,
         quantity = 100.0,

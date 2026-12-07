@@ -14,23 +14,12 @@ import kotlin.math.floor
 import kotlin.math.roundToInt
 
 /*
- * Ce que les champs du corps disent quand une valeur sort de ce qu'un corps peut etre.
- *
- * Les phrases vivent ici, a cote des champs qui les portent : l'onboarding, le profil et
- * le journal de poids posent la meme question, et trois copies de "entre 37 et 245 kg"
- * auraient fini par annoncer trois plages.
- *
- * En chiffres, et dans le systeme choisi : "pour 5 pi 9 po, entre 82 et 540 lb" se
- * corrige, "valeur hors limites" ne dit pas dans quel sens aller. Une borne qui change
- * d'unite s'arrondit vers l'interieur : ce que la phrase annonce doit etre une valeur que
- * la regle accepte.
+ * Ce que les champs du corps disent d'une valeur hors limites, en chiffres et dans le
+ * systeme choisi. Une borne convertie s'arrondit vers l'interieur : ce que la phrase
+ * annonce doit passer la regle.
  */
 
-/**
- * Ce que le champ de taille a à dire, ou `null`.
- *
- * `null` aussi pour une taille absente : elle manque, et l'écran le demande déjà.
- */
+/** Le problème de la taille, ou `null` (aussi si elle manque). */
 @Composable
 fun heightProblem(heightCm: Double?, units: UnitSystem): FieldProblem? {
     val plausible = BodyBounds.HEIGHTS_CM
@@ -46,12 +35,7 @@ fun heightProblem(heightCm: Double?, units: UnitSystem): FieldProblem? {
     )
 }
 
-/**
- * Ce que le champ de poids a à dire, jugé **sur la taille** quand elle est plausible.
- *
- * La phrase nomme alors la taille — « pour 175 cm, entre 37 et 245 kg » — : sans elle,
- * un poids refusé à 150 kg ne dirait pas que c'est le couple qui ne va pas.
- */
+/** Le problème du poids, jugé sur la taille si elle est plausible, et la phrase la nomme. */
 @Composable
 fun weightProblem(weightKg: Double?, heightCm: Double?, units: UnitSystem): FieldProblem? {
     val plausible = BodyBounds.weightsFor(heightCm)
@@ -68,11 +52,8 @@ fun weightProblem(weightKg: Double?, heightCm: Double?, units: UnitSystem): Fiel
 }
 
 /**
- * Ce que le champ du poids visé a à dire.
- *
- * **Le moment suit le sens de la frappe.** Un poids trop haut pour perdre — « 95 » depuis
- * 88 — ne redescendra pas en ajoutant un chiffre, et se dit tout de suite ; un poids trop
- * bas peut n'être que le début d'un autre, et attend qu'on quitte le champ.
+ * Le problème du poids visé : trop haut pour perdre se dit aussitôt, trop bas attend la
+ * sortie du champ.
  */
 @Composable
 fun targetProblem(problem: TargetProblem?, units: UnitSystem): FieldProblem? = when (problem) {
@@ -113,10 +94,7 @@ fun targetProblem(problem: TargetProblem?, units: UnitSystem): FieldProblem? = w
     )
 }
 
-/**
- * Comment une valeur s'écrit : au dixième pour une mesure, à l'unité vers l'intérieur
- * pour une borne.
- */
+/** Au dixième pour une mesure, à l'unité vers l'intérieur pour une borne. */
 private enum class Rounding { NEAREST, UP, DOWN }
 
 @Composable

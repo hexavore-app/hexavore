@@ -9,21 +9,12 @@ import java.io.File
 data class CiqualFoodRow(
     val code: String,
     val name: String,
-    /**
-     * Le titre court, quand ce libellé en valait un.
-     *
-     * `null` veut dire « le libellé se lit très bien tel quel », pas « pas encore
-     * traité » : la génération ne demande que les libellés à rallonge. L'affichage
-     * retombe alors sur [name], ce qu'il faisait avant que cette colonne existe.
-     */
+    /** Le titre court, ou `null` quand le libellé se lit bien tel quel ([name] sert alors). */
     val shortName: String?,
     val groupName: String?,
     /**
-     * Les noms courants de la fiche, **normalisés** — vide pour presque toutes.
-     *
-     * Les noms sous lesquels on demande la forme qu'on mange : « riz » pour le riz cuit,
-     * « café » pour le café prêt à boire. Ils ne s'affichent pas ;
-     * le classement les pèse comme le libellé.
+     * Les noms courants, normalisés (« riz » pour le riz cuit), le plus souvent vides.
+     * Pesés par le classement, jamais affichés.
      */
     val commonNames: Set<String> = emptySet(),
     /** Le rayon du bandeau, sous le nom de l'énumération du domaine. `null` s'il n'en a pas. */
@@ -37,27 +28,13 @@ data class CiqualFoodRow(
     val saturatedFat100: Double?,
     val salt100: Double?,
     /**
-     * Les teneurs complétées par un modèle, **dans leur propre champ**.
-     *
-     * Elles ne sont pas fusionnées ici et ne le seront pas plus bas : c'est la
-     * lecture du domaine qui préfère l'originale et retient laquelle a servi. Les
-     * mêler dès la base ferait perdre la seule information qui compte — laquelle des
-     * deux a répondu.
-     *
-     * Les six compteurs affichés seulement : compléter des acides gras saturés que
-     * personne ne regarde serait une dépense pour une valeur que rien ne vérifierait.
+     * Les teneurs complétées par un modèle, à part des mesures : le domaine choisit et
+     * retient laquelle a servi. Les six compteurs affichés seulement.
      */
     val estimated: CiqualEstimates = CiqualEstimates(),
 )
 
-/**
- * Les six teneurs qu'un modèle a comblées pour une fiche, quand il en a comblé.
- *
- * Toutes nulles dans le cas courant — 91 % des fiches de l'ANSES n'ont aucun trou.
- * `null` signifie ici « rien n'a été complété », ce qui n'est pas la même chose que
- * « la teneur vaut zéro » : cette dernière est une valeur, et elle se range dans le
- * champ d'origine ou dans celui-ci selon qui l'a donnée.
- */
+/** Les six teneurs comblées par un modèle. `null` veut dire « rien de complété », pas zéro. */
 data class CiqualEstimates(
     val kcal100: Double? = null,
     val protein100: Double? = null,
@@ -71,101 +48,50 @@ data class CiqualEstimates(
 data class CiqualServingRow(val label: String, val grams: Double, val isDefault: Boolean)
 
 /**
- * Ce que la table de l'ANSES sait d'une fiche que le catalogue a copiée.
- *
- * Trois informations qui n'appartiennent pas à la copie : le **libellé**, le rayon du
- * bandeau et le titre court. `null` sur les deux derniers est une réponse — une huile
- * n'a pas de rayon, un libellé déjà lisible n'a pas de titre court.
- *
- * **Le libellé en fait partie depuis que la table est bilingue** : la copie fige le nom
- * du jour où elle a été faite, donc de la langue de ce jour-là. Une fiche copiée en
- * français puis relue en anglais portait un titre court anglais sur un nom français. Le
- * nom est une propriété de la **référence** ; ce que la copie garde est le lien, et ce
- * que le journal fige est ce qui était affiché quand on l'a écrit.
+ * Ce que la table sait d'une fiche copiée au catalogue : libellé, rayon, titre court. Relus
+ * par code parce que la copie figerait la langue et les corrections du jour de la copie.
  */
 data class CiqualAnnotations(
     val name: String,
     val category: String?,
     val shortName: String?,
-    /**
-     * Les noms courants, relus par code comme le titre court : une copie les figerait
-     * au jour où elle a été faite, et une fiche déjà mangée ne profiterait jamais d'une
-     * table corrigée.
-     */
+    /** Relus par code, comme le titre court. */
     val commonNames: Set<String> = emptySet(),
 )
 
 /**
  * La table de l'ANSES, embarquée en lecture seule.
  *
- * **Pas de Room ici.** Cette base n'est pas gérée par l'application : elle est
- * produite par `:tooling:ciqual-import`, livrée telle quelle et jamais migrée —
- * remplacée en bloc à chaque publication ([docs/donnees.md][modele]). Room validerait son
- * schéma contre des entités, ce qui obligerait à décrire en annotations une table
- * virtuelle sans contenu qu'il ne sait pas exprimer, pour ne rien gagner : il n'y a
- * ni écriture, ni migration, ni invalidation à observer.
- *
- * **La copie a lieu une fois.** SQLite a besoin d'un fichier, et un asset d'APK est
- * compressé. Le fichier copié porte l'édition dans son nom : une nouvelle table de
- * l'ANSES produit donc un nouveau nom, la copie se refait toute seule, et les
- * éditions précédentes sont retirées. Comparer des dates de modification aurait
- * échoué au premier appareil dont l'horloge recule.
- *
- * [modele]: docs/donnees.md
+ * Pas de Room : la base est produite par `:tooling:ciqual-import`, jamais migrée, remplacée
+ * en bloc. L'asset (compressé) est copié une fois dans un fichier qui porte [EDITION] et
+ * [REVISION] dans son nom : une nouvelle table refait la copie et retire les anciennes.
  */
 class CiqualDatabase(private val context: Context) {
     private val database: SQLiteDatabase by lazy { open() }
 
     /**
-     * **Tous** les aliments dont le nom contient tous les mots de [normalisedQuery],
-     * filtrés aux rayons de [categories].
+     * Tous les aliments dont le nom contient tous les mots de [normalisedQuery] (déjà
+     * normalisée comme l'index), filtrés aux rayons de [categories]. Une requête vide ne
+     * rend rien : feuilleter un rayon, c'est [browse].
      *
-     * La saisie est déjà normalisée par l'appelant, avec la même fonction qui a
-     * rempli l'index. C'est la seule règle qui fasse fonctionner cette recherche, et
-     * elle ne peut pas être vérifiée d'ici. Une requête vide ne rend rien : feuilleter
-     * un rayon, c'est [browse].
-     *
-     * **Sans borne.** La recherche gardait
-     * les N premières correspondances **dans l'ordre de l'index**, c'est-à-dire des
-     * codes de l'ANSES lus comme du texte, et le classement du domaine ne triait que
-     * ce reste. Sur un mot courant, la fiche que tout le monde cherche n'y arrivait
-     * jamais : « pain » en compte 81, et « Pain (aliment moyen) » venait 25ᵉ quand
-     * l'IA n'en lisait que 20 ; « bread » 48ᵉ, quand l'écran en montrait 30. Couper
-     * avant de classer, c'est laisser l'ordre de l'index choisir à la place du
-     * classement.
-     *
-     * Le pire cas est un préfixe de deux lettres : « de » en rend un peu plus de
-     * mille, lus en quelques millisecondes. C'est l'appelant qui classe puis coupe,
-     * parce que c'est lui qui connaît le classement.
-     *
-     * Le filtre de rayon, lui, reste en SQL : la règle est celle du domaine —
-     * `FoodFilter` la porte, et le contrat de `FoodSearch` vérifie que les deux disent
-     * la même chose.
+     * **Sans borne** : couper avant le classement du domaine laisserait l'ordre de l'index
+     * choisir (« Pain (aliment moyen) » arrivait 25ᵉ sur 81). Le pire cas, un préfixe de
+     * deux lettres, rend environ mille lignes en quelques millisecondes.
      */
     fun search(
         normalisedQuery: String,
         categories: Set<String>,
-        /**
-         * L'étiquette de la langue — `fr`, `en` —, et non l'énumération du domaine.
-         *
-         * Ce module ne connaît pas `:domain`, exactement comme pour le rayon, qu'il
-         * reçoit sous le nom de son énumération et rend sous forme de chaîne. La règle
-         * est la même et pour la même raison : une base de données ne décide pas de ce
-         * qu'une langue ou un rayon veut dire.
-         */
+        /** L'étiquette de langue (`fr`, `en`) : ce module ne connaît pas `:domain`. */
         language: String,
     ): List<CiqualFoodRow> {
         if (normalisedQuery.isBlank()) return emptyList()
 
         val arguments = buildList {
-            // Chaque mot est un prefixe : « creme bru » doit trouver la creme brulee
-            // avant que le second mot soit fini, sinon la recherche ne rend rien
-            // pendant qu'on ecrit.
+            // Chaque mot est un prefixe : la recherche rend quelque chose pendant qu'on
+            // ecrit.
             add(normalisedQuery.split(' ').filter { it.isNotBlank() }.joinToString(" ") { "$it*" })
-            // La langue **apres** le MATCH et avant les rayons : l'ordre des `?` est
-            // celui du SQL, et l'index plein texte est commun aux langues -- un mot
-            // anglais peut apparier une ligne anglaise alors qu'on cherche en francais,
-            // et c'est cette clause qui l'ecarte.
+            // Apres le MATCH, dans l'ordre des `?`. L'index plein texte est commun aux
+            // langues : cette clause ecarte l'autre.
             add(language)
             addAll(categories)
         }
@@ -175,12 +101,8 @@ class CiqualDatabase(private val context: Context) {
     }
 
     /**
-     * Le mode parcours : les aliments des rayons de [categories], sans aucun mot.
-     *
-     * **Borné à [limit], et trié avant de l'être** : les noms les plus courts d'abord,
-     * qui sont aussi ceux que le classement du domaine met en tête quand aucun mot ne
-     * départage — la coupe ne lui retire donc rien. Sans rayon, rien : 3 484 lignes
-     * sans critère ne sont pas une réponse.
+     * Les aliments des rayons de [categories], sans mot. Bornés à [limit] après tri par nom
+     * court, comme le classement du domaine. Sans rayon, rien.
      *
      * @param language l'étiquette de la langue, comme pour [search].
      */
@@ -204,19 +126,8 @@ class CiqualDatabase(private val context: Context) {
         }
 
     /**
-     * Ce que la table de référence sait de plusieurs fiches, en une requête.
-     *
-     * Une fiche copiée dans le catalogue **ne stocke ni son rayon ni son titre
-     * court** : les deux se relisent ici, par code, comme les portions.
-     * Une copie figerait la correspondance du jour où elle a été
-     * faite — corriger un rayon ou un titre à rallonge ne l'atteindrait jamais, et
-     * une migration ne pourrait pas le rattraper, les deux bases étant deux fichiers.
-     * Ce sont des propriétés de la **référence**, pas de la copie, contrairement aux
-     * six valeurs, que le journal fige exprès.
-     *
-     * Les deux ensemble et non deux appels : ce sont deux questions posées à la même
-     * table pour les mêmes codes, et les séparer ferait deux allers-retours par
-     * affichage.
+     * Rayon, titre court et libellé de plusieurs fiches, en une requête. Propriétés de la
+     * **référence**, relues par code (contrairement aux six valeurs, que le journal fige).
      */
     fun annotationsOf(codes: Collection<String>, language: String): Map<String, CiqualAnnotations> {
         if (codes.isEmpty()) return emptyMap()
@@ -247,17 +158,9 @@ class CiqualDatabase(private val context: Context) {
         }
 
     /**
-     * Ouvre la copie, et la refait quand ce qui est là n'est pas une base.
-     *
-     * **Exister ne suffit pas.** Un fichier de zéro octet s'ouvre sans broncher : SQLite
-     * y lit une base vide, et chaque recherche répond alors « catalogue illisible »,
-     * pour toujours — l'ancienne condition ne regardait que l'existence, donc personne
-     * ne recopiait jamais. C'est arrivé sous Android 11, après qu'un plantage a
-     * emporté le processus pendant la première copie.
-     *
-     * La taille plutôt qu'une vérification du schéma : c'est le seul état qu'on a vu,
-     * il coûte un appel système, et une base à moitié écrite ne peut pas arriver — la
-     * copie passe par un fichier temporaire que le renommage publie d'un bloc.
+     * Ouvre la copie, et la refait si elle est vide. Exister ne suffit pas : un fichier de
+     * zéro octet s'ouvre comme une base vide (vu sous Android 11 après un plantage pendant
+     * la première copie).
      */
     private fun open(): SQLiteDatabase {
         val target = File(context.filesDir, FILE_NAME)
@@ -266,13 +169,11 @@ class CiqualDatabase(private val context: Context) {
     }
 
     private fun copyFromAssets(target: File) {
-        // Un fichier temporaire puis un renommage : une copie interrompue -- batterie
-        // vide, processus tue -- laisserait sinon une base tronquee que la prochaine
-        // ouverture prendrait pour valide.
+        // Fichier temporaire puis renommage : une copie interrompue ne passe pas pour
+        // valide.
         val partial = File(target.parentFile, "$FILE_NAME.partial")
         context.assets.open(ASSET_NAME).use { input -> partial.outputStream().use(input::copyTo) }
-        // Effacer d'abord : `renameTo` ne recouvre pas une destination existante
-        // partout, et la recopie sert justement a remplacer un fichier illisible.
+        // Effacer d'abord : `renameTo` ne recouvre pas toujours une destination existante.
         target.delete()
         check(partial.renameTo(target)) { "Copie de $ASSET_NAME impossible vers ${target.path}" }
         retireOlderEditions(target)
@@ -288,41 +189,28 @@ class CiqualDatabase(private val context: Context) {
         const val ASSET_NAME = "ciqual.db"
 
         /**
-         * L'édition de la table, dans le nom du fichier copié.
-         *
-         * À changer en même temps que l'archive de `tooling/ciqual/`. C'est ce qui
-         * déclenche la recopie sur un appareil déjà installé.
+         * L'édition de la table, à changer avec l'archive de `tooling/ciqual/`. Déclenche
+         * la recopie.
          */
         const val EDITION = "2025-11-03"
 
         /**
-         * La révision du **schéma**, indépendante de l'édition de l'ANSES.
+         * La révision du **contenu** de la base copiée, indépendante de l'édition. Sans
+         * elle, un appareil installé garde sa copie, et seule une installation fraîche voit
+         * le changement.
          *
-         * Sans elle, ajouter une colonne sans que l'ANSES ait republié laisserait le
-         * nom du fichier inchangé : un appareil déjà installé garderait sa copie, et
-         * la première requête sur la colonne neuve échouerait chez lui seulement —
-         * jamais ici, où l'installation est toujours fraîche. C'est exactement le
-         * genre de défaut que ce projet paie deux fois, et il se règle par un entier.
-         *
-         * À incrémenter dès que `CiqualDatabaseWriter.SCHEMA` change, dès que
-         * `CiqualCategories` réarbitre un rayon, dès qu'une **langue** s'ajoute au
-         * catalogue, **et dès que `short-names-<langue>.csv`, `common-names-<langue>.csv`,
-         * `servings.csv` ou `completions.csv` change**. Ces fichiers ne touchent pas au
-         * schéma mais au contenu, et la conséquence est la même : un appareil déjà
-         * installé garderait une copie sans les titres courts, les noms courants ni les
-         * valeurs complétées, et rien ne le dirait. L'oubli est d'autant plus facile que la base se régénère ici
-         * sans erreur.
+         * À incrémenter quand `CiqualDatabaseWriter.SCHEMA` change, quand
+         * `CiqualCategories` réarbitre un rayon, quand une langue s'ajoute, ou quand
+         * `short-names-<langue>.csv`, `common-names-<langue>.csv`, `servings.csv` ou
+         * `completions.csv` change.
          */
         const val REVISION = 8
         const val FILE_PREFIX = "ciqual-"
         const val FILE_NAME = "$FILE_PREFIX$EDITION-r$REVISION.db"
 
         /**
-         * Les colonnes d'une fiche, prises dans les deux tables.
-         *
-         * Les libellés viennent de `ciqual_name`, filtrée par langue ; les teneurs et le
-         * rayon de `ciqual_food`, qui n'en a aucune. C'est ce partage qui fait qu'une
-         * langue de plus n'ajoute que des lignes, jamais une colonne.
+         * Les libellés viennent de `ciqual_name` (par langue), les teneurs et le rayon de
+         * `ciqual_food` : une langue de plus n'ajoute que des lignes.
          */
         const val SELECT_COLUMNS =
             """
@@ -333,24 +221,10 @@ class CiqualDatabase(private val context: Context) {
                    f.fat_100_est, f.fiber_100_est
             """
 
-        /**
-         * La clause de rayon, ou rien du tout.
-         *
-         * Les `?` sont comptés ici et liés positionnellement : écrire les valeurs
-         * dans la requête serait une concaténation de chaînes dans du SQL, et
-         * l'habitude est ce qui compte, pas le fait que celles-ci viennent d'une
-         * énumération fermée.
-         */
+        /** La clause de rayon, liée par `?`, jamais concaténée. */
         fun Set<String>.placeholders(): String = if (isEmpty()) "" else " AND f.category IN (${joinToString { "?" }})"
 
-        /**
-         * La recherche par mots, **sans `LIMIT`**.
-         *
-         * Il y en avait un, et sans `ORDER BY` : SQLite rendait les lignes dans l'ordre
-         * de l'index, et la borne gardait celles-là. Le remettre ici serait refaire le
-         * défaut ; trier ici d'abord demanderait d'écrire en SQL un second classement,
-         * qui finirait par ne plus dire la même chose que `FoodRanking`.
-         */
+        /** La recherche par mots, **sans `LIMIT`** : voir [search]. */
         fun searchSql(filter: String) =
             """
             $SELECT_COLUMNS
@@ -361,12 +235,8 @@ class CiqualDatabase(private val context: Context) {
             """
 
         /**
-         * Le mode parcours : un rayon, aucun mot.
-         *
-         * `name_search` en ordre plutôt que le `rowid` : sans tri, SQLite rend les
-         * lignes dans l'ordre de l'index, ce qui donnerait toujours les mêmes trente
-         * premières et ferait paraître le rayon minuscule. Le classement final reste
-         * celui de `FoodRanking`, qui fait remonter ce qu'on mange vraiment.
+         * Le mode parcours, trié par `name_search` : sans tri, le rayon paraîtrait toujours
+         * avec les mêmes premières lignes.
          */
         fun browseSql(filter: String) =
             """
@@ -395,12 +265,7 @@ class CiqualDatabase(private val context: Context) {
 private fun <T> Cursor.map(transform: (Cursor) -> T): List<T> =
     generateSequence { takeIf { it.moveToNext() } }.map(transform).toList()
 
-/**
- * Un code et ce que la table de reference en sait, dans l'ordre du `SELECT`.
- *
- * Le rang est compte plutot qu'ecrit, comme dans [toFoodRow] et pour la meme raison : une
- * colonne ajoutee au milieu decalerait sinon toutes celles qui suivent.
- */
+/** Le rang est compte, comme dans [toFoodRow] : une colonne inseree ne decale rien. */
 private fun Cursor.toAnnotatedCode(): Pair<String, CiqualAnnotations> {
     var column = 0
     return getString(column++) to
@@ -429,9 +294,7 @@ private fun Cursor.toFoodRow(): CiqualFoodRow {
         fiber100 = optionalDouble(column++),
         saturatedFat100 = optionalDouble(column++),
         salt100 = optionalDouble(column++),
-        // Les six colonnes de completion, dans l'ordre des compteurs. Elles se lisent
-        // a cote des mesures et jamais a leur place : c'est la lecture du domaine qui
-        // choisit, et elle ne peut choisir que si les deux lui arrivent separement.
+        // Les six colonnes de completion, lues a part des mesures.
         estimated = CiqualEstimates(
             kcal100 = optionalDouble(column++),
             protein100 = optionalDouble(column++),
@@ -443,22 +306,14 @@ private fun Cursor.toFoodRow(): CiqualFoodRow {
     )
 }
 
-/**
- * `null` reste `null`.
- *
- * `getDouble` rend `0.0` sur une colonne nulle, et c'est exactement la confusion que
- * tout le projet évite : les fibres inconnues du pain deviendraient zéro gramme de
- * fibres, sans qu'aucune couche au-dessus puisse le savoir.
- */
+/** `getDouble` rend `0.0` sur une colonne nulle : inconnu deviendrait zéro. */
 private fun Cursor.optionalDouble(column: Int): Double? = if (isNull(column)) null else getDouble(column)
 
 private fun Cursor.optionalString(column: Int): String? = if (isNull(column)) null else getString(column)
 
 /**
- * Les noms courants, tels que l'import les a joints : normalisés, séparés par `|`.
- *
- * `NULL` vaut aucun nom, et c'est le cas courant. Le séparateur ne peut pas apparaître
- * dans un nom normalisé, donc la découpe n'a rien à échapper.
+ * Les noms courants, normalisés et séparés par `|` (absent d'un nom normalisé). `NULL` :
+ * aucun.
  */
 private fun Cursor.commonNames(column: Int): Set<String> =
     optionalString(column)?.split('|')?.filterTo(mutableSetOf(), String::isNotEmpty).orEmpty()

@@ -21,12 +21,8 @@ import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
 /**
- * Liaison des ports de plateforme à leurs implémentations.
- *
- * Ce module vit dans `:core:common` et non dans `:app` : chaque module Gradle
- * expose ses propres liaisons, et `:app` ne fait qu'assembler. Un test qui veut
- * une horloge figée remplace ce module entier plutôt que d'aller chercher une
- * ligne au milieu du graphe applicatif.
+ * Les ports de plateforme et les états d'application en mémoire (jour regardé, échanges,
+ * clé acceptée), sans stockage. Un test remplace ce module entier.
  */
 @Module
 @InstallIn(SingletonComponent::class)
@@ -35,43 +31,22 @@ abstract class CommonModule {
     @Singleton
     abstract fun clock(implementation: SystemClock): Clock
 
-    /**
-     * Le jour regardé, en mémoire et sans stockage.
-     *
-     * Il n'appartient à aucun domaine de données : c'est un état d'application,
-     * au même titre que l'horloge.
-     */
     @Binds
     abstract fun selectedDay(implementation: CurrentSelectedDay): SelectedDay
 
     /**
-     * Les derniers échanges avec un fournisseur d'IA, en mémoire.
-     *
-     * Même raison que le jour regardé : un état d'application sans rangement. Ici
-     * l'absence de stockage n'est pas une commodité mais la décision — un journal de
-     * mise au point qui survit à la session est un journal que personne n'efface.
+     * En mémoire seulement : un journal de mise au point qui survit à la session n'est
+     * jamais effacé.
      */
     @Binds
     @Singleton
     abstract fun exchangeLog(implementation: RecentExchanges): AiExchangeLog
 
-    /**
-     * La nouvelle d'une clé acceptée, le temps d'un retour en arrière.
-     *
-     * Même raison que les échanges : un état d'application sans rangement. Il faut un
-     * singleton pour qu'elle survive à l'écran qui l'écrit — il se referme au moment
-     * même où il l'annonce.
-     */
+    /** Singleton : la nouvelle survit à l'écran qui l'écrit et se referme aussitôt. */
     @Binds
     @Singleton
     abstract fun keyAcceptance(implementation: PendingKeyAcceptance): KeyAcceptance
 
-    /**
-     * Les langues du système, au même titre que l'horloge et le fuseau.
-     *
-     * Une lecture de plateforme sans règle : la règle — que faire d'une liste où
-     * l'application ne reconnaît rien — vit dans le domaine et s'éprouve sur la JVM.
-     */
     @Binds
     @Singleton
     abstract fun systemLanguages(implementation: SystemLocales): SystemLanguages

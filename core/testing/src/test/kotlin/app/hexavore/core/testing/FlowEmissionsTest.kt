@@ -8,17 +8,7 @@ import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
-/**
- * L'outil de vérification, vérifié.
- *
- * `firstAfter` garde une propriété que trois jeux de tests de contrat éprouvent — un
- * port observe vraiment, il ne rend pas un instantané. S'il rendait la valeur courante
- * sans attendre, ces six cas passeraient **en ne mesurant rien**, et c'est exactement
- * le genre de vert que ce projet a déjà payé deux fois.
- *
- * Le cas qui compte est le second : un flux qui ne ré-émet pas doit faire **échouer**
- * l'attente, pas la faire aboutir.
- */
+/** `firstAfter`, vérifié : un flux qui ne ré-émet pas doit faire échouer l'attente. */
 class FlowEmissionsTest {
     @Test
     fun `rend la valeur emise apres l ecriture`() = runBlocking {
@@ -31,8 +21,6 @@ class FlowEmissionsTest {
 
     @Test
     fun `echoue quand le flux ne re-emet pas`() {
-        // La propriete dont tout depend. Sans elle, l'outil dirait « observe » d'un
-        // port qui rend une lecture unique.
         val fige = flowOf("unique")
 
         val echec = assertThrows(IllegalStateException::class.java) {
@@ -49,8 +37,7 @@ class FlowEmissionsTest {
 
     @Test
     fun `ignore les emissions intermediaires qui ne conviennent pas`() {
-        // Une ecriture peut en produire plusieurs -- Room invalide, puis relit. Seul
-        // l'etat stable se decrit, sinon le test dependrait du nombre d'invalidations.
+        // Seul l'etat stable compte, pas le nombre d'invalidations.
         val flux = MutableStateFlow(0)
 
         val apres = runBlocking {

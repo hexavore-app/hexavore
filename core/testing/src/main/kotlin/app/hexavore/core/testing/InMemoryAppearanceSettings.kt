@@ -7,13 +7,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 
-/**
- * Ce qui a été réglé sur l'apparence, en mémoire.
- *
- * Il part sur les défauts d'une installation neuve — [ThemeMode.SYSTEM] et
- * [DishDisplayStyle.SIMPLE] : un faux qui démarrerait sur un réglage explicite laisserait
- * passer un défaut mal câblé.
- */
+/** L'apparence en mémoire, sur les défauts d'une installation neuve. */
 class InMemoryAppearanceSettings(
     initial: ThemeMode = ThemeMode.SYSTEM,
     initialStyle: DishDisplayStyle = DishDisplayStyle.SIMPLE,

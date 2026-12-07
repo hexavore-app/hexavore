@@ -18,12 +18,7 @@ interface ProfileDao {
     @Upsert
     suspend fun upsert(profile: ProfileEntity)
 
-    /**
-     * La dernière pesée du **jour le plus récent**.
-     *
-     * C'est elle qui sert au calcul de l'objectif : le poids actuel est la dernière
-     * pesée connue, ou celle de l'onboarding.
-     */
+    /** La dernière pesée du jour le plus récent : le poids actuel du calcul. */
     @Query("SELECT * FROM weight_entry ORDER BY date DESC LIMIT 1")
     fun observeLatestWeight(): Flow<WeightEntryEntity?>
 
@@ -39,20 +34,10 @@ interface ProfileDao {
     suspend fun deleteWeightOn(date: String)
 }
 
-/**
- * Les objectifs, et le seul chemin d'écriture qui préserve l'invariant.
- *
- * @see docs/nutrition.md
- */
+/** Les objectifs, et le seul chemin d'écriture qui tient l'invariant. */
 @Dao
 interface GoalDao {
-    /**
-     * L'objectif qui couvre cette journée.
-     *
-     * Borne de début incluse, borne de fin **exclue** : le jour où un objectif est
-     * remplacé appartient au nouveau. Sans cette convention, une journée relèverait de
-     * deux objectifs et le résumé dépendrait de l'ordre de lecture.
-     */
+    /** L'objectif qui couvre cette journée : début inclus, fin exclue. */
     @Query(
         """
         SELECT * FROM goal
@@ -63,11 +48,8 @@ interface GoalDao {
     fun observeGoalOn(date: String): Flow<GoalEntity?>
 
     /**
-     * Toutes les versions, la plus recente d'abord.
-     *
-     * Pour qu'un calendrier de trente jours choisisse en memoire plutot que de poser
-     * trente fois la meme question. La liste est courte : un objectif se revise, il
-     * ne se cree pas tous les jours.
+     * Toutes les versions, la plus recente d'abord, pour qu'un calendrier choisisse en
+     * memoire.
      */
     @Query("SELECT * FROM goal ORDER BY started_at DESC")
     fun observeAllGoals(): Flow<List<GoalEntity>>
@@ -76,12 +58,8 @@ interface GoalDao {
     fun observeCurrent(): Flow<GoalEntity?>
 
     /**
-     * Clôt l'objectif courant et écrit le nouveau, **en une transaction**.
-     *
-     * Entre les deux écritures, il y aurait soit deux objectifs actifs — que l'index
-     * unique refuserait — soit aucun, et une lecture concurrente rendrait `null` pour
-     * une journée qui a bien un objectif. C'est aussi pour ça que la clôture précède
-     * l'insertion et non l'inverse.
+     * Clôt l'objectif courant puis écrit le nouveau, en une transaction : ni deux actifs
+     * (l'index les refuse), ni aucun.
      */
     @Transaction
     suspend fun replace(goal: GoalEntity) {

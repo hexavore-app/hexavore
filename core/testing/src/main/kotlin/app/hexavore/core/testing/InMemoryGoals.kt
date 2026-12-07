@@ -12,15 +12,8 @@ import kotlinx.coroutines.flow.map
 import java.time.LocalDate
 
 /**
- * L'historique des objectifs, en mémoire.
- *
- * Comme [InMemoryFoodCatalog], ce n'est pas une béquille : c'est la première
- * implémentation du port, celle contre laquelle les écrans sont écrits avant Room.
- *
- * **[replace] clôt vraiment l'objectif courant**, plutôt que d'empiler des lignes
- * actives. C'est l'invariant du port — au plus un objectif sans date de fin — et un
- * faux qui l'ignorerait laisserait passer un adaptateur qui l'ignore aussi : le
- * résumé d'une journée dépendrait alors de l'ordre de lecture.
+ * L'historique des objectifs en mémoire. [replace] clôt vraiment l'objectif courant : au
+ * plus un actif.
  */
 class InMemoryGoals(initial: List<Goal> = emptyList(), var failure: Boolean = false) : Goals {
     private val goals = MutableStateFlow(initial)
@@ -30,9 +23,7 @@ class InMemoryGoals(initial: List<Goal> = emptyList(), var failure: Boolean = fa
 
     override fun observeGoalOn(date: LocalDate): Flow<Goal?> = goals.map { history ->
         failIfBroken()
-        // Le plus recent d'abord : deux objectifs ne peuvent pas couvrir la meme
-        // journee, mais si l'invariant etait casse, mieux vaut rendre le dernier
-        // que le premier trouve.
+        // Le plus recent, si l'invariant etait casse.
         history.filter { it.coversOn(date) }.maxByOrNull { it.startedAt }
     }
 
@@ -58,13 +49,8 @@ class InMemoryGoals(initial: List<Goal> = emptyList(), var failure: Boolean = fa
 
     companion object {
         /**
-         * Un objectif de maintien, pour les tests qui ont besoin d'en avoir un sans
-         * que ses chiffres comptent.
-         *
-         * Les valeurs sont celles de l'ancien `DailyGoal.Placeholder` — 2 000 kcal en
-         * maintien sur un poids de référence de 70 kg — parce qu'elles suivent les
-         * règles de `docs/nutrition.md` et que leur contrôle de cohérence retombe à 1 kcal près.
-         * Ce qui a disparu est le fait qu'un **écran** s'en serve.
+         * Un objectif de maintien (2 000 kcal, 70 kg) cohérent avec les règles de calcul,
+         * pour les tests qui en veulent un sans que ses chiffres comptent.
          */
         fun maintenance(from: LocalDate): Goal = Goal(
             id = GoalId("goal-maintien"),

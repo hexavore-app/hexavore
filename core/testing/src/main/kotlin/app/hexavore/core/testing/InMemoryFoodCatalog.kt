@@ -17,30 +17,11 @@ import kotlinx.coroutines.flow.map
 import java.time.Instant
 
 /**
- * Le catalogue d'aliments en mémoire.
+ * Le catalogue d'aliments en mémoire : une classe pour six ports, comme l'adaptateur Room.
  *
- * Ce n'est pas une béquille de test : c'est la **première implémentation** des six
- * ports du catalogue, celle contre laquelle les écrans sont écrits avant que Room
- * n'arrive. Basculer vers l'adaptateur Room ne change qu'une fonction du module
- * Hilt, et c'est cette propriété que sa présence ici entretient.
- *
- * Une seule classe pour six ports, alors que le domaine les sépare : la séparation
- * existe pour que **les appelants** ne dépendent que de ce qu'ils utilisent, pas
- * pour forcer cinq objets. L'adaptateur Room fait de même.
- *
- * **Deux réserves, parce que le vrai en a deux.** [initial] est le catalogue écrit ;
- * [reference] joue la table de l'ANSES, que la recherche propose sans l'avoir
- * copiée. C'est la distinction qui manquait : un faux qui ne rendait que des fiches
- * **déjà écrites** était plus indulgent que Room, qui en fabrique qui n'y sont pas
- * encore — et deux défauts livrés sont passés par ce trou.
- *
- * [failure] reproduit une base illisible. Sans lui, la seule façon d'éprouver ce cas
- * serait de corrompre une vraie base.
- *
- * **Le compte des citations n'est plus ici.** Il y exposait une carte posée à la
- * main pendant que Room comptait de vraies lignes de journal, et c'était le dernier
- * endroit du dépôt où le faux s'autorisait à être plus indulgent que le vrai. Il est
- * devenu un port à part, adossé au journal des deux côtés — voir [FoodCitations].
+ * Deux réserves comme le vrai : [initial], le catalogue écrit, et [reference], la table de
+ * l'ANSES que la recherche propose sans l'avoir copiée (avec un identifiant provisoire).
+ * [failure] reproduit une base illisible. Les citations sont dans [FoodCitations].
  */
 class InMemoryFoodCatalog(
     initial: List<Food> = emptyList(),
@@ -60,27 +41,21 @@ class InMemoryFoodCatalog(
     /** Combien d'identifiants provisoires ont été distribués, pour qu'ils diffèrent. */
     private var provisional = 0
 
-    /**
-     * Un flux, comme le vrai : le catalogue change sous les yeux de qui regarde ses
-     * résultats, et une lecture unique ne peut pas se démentir.
-     */
+    /** Un flux, comme le vrai. */
     override fun search(query: String, filter: FoodFilter, limit: Int): Flow<List<Food>> = foods.map { catalogue ->
         failIf(failure)
         val normalised = SearchText.normalise(query)
         if (normalised.isEmpty() && filter.isEmpty) return@map emptyList()
 
         val stored = catalogue.values.filter { it.matches(normalised) && filter.matches(it) }
-        // Une qualite demandee ecarte la table de reference, comme dans le vrai : une
-        // ligne qui n'a pas ete versee au catalogue n'est ni personnelle ni epinglee.
+        // Une qualite demandee ecarte la table de reference.
         val proposed = if (filter.traits.isEmpty()) {
             reference.notYetCopied(stored, normalised, filter) { FoodId("provisoire-${++provisional}") }
         } else {
             emptyList()
         }
         (stored + proposed)
-            // Ce que l'utilisateur mange vraiment passe devant, puis le nom court :
-            // c'est le classement que le port promet, et un faux qui ordonnerait
-            // autrement laisserait passer un ecran qui compte dessus.
+            // Le classement que le port promet : usage, puis nom court.
             .sortedWith(compareByDescending<Food> { it.useCount }.thenBy { it.name.length })
             .take(limit)
     }
@@ -105,10 +80,7 @@ class InMemoryFoodCatalog(
 
     override suspend fun place(food: Food): Food {
         failIf(failure)
-        // Par la reference plutot que par l identifiant, comme le vrai : le
-        // provisoire change a chaque recherche, alors que (source, source_ref)
-        // designe la meme chose pour toujours. La fiche deja connue gagne, parce
-        // qu elle porte ses compteurs d usage et les corrections qu elle a recues.
+        // Par la reference, comme le vrai : la fiche deja connue gagne.
         foods.value.matching(food)?.let { return it }
         foods.value = foods.value + (food.id to food)
         return food
@@ -128,9 +100,7 @@ class InMemoryFoodCatalog(
     override suspend fun remember(foods: Collection<Food>, at: Instant): Map<FoodId, FoodId> {
         failIf(failure)
         return foods.associate { food ->
-            // Les valeurs d'une fiche deja connue ne sont pas reecrites : une
-            // correction apportee a un aliment personnel ne doit pas etre defaite
-            // par un plat qui porte encore l'ancienne version.
+            // Une fiche deja connue n'est pas reecrite.
             val stored = place(food)
             this.foods.replace(stored.id) { it.copy(lastUsedAt = at, useCount = it.useCount + 1) }
             food.id to stored.id
@@ -139,12 +109,8 @@ class InMemoryFoodCatalog(
 }
 
 /**
- * Les fiches de la table de référence qui n'ont pas encore de copie.
- *
- * Chacune reçoit un identifiant **provisoire, différent à chaque recherche** —
- * c'est exactement ce que fait l'adaptateur Room, et c'est la propriété dont dépend
- * tout ce qui suit : un appelant qui garde cet identifiant garde une chose qui ne
- * désigne rien.
+ * Les fiches de référence non copiées, avec un identifiant provisoire **différent à chaque
+ * recherche**, comme l'adaptateur Room.
  */
 private fun List<Food>.notYetCopied(
     stored: List<Food>,
@@ -157,13 +123,7 @@ private fun List<Food>.notYetCopied(
         .map { it.copy(id = provisionalId()) }
 }
 
-/**
- * La fiche déjà écrite qui désigne la même chose, s'il y en a une.
- *
- * Par la référence plutôt que par l'identifiant, **comme le vrai** : le provisoire
- * change à chaque recherche, alors que `(source, source_ref)` désigne la même chose
- * pour toujours.
- */
+/** La fiche écrite qui désigne la même chose, par `(source, source_ref)`. */
 private fun Map<FoodId, Food>.matching(food: Food): Food? {
     val reference = food.reference ?: return this[food.id]
     return values.firstOrNull { it.reference == reference }

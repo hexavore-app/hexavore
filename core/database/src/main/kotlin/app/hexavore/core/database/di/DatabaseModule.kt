@@ -18,16 +18,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
-/**
- * La base et ses DAO.
- *
- * Ce module vit dans `:core:database` et non dans `:app` : chaque module Gradle
- * expose ses propres liaisons, et `:app` ne fait qu'assembler. Un test qui veut une
- * base en mémoire remplace ce module entier plutôt que d'aller chercher une ligne
- * au milieu du graphe applicatif.
- *
- * @see docs/architecture.md
- */
+/** La base et ses DAO. Un test remplace ce module entier pour une base en mémoire. */
 @Module
 @InstallIn(SingletonComponent::class)
 object DatabaseModule {
@@ -57,8 +48,8 @@ object DatabaseModule {
     fun goalDao(database: HexavoreDatabase): GoalDao = database.goalDao()
 
     /**
-     * Singleton, comme la base applicative : l'ouverture recopie l'asset au premier
-     * appel, et *n* instances feraient *n* copies concurrentes du même fichier.
+     * Singleton : l'ouverture recopie l'asset, et deux instances le copieraient en même
+     * temps.
      */
     @Provides
     @Singleton

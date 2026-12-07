@@ -16,19 +16,9 @@ import app.hexavore.core.database.entity.UnlockedBadgeEntity
 import app.hexavore.core.database.entity.WeightEntryEntity
 
 /**
- * Toutes les tables d'un coup, en lecture.
- *
- * **Des DAO à part**, et non des méthodes ajoutées aux cinq autres. Ceux-là sont taillés
- * pour ce que les écrans demandent — une journée, une plage, un objectif courant ; ici
- * on veut tout, sans filtre.
- *
- * **Deux interfaces et non une**, parce que lire et écrire sont deux choses : la
- * sauvegarde n'appelle que la première, la restauration les deux, dans une transaction
- * que `RoomSnapshotStore` ouvre lui-même. Vider, en revanche, n'est pas une troisième
- * interface — c'est un balayage de tables, et [eraseUserData][app.hexavore.core.database.eraseUserData]
- * le dit en six lignes là où huit méthodes Room l'auraient dit en trente.
- *
- * @see docs/donnees.md
+ * Toutes les tables d'un coup, en lecture, sans les filtres des DAO d'écran. Lecture et
+ * écriture séparées : la sauvegarde ne lit que celle-ci. Vider passe par
+ * [eraseUserData][app.hexavore.core.database.eraseUserData].
  */
 @Dao
 interface BackupReadDao {
@@ -60,13 +50,8 @@ interface BackupReadDao {
 }
 
 /**
- * Les dix insertions d'une restauration.
- *
- * **L'ordre d'appel suit les clés étrangères** : les aliments avant les lignes qui les
- * citent, les plats avant leurs lignes, les favoris avant leurs composants. Il est tenu
- * par l'appelant, qui ouvre la transaction — pas ici : une méthode par défaut ne peut
- * appeler que celles de sa propre interface, et rassembler les vingt-quatre pour cela
- * aurait fait une interface qu'on ne relit plus.
+ * Les insertions d'une restauration. L'appelant les ordonne selon les clés étrangères
+ * (aliments, plats, favoris avant ce qui les cite), dans sa transaction.
  */
 @Dao
 interface BackupWriteDao {

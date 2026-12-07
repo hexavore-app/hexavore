@@ -6,37 +6,18 @@ import app.hexavore.core.designsystem.R
 import app.hexavore.domain.ai.AiError
 
 /**
- * Ce qu'une issue d'IA dit à l'utilisateur, en une phrase.
- *
- * **Ici et non dans un écran**, parce que les modales de capture partagent
- * leurs erreurs et leurs messages — et le bouton
- * « Tester » des réglages pose exactement la même question à exactement le même port.
- * Trois écrans qui rédigent chacun leur version d'« il n'y a pas de réseau » finissent
- * par en avoir trois, dont deux qui vieillissent mal. C'est le raisonnement de
- * [SourceBadge], qui traduit déjà une énumération du domaine au même endroit.
- *
- * Chaque phrase dit **ce qui s'est passé et ce qu'on peut faire**, jamais un code.
- * Celui du fournisseur, quand il en donne un, s'affiche à côté et non à la place:
- * le message dit le geste, le détail dit la cause.
+ * Ce qu'une issue d'IA dit à l'utilisateur, en une phrase qui dit le geste à faire, jamais
+ * un code. Partagé par les modales de capture et le bouton « Tester » des réglages.
  */
 @Composable
 fun aiErrorMessage(error: AiError): String = stringResource(error.messageRes)
 
-/**
- * La ressource, pour les cas qui portent le texte plutôt que de l'afficher.
- *
- * `NothingRecognized` et `Unparseable` partagent la leur : ce que l'utilisateur peut
- * faire est le même — reformuler, ou reprendre la photo —, et distinguer « le modèle
- * n'a rien vu » de « sa réponse était illisible » lui demanderait de savoir ce qu'est
- * une réponse de modèle.
- */
+/** La ressource. `NothingRecognized` et `Unparseable` la partagent : le geste est le même. */
 val AiError.messageRes: Int
     get() = when (this) {
         AiError.InvalidKey -> R.string.ds_ai_error_invalid_key
         AiError.QuotaExceeded -> R.string.ds_ai_error_quota
-        // **La phrase dit que la cle est hors de cause**, ce qui est l'information
-        // qui manquait : un « service indisponible » affiche pendant qu'on vient de
-        // coller sa premiere cle se lit comme un refus de cette cle.
+        // La phrase dit que la cle est hors de cause.
         AiError.ProviderBusy -> R.string.ds_ai_error_busy
         AiError.NoNetwork -> R.string.ds_ai_error_network
         AiError.Timeout -> R.string.ds_ai_error_timeout
@@ -46,12 +27,6 @@ val AiError.messageRes: Int
         is AiError.Server -> R.string.ds_ai_error_server
     }
 
-/**
- * Ce que le fournisseur reproche, quand il le dit — et rien quand il ne dit rien.
- *
- * `null` sur les issues qui nomment déjà le geste : une clé refusée n'a pas besoin
- * qu'on lui ajoute la prose du fournisseur, et l'afficher encombrerait la seule chose
- * qu'il y ait à lire.
- */
+/** Ce que le fournisseur reproche, s'il le dit. `null` quand le message nomme déjà le geste. */
 val AiError.diagnostic: String?
     get() = (this as? AiError.Server)?.let { listOfNotNull("HTTP ${it.status}", it.detail).joinToString(" · ") }

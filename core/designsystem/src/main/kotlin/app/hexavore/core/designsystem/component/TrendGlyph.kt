@@ -18,18 +18,8 @@ import app.hexavore.core.designsystem.preview.NeonPreviews
 import app.hexavore.core.designsystem.preview.PreviewSurface
 
 /**
- * Une courbe qui descend, ponctuée de ses mesures.
- *
- * **`material-icons-core` n'a pas de graphique**, comme il n'avait pas de code-barres
- * ni de `StarBorder` : le jeu embarqué compte une trentaine
- * d'icônes. Même réponse qu'à chaque fois — dessiner le glyphe plutôt qu'embarquer la
- * bibliothèque étendue pour un seul trait, ou détourner une icône qui veut dire autre
- * chose.
- *
- * **Elle descend**, et ce n'est pas un jugement sur la direction que doit prendre un
- * poids : c'est la seule pente qu'un glyphe de vingt-quatre points lit sans ambiguïté
- * à côté d'un titre. Une ligne plate dirait « égaliseur », une ligne montante dirait
- * « statistiques ».
+ * Une courbe ponctuée de mesures, tracée comme [BarcodeGlyph]. Elle descend parce que c'est
+ * la pente la plus lisible à cette taille, pas par jugement.
  */
 @Composable
 fun TrendGlyph(contentDescription: String, modifier: Modifier = Modifier, size: Dp = GlyphSize) {
@@ -38,8 +28,7 @@ fun TrendGlyph(contentDescription: String, modifier: Modifier = Modifier, size: 
     Canvas(
         modifier = modifier
             .size(size)
-            // Un glyphe est une seule information : le lecteur d'ecran annonce
-            // l'action, pas la forme.
+            // Le lecteur d'ecran annonce l'action, pas la forme.
             .clearAndSetSemantics { this.contentDescription = contentDescription },
     ) {
         drawTrend(ink)
@@ -49,11 +38,8 @@ fun TrendGlyph(contentDescription: String, modifier: Modifier = Modifier, size: 
 private val GlyphSize: Dp = 24.dp
 
 /**
- * Les sommets, en fractions de la boîte : le glyphe suit alors la taille demandée sans
- * jeu d'assets à décliner en cinq densités.
- *
- * Le troisième point remonte. Une descente parfaitement régulière se lit comme une
- * flèche ; c'est le rebond qui dit « mesures ».
+ * Les sommets en fractions de la boîte. Le troisième remonte : c'est le rebond qui dit
+ * « mesures ».
  */
 private val VERTICES = listOf(
     0.12f to 0.26f,

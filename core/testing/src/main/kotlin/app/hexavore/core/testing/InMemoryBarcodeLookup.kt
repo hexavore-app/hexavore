@@ -6,23 +6,8 @@ import app.hexavore.domain.food.Food
 import app.hexavore.domain.food.FoodSource
 
 /**
- * Le catalogue en mémoire, vu par le scanner.
- *
- * À part d'[InMemoryFoodCatalog] pour la même raison que son pendant Room : cette
- * lecture est la seule qui ait à savoir que `sourceRef` range deux espaces de noms
- * dans un même champ.
- *
- * **Il lit la réserve vivante et non une copie** : une fiche versée au catalogue juste
- * avant doit s'y retrouver, sans quoi le cas d'usage du scan serait éprouvé sur un
- * faux qui ne voit pas ses propres écritures.
- *
- * Les deux règles ci-dessous ne se devinent ni l'une ni l'autre, et c'est pour ça que
- * le contrat les éprouve des deux côtés.
- *
- * **Il échoue quand le catalogue est déclaré illisible**, comme `RoomBarcodeLookup`
- * échouerait sur une base qu'on ne peut pas ouvrir. Sans cela, un test qui prétend
- * éprouver ce cas mesure autre chose : il tombe sur un catalogue simplement vide, et
- * c'est la source distante qui répond à sa place.
+ * Le catalogue en mémoire vu par le scanner. Lit la réserve vivante, pour voir ses propres
+ * écritures, et échoue quand le catalogue est déclaré illisible, comme `RoomBarcodeLookup`.
  */
 class InMemoryBarcodeLookup(private val catalogue: InMemoryFoodCatalog) : BarcodeLookup {
     override suspend fun byBarcode(code: Barcode): Food? {

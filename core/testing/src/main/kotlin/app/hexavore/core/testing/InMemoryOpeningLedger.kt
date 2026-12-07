@@ -6,13 +6,7 @@ import app.hexavore.domain.opening.TipSettings
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 
-/**
- * Le registre des ouvertures et l'interrupteur des astuces, en mémoire.
- *
- * Les deux dans un seul objet, comme le vrai, qui les range dans le même fichier : un
- * test qui éteint les astuces depuis la boîte d'une astuce doit voir l'écran des réglages
- * le dire.
- */
+/** Le registre des ouvertures et l'interrupteur des astuces, ensemble comme dans le vrai. */
 class InMemoryOpeningLedger(var record: OpeningRecord = OpeningRecord(), tipsEnabled: Boolean = true) :
     OpeningLedger,
     TipSettings {

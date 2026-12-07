@@ -8,18 +8,8 @@ import kotlinx.coroutines.flow.map
 import java.time.LocalDate
 
 /**
- * Le journal de poids, en mémoire.
- *
- * Première implémentation du port, comme [InMemoryGoals] et [InMemoryProfiles].
- *
- * **Il tient un vrai journal, et non la dernière pesée écrite.** La version d'origine
- * gardait une seule entrée, ce qui lui faisait tenir deux propriétés du port par
- * accident : le tri n'existait pas, et [observeLatest]
- * rendait la dernière **écrite** là où Room rend celle du jour le plus **récent** —
- * donc rattraper une pesée oubliée la veille aurait fait recalculer l'objectif sur un
- * poids périmé. Aucun test ne le disait, parce que le seul appelant n'écrivait jamais
- * qu'une pesée. C'est le défaut du
- * faux plus indulgent que le vrai.
+ * Le journal de poids en mémoire, un vrai journal : [observeLatest] rend la pesée du jour
+ * le plus récent, comme Room, pas la dernière écrite.
  */
 class InMemoryWeightLog(initial: List<WeightEntry> = emptyList()) : WeightLog {
     private val state = MutableStateFlow(initial.recentesDAbord())

@@ -28,22 +28,11 @@ import app.hexavore.core.designsystem.theme.ScrimInk
 import app.hexavore.core.designsystem.theme.Spacing
 
 /**
- * Un panneau posé sur une image qu'on ne maîtrise pas : un aperçu caméra, une photo.
+ * Un panneau posé sur une image qu'on ne maîtrise pas (aperçu caméra, photo).
  *
- * **C'est une `Surface`, et c'est tout l'objet du composant.** Un voile peint au
- * `Modifier.background()` teint le fond sans poser [LocalContentColor][local] ;
- * Material 3 retombe alors sur du noir, et l'écran de scan a été livré avec du texte
- * noir sur un voile sombre. Le fond d'un voile et l'encre qui va dessus ne sont pas
- * deux décisions : les séparer, c'est en oublier une. Les lier ici est le seul moyen
- * de ne pas les redécouper de travers au prochain appel.
- *
- * Le voile est sombre dans les deux thèmes, pour la raison écrite en
- * [ScrimBackground] : une image de caméra n'est pas un fond dont on hérite, et les
- * teintes néon du thème clair ne tiennent pas le contraste sur du blanc.
- *
- * [local]:
- * https://developer.android.com/reference/kotlin/androidx/compose/material3/package-summary#LocalContentColor()
- * @see docs/interface.md
+ * Une `Surface`, pour que le fond et [LocalContentColor] aillent ensemble : un voile en
+ * `Modifier.background()` laisse Material retomber sur du texte noir. Sombre dans les deux
+ * thèmes ([ScrimBackground]).
  */
 @Composable
 fun ScrimSurface(modifier: Modifier = Modifier, shape: Shape = RectangleShape, content: @Composable () -> Unit) {
@@ -65,9 +54,7 @@ private val PreviewFrameHeight: Dp = 160.dp
 @Composable
 private fun ScrimSurfacePreview() {
     PreviewSurface {
-        // Un aplat blanc tient lieu d'apercu camera : c'est le pire fond que le voile
-        // ait a couvrir, et le seul qui rende cet apercu utile. Sur le fond de
-        // l'application, un voile sombre sur du sombre ne prouverait rien.
+        // Un aplat blanc, le pire fond que le voile ait a couvrir.
         Box(
             Modifier
                 .fillMaxWidth()

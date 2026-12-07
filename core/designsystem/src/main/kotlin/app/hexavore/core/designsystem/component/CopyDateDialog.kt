@@ -21,39 +21,15 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 
 /**
- * Le calendrier où choisir le jour de la copie.
+ * Le calendrier où choisir le jour d'une copie, partagé par la saisie et l'appui long de
+ * l'accueil.
  *
- * ### Pourquoi il vit dans le design system
+ * Le titre dit ce qu'on attend et que l'original reste. Le jour d'origine est sélectionné,
+ * ce qui permet aussi de dupliquer sur le même jour. Pas de jour à venir, compté depuis
+ * **aujourd'hui**, pas depuis le plat.
  *
- * Il ne servait qu'à l'écran de saisie. L'accueil copie désormais un plat depuis son
- * appui long, et le geste doit ouvrir **le même calendrier** — même titre, même
- * explication, mêmes jours permis. Deux copies de cette boîte
- * auraient divergé à la première correction, et la limite des jours à venir a déjà été
- * corrigée une fois.
- *
- * ### Ce qu'il dit avant qu'on y touche
- *
- * Un calendrier qui s'ouvre ne dit pas ce qu'il attend. Le titre est donc une phrase
- * entière, à la taille d'un titre et non d'une étiquette, et une seconde ligne dit ce
- * qui arrivera — **l'original reste**. Sans elle, le geste ressemble
- * à un déplacement, et on hésite à s'en servir.
- *
- * ### Le jour d'origine est déjà choisi
- *
- * Il sert deux fois : il montre d'où l'on part, et il rend la copie sur **le même jour**
- * — dupliquer un plat — accessible en un appui. Ouvrir sans rien de sélectionné laissait
- * un bouton gris sans dire ce qui l'allumerait.
- *
- * ### Pas de jour à venir
- *
- * Comme partout ailleurs : on note ce qu'on a mangé, et le futur ne se mange pas.
- * La limite se compte depuis **aujourd'hui** et
- * non depuis le plat : elle recevait la date du plat ouvert, si bien que depuis une
- * journée passée on pouvait recopier vers n'importe quel jour **sauf** aujourd'hui.
- *
- * @param today le jour de l'horloge, et non celui du plat : c'est la limite du
- *   calendrier.
- * @param source le jour du plat qu'on copie, déjà sélectionné à l'ouverture.
+ * @param today le jour de l'horloge : la limite du calendrier.
+ * @param source le jour du plat copié, sélectionné à l'ouverture.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -83,15 +59,8 @@ fun CopyDateDialog(today: LocalDate, source: LocalDate, onPick: (LocalDate) -> U
 }
 
 /**
- * Le titre de la boîte, et la phrase qui dit ce qui va se passer.
- *
- * **À la taille d'un titre, pas d'un gros titre.** Il était en `headlineSmall` : sur deux
- * lignes, il poussait le calendrier vers le bas au point que sa première semaine venait
- * buter contre les initiales des jours. Un titre court et une ligne
- * d'explication suffisent à dire ce que la boîte attend.
- *
- * Il porte lui-même ses marges : la boîte ne lui en donne aucune, et sans elles il se
- * posait dans le coin arrondi, qui lui rognait sa première lettre.
+ * Le titre et sa phrase. Pas en `headlineSmall`, qui poussait le calendrier contre les
+ * initiales des jours. Il porte ses marges : la boîte ne lui en donne pas.
  */
 @Composable
 private fun CopyTitle() {
@@ -110,10 +79,7 @@ private fun CopyTitle() {
 }
 
 /**
- * Le jour que le calendrier a rendu.
- *
- * Il compte en UTC, et c'est voulu : la date choisie est un jour du calendrier, pas un
- * instant. La relire dans le fuseau local décalerait d'un jour tous ceux qui sont à
+ * En UTC : un jour du calendrier, pas un instant. Le fuseau local décalerait d'un jour à
  * l'ouest de Greenwich.
  */
 private fun Long.toLocalDate(): LocalDate = Instant.ofEpochMilli(this).atZone(ZoneOffset.UTC).toLocalDate()

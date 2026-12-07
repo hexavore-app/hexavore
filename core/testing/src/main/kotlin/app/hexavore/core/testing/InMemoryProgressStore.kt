@@ -9,15 +9,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import java.time.LocalDate
 
 /**
- * Ce que la progression a figé, en mémoire.
- *
- * **Les planchers ne descendent pas, ici comme en base.** C'est la règle du port et non
- * un détail de l'adaptateur : un faux qui écraserait les valeurs laisserait passer une
- * implémentation qui les écrase aussi, et le défaut ne se verrait que sur un appareil
- * où quelqu'un vient de perdre un niveau en corrigeant un vieux plat.
- *
- * **Un palier déjà rangé garde sa date.** Même raison : c'est ce qui empêche l'écran
- * d'annoncer que la série de cent jours a été obtenue ce matin.
+ * La progression figée, en mémoire : les planchers ne descendent pas et un palier garde sa
+ * date, comme en base.
  */
 class InMemoryProgressStore(initial: StoredProgress = StoredProgress()) : ProgressStore {
     private val state = MutableStateFlow(initial)

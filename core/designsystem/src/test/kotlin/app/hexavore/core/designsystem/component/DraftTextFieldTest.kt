@@ -4,17 +4,11 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
-/**
- * Ce qu'un champ numérique laisse entrer.
- *
- * La règle est ici et non dans un écran : elle vaut pour tous, et deux copies
- * divergeraient le jour où l'une accepterait ce que l'autre refuse.
- */
+/** Ce que les champs laissent entrer. */
 class DraftTextFieldTest {
     @Test
     fun `un champ numerique accepte un separateur, pas deux`() {
-        // « 12,5,3 » ne se convertit en aucun nombre : la saisie deviendrait
-        // invalide sans que rien ne dise pourquoi. Le champ refuse la frappe.
+        // Un seul separateur decimal.
         assertTrue("12".isNumberField())
         assertTrue("12,5".isNumberField())
         assertTrue("12.5".isNumberField())
@@ -26,10 +20,7 @@ class DraftTextFieldTest {
 
     @Test
     fun `un champ d une ligne refuse un retour a la ligne`() {
-        // La regle vaut meme quand le champ en montre deux : replie, il n'est plus
-        // `singleLine` pour Compose, donc son clavier propose une touche entree -- et
-        // un nom d'aliment coupe en deux se retrouverait tel quel dans le journal,
-        // puis dans une sauvegarde, puis dans une recherche qui ne le trouve plus.
+        // Pas de retour a la ligne, meme dans un champ qui en montre deux.
         assertTrue("Riz blanc, cuit".isSingleLine())
         assertTrue("".isSingleLine())
         assertFalse("Riz blanc,\ncuit".isSingleLine())

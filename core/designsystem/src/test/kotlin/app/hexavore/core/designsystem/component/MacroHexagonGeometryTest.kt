@@ -6,21 +6,15 @@ import org.junit.jupiter.api.Test
 import kotlin.math.cos
 
 /**
- * La figure et ses six lettres tiennent dans la zone qu'on leur donne.
- *
- * **Ce que ces cas défendent est un défaut constaté à l'écran** : le « C » des
- * calories sortait par le haut, rogné net par le défilement qui encadre l'hexagone, et
- * les cinq autres lettres flottaient loin du contour. Les deux venaient de la même
- * cause — la marge des lettres était comptée depuis le cercle des sommets, alors
- * qu'une lettre se pose face à une arête, plus proche du centre d'un facteur `√3/2`.
+ * La figure et ses six lettres tiennent dans leur zone : les lettres se mesurent depuis les
+ * arêtes, à `√3/2` du rayon.
  */
 class MacroHexagonGeometryTest {
     @Test
     fun `la lettre du haut tient entiere dans la zone`() {
         val place = hexagonFit(width = WIDTH, height = HEIGHT, labelExtent = EXTENT, glow = GLOW, gap = GAP)
 
-        // La lettre du haut est posee par son centre a `labelRadius` au-dessus du
-        // centre de la zone ; son bord superieur est donc une demi-lettre plus haut.
+        // Le bord superieur de la lettre du haut tient dans la zone.
         assertTrue(
             place.labelRadius + EXTENT <= HEIGHT / 2f,
             "la lettre du haut deborde de ${place.labelRadius + EXTENT - HEIGHT / 2f} px",
@@ -43,18 +37,14 @@ class MacroHexagonGeometryTest {
     fun `la lettre se pose au-dela de l arete, pas du sommet`() {
         val place = hexagonFit(width = WIDTH, height = HEIGHT, labelExtent = EXTENT, glow = GLOW, gap = GAP)
 
-        // C'est toute la correction : l'axe d'un quartier traverse le milieu d'une
-        // arete, et c'est de la que se compte l'intervalle. Le mesurer depuis le
-        // sommet eloignait les six lettres d'un huitieme du rayon.
+        // L'intervalle se compte depuis l'arete.
         val arete = place.radius * APOTHEM_RATIO
         assertEquals(GLOW + GAP + EXTENT, place.labelRadius - arete, TOLERANCE)
     }
 
     @Test
     fun `une zone large est bornee par la lettre du haut`() {
-        // Le rayon vaut alors exactement ce que la lettre du haut laisse. Sans cette
-        // egalite, la figure serait plus petite que la place disponible -- ce qui se
-        // verrait tout autant qu'un debordement.
+        // Le rayon remplit exactement la place.
         val place = hexagonFit(width = WIDTH * 4f, height = HEIGHT, labelExtent = EXTENT, glow = GLOW, gap = GAP)
 
         assertEquals(HEIGHT / 2f, place.labelRadius + EXTENT, TOLERANCE)
@@ -62,8 +52,7 @@ class MacroHexagonGeometryTest {
 
     @Test
     fun `une zone haute est bornee par la lueur des sommets`() {
-        // Les sommets lateraux sont a `radius` du centre, et leur lueur deborde
-        // encore : c'est elle qui touche le bord, pas le contour.
+        // C'est la lueur des sommets qui touche le bord.
         val place = hexagonFit(width = WIDTH, height = WIDTH * 10f, labelExtent = EXTENT, glow = GLOW, gap = GAP)
 
         assertEquals(WIDTH / 2f, place.radius + GLOW, TOLERANCE)
@@ -71,9 +60,7 @@ class MacroHexagonGeometryTest {
 
     @Test
     fun `une zone haute et etroite est bornee par les lettres obliques`() {
-        // Quand les lettres sont grandes devant la largeur, ce sont elles qui butent
-        // les premieres -- avant la lueur des sommets, qui est pourtant plus loin du
-        // centre. Les trois contraintes sont donc bien trois.
+        // Des lettres grandes butent avant la lueur : trois contraintes distinctes.
         val place = hexagonFit(width = 400f, height = 4000f, labelExtent = 30f, glow = 20f, gap = 10f)
 
         val bordDeLaLettre = place.labelRadius * cos(Math.toRadians(HALF_SECTOR.toDouble())).toFloat() + 30f
@@ -83,8 +70,7 @@ class MacroHexagonGeometryTest {
 
     @Test
     fun `une zone minuscule ne rend pas un rayon negatif`() {
-        // Deux lettres ne tiennent pas dans dix pixels. Un rayon negatif dessinerait
-        // un hexagone retourne, ce qui est bien pire qu'une figure absente.
+        // Jamais de rayon negatif.
         val place = hexagonFit(width = 10f, height = 10f, labelExtent = EXTENT, glow = GLOW, gap = GAP)
 
         assertEquals(0f, place.radius, TOLERANCE)

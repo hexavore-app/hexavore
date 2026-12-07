@@ -24,16 +24,8 @@ data class DishWithEntries(
 data class EntryCreation(@ColumnInfo(name = "id") val id: String, @ColumnInfo(name = "created_at") val createdAt: Long)
 
 /**
- * Accès au journal alimentaire.
- *
- * Les lectures rendent un [Flow] : Room notifie sur invalidation, donc aucun écran
- * n'a à se rafraîchir lui-même. Les écritures sont `suspend` — un port d'écriture
- * qui rendrait un flux mélangerait commande et observation.
- *
- * **Aucun `SUM` ici.** Agréger en SQL traiterait `NULL` comme absent, ce qui est
- * correct arithmétiquement mais perd l'information qu'une valeur manquait. Les
- * lignes remontent donc entières, et c'est le domaine qui totalise en retenant
- * quels totaux sont minorés.
+ * Le journal alimentaire. Lectures en [Flow] (Room notifie), écritures `suspend`. Aucun
+ * `SUM` : le domaine totalise et retient les valeurs inconnues.
  */
 @Dao
 interface DiaryDao {
@@ -50,22 +42,9 @@ interface DiaryDao {
     suspend fun dishIds(): List<String>
 
     /**
-     * Écrit un plat et remplace entièrement ses lignes, en une transaction.
-     *
-     * Un seul verbe pour créer, modifier et restaurer : les trois demandent la même
-     * chose de la base. Trois méthodes auraient donné trois occasions d'écrire
-     * trois transactions légèrement différentes.
-     *
-     * **Les dates de première écriture sont préservées**, celle du plat comme celles
-     * de ses lignes. Sans cela, `created_at` deviendrait égal à `updated_at` dès la
-     * première correction, et cesserait de dire quoi que ce soit — or c'est lui qui
-     * rendra une fusion de sauvegardes possible ([docs/donnees.md][modele]).
-     *
-     * Les lignes sont effacées puis réinsérées plutôt que rapprochées une à une :
-     * une ligne supprimée à l'écran doit disparaître, et un rapprochement laisserait
-     * la question ouverte pour chaque cas de figure.
-     *
-     * [modele]: docs/donnees.md
+     * Écrit un plat et remplace ses lignes, en une transaction : un verbe pour créer,
+     * modifier et restaurer. Les `created_at` du plat et des lignes sont préservés. Les
+     * lignes sont effacées puis réinsérées : une ligne retirée à l'écran disparaît.
      */
     @Transaction
     suspend fun saveDish(dish: DishEntity, entries: List<FoodEntryEntity>) {
@@ -80,12 +59,7 @@ interface DiaryDao {
     @Query("DELETE FROM dish WHERE id = :id")
     suspend fun deleteDish(id: String)
 
-    // --- Details de la transaction d'ecriture --------------------------------
-    //
-    // Ces cinq methodes n'existent que pour saveDish. Room impose qu'elles soient
-    // publiques -- une interface n'a pas d'autre visibilite -- mais rien d'autre
-    // n'a de raison de les appeler : chacune prise isolement laisse la base dans un
-    // etat que le domaine ne sait pas decrire.
+    // Les details de [saveDish], publics parce que Room l'impose. Ne pas appeler seuls.
 
     @Upsert
     suspend fun upsertDish(dish: DishEntity)

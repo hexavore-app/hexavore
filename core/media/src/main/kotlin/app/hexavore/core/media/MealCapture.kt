@@ -30,44 +30,12 @@ import androidx.core.content.ContextCompat as AndroidPermissions
 class MealCapture(val shoot: () -> Unit, val pick: () -> Unit)
 
 /**
- * Tout ce qui touche à l'appareil, en un seul endroit.
+ * La prise de photo et le choix en galerie, partagés par la capture et la validation.
  *
- * ### Pourquoi `:core:media` et non `:feature:capture`
- *
- * Il y vivait, et il y était bien tant qu'un seul écran prenait des photos. L'écran de
- * validation en prend maintenant aussi — l'image d'un plat se remplace et s'ajoute, pas
- * seulement se supprime — et faire dépendre `:feature:entry` de
- * `:feature:capture` aurait ouvert une porte qu'on tient fermée : un
- * module d'écran qui en importe un autre finit par devenir le carrefour de tous les
- * autres. Ce qui est partagé n'est d'ailleurs pas un écran : c'est le dialogue avec
- * l'appareil photo du système, le fournisseur de fichiers et la réduction JPEG — trois
- * choses qui n'appartiennent à aucune des deux fonctions.
- *
- * ### Ce que la fonction fait, et pourquoi ainsi
- *
- * **L'appareil photo du système, pas un aperçu à nous.** Un aperçu CameraX
- * demanderait une seconde implémentation — la première sert le
- * scan, qui analyse un flux en continu — pour un écran dont le seul travail est de
- * remettre un JPEG. L'appareil du système apporte sa mise au point, son flash et son
- * zoom, et il écrit directement dans notre cache.
- *
- * **La permission est quand même demandée.** Elle n'est pas nécessaire pour déléguer
- * une prise de vue — sauf quand l'application déclare `CAMERA` dans son manifeste, ce
- * que fait `:integration:scanner` pour le scan. Le système l'exige alors avant de
- * lancer l'appareil photo, et sans ce chemin le déclencheur échouerait sans rien dire.
- *
- * **Le fichier meurt avec sa lecture**, dans un `finally` : succès, échec ou annulation
- * ([docs/ia.md][ia] § Confidentialité). Une image choisie dans la galerie, elle, n'est
- * jamais supprimée — elle ne nous appartient pas.
- *
- * **Un refus définitif se signale**. Refusée deux fois, la permission
- * ne se redemande plus : Android rend « refusé » sans rien afficher, et « Prendre une
- * photo » ne faisait plus rien du tout. [onCameraRefused] est appelé quand Android ne
- * rouvrira plus sa boîte — pas au premier refus, qu'on vient de donner en connaissance de
- * cause. L'écran dit alors où se rend l'autorisation, par la boîte du design system
- * prévue pour cela, `CameraRefusedDialog`.
- *
- * [ia]: docs/ia.md
+ * L'appareil photo du système, pas un aperçu CameraX. La permission `CAMERA` est demandée
+ * quand même : le manifeste la déclare (pour le scan), et le système l'exige alors. Le
+ * fichier pris est supprimé après lecture, dans un `finally` ; une image de galerie n'est
+ * jamais supprimée. [onCameraRefused] est appelé quand Android ne redemandera plus.
  */
 @Composable
 fun rememberMealCapture(onJpeg: (ByteArray) -> Unit, onCameraRefused: () -> Unit): MealCapture {
@@ -75,14 +43,8 @@ fun rememberMealCapture(onJpeg: (ByteArray) -> Unit, onCameraRefused: () -> Unit
     val scope = rememberCoroutineScope()
     val refused by rememberUpdatedState(onCameraRefused)
 
-    // L'adresse ou l'appareil photo du systeme ecrira. Nulle des que le fichier est
-    // lu : c'est elle qui dit s'il y a quelque chose a supprimer.
-    //
-    // **Sauvee, et pas seulement retenue**. Pendant la prise de vue, Hexavore
-    // est en arriere-plan, et Android peut le tuer -- c'est courant sur un telephone a
-    // court de memoire, l'appareil photo en consomme beaucoup. Le resultat revenait a
-    // une activite recreee dont l'adresse etait nulle : la photo prise et validee
-    // etait ignoree sans un mot.
+    // L'adresse ou l'appareil photo ecrira, nulle une fois le fichier lu. Sauvee : Android
+    // tue souvent Hexavore pendant la prise de vue, et la photo etait perdue.
     var taken by rememberSaveable { mutableStateOf<Uri?>(null) }
 
     val reduce: (Uri) -> Unit = { uri ->
@@ -108,8 +70,7 @@ fun rememberMealCapture(onJpeg: (ByteArray) -> Unit, onCameraRefused: () -> Unit
     val askCamera = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         when {
             granted -> taken?.let(takePicture::launch)
-            // Android ne rouvrira plus sa boite : sans ce mot, l'appui ne produisait
-            // plus rien.
+            // Android ne rouvrira plus sa boite.
             !context.mayAskCameraAgain() -> refused()
         }
     }
@@ -134,11 +95,8 @@ private fun Context.hasCameraPermission(): Boolean =
     AndroidPermissions.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
 
 /**
- * Android rouvrira-t-il sa boîte si l'on redemande ?
- *
- * Lu **après** un refus : c'est le seul moment où la réponse d'Android ne confond pas
- * « jamais demandée » et « refusée pour de bon ». Sans activité à interroger, la réponse
- * prudente est non : mieux vaut une explication de trop qu'un bouton muet.
+ * Android rouvrira-t-il sa boîte ? Lu après un refus, seul moment où la réponse est fiable.
+ * Sans activité : non.
  */
 private fun Context.mayAskCameraAgain(): Boolean =
     findActivity()?.let { ActivityCompat.shouldShowRequestPermissionRationale(it, Manifest.permission.CAMERA) }

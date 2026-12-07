@@ -31,23 +31,11 @@ import androidx.compose.ui.unit.dp
 import app.hexavore.core.designsystem.theme.NeonTheme
 
 /**
- * Une bulle qui commente un point de la figure, et sa pointe qui le désigne.
+ * Une bulle qui commente un point de la figure, avec une pointe vers lui.
  *
- * **Légère, donc sans voile derrière elle.** Une modale assombrit ce qu'elle recouvre
- * pour annoncer qu'un appui à côté la referme ; celle-ci ne le fait pas, et c'est ce
- * qui lui permet d'apparaître et de changer de macro sans faire clignoter l'écran
- * entier. En contrepartie, c'est l'appelant qui doit refermer sur un appui à côté :
- * seule la bulle elle-même avale les appuis, pour qu'on puisse la lire sans rien
- * changer à ce qu'elle dit.
- *
- * **Elle se pose entièrement sous ce qu'elle explique** ([bubbleSpot]) : recouvrir la
- * figure qu'on vient de mettre en avant serait l'annuler.
- *
- * **La pointe est tracée par le parent, pas par la bulle.** Sa position le long du bord
- * n'est connue qu'une fois la bulle mesurée et placée, alors que le fond de la bulle,
- * lui, doit être décrit avant. Faire redescendre cette position dans une forme
- * obligerait à recomposer l'enfant pour un nombre que la mise en page vient de calculer
- * — un aller-retour visible à l'image près. Le parent, lui, dessine après.
+ * Sans voile : l'appelant la referme sur un appui à côté, et la bulle avale les siens. Elle
+ * se pose sous ce qu'elle explique ([bubbleSpot]). La pointe est tracée par le parent,
+ * après la mise en page, pour ne pas recomposer la bulle.
  *
  * @param anchorX l'abscisse du point visé, dans le repère de cette bulle.
  * @param below le bas de la figure, sous lequel la bulle se pose.
@@ -61,9 +49,7 @@ fun AnchoredBubble(anchorX: Float, below: Float, modifier: Modifier = Modifier, 
     val pointe = with(densite) { Offset(TailWidth.toPx(), TailHeight.toPx()) }
     val maxLargeur = with(densite) { BubbleMaxWidth.roundToPx() }
 
-    // Ecrit a la mise en page, lu au trace. L'ordre des deux est garanti, et c'est ce
-    // qui permet a la pointe de connaitre une place que la bulle vient seulement de
-    // recevoir, sans passer par une recomposition.
+    // Ecrit a la mise en page, lu au trace, sans recomposition.
     var place by remember { mutableStateOf<PlacedBubble?>(null) }
 
     val apparition = remember { Animatable(0f) }
@@ -81,9 +67,7 @@ fun AnchoredBubble(anchorX: Float, below: Float, modifier: Modifier = Modifier, 
                     .widthIn(max = BubbleMaxWidth)
                     .clip(RoundedCornerShape(BubbleCorner))
                     .background(fond)
-                    // **Elle avale les appuis.** Sans cela, lire la bulle change ce
-                    // qu'elle dit : elle est posee sur les barres et sur la figure, et
-                    // un appui sur un nom d'aliment ouvrait la macro qui passe dessous.
+                    // Elle avale les appuis, sinon toucher un nom ouvre la macro dessous.
                     .pointerInput(Unit) { detectTapGestures { } },
             ) { content() }
         },
@@ -104,13 +88,7 @@ fun AnchoredBubble(anchorX: Float, below: Float, modifier: Modifier = Modifier, 
 /** Où la bulle a fini par se poser, et de quelle taille. Ce qu'il faut pour lui tracer une pointe. */
 private data class PlacedBubble(val spot: BubbleSpot, val size: IntSize)
 
-/**
- * La pointe, posée contre le bord de la bulle et non dessus.
- *
- * Contre, parce que le fond est translucide : deux surfaces superposées feraient une
- * tache plus dense à l'endroit exact où la pointe rejoint le corps, et le raccord se
- * verrait au lieu de disparaître.
- */
+/** La pointe contre le bord et non dessus : le fond translucide ferait une tache au raccord. */
 private fun DrawScope.drawTail(place: PlacedBubble, colour: Color, pointe: Offset) {
     val base = (place.spot.offset.x + place.spot.tailX).toFloat()
     val bord = place.spot.offset.y.toFloat()
@@ -127,18 +105,7 @@ private fun DrawScope.drawTail(place: PlacedBubble, colour: Color, pointe: Offse
     )
 }
 
-/**
- * Ce que la bulle laisse voir du fond.
- *
- * **Un souffle, et pas davantage.** Elle était à 95 % : sur l'accueil, elle se pose
- * précisément sur le restant en calories, écrit en blanc et en cinquante-sept points.
- * Cinq pour cent de ce chiffre-là traversent la bulle et se lisent aussi bien que ce
- * qu'elle écrit — deux textes qui se disputent le même pixel, ce qui n'est pas de la
- * légèreté mais une superposition ratée. Constaté sur appareil.
- *
- * Trois pour cent suffisent à ce qu'on devine qu'il y a quelque chose dessous, ce qui
- * est tout ce qu'on demande à une bulle : ne pas ressembler à un écran.
- */
+/** Presque opaque : à 95 %, le restant en calories écrit dessous se lisait à travers. */
 private const val BUBBLE_ALPHA = 0.97f
 
 /** Entre le bas de la figure et le corps de la bulle. Plus grand que la pointe, qui vient s'y loger. */

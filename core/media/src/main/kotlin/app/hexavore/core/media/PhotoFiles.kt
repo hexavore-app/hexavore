@@ -12,52 +12,24 @@ import java.time.Duration
 import java.time.Instant
 
 /**
- * Où atterrit une photo prise, et ce qu'il en reste après.
- *
- * **Le cache de l'application, jamais la galerie** ([docs/ia.md][ia] § Confidentialité) :
- * une photo de repas prise pour être analysée n'a pas à se retrouver dans la pellicule
- * entre deux photos de vacances, ni à être indexée par les applications qui lisent
- * `MediaStore`.
- *
- * **Le fichier est lu puis supprimé dans la foulée.** Ce qui voyage ensuite est un
- * tableau d'octets en mémoire, que le processus emporte en mourant.
- *
- * **Un seul nom, réutilisé.** Il ne peut pas y avoir deux prises en vol — l'appareil
- * photo du système est une activité modale — et un nom horodaté aurait demandé de lire
- * l'horloge, ce que le projet réserve au port `Clock` pour de bonnes raisons qui n'ont
- * rien à voir avec un nom de fichier. Le bénéfice est ailleurs : une prise qui écrase
- * un résidu nettoie le cache au lieu de l'encombrer.
- *
- * [ia]: docs/ia.md
+ * Où atterrit une photo prise : le cache de l'application, jamais la galerie. Un seul nom
+ * réutilisé, puisqu'une seule prise peut être en vol.
  */
 fun newPhotoFile(context: Context): File = File(photoCache(context), PHOTO_FILE)
 
 /**
- * L'adresse que l'appareil photo du système sait écrire.
- *
- * Un `FileProvider` et non un `file://` : depuis Android 7, exposer un chemin brut à
- * une autre application lève `FileUriExposedException`. L'autorité est dérivée de
- * l'`applicationId`, donc distincte en `debug` et en `release` — deux variantes
- * installées côte à côte ne peuvent pas se marcher dessus.
+ * Une adresse `FileProvider` (un `file://` lève `FileUriExposedException`), d'autorité
+ * dérivée de l'`applicationId`.
  */
 fun photoUri(context: Context, file: File): Uri =
     FileProvider.getUriForFile(context, context.packageName + FILE_PROVIDER_SUFFIX, file)
 
 /**
- * Balaie ce qu'un processus tué en cours de route a laissé.
- *
- * [docs/ia.md][ia] le demande explicitement. Le cas normal supprime dans un `finally` ;
- * celui-ci couvre l'anormal — l'application tuée entre le déclencheur et la lecture.
- *
- * **Sauf une prise en cours**. Android tue volontiers Hexavore
- * pendant que l'appareil photo du système est ouvert, et c'est ce lancement-ci — celui
- * que provoque l'écriture du fichier, ou le retour de l'appareil photo — qui balayait :
- * il effaçait la photo qu'on venait de prendre, avant que l'écran ne la lise. Une image
- * de moins de [CAPTURE_GRACE] reste ; un résidu plus vieux n'est la prise de personne.
+ * Balaie ce qu'un processus tué a laissé dans le cache, **sauf une prise en cours** (moins
+ * de [CAPTURE_GRACE]) : le lancement qui suit la prise de vue effaçait la photo avant qu'on
+ * la lise.
  *
  * @param now l'instant du lancement, lu par l'appelant sur l'horloge du domaine.
- *
- * [ia]: docs/ia.md
  */
 fun sweepCapturePhotos(context: Context, now: Instant) {
     runCatching {
@@ -72,31 +44,16 @@ internal fun abandonedCapture(writtenAt: Instant, now: Instant): Boolean =
     Duration.between(writtenAt, now) > CAPTURE_GRACE
 
 /**
- * Le temps qu'une prise peut rester dans l'appareil photo du système.
- *
- * Large exprès : un résidu épargné n'est qu'un fichier du cache privé, que la prise
- * suivante écrase et que le lancement d'après emporte ; une photo effacée est un repas
- * à reprendre en photo, et l'assiette n'est souvent plus là.
+ * Large exprès : un résidu épargné ne coûte rien, une photo effacée est un repas à
+ * reprendre.
  */
 internal val CAPTURE_GRACE: Duration = Duration.ofHours(1)
 
 private fun photoCache(context: Context): File = File(context.cacheDir, PHOTO_DIRECTORY).apply { mkdirs() }
 
 /**
- * Le JPEG réduit, prêt à partir — ou `null` si l'image est illisible.
- *
- * Trois choses s'y font, dans cet ordre, et l'ordre est ce qui empêche la mémoire
- * d'exploser : mesurer sans décoder, décoder en sautant des pixels
- * ([sampleSizeFor]), puis ramener le côté long à [LONG_SIDE_PX] et compresser.
- *
- * **L'orientation EXIF est appliquée.** Un téléphone tenu debout écrit souvent une
- * image couchée accompagnée d'une étiquette « tourne-moi » : sans elle, le modèle
- * reçoit une assiette de profil et estime des quantités sur une image qu'aucun humain
- * ne verrait ainsi.
- *
- * `null` plutôt qu'une exception : une image illisible est une réponse possible du
- * système de fichiers — l'utilisateur a pu choisir un fichier corrompu ou révoquer
- * l'accès entre le choix et la lecture — et l'écran sait le dire.
+ * Le JPEG réduit, ou `null` si l'image est illisible. Mesurer, décoder en sautant des
+ * pixels ([sampleSizeFor]), puis réduire et compresser. L'orientation EXIF est appliquée.
  */
 fun reduceToJpeg(context: Context, uri: Uri): ByteArray? = runCatching {
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
@@ -133,17 +90,8 @@ private fun Bitmap.uprightened(context: Context, uri: Uri): Bitmap {
 }
 
 /**
- * Les trois seules rotations qui existent en pratique.
- *
- * **`android.media.ExifInterface` plutôt que celle d'AndroidX**, et c'est une
- * dépendance en moins : celle de la plateforme lit une orientation JPEG depuis un flux
- * depuis l'API 24, et le projet démarre à 26. Celle d'AndroidX apporte des formats que
- * l'appareil photo du système ne produit pas.
- *
- * Les symétries d'EXIF — miroirs et transpositions — ne sortent d'aucun appareil
- * photo ; les traiter demanderait une matrice de plus pour un cas que personne ne
- * rencontre, et le défaut est de ne rien faire, ce qui est exactement ce qu'il faut
- * pour une image déjà droite.
+ * Les trois rotations d'EXIF qui existent en pratique (pas les miroirs).
+ * `android.media.ExifInterface` suffit depuis l'API 24.
  */
 fun rotationFor(orientation: Int): Float = when (orientation) {
     ExifInterface.ORIENTATION_ROTATE_90 -> DEGREES_90

@@ -35,27 +35,12 @@ import app.hexavore.core.designsystem.theme.saturate
 import app.hexavore.domain.nutrition.Macro
 
 /**
- * L'hexagone des macros : six compteurs, six quartiers.
+ * L'hexagone des macros : six quartiers, à sommet plat, les calories en haut puis dans le
+ * sens horaire.
  *
- * La figure qui donne son nom au projet, et celle qui répond à une seule question —
- * comment va ma journée. Elle ne dit pas « 87 / 144 g » : c'est le rôle des barres
- * qui l'accompagnent, et les deux ne se concurrencent pas.
- *
- * Hexagone à sommet plat. Les calories occupent le quartier du haut, puis on tourne
- * dans le sens horaire.
- *
- * **Le contour est l'objectif**, et un quartier peut le dépasser. Pour que rien ne
- * sorte de la zone, le dessin entier se met à l'échelle : au plafond de 150 %,
- * l'hexagone cible garde les deux tiers de sa taille. Ce rétrécissement est
- * lui-même le signal — on voit qu'on a débordé avant d'avoir lu quelle macro.
- *
- * **Les six quartiers brillent**, quel que soit leur niveau. Voir [drawQuarter].
- *
- * Le rayon est proportionnel à la valeur, **pas la surface**. Même convention que
- * l'anneau et les barres ; l'incohérence serait d'en changer d'un composant à
- * l'autre.
- *
- * @see docs/interface.md
+ * Le contour est l'objectif ; un dépassement réduit tout le dessin (deux tiers au plafond
+ * de 150 %), et ce rétrécissement est le signal. Les six quartiers brillent. Le rayon est
+ * proportionnel à la valeur, pas la surface, comme partout.
  */
 @Composable
 fun MacroHexagon(
@@ -68,14 +53,11 @@ fun MacroHexagon(
     val palettes = Macro.entries.associateWith { NeonTheme.macros[it] }
     val outline = MaterialTheme.colorScheme.outline
     val measurer = rememberTextMeasurer()
-    // Grasse et de la taille d'un titre : ces six lettres sont le second canal
-    // exige par la regle de daltonisme, et un second canal qu'il faut chercher des
-    // yeux n'en est pas un. En labelSmall, elles se lisaient a peine sur le fond.
+    // Grasses et de la taille d'un titre : second canal pour le daltonisme.
     val initialStyle = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
     val spec = tween<Float>(durationMillis = NeonTheme.motion.gaugeValueMillis, easing = Motion.GaugeEasing)
 
-    // L'ajustement s'anime comme les quartiers : sans cela, la figure sauterait de
-    // taille au moment precis ou une macro franchit son objectif.
+    // Le rétrécissement s'anime aussi.
     val fit by animateFloatAsState(
         targetValue = 1f / maxOf(1f, Macro.entries.maxOf { cappedRatio(quarters[it]) }),
         animationSpec = spec,
@@ -89,11 +71,8 @@ fun MacroHexagon(
     // Les initiales de la langue de l'application, les memes que sous les plats.
     val initials = Macro.entries.associateWith { stringResource(it.initialRes) }
 
-    // Ce qu'une initiale occupe autour de son centre. La plus grande des deux
-    // dimensions : elle est posee par son centre, et on ignore de quel cote elle
-    // debordera. Mesuree en composition et non dans le trace, parce que le doigt en a
-    // besoin lui aussi -- c'est elle qui dit jusqu'ou s'etend la cible. **La plus
-    // large des six** : en anglais, les calories portent « kcal » et non une lettre.
+    // L'emprise d'une initiale (la plus large des six : « kcal » en anglais), mesuree en
+    // composition car la cible tactile en a besoin.
     val labelExtent = initials.values.maxOf { initial ->
         measurer.measure(initial, initialStyle).size.let { maxOf(it.width, it.height) / 2f }
     }
@@ -112,8 +91,7 @@ fun MacroHexagon(
 
             drawQuarters(centre, target, ratios, palettes, emphasis)
 
-            // Le contour par-dessus les quartiers : c'est la reference a laquelle
-            // tout se compare, elle ne doit jamais etre masquee.
+            // Le contour par-dessus : la reference ne doit jamais etre masquee.
             drawPath(hexagonPath(centre, target), outline, style = Stroke(width = OutlineWidth.toPx()))
 
             drawInitials(centre, place.labelRadius, measurer, initialStyle, initials, palettes, emphasis)
@@ -122,14 +100,8 @@ fun MacroHexagon(
 }
 
 /**
- * Les six quartiers, puis les six lueurs. **Deux passes, et l'ordre compte.**
- *
- * Dessinée quartier par quartier, la lueur d'une arête latérale se fait recouvrir par
- * le remplissage du quartier voisin, et il ne reste de néon que sur l'arête extérieure.
- *
- * Sortie de la composable, qui atteignait le seuil de longueur : ce qu'elle garde est
- * l'animation et la place de la figure, ce qui part est le tracé. Deux sujets, deux
- * fonctions.
+ * Les six quartiers puis les six lueurs : sinon un voisin recouvre la lueur des arêtes
+ * latérales.
  */
 private fun DrawScope.drawQuarters(
     centre: Offset,
@@ -157,8 +129,7 @@ private fun DrawScope.drawQuarters(
             radius = radius * ratio * emphasis.zoom.getValue(macro),
             axis = macro.axisDegrees,
             palette = palettes.getValue(macro),
-            // La lueur s'eteint avec le quartier : une aura restee vive autour d'un
-            // triangle assourdi ferait un halo sans lampe.
+            // La lueur s'eteint avec le quartier.
             intensity = ratio.coerceAtMost(1f) * emphasis.dim.getValue(macro),
         )
     }
@@ -168,38 +139,17 @@ private const val OVERSHOOT_SATURATION = 0.30f
 private const val ZIGZAG_TEETH = 7
 private const val ZIGZAG_DEPTH = 0.05f
 
-/**
- * Le nombre de couches de lueur.
- *
- * Même technique que `NeonButton` : des contours de plus en plus larges et de moins
- * en moins opaques, faute d'un flou disponible partout — `BlurMaskFilter` n'est pas
- * accéléré matériellement et imposerait un rendu logiciel à chaque image animée.
- * Trois couches suffisent à ce que l'œil ne distingue plus les paliers.
- */
+/** Trois contours de plus en plus larges et pâles, sans `BlurMaskFilter` (rendu logiciel). */
 private const val GLOW_LAYERS = 3
 
 private val OutlineWidth: Dp = 2.dp
 
 private val GlowSpread: Dp = GlowRoom / GLOW_LAYERS
 
-/**
- * Part du rayon au-delà de laquelle la lueur cesse de grandir.
- *
- * Sa largeur est fixe, celle du quartier ne l'est pas : sur un quartier presque
- * vide, une lueur de pleine largeur serait plus grande que lui, tacherait le centre
- * et empiéterait sur ses voisins.
- */
+/** Plafond de la lueur, pour qu'elle ne déborde pas d'un quartier presque vide. */
 private const val GLOW_MAX_FRACTION = 0.12f
 
-/**
- * Un quartier.
- *
- * **Les six brillent, quel que soit le niveau.** Les limites ne restent plus
- * sourdes sous leur seuil : une figure où trois macros sur six s'allument et trois
- * non se lit comme un défaut d'affichage plutôt que comme une information. Ce que
- * la distinction objectif/limite perd ici, elle le garde dans les barres — le
- * suffixe `max` sur la valeur et la phrase annoncée par TalkBack.
- */
+/** Un quartier. Tous brillent : la distinction objectif/limite reste dans les barres. */
 private fun DrawScope.drawQuarter(
     centre: Offset,
     radius: Float,
@@ -210,8 +160,7 @@ private fun DrawScope.drawQuarter(
 ) {
     if (ratio <= 0f) return
     val vive = if (ratio > 1f) palette.base.saturate(OVERSHOOT_SATURATION) else palette.base
-    // L'opacite et non un gris melange : le fond de l'application change avec le
-    // theme, et une teinte eteinte par melange serait juste pour l'un des deux.
+    // L'opacite et non un melange : juste dans les deux themes.
     val colour = vive.copy(alpha = vive.alpha * dim)
 
     drawPath(quarterPath(centre, radius, axis), SolidColor(colour))
@@ -222,18 +171,8 @@ private fun DrawScope.drawQuarter(
 }
 
 /**
- * La lueur d'un quartier, tracée **sur ses trois arêtes**.
- *
- * Un contour et non une silhouette élargie, et c'est toute la différence. La
- * silhouette — un second triangle un peu plus grand, posé derrière — ne se voyait
- * que là où elle dépassait, c'est-à-dire sur la seule arête extérieure : les deux
- * arêtes latérales sont mitoyennes, et le quartier voisin recouvrait ce qui
- * dépassait de son côté. Elle avait en outre un bord franc, puisqu'un triangle
- * plein s'arrête là où il s'arrête. Une lueur qui s'arrête net n'est pas une lueur.
- *
- * Le tracé est centré sur le chemin : chaque couche déborde donc de part et
- * d'autre, à l'intérieur du quartier comme au-dehors, et les six lueurs se
- * rejoignent au centre où les six pointes se touchent.
+ * La lueur sur les trois arêtes, en contour centré : une silhouette élargie derrière
+ * n'aurait brillé que sur l'arête extérieure.
  */
 private fun DrawScope.drawQuarterGlow(
     centre: Offset,
@@ -258,12 +197,7 @@ private fun DrawScope.drawQuarterGlow(
     }
 }
 
-/**
- * L'arête d'un quartier tronqué, en dents de scie.
- *
- * Convention de rupture d'échelle des graphiques : elle dit que la valeur continue
- * au-delà, sans prétendre montrer jusqu'où.
- */
+/** L'arête tronquée en dents de scie : la valeur continue au-delà. */
 private fun DrawScope.drawTruncation(centre: Offset, radius: Float, axis: Float, colour: Color) {
     val depth = radius * ZIGZAG_DEPTH
     val path = Path()
@@ -277,20 +211,10 @@ private fun DrawScope.drawTruncation(centre: Offset, radius: Float, axis: Float,
 }
 
 /**
- * Les six initiales, posées à l'extérieur de la zone.
+ * Les six initiales, hors de la zone : le second canal pour le daltonisme. Elles restent au
+ * rayon de la zone, sans suivre le contour.
  *
- * Second canal exigé par la règle de daltonisme : la couleur ne renseigne jamais
- * seule. Une lettre tient là où un libellé complet ne tiendrait pas, même à 200 %
- * de police — à condition qu'elle se voie, d'où une graisse et une taille de titre
- * plutôt que la légende de 12 points qu'elles portaient d'abord.
- *
- * Leur rayon est celui de la **zone** et non du contour : elles ne bougent pas
- * quand l'hexagone cible rétrécit sous l'effet d'un dépassement. Six repères qui se
- * déplaceraient à chaque saisie ne seraient plus des repères.
- *
- * @param radius le rayon auquel poser le centre des lettres, tel que [hexagonFit] le
- *   calcule : mesuré depuis l'arête, qu'une lettre regarde en face, et non depuis le
- *   sommet, qui est plus loin d'un huitième.
+ * @param radius le rayon des centres des lettres, calculé par [hexagonFit] depuis l'arête.
  */
 private fun DrawScope.drawInitials(
     centre: Offset,
@@ -307,9 +231,7 @@ private fun DrawScope.drawInitials(
         val teinte = palettes.getValue(macro).base
         drawText(
             textLayoutResult = layout,
-            // La lettre s'eteint avec son quartier, et ne grossit pas avec lui : son
-            // rayon est celui de la zone, et six reperes qui se deplaceraient a chaque
-            // appui ne seraient plus des reperes.
+            // La lettre s'eteint avec son quartier mais ne bouge pas.
             color = teinte.copy(alpha = teinte.alpha * emphasis.dim.getValue(macro)),
             topLeft = Offset(anchor.x - layout.size.width / 2f, anchor.y - layout.size.height / 2f),
         )

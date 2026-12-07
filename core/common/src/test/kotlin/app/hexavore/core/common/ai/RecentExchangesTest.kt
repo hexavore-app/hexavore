@@ -7,17 +7,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import java.time.Instant
 
-/**
- * Ce que le journal garde : le dernier échange, et lui seul.
- *
- * **La profondeur n'est pas zéro**, et c'est le cas qui comptait : le journal ne
- * retenait rien tant que le mode de mise au point restait éteint, si bien que le bouton
- * de signalement promettait d'envoyer l'échange et n'envoyait que le corps du courriel.
- *
- * **Et elle n'est plus qu'une.** Il y en avait deux — vingt, mode de mise au point
- * allumé — et l'interrupteur est parti avec l'écran qu'il ouvrait.
- * Ce qui restait à éprouver est la borne, et qu'elle s'applique à chaque écriture.
- */
+/** Le journal garde le dernier échange, et lui seul, même mode de mise au point éteint. */
 class RecentExchangesTest {
     @Test
     fun `le dernier echange reste joignable`() = runTest {
@@ -31,13 +21,7 @@ class RecentExchangesTest {
         assertEquals("second", gardes.single().endpoint)
     }
 
-    /**
-     * Rien ne s'accumule, **quel que soit le nombre d'appels**.
-     *
-     * Une analyse approfondie part en trois tours : sans cette borne, une seule assiette
-     * laisserait trois échanges en mémoire, puis six, puis neuf — l'accumulation que le
-     * journal refuse par principe.
-     */
+    /** Rien ne s'accumule, même sur une analyse en plusieurs tours. */
     @Test
     fun `l historique ne s accumule pas`() = runTest {
         val journal = RecentExchanges()

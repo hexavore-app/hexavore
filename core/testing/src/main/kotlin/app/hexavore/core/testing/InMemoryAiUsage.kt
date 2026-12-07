@@ -7,13 +7,7 @@ import app.hexavore.domain.ai.TokenUsage
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 
-/**
- * Le compteur d'usage, en mémoire.
- *
- * Il **additionne vraiment**, comme celui qui écrit dans les préférences : un faux qui
- * se contenterait de retenir le dernier appel laisserait passer une régression sur
- * l'accumulation, qui est tout ce que ce port promet.
- */
+/** Le compteur d'usage, qui additionne vraiment. */
 class InMemoryAiUsage : AiUsageLog {
     private val entries = MutableStateFlow<List<AiUsageEntry>>(emptyList())
 

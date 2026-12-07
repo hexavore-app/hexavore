@@ -8,11 +8,8 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 
 /**
- * La nouvelle d'une clé acceptée : elle attend, elle se dit, elle s'oublie.
- *
- * Ce qui s'éprouve ici est ce que l'accueil et le hub supposent tous les deux : qu'une
- * nouvelle posée par l'écran des clés **survit à sa fermeture**, et qu'une fois dite
- * elle ne reparaît pas sur l'écran suivant.
+ * La nouvelle d'une clé acceptée survit à la fermeture de l'écran des clés, et ne se dit
+ * qu'une fois.
  */
 class PendingKeyAcceptanceTest {
     @Test

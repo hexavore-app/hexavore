@@ -8,18 +8,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 
-/**
- * Les plats favoris, en mémoire.
- *
- * Comme [InMemoryDiaryRepository], ce n'est pas une béquille : c'est la première
- * implémentation du port, celle contre laquelle les écrans sont écrits avant Room.
- *
- * **Il compare les noms normalisés, comme la base.** C'est la propriété qu'un faux
- * indulgent laisserait passer : une comparaison sur la chaîne brute accepterait
- * « Petit-déj » à côté de « petit dej », et le second favori ne serait refusé que sur
- * l'appareil, par l'index unique — c'est-à-dire trop tard et sans message. C'est le
- * défaut du faux plus indulgent que le vrai.
- */
+/** Les plats favoris en mémoire, qui comparent les noms normalisés comme l'index de la base. */
 class InMemoryFavoriteDishes(initial: List<FavoriteDish> = emptyList(), var failure: Boolean = false) : FavoriteDishes {
     private val state = MutableStateFlow(initial.sortedByDescending { it.useCount })
 

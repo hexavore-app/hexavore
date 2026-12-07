@@ -17,14 +17,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * Une image dans un cadre : la galerie du téléphone.
- *
- * Cinquième glyphe tracé à la main, pour la raison inchangée : `material-icons-core`
- * n'a pas d'icône d'image, et `material-icons-extended` embarque plusieurs milliers
- * d'icônes pour en utiliser une.
- *
- * Un cadre, une colline et un soleil — trois formes, parce qu'un cadre seul se lit
- * comme une fenêtre et un cadre avec un soleil comme un lever de soleil.
+ * Une image dans un cadre : la galerie. Tracé, comme [BarcodeGlyph]. La colline et le
+ * soleil évitent de lire une fenêtre.
  */
 @Composable
 fun GalleryGlyph(contentDescription: String, modifier: Modifier = Modifier, size: Dp = GalleryGlyphSize) {
@@ -55,8 +49,6 @@ private fun DrawScope.drawGallery(ink: Color) {
         radius = size.minDimension * SUN_RADIUS,
         center = Offset(size.width * SUN_X, size.height * SUN_Y),
     )
-    // La colline : elle part du bord gauche du cadre, culmine au tiers, et redescend
-    // jusqu'au bord droit -- pleine, pour se lire a seize points comme a quarante.
     drawPath(
         path = Path().apply {
             moveTo(size.width * FRAME_LEFT, size.height * HILL_BOTTOM)

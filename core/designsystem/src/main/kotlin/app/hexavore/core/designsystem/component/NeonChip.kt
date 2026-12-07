@@ -31,21 +31,9 @@ import app.hexavore.core.designsystem.preview.PreviewSurface
 import app.hexavore.core.designsystem.theme.Spacing
 
 /**
- * Une pastille de filtre, sélectionnable.
- *
- * **La forme porte la famille, pas seulement la couleur.** Le bandeau de la recherche
- * mêle deux sortes de pastilles qui ne se combinent pas de la même façon — les rayons
- * entre eux en OU, les qualités en ET par-dessus — et rien dans un texte ne le dit.
- * Une pastille [leading] est donc **ronde et porte une icône** ; une pastille de rayon
- * est un rectangle arrondi de texte seul. Deux canaux, comme partout ailleurs dans ce
- * projet : la teinte de sélection ne travaille jamais seule ([docs/interface.md][design]).
- *
- * Sélectionnée, elle prend la teinte primaire en fond translucide et un contour plein ;
- * au repos, un contour discret sur le fond de l'écran. Pas de lueur : un bandeau de
- * dix pastilles qui brillent toutes ne hiérarchise plus rien, et le néon est réservé
- * à ce qui porte un chiffre.
- *
- * [design]: docs/interface.md
+ * Une pastille de filtre. La forme dit la famille : [leading] ronde avec icône pour les
+ * qualités (ET), rectangle de texte pour les rayons (OU). Pas de lueur : le néon est pour
+ * ce qui porte un chiffre.
  */
 @Composable
 fun NeonChip(
@@ -70,9 +58,7 @@ fun NeonChip(
                 role = Role.Checkbox,
                 onClick = onClick,
             )
-            // La famille d'une pastille se lit a la forme, a la position et au trait
-            // qui separe -- trois canaux visuels, et aucun pour TalkBack. La phrase
-            // annoncee est donc le quatrieme, et le seul qui ne se voie pas.
+            // La famille se voit ; la phrase la dit a TalkBack.
             .semantics { this.contentDescription = contentDescription }
             .padding(horizontal = Spacing.md, vertical = Spacing.sm),
         horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
@@ -81,8 +67,7 @@ fun NeonChip(
         leading?.let {
             Icon(
                 imageVector = it,
-                // Le libelle dit deja de quoi il s'agit : l'icone est un second
-                // canal pour l'oeil, pas une information de plus a annoncer.
+                // Le libelle suffit a TalkBack.
                 contentDescription = null,
                 tint = ink,
                 modifier = Modifier.size(IconSize),
@@ -96,13 +81,7 @@ fun NeonChip(
     }
 }
 
-/**
- * La coupure entre les deux familles de pastilles.
- *
- * Un trait vertical et non un espace plus large : un espace se lit comme du hasard de
- * mise en page, un trait comme une frontière. C'est le seul endroit de l'écran qui
- * dise qu'il y a deux familles.
- */
+/** Un trait vertical entre les deux familles : un espace se lirait comme du hasard. */
 @Composable
 fun NeonChipDivider(modifier: Modifier = Modifier) {
     Box(

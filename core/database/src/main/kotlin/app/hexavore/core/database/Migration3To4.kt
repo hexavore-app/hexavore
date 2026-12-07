@@ -3,34 +3,14 @@ package app.hexavore.core.database
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-// Ecrites plutot que posees dans l'appel : les bornes d'une migration sont ce qu'on
-// verifie en premier quand une chaine ne s'applique pas, et un litteral au milieu
-// d'une liste de supertypes ne se voit pas.
 private const val FROM_VERSION = 3
 private const val TO_VERSION = 4
 
 /**
- * Version 3 → 4 : `goal.manual_fields` disparaît.
+ * Version 3 → 4 : `goal.manual_fields` disparaît, remplacé par le mode `origin`.
  *
- * Le verrou par compteur devient un **mode** porté par `origin` : un
- * objectif est calculé ou il est saisi à la main, et il n'y a plus d'objectif calculé
- * contenant trois compteurs figés. La colonne n'a donc plus rien à décrire.
- *
- * **La table est recréée, et ce n'est pas un excès de prudence.** `ALTER TABLE … DROP
- * COLUMN` n'existe dans SQLite que depuis la version 3.35, livrée avec Android 14 ; le
- * projet descend à `minSdk 26`, où l'instruction échoue à l'exécution. Le chemin qui
- * marche partout est celui-ci : table neuve, copie, échange, index reconstruits.
- *
- * **Aucun objectif n'est perdu ni réécrit.** Les objectifs existants sont tous
- * `CALCULATED` — l'écran qui aurait pu en écrire un manuel n'a jamais atteint un
- * appareil —, donc `origin` reste exact et il n'y a rien à traduire. Une base où un
- * objectif portait des compteurs fixés garderait ses six chiffres tels quels : ce sont
- * eux qui comptent, et ils sont dans les colonnes voisines.
- *
- * **Les clés étrangères sont laissées où elles sont** : aucune table ne référence
- * `goal`, et la recréation ne peut donc casser aucun lien.
- *
- * @see docs/donnees.md
+ * La table est recréée : `DROP COLUMN` n'existe qu'à partir de SQLite 3.35 (Android 14), et
+ * `minSdk` est 26. Les objectifs existants sont tous `CALCULATED`.
  */
 internal object Migration3To4 : Migration(FROM_VERSION, TO_VERSION) {
     override fun migrate(db: SupportSQLiteDatabase) {
@@ -57,9 +37,8 @@ internal object Migration3To4 : Migration(FROM_VERSION, TO_VERSION) {
             """.trimIndent(),
         )
 
-        // Les colonnes sont nommees une a une plutot que par un SELECT * : c'est ce
-        // qui fait echouer la migration si le schema d'origine n'est pas celui qu'on
-        // croit, au lieu de decaler silencieusement une valeur d'une colonne.
+        // Colonnes nommees une a une : un schema inattendu echoue au lieu de decaler une
+        // valeur.
         db.execSQL(
             """
             INSERT INTO `goal_new` (
@@ -78,10 +57,8 @@ internal object Migration3To4 : Migration(FROM_VERSION, TO_VERSION) {
         db.execSQL("DROP TABLE `goal`")
         db.execSQL("ALTER TABLE `goal_new` RENAME TO `goal`")
 
-        // Les index ne survivent pas au renommage d'une table neuve : ils portaient sur
-        // l'ancienne, qui vient d'etre supprimee. L'unique sur `active_key` est ce qui
-        // tient l'invariant « au plus un objectif actif » -- l'oublier ici le
-        // ferait disparaitre chez ceux qui migrent, et chez eux seulement.
+        // Les index ne survivent pas a la recreation. L'unique sur `active_key` tient « au
+        // plus un objectif actif ».
         db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_goal_active_key` ON `goal` (`active_key`)")
         db.execSQL("CREATE INDEX IF NOT EXISTS `index_goal_started_at` ON `goal` (`started_at`)")
     }
