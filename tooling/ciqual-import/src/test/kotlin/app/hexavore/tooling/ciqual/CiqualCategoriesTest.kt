@@ -6,18 +6,11 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
-/**
- * La table des rayons, éprouvée pour elle-même.
- *
- * Elle a la même forme de danger que [Nutrient] : elle marche parfaitement en étant
- * fausse. Un aliment rangé sous le mauvais rayon ne fait rien planter — il sort sous
- * une pastille où on ne le cherche pas, et on met des semaines à s'en apercevoir.
- */
+/** La table des rayons : fausse, elle ne fait rien planter. */
 class CiqualCategoriesTest {
     @Test
     fun `le sous-groupe l emporte sur le groupe`() {
-        // Le groupe 02 melange fruits, legumes, legumineuses et oleagineux : s'arreter
-        // au groupe donnerait un seul rayon pour quatre.
+        // Le sous-groupe distingue les fruits du reste du groupe 02.
         assertEquals(FoodCategory.FRUITS, CiqualCategories.of("0204", "02"))
         assertEquals(FoodCategory.LEGUMES, CiqualCategories.of("0201", "02"))
         assertEquals(FoodCategory.SNACKS, CiqualCategories.of("0205", "02"))
@@ -32,8 +25,7 @@ class CiqualCategoriesTest {
 
     @Test
     fun `ce qui n entre dans aucune case n a pas de rayon`() {
-        // Et c'est un arbitrage, pas un oubli : une huile de tournesol sous
-        // « Snacks » serait pire que pas de rayon du tout.
+        // Une huile reste sans rayon, par choix.
         assertNull(CiqualCategories.of("0902", "09"), "une huile n'est pas un rayon du bandeau")
         assertNull(CiqualCategories.of("1002", "10"), "un condiment ne se parcourt pas")
         assertNull(CiqualCategories.of("0103", "01"), "un plat compose n'est pas un rayon")
@@ -46,8 +38,7 @@ class CiqualCategoriesTest {
 
     @Test
     fun `les huit rayons du bandeau sont tous servis`() {
-        // Sans quoi une pastille resterait a l'ecran en ne rendant jamais rien --
-        // ce qui se lit comme une panne, pas comme un rayon vide.
+        // Chaque rayon recoit des aliments.
         val servis = CiqualCategories.MAPPINGS.mapNotNullTo(mutableSetOf()) { it.category }
 
         assertEquals(FoodCategory.entries.toSet(), servis)
@@ -55,8 +46,7 @@ class CiqualCategoriesTest {
 
     @Test
     fun `chaque code n est arbitre qu une fois`() {
-        // Deux rangs pour le meme code : le second serait ignore en silence, et le
-        // rayon affiche ne serait pas celui qu'on lit dans la table.
+        // Un code une seule fois.
         val codes = CiqualCategories.MAPPINGS.map { it.code }
 
         assertEquals(codes.size, codes.toSet().size, "un code apparait deux fois dans la table")
@@ -64,8 +54,7 @@ class CiqualCategoriesTest {
 
     @Test
     fun `une renumerotation de l ANSES est signalee`() {
-        // Le controle qui protege de l'erreur qu'aucun test ne verrait : la base se
-        // genere, l'application se lance, et les poissons sont des desserts.
+        // Un intitule qui ne correspond plus est signale.
         val derive = CiqualCategories.drifted(mapOf("0405" to "confiseries non chocolatees"))
 
         assertEquals(1, derive.size)
@@ -79,8 +68,7 @@ class CiqualCategoriesTest {
 
     @Test
     fun `les codes de la table sont ceux de la nomenclature livree`() {
-        // Une faute de frappe dans un code ne se verrait pas autrement : le rang
-        // serait simplement ignore, et son rayon vide.
+        // Une faute de frappe dans un code se voit.
         assertTrue(CiqualCategories.knows("0204"))
         assertTrue(CiqualCategories.MAPPINGS.all { it.code.length == GROUP_CODE || it.code.length == SUBGROUP_CODE })
     }

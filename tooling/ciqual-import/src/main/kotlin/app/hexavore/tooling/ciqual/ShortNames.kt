@@ -4,12 +4,8 @@ package app.hexavore.tooling.ciqual
 internal data class LongLabel(val code: String, val name: String)
 
 /**
- * Qui sait raccourcir un libellé. Une interface pour que la règle se teste sans réseau.
- *
- * Le contrat est **strict sur le rattachement et lâche sur le reste** : les titres
- * rendus sont indexés par code, et un code qu'on n'a pas demandé est ignoré plutôt
- * que de faire échouer un lot de cinquante. Un modèle qui reformule ou qui invente une clé produit un résultat
- * qu'on ne peut pas rattacher, et on l'écarte au lieu de le deviner.
+ * Qui raccourcit un libellé. Une interface, pour tester sans réseau. Les titres se
+ * rattachent par code ; un code non demandé est ignoré.
  */
 internal fun interface ShortNamer {
     /** @return les titres rendus, par code. Les codes absents seront redemandés. */
@@ -17,26 +13,15 @@ internal fun interface ShortNamer {
 }
 
 /**
- * La génération, telle qu'elle se déroule — sans rien savoir du réseau.
- *
- * **Reprenable par construction.** Ce qui est déjà dans le fichier n'est jamais
- * redemandé, donc une passe coupée au trentième lot reprend au trentième. C'est la
- * seule propriété qui rende soixante-dix requêtes supportables : sans elle, une
- * coupure de réseau à la fin fait tout repayer.
- *
- * **Ce qui sort du contrat est écarté, pas corrigé.** Un titre vide, trop long, ou
- * plus long que le libellé qu'il remplace n'entre pas dans le fichier : il sera
- * redemandé à la passe suivante. Les réparer ici les ferait entrer sans que personne
- * ne les ait vus, et [ShortNamesCsv] les refuserait de toute façon à l'import — mais
- * plus tard, et sur une ligne que le modèle n'aurait plus le moyen de reprendre.
+ * La génération, sans réseau. Reprenable : ce qui est écrit n'est pas redemandé. Un titre
+ * hors contrat est écarté et redemandé, jamais réparé.
  */
 internal class ShortNames(private val namer: ShortNamer, private val batchSize: Int = BATCH_SIZE) {
     /**
      * @param labels tous les libellés de la table.
      * @param known ce que le fichier porte déjà.
-     * @param onBatch reçoit **tout** ce qui est acquis après chaque lot, pour que
-     *   l'appelant réécrive le fichier entier. Lui passer le seul lot l'obligerait à
-     *   tenir un cumul de son côté, et deux comptes de la même chose divergent.
+     * @param onBatch reçoit tout ce qui est acquis après chaque lot, pour réécrire le
+     *   fichier entier.
      */
     fun generate(
         labels: List<LongLabel>,
@@ -61,13 +46,7 @@ internal class ShortNames(private val namer: ShortNamer, private val batchSize: 
         return labels.filter { it.code !in settled && worthShortening(it) }
     }
 
-    /**
-     * Le titre, s'il tient le contrat. `null` sinon, et il sera redemandé.
-     *
-     * Le rattachement se fait par **code** et non par libellé : c'est ce qui permet
-     * de demander cinquante titres d'un coup sans qu'une reformulation en place un
-     * sur la mauvaise fiche.
-     */
+    /** Le titre s'il tient le contrat, `null` sinon. Rattaché par code, pas par libellé. */
     private fun accept(batch: List<LongLabel>, code: String, title: String): CiqualShortName? {
         val asked = batch.firstOrNull { it.code == code } ?: return null
         val trimmed = title.trim()
@@ -81,12 +60,8 @@ internal class ShortNames(private val namer: ShortNamer, private val batchSize: 
 
     internal companion object {
         /**
-         * Cinquante libellés par requête.
-         *
-         * Un compromis, et les deux bords coûtent. Un lot par fiche paierait la
-         * consigne 3 484 fois ; un lot de mille rendrait une réponse si longue
-         * qu'une coupure en perdrait beaucoup — et le modèle dérive sur la fin d'une
-         * liste interminable.
+         * Cinquante libellés par requête : la consigne ne se paie pas 3 484 fois, et la
+         * réponse reste courte.
          */
         const val BATCH_SIZE = 50
     }

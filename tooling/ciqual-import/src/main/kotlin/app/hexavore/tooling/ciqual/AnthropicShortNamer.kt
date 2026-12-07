@@ -6,23 +6,12 @@ import com.anthropic.client.okhttp.AnthropicOkHttpClient
 import com.anthropic.models.messages.MessageCreateParams
 
 /**
- * Le raccourcissement, demandé à Claude.
+ * Les titres courts, demandés à Claude une fois, hors de l'application : le résultat est un
+ * fichier versionné. La clé est passée à l'invocation, écrite nulle part.
  *
- * **Hors de l'application, et c'est tout le choix.** L'application ne gagne ni
- * bouton, ni prompt en asset, ni compteur à payer : la passe tourne une fois, sur la
- * machine de développement, et son résultat est un fichier versionné que tout le
- * monde reçoit ensuite. Une table de l'ANSES qui ne change qu'à chaque publication
- * n'a pas besoin d'être re-raccourcie sur trois mille téléphones.
- *
- * **La clé n'est jamais écrite nulle part.** Elle est passée à l'invocation de la
- * tâche, tenue en mémoire le temps de la passe, et n'apparaît dans aucun fichier,
- * aucun journal et aucun message d'erreur. C'est la règle du projet, et elle vaut ici
- * comme dans l'application.
- *
- * @param model l'identifiant du modèle. Relevé, jamais écrit de mémoire.
- * @param language la langue des libellés reçus, **et** celle des titres attendus. La
- *   consigne est écrite dans cette langue : une consigne française devant des libellés
- *   anglais rend des titres français, que le contrôle de longueur laisse passer.
+ * @param model l'identifiant du modèle, relevé, jamais écrit de mémoire.
+ * @param language la langue des libellés et des titres : une consigne dans une autre langue
+ *   rendrait des titres dans la sienne.
  */
 internal class AnthropicShortNamer(
     apiKey: String,
@@ -47,20 +36,12 @@ internal class AnthropicShortNamer(
 
     private companion object {
         /**
-         * Cinquante titres tiennent très large là-dedans.
-         *
-         * Le compte est volontairement haut : une réponse tronquée coûterait le lot
-         * entier, et les jetons non produits ne se paient pas.
+         * Large : une reponse tronquee perdrait le lot, et les jetons non produits ne se
+         * paient pas.
          */
         const val MAX_TOKENS = 8_000L
 
-        /**
-         * La consigne, ici et non dans un asset.
-         *
-         * L'application a ses prompts en asset parce qu'ils y sont relisibles sans
-         * recompiler ; celui-ci ne sert qu'à une tâche d'outillage lancée à la main,
-         * et l'y mettre l'aurait fait entrer dans l'APK sans jamais y servir.
-         */
+        /** La consigne, ici et non dans un asset : elle n'a rien à faire dans l'APK. */
         val FRENCH_PROMPT =
             """
             Tu raccourcis des libelles d'aliments de la table CIQUAL de l'ANSES.
@@ -89,11 +70,8 @@ internal class AnthropicShortNamer(
             """.trimIndent()
 
         /**
-         * Le pendant anglais, ecrit et non traduit.
-         *
-         * Les exemples sont ceux de l'ANSES, qui publie ses propres libelles anglais :
-         * ils sont deja plus courts que les francais, donc la consigne insiste moins sur
-         * l'abandon et davantage sur ce qu'il faut garder.
+         * Le pendant anglais, ecrit et non traduit : les libelles anglais de l'ANSES sont
+         * deja plus courts.
          */
         val ENGLISH_PROMPT =
             """
@@ -132,19 +110,8 @@ internal class AnthropicShortNamer(
 }
 
 /**
- * La réponse, relue sans croire le modèle sur parole.
- *
- * **Une ligne qui ne porte pas de tabulation est ignorée**, ce qui absorbe un
- * préambule, une ligne vide ou un commentaire ajouté malgré la consigne. Ce qui n'est
- * pas absorbé ici l'est plus loin : [ShortNames] écarte les codes qu'on n'a pas
- * demandés et les titres qui ne raccourcissent rien.
- *
- * Deux tolérances plutôt qu'un échec, comme dans le parseur de l'application : un
- * lot de cinquante titres perdu parce que le modèle a écrit « Voici : » en tête serait
- * une dépense refaite pour rien.
- *
- * Hors de la classe pour être éprouvable sans réseau : c'est la seule partie de cet
- * échange qui décide de quelque chose.
+ * La réponse, sans croire le modèle : une ligne sans tabulation est ignorée. [ShortNames]
+ * écarte ensuite les codes non demandés et les titres qui ne raccourcissent rien.
  */
 internal fun parseShortNames(answer: String): Map<String, String> = answer
     .lineSequence()

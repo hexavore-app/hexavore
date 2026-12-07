@@ -5,13 +5,8 @@ import java.io.File
 
 /**
  * La tache `generateCompletions` : les trous de l'ANSES vers `ciqual/completions.csv`.
- *
- * Distincte de `generateShortNames`, et ce n'est pas une symetrie de facade : un titre
- * court est un affichage, une teneur completee est un chiffre invente qui entrera dans
- * un journal alimentaire. Les deux n'appellent ni la meme prudence ni la meme
- * relecture, et chacune doit pouvoir etre lancee sans l'autre.
- *
- * Sortie en ASCII sans accent : une console Windows n'est pas en UTF-8 par defaut.
+ * Separee de `generateShortNames` : un chiffre ne demande pas la meme relecture qu'un
+ * titre. Sortie en ASCII.
  */
 fun main(args: Array<String>) {
     require(args.size == ARGUMENT_COUNT) {
@@ -20,8 +15,7 @@ fun main(args: Array<String>) {
     val (directory, model) = args.toList()
     val apiKey = args.last()
 
-    // La cle n'est ni journalisee ni ecrite : elle traverse ce point d'entree et
-    // s'arrete au client.
+    // La cle s'arrete au client, jamais ecrite.
     require(apiKey.isNotBlank()) {
         "Aucune cle. Relancer avec -PanthropicApiKey=... ; elle n'est ni lue d'un fichier ni conservee."
     }
@@ -38,8 +32,7 @@ fun main(args: Array<String>) {
     val kept = completions.kept(table.foods, known)
     announce(table.foods, known, kept, pending, model, completions)
 
-    // Le nettoyage a lieu meme quand il n'y a rien a demander : c'est lui qui realise
-    // « la completion est effacee quand la source livre sa mesure ».
+    // Le nettoyage a lieu meme sans rien a demander.
     if (pending.isEmpty()) {
         if (kept.size != known.size) CompletionsCsv.write(file, kept)
         return
@@ -57,12 +50,7 @@ fun main(args: Array<String>) {
 
 private const val ARGUMENT_COUNT = 3
 
-/**
- * Une ecriture CIQUAL inconnue arrete aussi cette tache.
- *
- * Elle lit la meme table que l'import, et une teneur mal interpretee ferait demander
- * une estimation pour un trou qui n'en est pas un -- ou taire un trou reel.
- */
+/** Une ecriture CIQUAL inconnue arrete aussi cette tache. */
 private fun failOnUnrecognised(count: Int) {
     check(count == 0) {
         "$count teneur(s) CIQUAL d'une ecriture inconnue. Lancer importCiqual pour les voir nommees."
@@ -93,12 +81,7 @@ private fun announce(
     reportGapsByMacro(pending)
 }
 
-/**
- * Les completions que l'ANSES a rendues inutiles, retirees du fichier.
- *
- * On le dit plutot que de le taire : une ligne qui disparait d'un fichier versionne
- * doit s'expliquer, sans quoi le diff se lit comme une perte.
- */
+/** Les completions retirees se disent : le diff s'explique. */
 private fun reportStale(known: List<CiqualCompletion>, kept: List<CiqualCompletion>) {
     val stale = known.size - kept.size
     if (stale > 0) println("  $stale completion(s) retiree(s) : l'ANSES publie desormais ces teneurs")
@@ -116,8 +99,7 @@ private fun report(file: File, produced: List<CiqualCompletion>, pending: List<G
     val obtenues = produced.count { (it.code to it.macro) in demandees }
 
     println("${file.name} ecrit : ${produced.size} teneurs")
-    // Ce qui manque encore n'est pas un echec : un aliment dont personne ne peut
-    // deviner la teneur doit rester sans. Relancer la tache le redemandera.
+    // Ce qui manque n'est pas un echec ; relancer le redemandera.
     val manquantes = pending.size - obtenues
     if (manquantes > 0) println("  $manquantes teneur(s) sans estimation -- relancer la tache les redemandera")
 }

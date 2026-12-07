@@ -7,27 +7,9 @@ import java.io.File
 internal data class CiqualCompletion(val code: String, val macro: Macro, val value: Double)
 
 /**
- * La table des teneurs complétées, produite par un modèle et **relue à la main**.
- *
- * CIQUAL laisse des trous : 313 fiches sur 3 484 ont au moins une des six teneurs
- * inconnue, et 143 n'ont aucune énergie déterminée — la feta, les câpres, le
- * bigorneau. Une ligne sans énergie n'est pas enregistrable, donc ces fiches sont
- * inutilisables en l'état.
- *
- * **Une ligne par valeur et non par fiche.** C'est la granularité de la règle qui
- * commande toute la conception — la provenance se porte valeur par valeur — et c'est
- * aussi ce qui rend une complétion supprimable seule, sans toucher aux cinq autres
- * teneurs de la même fiche.
- *
- * **Une complétion pour une teneur que l'ANSES publie arrête l'import.** Ce n'est pas
- * une sévérité gratuite : ce fichier existe pour combler des trous, et une ligne qui
- * en vise un qui n'existe plus est soit une erreur de saisie, soit un reliquat d'un
- * import précédent. Dans les deux cas elle doit se voir, et non dormir dans le
- * fichier en attendant qu'un import ultérieur la fasse resurgir.
- *
- * Le nom de la macro est celui de **l'énumération du domaine**, comme le rayon dans
- * `ciqual_food.category` : un intitulé français dans le fichier demanderait une table
- * de correspondance de plus, qui divergerait le jour où l'on renomme une macro.
+ * Les teneurs complétées par un modèle et relues à la main (313 fiches CIQUAL ont un trou,
+ * 143 n'ont pas d'énergie). Une ligne par valeur, supprimable seule. Une complétion sur une
+ * teneur publiée arrête l'import. La macro porte le nom de l'énumération du domaine.
  */
 internal object CompletionsCsv {
     private const val HEADER = "code_ciqual,macro,teneur"
@@ -69,9 +51,7 @@ internal object CompletionsCsv {
         check(macro != null) {
             "${file.name}:$lineNumber : macro inconnue [$name]. Attendu : ${Macro.entries.joinToString { it.name }}."
         }
-        // Le trou doit exister. Une completion posee sur une teneur publiee serait
-        // une valeur inventee **par-dessus** une mesure -- exactement ce que la
-        // separation des colonnes existe pour rendre impossible.
+        // Le trou doit exister : pas de valeur inventee par-dessus une mesure.
         check(food[macro.nutrient] == null) {
             "${file.name}:$lineNumber : $code publie deja sa teneur en $name. Retirer cette ligne."
         }
@@ -82,12 +62,7 @@ internal object CompletionsCsv {
         return CiqualCompletion(code = code, macro = macro, value = value)
     }
 
-    /**
-     * Une teneur complétée une seule fois.
-     *
-     * Deux lignes pour un même couple se départageraient par leur ordre dans le
-     * fichier, c'est-à-dire par hasard.
-     */
+    /** Une teneur complétée une seule fois. */
     private fun rejectDuplicates(file: File, completions: List<CiqualCompletion>) {
         val offenders =
             completions

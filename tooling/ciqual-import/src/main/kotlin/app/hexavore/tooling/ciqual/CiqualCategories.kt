@@ -3,67 +3,30 @@ package app.hexavore.tooling.ciqual
 import app.hexavore.domain.food.FoodCategory
 
 /**
- * La correspondance entre la nomenclature de l'ANSES et les huit rayons du bandeau.
- *
- * **Le code fait foi, le libellé le vérifie** — exactement comme [Nutrient], et pour
- * la même raison. Désigner un sous-groupe par son intitulé ferait dépendre l'import
- * d'une chaîne accentuée qui bouge d'une publication à l'autre ; ne se fier qu'au
- * code laisserait une renumérotation ranger les poissons dans les desserts sans que
- * rien ne le signale. Les deux sont donc déclarés, et l'import **échoue** si l'un
- * dément l'autre.
- *
- * **Sous-groupe d'abord, groupe en repli.** Le groupe 02 mélange fruits, légumes,
- * légumineuses et oléagineux : s'arrêter au groupe donnerait un seul rayon pour
- * quatre. Certains aliments n'ont pas de sous-groupe renseigné (`0000`), et c'est là
- * que le repli sert — les glaces et sorbets du groupe 08, par exemple.
- *
- * **Ce qui n'est mappé nulle part reste sans rayon**, et c'est un choix : les
- * matières grasses, les aides culinaires, les plats composés et les aliments
- * infantiles n'entrent dans aucune des huit cases. Leur en forcer une ferait
- * apparaître de l'huile de tournesol sous « Snacks ».
- *
- * @see docs/aliments.md
+ * La nomenclature de l'ANSES vers les huit rayons. Le code fait foi, le libellé le
+ * vérifie : l'import échoue si l'un dément l'autre. Le sous-groupe d'abord, le groupe en
+ * repli. Ce qui n'entre dans aucun rayon reste sans rayon.
  */
 internal object CiqualCategories {
     /**
-     * Version de cette table.
-     *
-     * Elle entre dans le nom du fichier produit : corriger un rayon ici change donc
-     * l'édition livrée, et un appareil déjà installé recopie la base au lieu de
-     * garder l'ancienne.
+     * La version de cette table, dans le nom du fichier produit : la changer fait recopier
+     * la base.
      */
     const val VERSION = 1
 
     /**
-     * Un rang de la table : un code de l'ANSES, son intitulé attendu, et le rayon.
-     *
-     * `null` en rayon est **déclaratif** : il dit « ce sous-groupe a été regardé et
-     * n'entre dans aucune case », ce qu'un simple silence ne dirait pas. C'est ce qui
-     * permet de vérifier que les 45 sous-groupes ont tous été arbitrés.
+     * Un code de l'ANSES, son intitulé attendu, et le rayon. `null` dit « regardé, sans
+     * rayon ».
      */
     data class Mapping(val code: String, val expectedLabel: String, val category: FoodCategory?)
 
     /**
-     * Les huit rayons, et les sous-groupes qu'ils recouvrent.
-     *
-     * Trois arbitrages qui ne vont pas de soi, écrits ici pour ne pas être redécouverts :
-     *
-     * - **Les légumineuses sont des légumes.** Nutritionnellement, une lentille est
-     *   un féculent ; mais le bandeau est une aide au parcours et non une leçon, et
-     *   qui touche « Légumes » cherche des lentilles.
-     * - **Les fruits à coque sont des snacks.** Sous « Fruits », on cherche une
-     *   pomme. Une poignée d'amandes est ce qu'on mange entre deux repas.
-     * - **Les œufs sont sous « Viandes et poissons ».** L'étiquette ne les nomme pas —
-     *   le groupe de l'ANSES, si — mais un œuf doit être trouvable, et il n'a nulle
-     *   part ailleurs où aller.
+     * Les rayons et leurs sous-groupes. Les légumineuses sont des légumes, les fruits à
+     * coque des snacks, les œufs sous « Viandes et poissons ».
      */
     val MAPPINGS = listOf(
-        // --- Les onze groupes, qui ne servent que de repli -----------------------
-        //
-        // Un aliment dont le sous-groupe n'est pas renseigne retombe sur son groupe.
-        // Deux d'entre eux n'ont pas de reponse honnete et restent sans rayon : le
-        // groupe 02 melange fruits, legumes, legumineuses et oleagineux, et le
-        // groupe 01 ne contient que des plats composes.
+        // Les groupes, en repli seulement. 01 (plats composes) et 02 (fruits, legumes,
+        // legumineuses, oleagineux melanges) restent sans rayon.
         Mapping("01", "entrées et plats composés", null),
         Mapping("02", "fruits, légumes, légumineuses et oléagineux", null),
         Mapping("03", "produits céréaliers", FoodCategory.FECULENTS),
@@ -75,8 +38,7 @@ internal object CiqualCategories {
         Mapping("09", "matières grasses", null),
         Mapping("10", "aides culinaires et ingrédients divers", null),
         Mapping("11", "aliments infantiles", null),
-        // --- Les 45 sous-groupes, qui font foi -----------------------------------
-        // 01 -- entrees et plats composes : un plat compose n'est pas un rayon.
+        // Les 45 sous-groupes, qui font foi.
         Mapping("0101", "salades composées et crudités", null),
         Mapping("0102", "soupes", null),
         Mapping("0103", "plats composés", null),
@@ -116,8 +78,7 @@ internal object CiqualCategories {
         Mapping("0601", "eaux", FoodCategory.BOISSONS),
         Mapping("0602", "boissons sans alcool", FoodCategory.BOISSONS),
         Mapping("0603", "boisson alcoolisées", FoodCategory.BOISSONS),
-        // 07 -- produits sucres, partages entre ce qui se mange en dessert et ce qui
-        // se grignote. Un gateau est un dessert, une barre chocolatee un snack.
+        // 07 : un gateau est un dessert, une barre chocolatee un snack.
         Mapping("0701", "sucres, miels et assimilés", FoodCategory.DESSERTS),
         Mapping("0702", "chocolats et produits à base de chocolat", FoodCategory.SNACKS),
         Mapping("0703", "confiseries non chocolatées", FoodCategory.SNACKS),
@@ -127,8 +88,7 @@ internal object CiqualCategories {
         Mapping("0707", "céréales de petit-déjeuner", FoodCategory.FECULENTS),
         Mapping("0708", "barres céréalières", FoodCategory.SNACKS),
         Mapping("0709", "gâteaux et pâtisseries", FoodCategory.DESSERTS),
-        // 08 -- glaces et sorbets. Certaines lignes n'ont pas de sous-groupe : le
-        // repli sur le code de groupe, declare plus haut, les rattrape.
+        // 08 : des lignes sans sous-groupe retombent sur le groupe.
         Mapping("0801", "glaces", FoodCategory.DESSERTS),
         Mapping("0802", "sorbets", FoodCategory.DESSERTS),
         Mapping("0803", "desserts glacés", FoodCategory.DESSERTS),
@@ -165,13 +125,7 @@ internal object CiqualCategories {
     /** Les codes que cette table connaît, pour vérifier qu'aucun n'a été oublié. */
     fun knows(code: String): Boolean = code in BY_CODE
 
-    /**
-     * Les intitulés qui ne correspondent plus, s'il y en a.
-     *
-     * Rendu plutôt que levé : c'est [CiqualReader] qui décide quoi en faire, comme
-     * pour les constituants, et il rassemble tous les écarts en un seul message
-     * plutôt qu'un par exécution.
-     */
+    /** Les intitulés qui ne correspondent plus, rendus pour un seul message. */
     fun drifted(labels: Map<String, String>): List<String> =
         MAPPINGS.filter { it.code in labels && labels[it.code] != it.expectedLabel }.map {
             "  ${it.code} : attendu [${it.expectedLabel}], lu [${labels[it.code]}]"

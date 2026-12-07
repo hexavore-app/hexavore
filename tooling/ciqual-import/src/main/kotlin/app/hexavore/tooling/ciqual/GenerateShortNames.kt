@@ -4,23 +4,9 @@ import app.hexavore.domain.language.ContentLanguage
 import java.io.File
 
 /**
- * La tache `generateShortNames` : les libelles de l'ANSES vers
- * `ciqual/short-names-<langue>.csv`.
- *
- * **Une langue par passe, et elle se nomme.** Raccourcir des libelles anglais avec la
- * consigne francaise produirait des titres francais pour des fiches anglaises, et rien
- * ne l'aurait signale : le controle d'import ne verifie que la longueur.
- *
- * Elle n'est branchee sur aucun cycle de vie de Gradle, comme `importCiqual` : elle
- * coute de l'argent et un compte, et rien de tout cela n'a sa place dans un build.
- * On la lance quand l'ANSES publie, ou quand on veut completer ce qui manque.
- *
- * Le fichier produit est **relu et corrige a la main** ensuite, puis
- * `importCiqual` le verse dans la base. Deux taches et non une : ce qui se paie et
- * ce qui se rejoue gratuitement ne se melangent pas, et une relecture doit pouvoir
- * s'intercaler entre les deux.
- *
- * Sortie en ASCII sans accent : une console Windows n'est pas en UTF-8 par defaut.
+ * La tache `generateShortNames` : les libelles d'une langue, nommee, vers
+ * `ciqual/short-names-<langue>.csv`. Lancee a la main (elle coute). Le fichier est relu et
+ * corrige, puis `importCiqual` le verse. Sortie en ASCII.
  */
 fun main(args: Array<String>) {
     require(args.size == ARGUMENT_COUNT) {
@@ -34,9 +20,8 @@ fun main(args: Array<String>) {
         "Langue [$tag] inconnue. Attendu : ${ContentLanguage.entries.joinToString { it.tag }}."
     }
 
-    // La cle n'est ni journalisee ni ecrite : elle traverse ce point d'entree et
-    // s'arrete au client. Un message d'erreur qui la citerait la ferait entrer dans
-    // un journal de build, donc dans un endroit qu'on partage sans y penser.
+    // La cle s'arrete au client : un message qui la citerait finirait dans un journal de
+    // build.
     require(apiKey.isNotBlank()) {
         "Aucune cle. Relancer avec -PanthropicApiKey=... ; elle n'est ni lue d'un fichier ni conservee."
     }
@@ -54,8 +39,7 @@ fun main(args: Array<String>) {
 
     val produced = names.generate(labels, known) { acquired ->
         println("  ${acquired.size - known.size} / ${pending.size} titres")
-        // **Apres chaque lot, pas a la fin.** Une passe coupee au trentieme lot doit
-        // reprendre au trentieme ; ecrire une seule fois ferait tout repayer.
+        // Apres chaque lot : une passe coupee reprend.
         ShortNamesCsv.write(file, acquired)
     }
 
@@ -90,7 +74,6 @@ private fun report(file: File, produced: List<CiqualShortName>, labels: List<Lon
         .count { label -> produced.none { it.code == label.code } }
 
     println("${file.name} ecrit : ${produced.size} titres")
-    // Ce qui manque encore n'est pas un echec : un libelle qu'aucun raccourci ne
-    // decrit sans mentir doit rester entier. Relancer la tache le redemandera.
+    // Ce qui manque n'est pas un echec ; relancer le redemandera.
     if (missing > 0) println("  $missing libelle(s) long(s) sans titre -- relancer la tache les redemandera")
 }

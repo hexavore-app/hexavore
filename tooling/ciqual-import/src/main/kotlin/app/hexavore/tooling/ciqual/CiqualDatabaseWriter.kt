@@ -10,22 +10,9 @@ import java.sql.PreparedStatement
 import java.sql.Types
 
 /**
- * L'écriture de `ciqual.db`, la base livrée en lecture seule dans les assets.
- *
- * Elle n'est jamais migrée : à chaque publication de l'ANSES, elle est remplacée en
- * bloc ([docs/donnees.md][modele]). C'est ce qui autorise à faire évoluer ce schéma sans
- * cérémonie — contrairement à `hexavore.db`, où la moindre colonne demande une
- * migration et son test.
- *
- * **La langue est une ligne, jamais une colonne.** Les libellés vivent dans
- * `ciqual_name`, une ligne par aliment et par langue, et les portions portent la même
- * colonne `language`. Une paire `name_fr` / `name_en` aurait marché aussi — et aurait
- * fait qu'ajouter une troisième langue change le schéma, le nombre de colonnes liées,
- * l'ordre des `?` et la révision du fichier. Ici, une langue de plus n'est que des
- * lignes de plus : c'est ce qui rend [ContentLanguage] extensible sans toucher à ce
- * fichier.
- *
- * [modele]: docs/donnees.md
+ * Écrit `ciqual.db`, livrée en lecture seule et remplacée en bloc : son schéma évolue sans
+ * migration. Une langue est une ligne (`ciqual_name`), pas une colonne : une langue de plus
+ * n'ajoute que des lignes.
  */
 internal class CiqualDatabaseWriter(private val target: File) {
     fun write(
@@ -49,10 +36,7 @@ internal class CiqualDatabaseWriter(private val target: File) {
             )
             connection.insertServings(servings)
             connection.commit()
-            // Une base livree dans un APK est lue et jamais ecrite : la compacter
-            // retire l'espace laisse par les index construits au fur et a mesure.
-            // VACUUM refuse de s'executer dans une transaction, d'ou le retour a
-            // l'autovalidation.
+            // Une base en lecture seule se compacte ; VACUUM refuse une transaction.
             connection.autoCommit = true
             connection.createStatement().use { it.execute("VACUUM") }
         }
@@ -67,50 +51,28 @@ internal class CiqualDatabaseWriter(private val target: File) {
         batch(INSERT_FOOD, foods.withIndex()) { (index, food) ->
             integer(index + 1)
             text(food.code)
-            // Le nom de l'enumeration du domaine, et non un entier : une
-            // renumerotation silencieuse rangerait les poissons dans les desserts,
-            // et la base est lue par une version de l'application qui n'est pas
-            // forcement celle qui l'a ecrite.
+            // Le nom de l'enumeration, pas un entier : la base est lue par d'autres
+            // versions.
             text(food.category?.name)
             Nutrient.entries.forEach { real(food[it]) }
-            // **Les completions dans leurs propres colonnes.** Melees aux mesures,
-            // un nouvel import de la table de l'ANSES les ecraserait -- ou pire, les
-            // prendrait pour des mesures. La lecture prefere toujours l'originale,
-            // et c'est cette separation qui le rend possible.
+            // Les completions dans leurs propres colonnes : un nouvel import ne les ecrase
+            // pas, et la lecture prefere la mesure.
             val estimated = completions[food.code].orEmpty().associate { it.macro.nutrient to it.value }
             ESTIMATED_NUTRIENTS.forEach { real(estimated[it]) }
         }
     }
 
     /**
-     * Les libellés, une ligne par aliment et par langue — et l'index qui les trouve.
-     *
-     * Le `rowid` est attribué **explicitement**, et c'est ce qui relie l'index aux
-     * libellés.
-     *
-     * L'index est sans contenu : il ne stocke que les positions des mots, et rend
-     * un `docid`. Ce `docid` n'a de sens que s'il désigne la même ligne que le
-     * `rowid` de `ciqual_name` — le laisser attribuer par SQLite des deux côtés
-     * marcherait par coïncidence, jusqu'au jour où une insertion échoue au milieu.
-     *
-     * **Un seul index pour toutes les langues**, et non un par langue. Un mot anglais
-     * peut donc apparier une ligne anglaise alors qu'on cherche en français : c'est la
-     * clause `language` de la requête qui l'écarte, et elle porte sur une colonne
-     * indexée. Le coût est quelques kilo-octets d'index ; le gain est qu'aucune table
-     * virtuelle ne porte le nom d'une langue.
-     *
-     * **L'index reçoit le libellé suivi des noms courants**. Sans
-     * eux, « café noir », nom courant d'une fiche dont le libellé ne dit pas « noir »,
-     * ne la trouverait pas : la recherche par mots ne rend que ce que l'index contient,
-     * et le classement ne pèse que ce que la recherche a rendu.
+     * Les libellés et leur index plein texte. Le `rowid` est explicite : le `docid` de
+     * l'index doit désigner la même ligne. Un index pour toutes les langues, filtré par
+     * `language`. L'index reçoit le libellé et les noms courants.
      */
     private fun Connection.insertNames(
         foods: List<CiqualFood>,
         shortNames: Map<ContentLanguage, Map<String, String>>,
         commonNames: Map<ContentLanguage, Map<String, List<String>>>,
     ) {
-        // Aplati d'abord : le rang doit etre le meme pour la table et pour l'index,
-        // donc les deux parcourent la meme liste et non deux boucles imbriquees.
+        // Aplati : la table et l'index parcourent la meme liste.
         val rows =
             foods.flatMap { food ->
                 ContentLanguage.entries.map { language ->
@@ -125,16 +87,10 @@ internal class CiqualDatabaseWriter(private val target: File) {
             text(language.tag)
             text(label.name)
             text(SearchText.normalise(label.name))
-            // `NULL` quand aucun titre court n'a ete ecrit pour ce code dans cette
-            // langue, et c'est le cas courant : un libelle deja lisible n'en recoit
-            // pas, et l'anglais n'a pas encore eu sa passe. L'affichage retombe alors
-            // sur le libelle d'origine, ce qui est le comportement d'avant cette
-            // colonne.
+            // `NULL` sans titre court : l'affichage reprend le libelle.
             text(shortNames[language]?.get(code))
             text(label.groupName)
-            // Normalises, separes par `|` -- un caractere que SearchText ne laisse
-            // jamais passer. `NULL` sans nom courant, ce qui est le cas de presque
-            // toutes les fiches : elles se classent alors sur leur seul libelle.
+            // Normalises, separes par `|`, que SearchText ne laisse jamais passer.
             text(commonNames[language]?.get(code)?.joinToString(COMMON_NAME_SEPARATOR))
         }
 
@@ -171,13 +127,7 @@ internal class CiqualDatabaseWriter(private val target: File) {
         }
     }
 
-    /**
-     * Liaison positionnelle, sans écrire de rang.
-     *
-     * JDBC numérote ses paramètres à partir de 1, et une insertion de treize
-     * colonnes devient treize littéraux qu'un ajout de colonne décale tous. Le rang
-     * est donc compté ici : l'ordre des appels **est** l'ordre des colonnes.
-     */
+    /** Liaison positionnelle : l'ordre des appels est l'ordre des colonnes. */
     private class Binding(private val statement: PreparedStatement) {
         private var position = 0
 
@@ -185,10 +135,7 @@ internal class CiqualDatabaseWriter(private val target: File) {
 
         fun integer(value: Int) = statement.setInt(++position, value)
 
-        /**
-         * `setNull` et non `setDouble(0.0)` : la colonne reste `NULL`, et `NULL`
-         * veut dire inconnu. C'est la règle du projet, tenue une couche plus bas.
-         */
+        /** `setNull`, pas zéro : `NULL` veut dire inconnu. */
         fun real(value: Double?) {
             val parameter = ++position
             if (value == null) statement.setNull(parameter, Types.REAL) else statement.setDouble(parameter, value)
@@ -200,15 +147,8 @@ internal class CiqualDatabaseWriter(private val target: File) {
         private const val FOOD_FIXED_COLUMNS = 3
 
         /**
-         * Les six teneurs qu'une complétion peut porter.
-         *
-         * Les huit colonnes de [Nutrient] moins les deux que l'application n'affiche
-         * pas : compléter des acides gras saturés que personne ne regarde serait une
-         * dépense pour une valeur inventée que rien ne vérifierait jamais.
-         *
-         * L'ordre vient de [Macro], et il est **le même** pour le schéma et pour la
-         * liaison — la seule façon de ne pas décaler six colonnes le jour où on en
-         * ajoute une.
+         * Les six teneurs qu'une complétion peut porter, dans l'ordre de [Macro], pour le
+         * schéma comme pour la liaison.
          */
         val ESTIMATED_NUTRIENTS: List<Nutrient> = Macro.entries.map { it.nutrient }
 
@@ -228,9 +168,7 @@ internal class CiqualDatabaseWriter(private val target: File) {
                     ${ESTIMATED_NUTRIENTS.joinToString(",\n                    ") { "${it.column}_est REAL" }}
                 )
                 """.trimIndent(),
-                // Les libelles, une ligne par aliment et par langue. Separes des
-                // teneurs parce qu'ils sont la seule chose qui se traduise : une
-                // langue de plus ajoute des lignes ici, et rien ailleurs.
+                // Les libelles, une ligne par aliment et par langue.
                 """
                 CREATE TABLE ciqual_name (
                     rowid INTEGER PRIMARY KEY,
@@ -249,19 +187,10 @@ internal class CiqualDatabaseWriter(private val target: File) {
                     common_names TEXT
                 )
                 """.trimIndent(),
-                // Unique : un aliment porte un libelle par langue, jamais deux. C'est
-                // aussi l'index que la jointure par code emprunte.
+                // Un libelle par langue.
                 "CREATE UNIQUE INDEX index_ciqual_name_code_language ON ciqual_name(code, language)",
-                // Index sans contenu, tokenizer `simple`.
-                //
-                // Sans contenu parce qu'on n'en attend qu'un `docid` : le nom
-                // affiche vient de ciqual_name, et dupliquer 6 968 libelles dans
-                // l'index doublerait sa taille pour rien.
-                //
-                // `simple` parce que name_search est deja de l'ASCII minuscule
-                // separe par des espaces (voir SearchText) : unicode61 y ferait
-                // exactement le meme decoupage, en ajoutant une dependance a une
-                // extension dont la presence sur Android ne se verifie pas ici.
+                // Sans contenu (on n'attend qu'un `docid`), tokenizer `simple` :
+                // name_search est deja de l'ASCII minuscule.
                 """
                 CREATE VIRTUAL TABLE ciqual_fts USING fts4(name_search, content="", tokenize=simple)
                 """.trimIndent(),
@@ -275,14 +204,11 @@ internal class CiqualDatabaseWriter(private val target: File) {
                 )
                 """.trimIndent(),
                 "CREATE INDEX index_ciqual_serving_code ON ciqual_serving(code, language)",
-                // Le mode parcours -- une pastille, champ vide -- balaie la table
-                // entiere sans passer par l'index plein texte. Sans cet index, c'est
-                // 3 484 lignes lues pour en rendre trente.
+                // Pour le mode parcours, qui balaie par rayon.
                 "CREATE INDEX index_ciqual_food_category ON ciqual_food(category)",
             )
 
-        // Les colonnes de teneur et l'ordre de liaison viennent de la meme liste :
-        // reordonner Nutrient reordonne les deux ensemble, ou aucune des deux.
+        // Les colonnes de teneur et la liaison viennent de la meme liste.
         val INSERT_FOOD =
             buildString {
                 append("INSERT INTO ciqual_food (rowid, code, category")
@@ -300,12 +226,7 @@ internal class CiqualDatabaseWriter(private val target: File) {
                 "(rowid, code, language, name, name_search, short_name, group_name, common_names) " +
                 "VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
 
-        /**
-         * Entre deux noms courants, dans `common_names`.
-         *
-         * Un caractère que [SearchText] ne laisse jamais passer : un nom normalisé ne
-         * peut donc pas le contenir, et la lecture n'a rien à échapper.
-         */
+        /** Entre deux noms courants. [SearchText] ne laisse jamais passer ce caractère. */
         const val COMMON_NAME_SEPARATOR = "|"
 
         const val INSERT_FTS = "INSERT INTO ciqual_fts (docid, name_search) VALUES (?, ?)"

@@ -5,18 +5,8 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
 
 /**
- * L'archive des quatre fichiers de l'ANSES, lue sans être décompressée sur disque.
- *
- * 69 Mo de XML tiennent en 2 Mo compressés, parce que ce sont 257 816 fois la même
- * poignée de balises. C'est ce qui rend la source versionnable dans le dépôt, comme
- * [docs/aliments.md][sources] le demande, sans y déposer un fichier de 69 Mo que chaque clone
- * paierait.
- *
- * Les membres sont désignés par leur préfixe et non par leur nom complet : l'ANSES
- * date ses fichiers, donc `alim_2025_11_03.xml` devient `alim_2026_xx_xx.xml` à la
- * publication suivante. Le préfixe, lui, ne bouge pas depuis dix ans.
- *
- * [sources]: docs/aliments.md
+ * L'archive de l'ANSES, lue sans décompresser : 69 Mo de XML en 2 Mo versionnables. Les
+ * membres se trouvent par préfixe, l'ANSES datant ses fichiers.
  */
 internal class CiqualArchive(file: File) : AutoCloseable {
     private val zip = ZipFile(file)
@@ -39,8 +29,7 @@ internal class CiqualArchive(file: File) : AutoCloseable {
     }
 
     private fun entry(prefix: String): ZipEntry {
-        // `alim_` est aussi le prefixe de `alim_grp_` : sans cette exclusion, lire
-        // les aliments rendrait peut-etre les groupes, selon l'ordre des entrees.
+        // `alim_` est aussi le prefixe de `alim_grp_`.
         val candidates =
             zip
                 .entries()
