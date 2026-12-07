@@ -11,42 +11,19 @@ import app.hexavore.domain.progress.StoredProgress
 import java.time.Instant
 
 /**
- * La version du **format de fichier**, pas celle de l'application.
- *
- * Elle s'incrémente à chaque changement incompatible, et l'importeur applique une
- * chaîne de migrations `v1 → v2 → v3` ([docs/donnees.md][donnees]). Une sauvegarde de 2026 doit
- * rester lisible en 2029 : c'est le minimum qu'on doit à quelqu'un qui a noté ses repas
- * pendant trois ans.
- *
- * **Ajouter un champ facultatif ne l'incrémente pas** — un ancien fichier se relit sans
- * lui. Renommer, retirer, ou changer le sens d'un champ, oui.
- *
- * [donnees]: docs/donnees.md
+ * La version du **format de fichier**, pas de l'application. Incrémentée à chaque
+ * changement incompatible (renommer, retirer, changer le sens d'un champ), avec une
+ * migration ; un champ facultatif ajouté ne l'incrémente pas.
  */
 const val SNAPSHOT_FORMAT_VERSION = 1
 
 /**
  * Tout ce que l'utilisateur a écrit, à un instant donné.
  *
- * **Ce qui n'y est pas est aussi important que ce qui y est.** Pas de clé d'API —
- * contrainte ferme de [docs/produit.md][perimetre], et un test l'affirme sur les octets
- * produits. Pas de mot de passe Open Food Facts, pour la même raison. Pas de photos :
- * elles n'existent plus au moment de la sauvegarde. Pas de base CIQUAL : elle est dans
- * l'APK.
- *
- * **Pas d'identifiant d'appareil non plus**, que [docs/donnees.md][donnees] prévoyait. Rien ne
- * le lit, et un fichier que l'utilisateur peut envoyer par courriel n'a pas besoin de
- * porter de quoi relier deux exports au même téléphone.
- *
- * [foods] contient **tout le catalogue local**, y compris les fiches venues de l'ANSES.
- * [docs/donnees.md][donnees] prévoyait de n'en garder que le code, mais une fiche de l'ANSES
- * n'est copiée localement qu'à son premier usage et reçoit alors un identifiant propre
- * à l'installation : l'exclure romprait le lien que chaque ligne de journal tient vers
- * elle. Le filtrage qu'elle visait est déjà obtenu autrement — le catalogue local ne
- * contient que ce qui a servi.
- *
- * [perimetre]: docs/produit.md
- * [donnees]: docs/donnees.md
+ * Ni clé d'API (un test le vérifie sur les octets), ni mot de passe Open Food Facts, ni
+ * base CIQUAL, ni identifiant d'appareil. Les photos voyagent à côté, dans l'archive.
+ * [foods] porte tout le catalogue local, fiches de l'ANSES comprises : elles y ont un
+ * identifiant propre à l'installation que le journal cite.
  */
 data class Snapshot(
     val exportedAt: Instant,
@@ -58,23 +35,13 @@ data class Snapshot(
     val foods: List<Food> = emptyList(),
     val favorites: List<FavoriteDish> = emptyList(),
     /**
-     * L'état de l'adaptation hebdomadaire.
-     *
-     * Restauré avec le reste : quelqu'un qui vient d'accepter un ajustement, ou de
-     * répondre « ne plus proposer », ne doit pas revoir la carte parce qu'il a changé
-     * de téléphone. C'est une décision de l'utilisateur, pas un réglage d'appareil.
+     * L'état de l'adaptation hebdomadaire : une décision de l'utilisateur, restaurée avec
+     * le reste.
      */
     val adjustment: AdjustmentSetup = AdjustmentSetup(),
     /**
-     * Ce que la progression a figé : trois planchers et les paliers franchis.
-     *
-     * **Restaurée avec le reste, et pour la raison qui l'a fait ranger en base** : une
-     * série de deux cents jours et les paliers qui vont avec ne se retrouvent pas en
-     * relisant un journal qu'on vient tout juste de réimporter. Changer de téléphone ne
-     * doit pas coûter ce qu'on a traversé.
-     *
-     * Vide dans un fichier écrit par une version antérieure, ce qui est exact : elle ne
-     * connaissait pas de progression, et les planchers se reposeront au premier relevé.
+     * Ce que la progression a figé (planchers, paliers) : un journal réimporté ne suffit
+     * pas à le retrouver. Vide dans un fichier plus ancien.
      */
     val progress: StoredProgress = StoredProgress(),
 ) {

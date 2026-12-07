@@ -13,12 +13,7 @@ import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import kotlin.math.roundToInt
 
-/**
- * Ce que l'utilisateur vise, exprimé comme il le saisit.
- *
- * [targetWeightKg] et [targetDate] sont nuls en maintien : il n'y a ni poids à
- * atteindre ni échéance, seulement une dépense à couvrir.
- */
+/** Ce que l'utilisateur vise. [targetWeightKg] et [targetDate] sont nuls en maintien. */
 data class GoalRequest(
     val strategy: GoalStrategy,
     val currentWeightKg: Double,
@@ -27,12 +22,8 @@ data class GoalRequest(
 )
 
 /**
- * Le résultat complet, et pas seulement les six chiffres.
- *
- * L'écran a besoin de savoir **pourquoi** l'objectif est ce qu'il est : le TDEE pour
- * l'expliquer, les garde-fous qui ont mordu pour le dire, et la date atteignable pour
- * la proposer. Ne rendre que [goal] obligerait l'écran à refaire le calcul pour
- * l'annoncer, c'est-à-dire à le refaire différemment un jour.
+ * Le résultat complet : l'objectif, et de quoi l'expliquer (TDEE, garde-fous qui ont mordu,
+ * date atteignable), pour que l'écran ne refasse pas le calcul.
  */
 data class GoalPlan(
     val goal: DailyGoal,
@@ -41,34 +32,22 @@ data class GoalPlan(
     val reachableOn: LocalDate?,
     val carbsBelowMinimum: Boolean,
     /**
-     * Le plancher calorique qui a retenu **tout** le déficit, ou `null`.
-     *
-     * Quand la dépense estimée est déjà sous le plancher, aucun déficit ne tient sans
-     * passer dessous : l'objectif reste la dépense elle-même. Sans
-     * ce chiffre, l'écran afficherait « 0 kg par semaine » sous « Perdre du poids », sans
-     * dire pourquoi.
+     * Le plancher qui a retenu tout le déficit, ou `null`. Sans lui, l'écran afficherait
+     * « 0 kg par semaine » sous « Perdre du poids » sans dire pourquoi.
      */
     val withholdingFloorKcal: Double? = null,
 ) {
     val capped: Boolean get() = guardsApplied.isNotEmpty()
 
     /**
-     * L'écart entre la somme des macros et l'objectif calorique, en kcal.
-     *
-     * Il vaut quelques kcal d'arrondi, jamais davantage. **Les calories font foi** ;
-     * les macros sont des répartitions indicatives, et cet écart n'est ni affiché ni
-     * corrigé artificiellement. Il est exposé pour être **éprouvé** : c'est ce
-     * contrôle qui a révélé les 70 kcal de fibres distribuées deux fois.
+     * L'écart entre la somme des macros et les calories, en kcal. Quelques kcal d'arrondi :
+     * les calories font foi. Exposé pour être vérifié par les tests.
      */
     val energyGap: Double get() = goal.macroEnergy - goal.kcal
 
     /**
-     * Le rythme que cet objectif produit, en kg par semaine. Négatif en perte.
-     *
-     * C'est l'aperçu affiché sous les choix d'échéance —
-     * « ≈ 0,6 kg par semaine ». Dérivé du budget retenu **après** garde-fous, et non
-     * de l'échéance demandée : c'est le rythme réel qui intéresse, pas celui qu'on
-     * espérait. Un second calcul dans l'écran aurait fini par annoncer autre chose.
+     * Le rythme produit, en kg par semaine (négatif en perte), après garde-fous : c'est
+     * l'aperçu affiché sous les échéances.
      */
     val weeklyWeightChangeKg: Double
         get() = (goal.kcal - tdee) * DAYS_PER_WEEK / KCAL_PER_KILOGRAM
@@ -77,21 +56,14 @@ data class GoalPlan(
 private const val DAYS_PER_WEEK = 7.0
 
 /**
- * Le calcul d'un objectif quotidien, de bout en bout.
+ * Le calcul d'un objectif, de bout en bout :
  *
  * ```
  * BMR → TDEE → Δkcal demandé par l'échéance → garde-fous → répartition
  * ```
  *
- * Chaque étape vit dans son propre objet et se teste seule ; celui-ci les enchaîne et
- * ne décide de rien. C'est ce qui permet d'éprouver un garde-fou sur ses deux bornes
- * sans construire un profil complet à chaque fois.
- *
- * **L'horloge est injectée**, parce que l'âge et le nombre de jours restants en
- * dépendent : un objectif calculé avec `LocalDate.now()` serait invérifiable, et se
- * périmerait le lendemain de sa propre écriture.
- *
- * @see docs/nutrition.md
+ * Chaque étape se teste seule ; celui-ci les enchaîne. L'horloge est injectée : l'âge et
+ * les jours restants en dépendent.
  */
 class CalculateDailyGoal(private val clock: Clock) {
     operator fun invoke(profile: UserProfile, request: GoalRequest): GoalPlan {
@@ -107,9 +79,8 @@ class CalculateDailyGoal(private val clock: Clock) {
             from = today,
         )
 
-        // L'objectif est arrondi avant la repartition, et non apres : c'est lui que
-        // l'ecran affiche, et une repartition calculee sur 2 524,7 kcal ne retomberait
-        // pas sur les 2 525 annonces.
+        // L'objectif est arrondi avant la repartition, pour retomber sur le chiffre
+        // affiche.
         val kcal = (tdee + budget.dailyDeltaKcal).roundToInt().toDouble()
         val macros = MacroDistributionPolicy.distribute(
             kcal = kcal,
@@ -129,16 +100,9 @@ class CalculateDailyGoal(private val clock: Clock) {
     }
 
     /**
-     * Ce que l'échéance demanderait, sans limite.
-     *
-     * Zéro en maintien, et zéro aussi si l'échéance est aujourd'hui ou passée : diviser
-     * par zéro jour rendrait un infini, que les garde-fous ramèneraient certes à une
-     * borne, mais en passant par une valeur qui n'a aucun sens.
-     *
-     * **Zéro encore quand le poids visé est du mauvais côté** : le
-     * sens est celui de la stratégie, jamais celui de la soustraction. Perdre vers un
-     * poids plus haut calculait une prise sous l'étiquette « perdre ». L'écran refuse ce
-     * poids et dit pourquoi ; ceci est le filet, pour que la règle vive dans le domaine.
+     * Ce que l'échéance demanderait, sans limite. Zéro en maintien, si l'échéance est
+     * passée, ou si le poids visé est du mauvais côté de la stratégie (l'écran refuse ce
+     * poids ; ceci est le filet).
      */
     private fun GoalRequest.rawDailyDelta(today: LocalDate): Double {
         val target = targetWeightKg

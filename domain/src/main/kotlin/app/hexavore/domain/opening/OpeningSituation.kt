@@ -6,13 +6,11 @@ import app.hexavore.domain.tour.TourSettings
 import kotlinx.coroutines.flow.first
 
 /**
- * Ce que l'ouverture doit savoir de l'application pour choisir son message.
+ * Ce que l'ouverture doit savoir pour choisir son message.
  *
- * @property aiConfigured une clé sert : les astuces de la photo et de l'estimation
- *   s'appliquent, celle de la clé gratuite non.
- * @property tourSeen le tour guidé a eu lieu. Avant lui, rien : c'est lui qui parle.
- * @property crashPending un rapport de plantage attend d'être proposé. Il passe en
- *   premier, seul : deux boîtes l'une sur l'autre en feraient refermer une sans la lire.
+ * @property aiConfigured une clé sert (décide des astuces sur la photo et la clé gratuite).
+ * @property tourSeen le tour guidé a eu lieu ; avant lui, rien.
+ * @property crashPending un rapport de plantage attend : il passe en premier, seul.
  */
 data class OpeningSituation(val aiConfigured: Boolean, val tourSeen: Boolean, val crashPending: Boolean) {
     /** Rien d'autre ne parle à cette ouverture : un message peut paraître. */
@@ -25,13 +23,8 @@ fun interface OpeningContext {
 }
 
 /**
- * La situation, relue des ports qui la tiennent.
- *
- * **Une lecture par ouverture comptée**, jamais à chaque retour sur l'accueil : la plupart
- * des passages ne sont pas des ouvertures, et ceux-là n'ont rien à choisir.
- *
- * Un port qui échoue vaut la réponse prudente — pas de clé, pas de tour vu — et non une
- * exception : un message manqué n'est rien, une ouverture qui plante l'accueil serait tout.
+ * La situation, relue une fois par ouverture comptée. Un port en échec vaut la réponse
+ * prudente plutôt qu'une exception.
  */
 class OpeningSituations(
     private val ai: AiSettings,

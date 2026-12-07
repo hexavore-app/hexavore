@@ -10,10 +10,7 @@ import kotlin.math.roundToInt
  *
  */
 enum class GoalStrategy(
-    /** Protéines en g par kg de poids **cible** ([docs/nutrition.md][calculs]).
-     *
-     * [calculs]: docs/nutrition.md
-     */
+    /** Protéines en g par kg de poids **cible**. */
     val proteinPerKg: Double,
     /** Lipides en fraction des calories. */
     val fatRatio: Double,
@@ -29,37 +26,23 @@ enum class GoalStrategy(
 }
 
 /**
- * Les six chiffres, et ce que le calcul a dû concéder.
- *
- * [carbsBelowMinimum] n'est pas une erreur : c'est un objectif calorique trop bas pour
- * dégager 100 g de glucides même après rééquilibrage, et l'écran doit le dire. Le
- * taire laisserait l'utilisateur avec une répartition qu'il ne pourrait pas tenir sans
- * comprendre pourquoi.
+ * Les six chiffres, et ce que le calcul a dû concéder. [carbsBelowMinimum] : l'objectif est
+ * trop bas pour 100 g de glucides, et l'écran le dit.
  */
 data class MacroDistribution(val goal: DailyGoal, val carbsBelowMinimum: Boolean)
 
 /**
- * La répartition des six compteurs, à partir d'un budget calorique.
+ * La répartition des six compteurs depuis un budget calorique.
  *
- * **L'ordre n'est pas indifférent** : protéines d'abord — le besoin le plus contraint —
- * puis lipides, puis **fibres**, et les glucides en solde. Les fibres passent avant les
- * glucides parce qu'elles consomment de l'énergie : 2 kcal/g au sens du règlement
- * UE 1169/2011, et elles sont comptées séparément des glucides dans CIQUAL comme dans
- * Open Food Facts. Les calculer après le solde distribuerait deux fois les mêmes
- * calories — sur l'exemple de référence, 70 kcal.
- *
- * **Les grammes sont entiers, et le solde se calcule sur eux.** Personne ne compte les
- * demi-grammes de lipides, et une décimale affichée est une précision que la formule ne
- * tient pas. Calculer les glucides sur des valeurs non arrondies puis arrondir donnerait
- * un contrôle de cohérence qui ne retombe pas sur ce qui est **affiché**.
- *
- * @see docs/nutrition.md
+ * Protéines d'abord, puis lipides, puis fibres (2 kcal/g, comptées à part des glucides), et
+ * les glucides en solde. Les grammes sont entiers et le solde se calcule sur eux, pour
+ * retomber sur ce qui est affiché.
  */
 object MacroDistributionPolicy {
     /**
-     * @param currentWeightKg pour le plancher de lipides, qui est physiologique.
-     * @param targetWeightKg pour les protéines — sinon une personne en surpoids
-     *   important se voit attribuer un objectif protéique irréaliste.
+     * @param currentWeightKg pour le plancher de lipides.
+     * @param targetWeightKg pour les protéines, sans quoi un surpoids important donnerait
+     *   un objectif irréaliste.
      */
     fun distribute(
         kcal: Double,
@@ -73,10 +56,8 @@ object MacroDistributionPolicy {
         var carbs = solde(kcal, protein, fat, fiber)
 
         if (carbs < MINIMUM_CARBS) {
-            // Les lipides cedent les premiers, jusqu'a leur plancher : c'est la
-            // marge la moins couteuse. Les proteines ensuite, jusqu'a 1,4 g/kg.
-            // Les fibres, jamais -- leur plancher est un besoin, pas une variable
-            // d'ajustement.
+            // Les lipides cedent d'abord jusqu'a leur plancher, puis les proteines jusqu'a
+            // 1,4 g/kg. Jamais les fibres.
             fat = fatFloor(currentWeightKg)
             carbs = solde(kcal, protein, fat, fiber)
         }
@@ -105,11 +86,8 @@ object MacroDistributionPolicy {
             .toDouble()
 
     /**
-     * Le pourcentage des calories, **sauf** si le plancher physiologique est plus haut.
-     *
-     * En dessous de 0,6 g/kg, l'absorption des vitamines liposolubles et la production
-     * hormonale sont compromises. Ce plancher prime sur le pourcentage, et c'est le
-     * seul endroit du calcul où une règle de santé l'emporte sur une répartition.
+     * Le pourcentage des calories, sauf si le plancher de 0,6 g/kg est plus haut (vitamines
+     * liposolubles, hormones).
      */
     private fun fat(kcal: Double, strategy: GoalStrategy, currentWeightKg: Double): Double =
         maxOf(kcal * strategy.fatRatio / KCAL_PER_GRAM_FAT, fatFloor(currentWeightKg)).roundToInt().toDouble()
@@ -123,12 +101,8 @@ object MacroDistributionPolicy {
         .toDouble()
 
     /**
-     * Plafond et non objectif : ≤ 10 % des calories, repère de l'OMS pour les sucres
-     * **libres**.
-     *
-     * Faute de donnée fiable sur les sucres libres, le seuil est appliqué aux sucres
-     * **totaux**, ce qui est plus strict. L'infobulle du compteur le dit, parce qu'un
-     * plafond plus sévère que la référence qu'il cite doit s'annoncer.
+     * Plafond de 10 % des calories, repère de l'OMS pour les sucres libres, appliqué aux
+     * sucres totaux faute de donnée : plus strict, et l'infobulle le dit.
      */
     private fun sugars(kcal: Double): Double = (kcal * MAX_SUGAR_RATIO / KCAL_PER_GRAM_CARB).roundToInt().toDouble()
 

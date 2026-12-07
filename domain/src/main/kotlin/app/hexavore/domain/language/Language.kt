@@ -3,31 +3,13 @@ package app.hexavore.domain.language
 import kotlinx.coroutines.flow.Flow
 
 /**
- * La langue dans laquelle l'application lit ses données et parle à ses services.
+ * La langue des **données** : colonne de libellés CIQUAL, articles, prompts, champ Open
+ * Food Facts. Pas celle de l'interface, qui relève des ressources Android.
  *
- * **Ce n'est pas la langue de l'interface, et la distinction est tout le sujet.** Les
- * mots des écrans sont l'affaire des ressources Android : un `values-fr/` de plus, et
- * personne n'écrit une ligne de Kotlin. Ce que cette énumération désigne est ce
- * qu'aucune ressource ne peut porter — la colonne de libellés qu'on lit dans la table
- * de l'ANSES, l'article qu'on retire en tête d'un libellé, le prompt qu'on envoie au
- * modèle, le champ qu'on demande à Open Food Facts. Quatre endroits où `fr` était
- * écrit en dur, et qui doivent désormais dire **laquelle**.
+ * Des `when` sans `else` : une nouvelle langue ne compile pas tant qu'elle n'a pas tout.
+ * Repli sur l'anglais, comme `values/`.
  *
- * **Une énumération et des `when` sans `else`**, comme [app.hexavore.domain.appearance.ThemeMode]
- * et pour la même raison : une troisième langue **ne compile pas** tant qu'elle n'a pas
- * ses articles, ses pluriels, ses libellés de portion et ses trois prompts. Un `else`
- * l'aurait laissée s'ajouter à moitié, et le défaut ne se serait vu que sur l'appareil
- * de quelqu'un — une recherche qui ne rend rien, un modèle qui répond dans la mauvaise
- * langue.
- *
- * **L'anglais est le repli, pas le français.** C'est aussi ce que dit l'arborescence des
- * ressources : `values/` sans qualificatif porte l'anglais, `values-fr/` le français. Un
- * appareil réglé en allemand tombe donc sur de l'anglais, aux deux étages, sans que
- * personne ait à le décider deux fois.
- *
- * @property tag l'étiquette BCP 47 de la langue, celle des ressources et celle du
- *   système. Elle n'a pas de région : on traduit une langue, pas un pays.
- * @see docs/aliments.md
+ * @property tag l'étiquette BCP 47, sans région.
  */
 enum class ContentLanguage(val tag: String) {
     ENGLISH("en"),
@@ -35,36 +17,18 @@ enum class ContentLanguage(val tag: String) {
     ;
 
     companion object {
-        /**
-         * Ce qu'on lit quand le système ne demande rien qu'on sache écrire.
-         *
-         * L'anglais, et c'est le même choix que le `values/` sans qualificatif : une
-         * application qui replie sur le français devant un appareil japonais est une
-         * application qu'on referme.
-         */
+        /** Le repli quand le système ne demande aucune langue connue : l'anglais. */
         val FALLBACK: ContentLanguage = ENGLISH
 
-        /**
-         * La langue d'une étiquette, ou `null` si ce n'en est aucune des nôtres.
-         *
-         * **La sous-étiquette de langue seule.** `fr-CA`, `fr_FR` et `FR` désignent tous
-         * le français : c'est ce que fait la résolution de ressources d'Android, et
-         * s'en écarter ferait que l'interface et le catalogue ne parlent pas la même
-         * langue sur un téléphone québécois.
-         */
+        /** La langue d'une étiquette (`fr-CA`, `fr_FR`, `FR` → français), ou `null`. */
         fun ofTag(tag: String?): ContentLanguage? {
             val language = tag?.takeWhile { it != '-' && it != '_' }?.lowercase() ?: return null
             return entries.firstOrNull { it.tag == language }
         }
 
         /**
-         * La première langue du système que l'application sait écrire.
-         *
-         * **La liste entière et dans son ordre**, jamais la première seule. Quelqu'un
-         * qui règle son téléphone sur « allemand, puis français » a exprimé un second
-         * choix, et lui rendre de l'anglais parce que l'allemand manque serait ignorer
-         * ce qu'il a écrit. C'est là encore le comportement d'Android pour ses
-         * ressources, repris à l'identique pour que les deux étages s'accordent.
+         * La première langue du système que l'application sait écrire, en parcourant toute
+         * la liste, comme Android pour ses ressources.
          */
         fun detect(systemLanguages: List<String>): ContentLanguage =
             systemLanguages.firstNotNullOfOrNull(::ofTag) ?: FALLBACK
@@ -72,21 +36,10 @@ enum class ContentLanguage(val tag: String) {
 }
 
 /**
- * Ce que l'utilisateur a réglé sur la langue.
+ * Le réglage de langue. [Chosen] porte une langue, donc les choix se déduisent de
+ * [ContentLanguage]. [System] est un choix durable.
  *
- * **Un type fermé et non une énumération à trois cas.** `SYSTEM`, `ENGLISH`, `FRENCH`
- * aurait fait deux listes à tenir : ajouter l'espagnol aurait demandé une entrée ici
- * **et** une dans [ContentLanguage], et rien n'aurait signalé l'oubli de la seconde.
- * Ici, [Chosen] porte une langue, donc la liste des choix se déduit — et une langue de
- * plus apparaît dans les réglages sans qu'on y touche.
- *
- * **[System] est un choix, pas une absence de choix**, exactement comme
- * [app.hexavore.domain.appearance.ThemeMode.SYSTEM] : c'est une intention durable —
- * *suivre le téléphone* — et la ranger comme un vide obligerait chaque lecteur à savoir
- * ce que le vide signifie.
- *
- * @property code ce qui est écrit dans les préférences. Une chaîne stable et non le nom
- *   d'une classe : renommer un type Kotlin ne doit pas changer la langue de quelqu'un.
+ * @property code ce qui est écrit dans les préférences, stable.
  */
 sealed interface LanguageMode {
     val code: String
@@ -102,36 +55,18 @@ sealed interface LanguageMode {
     }
 
     companion object {
-        /**
-         * Les choix qu'offre l'écran, dans l'ordre où il les montre.
-         *
-         * Construits et non écrits : c'est ce qui fait qu'une langue de plus dans
-         * [ContentLanguage] apparaît toute seule dans les réglages.
-         */
+        /** Les choix de l'écran, construits depuis [ContentLanguage]. */
         val ALL: List<LanguageMode> = listOf(System) + ContentLanguage.entries.map(::Chosen)
 
-        /**
-         * Le réglage qu'un code désigne, ou [System].
-         *
-         * Un code inconnu retombe sur « suivre le système » plutôt que de faire tomber
-         * le démarrage : le fichier de préférences n'est pas contrôlé par l'application
-         * seule, et une valeur qu'on ne sait pas lire se lit comme « on n'a rien
-         * choisi ». C'est la règle déjà tenue pour le thème.
-         */
+        /** Le réglage d'un code, ou [System] pour un code inconnu. */
         fun ofCode(code: String?): LanguageMode = ALL.firstOrNull { it.code == code } ?: System
     }
 }
 
 /**
- * Quelle langue lire, le réglage et le téléphone étant ce qu'ils sont.
+ * Quelle langue lire. Fonction pure : le système arrive en paramètre.
  *
- * **Une fonction pure, et le système arrive en paramètre** — c'est
- * [app.hexavore.domain.appearance.ThemeMode.isDark] appliquée telle quelle.
- * La détection automatique s'éprouve alors sans écran et sans
- * appareil, et il n'y a qu'un endroit qui sache ce que « suivre le système » veut dire.
- *
- * @param systemLanguages les langues du système, dans l'ordre de préférence, en
- *   étiquettes BCP 47.
+ * @param systemLanguages les langues du système, par ordre de préférence (BCP 47).
  */
 fun LanguageMode.resolve(systemLanguages: List<String>): ContentLanguage = when (this) {
     is LanguageMode.Chosen -> language
@@ -139,58 +74,29 @@ fun LanguageMode.resolve(systemLanguages: List<String>): ContentLanguage = when 
 }
 
 /**
- * Les langues du système, dans l'ordre où leur propriétaire les a rangées.
- *
- * Un port parce que c'est une lecture de plateforme, au même titre que l'horloge : la
- * règle de détection est dans le domaine et se teste sur la JVM, la lecture est dans
- * `:core:common` et ne se teste pas.
- *
- * **Les langues du *système*, et non celles de l'application.** Une fois une langue
- * imposée, Android 13 place cette langue en tête de la liste de l'application : la lire
- * là ferait que « suivre le système » suivrait le dernier choix imposé, indéfiniment.
+ * Les langues du **système**, pas de l'application : sur Android 13, celle-ci place la
+ * langue imposée en tête.
  */
 fun interface SystemLanguages {
     fun tags(): List<String>
 }
 
 /**
- * La langue de contenu en vigueur, telle que le catalogue et les prompts la demandent.
- *
- * **Une lecture synchrone et non un flux**, contrairement au réglage lui-même. Ceux qui
- * la demandent sont au milieu d'une requête — une recherche dans la table de l'ANSES, un
- * appel qui part au modèle — et n'ont pas de composition à recomposer : ils ont besoin
- * d'une réponse maintenant. Le magasin la porte déjà en mémoire, lue au démarrage sans
- * suspendre, comme le thème.
- *
- * **Relue à chaque appel, jamais capturée à la construction.** Un changement de langue
- * recrée les activités mais pas les `ViewModel`, qui survivent aux changements de
- * configuration : une valeur retenue à la construction d'un cas d'usage resterait celle
- * d'avant, et la recherche continuerait d'interroger la mauvaise colonne.
+ * La langue de contenu en vigueur, lue sans suspendre. Relue à chaque appel : les
+ * `ViewModel` survivent à un changement de langue.
  */
 fun interface ContentLanguages {
     fun current(): ContentLanguage
 }
 
 /**
- * Ce qui a été réglé sur la langue, et qui l'applique.
- *
- * **Un port à part et non une méthode d'`AppearanceSettings`**, alors que les deux se
- * règlent sur le même écran. La raison n'est pas l'esthétique : la langue est la seule
- * des quatre préférences que l'application **n'applique pas elle-même**. Un thème est un
- * `when` dans une composition ; une langue fait choisir un `values-fr/` par la plateforme,
- * et à partir d'Android 13 cette dernière la retient et l'expose dans ses propres
- * réglages. Il y a donc deux portes, et une seule vérité possible : celle que la
- * plateforme applique. Ranger ce réglage avec le thème aurait fait croire à une
- * préférence comme les autres, que l'on pourrait lire dans un fichier à nous.
+ * Le réglage de langue, et son application. À part d'`AppearanceSettings` : c'est la
+ * plateforme qui l'applique, et depuis Android 13 elle le retient elle-même.
  */
 interface LanguageSettings {
     /**
-     * Le réglage en vigueur, relu à chaque abonnement.
-     *
-     * **Relu et non mémorisé**, parce qu'il peut avoir changé sans nous : sur Android 13
-     * et au-delà, les réglages du système offrent leur propre sélecteur pour cette
-     * application. Un flux qui ne porterait que nos écritures montrerait « suivre le
-     * système » à quelqu'un qui vient de choisir le français dans Android.
+     * Le réglage en vigueur, relu à chaque abonnement : Android 13 permet de le changer
+     * depuis ses propres réglages.
      */
     fun observe(): Flow<LanguageMode>
 
@@ -198,13 +104,8 @@ interface LanguageSettings {
     suspend fun choose(mode: LanguageMode)
 
     /**
-     * Restaure la langue notée, si la plateforme ne l'a pas déjà fait.
-     *
-     * Appelé une fois au démarrage du processus, **avant la première activité**. En deçà
-     * d'Android 13, rien ne réapplique une langue imposée au lancement suivant : c'est ce
-     * que cette méthode rattrape. À partir d'Android 13, la plateforme l'a déjà fait, et
-     * cette méthode ne touche à rien — sans quoi elle écraserait un choix fait entre-temps
-     * dans les réglages d'Android.
+     * Réapplique la langue notée au démarrage, avant la première activité, sous Android 13
+     * seulement. Au-delà, la plateforme l'a déjà fait.
      */
     fun restore()
 }

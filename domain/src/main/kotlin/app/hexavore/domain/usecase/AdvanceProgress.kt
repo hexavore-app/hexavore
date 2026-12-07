@@ -6,28 +6,17 @@ import app.hexavore.domain.progress.ProgressStore
 import app.hexavore.domain.time.Clock
 
 /**
- * Fige ce qui vient d'être atteint, et dit ce qui vient de tomber.
+ * Fige ce qui vient d'être atteint, et rend les paliers qui viennent de tomber (pour la
+ * célébration, qui ne se rejoue donc pas).
  *
- * **Séparé de [ObserveProgress] parce que lire et écrire ne sont pas la même chose.**
- * Un flux qui écrirait en passant se déclencherait lui-même : l'écriture ferait
- * réémettre le dépôt, le calcul repartirait, et rien ne dirait où la boucle s'arrête.
- * Ici, l'écran observe d'un côté et fait avancer de l'autre — et la boucle se ferme
- * d'elle-même, parce que rien n'est écrit une seconde fois.
- *
- * **Ce qui est renvoyé est ce qui vient de changer**, et il sert à une seule chose :
- * célébrer. Un palier déjà pris ne revient pas dans la liste, donc l'animation ne se
- * rejoue pas à chaque recomposition ni au retour sur l'écran.
- *
- * **L'ordre compte** : les paliers d'abord, les planchers ensuite. Un palier rapporte
- * des points ([Badge.reward]) ; les relever avant de le ranger écrirait un total qui
- * ignore ce que le déblocage vient d'ajouter, et le prochain calcul le rattraperait en
- * faisant remonter le niveau une seconde fois.
+ * Séparé de [ObserveProgress] : un flux qui écrirait en passant se relancerait lui-même.
+ * Les paliers sont rangés avant les planchers, car un palier rapporte des points
+ * ([Badge.reward]).
  */
 class AdvanceProgress(private val store: ProgressStore, private val clock: Clock) {
     /**
      * @param progress ce que [ObserveProgress] vient de calculer.
-     * @return les paliers franchis à l'instant, vides le reste du temps — c'est-à-dire
-     *   presque toujours.
+     * @return les paliers franchis à l'instant, presque toujours aucun.
      */
     suspend operator fun invoke(progress: Progress): List<Badge> {
         val today = clock.today()

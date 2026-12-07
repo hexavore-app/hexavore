@@ -6,14 +6,7 @@ import app.hexavore.domain.nutrition.KCAL_PER_GRAM_FIBER
 import app.hexavore.domain.nutrition.KCAL_PER_GRAM_PROTEIN
 import app.hexavore.domain.nutrition.Macro
 
-/**
- * Les six objectifs d'une journée.
- *
- * Trois sont des cibles à atteindre et trois des limites à ne pas dépasser ; la
- * nature de chacun est portée par [Macro] et non répétée ici.
- *
- * @see docs/nutrition.md
- */
+/** Les six objectifs d'une journée : trois cibles et trois limites, selon [Macro]. */
 data class DailyGoal(
     val kcal: Double,
     val protein: Double,
@@ -32,12 +25,8 @@ data class DailyGoal(
     }
 
     /**
-     * Remplace un compteur, les cinq autres inchangés.
-     *
-     * Sert à construire un objectif **manuel** compteur par compteur, au fil de la
-     * saisie. Un objectif calculé, lui, n'est jamais retouché ainsi :
-     * ses six chiffres sortent ensemble de `MacroDistributionPolicy`, et les prendre un
-     * par un rendrait la répartition incohérente sans que rien ne le dise.
+     * Remplace un compteur, pour un objectif **manuel** saisi compteur par compteur. Un
+     * objectif calculé ne se retouche pas ainsi.
      */
     fun with(macro: Macro, value: Double): DailyGoal = when (macro) {
         Macro.CALORIES -> copy(kcal = value)
@@ -49,12 +38,8 @@ data class DailyGoal(
     }
 
     /**
-     * Ce que les quatre macros énergétiques représentent, en kcal.
-     *
-     * Les sucres n'y figurent pas : ils sont **inclus dans les glucides**, et les
-     * compter en plus doublerait une partie du budget. C'est la même famille d'erreur
-     * que les fibres distribuées deux fois, à l'endroit exact où
-     * elle se glisserait le plus facilement.
+     * L'énergie des quatre macros énergétiques, en kcal. Sans les sucres, déjà inclus dans
+     * les glucides.
      */
     val macroEnergy: Double
         get() = KCAL_PER_GRAM_PROTEIN * protein +

@@ -8,14 +8,7 @@ import app.hexavore.domain.diary.FavoriteDishId
 import app.hexavore.domain.diary.FavoriteDishes
 import app.hexavore.domain.identity.IdGenerator
 
-/**
- * Ce qu'a donné une mise en favori.
- *
- * Un type de retour plutôt qu'une exception : un nom déjà pris n'est pas une panne,
- * c'est une réponse. L'écran la traduit en phrase et laisse le champ ouvert, là où une
- * exception aurait obligé à distinguer, dans un `runCatching`, ce qui se corrige de ce
- * qui se réessaie.
- */
+/** Ce qu'a donné une mise en favori. Un nom déjà pris est une réponse, pas une exception. */
 sealed interface FavoriteOutcome {
     data class Saved(val id: FavoriteDishId) : FavoriteOutcome
 
@@ -26,28 +19,14 @@ sealed interface FavoriteOutcome {
 /**
  * Enregistre un brouillon comme plat favori.
  *
- * **Le favori est un modèle, pas une copie du journal.** Chaque ligne y entre avec la
- * fiche dont elle vient quand elle en vient d'une, pour que « mes flocons du matin »
- * reflète la fiche courante au prochain rejeu ([docs/donnees.md][modele]) ; ses valeurs sont
- * enregistrées en plus, comme contenu d'une ligne tapée à la main et comme repli le
- * jour où la fiche citée aura disparu.
- *
- * **Sauf pour une ligne corrigée à la main**, qui entre **déliée** de sa fiche. Le
- * modèle vivant est une bonne règle tant que la fiche dit vrai ; celui qui a complété
- * lui-même les valeurs d'un aliment mal renseigné a précisément dit le contraire, et
- * rejouer la fiche lui reprendrait son travail sans prévenir.
- *
- * **Le nom est unique.** Deux « Petit-déj » dans une liste ne se distinguent plus, et
- * choisir devient un pari. La vérification est faite ici, et la base la double d'un
- * index : une règle d'unicité tenue par la seule discipline d'écriture n'en est pas une.
- *
- * [modele]: docs/donnees.md
+ * Chaque ligne garde sa fiche pour être rejouée depuis la fiche courante, et ses valeurs en
+ * repli. Une ligne corrigée à la main entre déliée : sa correction l'emporte. Le nom est
+ * unique, vérifié ici et doublé d'un index.
  */
 class SaveFavoriteDish(private val favorites: FavoriteDishes, private val ids: IdGenerator) {
     /**
-     * @param existing le favori qu'on renomme, ou `null` pour en créer un.
-     * @throws IllegalArgumentException si le brouillon n'a aucune ligne complète : un
-     *   favori sans contenu ne rejouerait rien.
+     * @param existing le favori qu'on renomme, ou `null`.
+     * @throws IllegalArgumentException sans aucune ligne complète.
      */
     suspend operator fun invoke(draft: EntryDraft, name: String, existing: FavoriteDishId? = null): FavoriteOutcome {
         require(draft.lines.isNotEmpty() && draft.lines.all { it.complete }) {
@@ -68,22 +47,13 @@ class SaveFavoriteDish(private val favorites: FavoriteDishes, private val ids: I
 }
 
 /**
- * Les lignes du brouillon, sous la forme qu'un favori conserve.
- *
- * Ni identifiant de ligne, ni identifiant d'entrée de journal : un favori n'est pas
- * une saisie, et rejouer le même favori deux fois doit produire deux plats distincts.
- * Les traîner ici aurait fait écrire le second par-dessus le premier.
+ * Les lignes, sans identifiants de ligne ni d'entrée : rejouer deux fois doit donner deux
+ * plats.
  */
 private fun EntryDraft.toComponents(): List<FavoriteComponent> = lines.map { line ->
     FavoriteComponent(
-        // **Une ligne corrigee a la main se delie de sa fiche.** Le favori est un
-        // modele vivant : une ligne qui cite une fiche se rejoue depuis la fiche
-        // courante, et corriger ses flocons corrige tous les petits-dejeuners a venir.
-        // Mais celui qui a complete lui-meme les valeurs d'une fiche
-        // incomplete -- la feta, les capres, une ligne proposee par un modele --
-        // n'attend pas qu'on les lui reprenne au rejeu. Sa correction gagne, et le
-        // lien tombe : c'est la meme regle que `edited` fait deja respecter au
-        // recalcul, appliquee au rejeu.
+        // Une ligne corrigee a la main se delie de sa fiche, comme `edited` la protege deja
+        // du recalcul.
         foodId = line.foodId.takeIf { line.edited.isEmpty() },
         name = line.name.trim(),
         quantity = checkNotNull(line.quantity) { "Ligne sans quantite : ${line.name}" },
@@ -94,24 +64,13 @@ private fun EntryDraft.toComponents(): List<FavoriteComponent> = lines.map { lin
 }
 
 /**
- * Réécrit un favori existant, **sans enregistrer de repas**.
- *
- * C'est la seconde vie de l'écran de validation : il sert d'éditeur au modèle
- * lui-même. Le plat n'entre pas au journal — on est venu corriger un modèle, pas noter
- * un repas —, et le nom du favori ne change pas : on le modifie depuis sa liste, où
- * il est déjà nommé.
- *
- * **Les plats déjà enregistrés qui citaient ce favori le perdent.** Pas de
- * répercussion en chaîne : leurs lignes ne bougent pas d'un gramme. Ce qui tombe est
- * la **provenance** — « rejoué depuis les Flocons du matin » n'est plus vérifiable
- * quand les Flocons du matin ont changé de contenu. Un lien qui ment vaut moins qu'un
- * lien absent.
+ * Réécrit un favori sans enregistrer de repas : l'écran de validation sert d'éditeur. Les
+ * plats qui le citaient perdent leur lien, leurs lignes restent.
  */
 class UpdateFavoriteDish(private val favorites: FavoriteDishes, private val diary: DiaryRepository) {
     /**
-     * @return `null` si le favori a disparu entre l'ouverture et l'enregistrement.
-     * @throws IllegalArgumentException si le brouillon n'a aucune ligne enregistrable :
-     *   un favori vidé ne rejouerait rien, et ce n'est pas ainsi qu'on le supprime.
+     * @return `null` si le favori a disparu entre-temps.
+     * @throws IllegalArgumentException sans ligne enregistrable.
      */
     suspend operator fun invoke(draft: EntryDraft, id: FavoriteDishId): FavoriteDish? {
         require(draft.lines.isNotEmpty() && draft.lines.all { it.complete }) {
@@ -127,18 +86,8 @@ class UpdateFavoriteDish(private val favorites: FavoriteDishes, private val diar
 }
 
 /**
- * Le nom à proposer pour un favori, à partir du titre du plat.
- *
- * **Le titre du plat est déjà le nom qu'on cherche.** L'utilisateur l'a sous les yeux
- * depuis l'accueil — « Déjeuner », « Poke bowl » —, et c'est celui qu'il reconnaîtra
- * dans une liste de modèles. Les deux propositions précédentes ne valaient rien à
- * côté : la liste des aliments du plat donnait des titres de cinquante caractères
- * qu'on efface au lieu de les corriger, et « Plat 3 » ne disait rien de rien.
- *
- * **Le nom d'un favori est unique** ([SaveFavoriteDish]), et « Déjeuner » a de bonnes
- * chances d'être déjà pris. Le rang suit donc le même principe que l'ancien numéro :
- * on avance jusqu'au premier libre, et c'est l'appelant qui écrit « Déjeuner 2 » —
- * l'espace, la forme du nombre et la langue sont des questions d'interface.
+ * Le nom à proposer pour un favori : le titre du plat (« Déjeuner », « Poke bowl »), avec
+ * le premier rang libre si le nom est pris.
  *
  * @param numbered comment l'écran écrit le n-ième plat d'un même nom.
  */
@@ -149,8 +98,7 @@ class ProposeFavoriteName(private val favorites: FavoriteDishes) {
         if (trimmed.isEmpty() || !favorites.nameTaken(trimmed)) return trimmed
 
         var rank = SECOND
-        // La borne evite une boucle sans fin si quelque chose repondait « pris » a
-        // tout ; au-dela de cent, le nom propose n'est de toute facon plus le sujet.
+        // Borne contre une boucle sans fin.
         while (rank < MAX_ATTEMPTS && favorites.nameTaken(numbered(trimmed, rank))) {
             rank++
         }

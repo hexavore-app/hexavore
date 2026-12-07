@@ -3,17 +3,8 @@ package app.hexavore.domain.diary
 import java.time.LocalTime
 
 /**
- * Le moment de la journée auquel un plat se rattache.
- *
- * **Ce n'est pas un retour des repas nommés.** Ce qu'on a écarté est la
- * **case à choisir avant d'enregistrer**, pour répondre à une question
- * que personne ne se pose. Ici, personne ne choisit rien : le moment se déduit de
- * l'heure, il ne coûte aucun geste, et il ne range le plat nulle part — les plats
- * restent une liste chronologique. Il sert à **nommer** un plat pour qu'une liste
- * puisse s'écrire sans citer tous ses aliments.
- *
- * La correction, elle, reste possible : un dîner noté le lendemain matin porterait
- * sinon le nom du petit-déjeuner, puisque l'heure d'un plat est celle de sa saisie.
+ * Le moment de la journée d'un plat. Il se déduit de l'heure et ne sert qu'à **nommer** le
+ * plat ; il ne le range nulle part.
  */
 enum class MealMoment {
     BREAKFAST,
@@ -24,15 +15,8 @@ enum class MealMoment {
 
     companion object {
         /**
-         * Le moment d'une heure locale.
-         *
-         * **Les bornes sont des milieux, pas des heures de repas.** Personne ne dîne à
-         * 18 h 01 ; ce qu'on cherche est l'endroit où basculer d'un nom à l'autre, et
-         * il se place entre deux repas plutôt que sur l'un d'eux.
-         *
-         * **La nuit appartient au dîner.** Un plat noté à 1 h du matin est le
-         * prolongement de la soirée — c'est déjà ainsi que le journal le range, la
-         * journée d'un repas venant de sa date locale et non de son heure.
+         * Le moment d'une heure locale. Les bornes tombent entre deux repas, et la nuit
+         * appartient au dîner.
          */
         fun at(time: LocalTime): MealMoment = when {
             time < BREAKFAST_FROM -> DINNER

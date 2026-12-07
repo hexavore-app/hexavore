@@ -2,40 +2,21 @@ package app.hexavore.domain.opening
 
 import java.time.Duration
 
-/**
- * Le rythme des messages à l'ouverture.
- *
- * **Des constantes nommées et non un écran de réglages.** Ce sont des choix d'auteur,
- * qui se changent d'un mot le jour où l'usage les contredit — l'auteur a demandé un
- * champ des possibles large, et c'est ici qu'il s'élargit. Celui qu'un message agace a
- * déjà de quoi le faire taire : l'interrupteur des astuces, et « Ne plus demander ».
- */
+/** Le rythme des messages à l'ouverture : des choix d'auteur, en constantes. */
 object OpeningRules {
     /**
-     * L'absence qui fait une ouverture.
-     *
-     * **Trente minutes**, et non chaque passage au premier plan : on revient à Hexavore dix
-     * fois au cours d'un repas — une photo, l'appareil, la validation, un coup d'œil —, et
-     * compter chaque retour ferait d'un seul déjeuner quatre ouvertures. Trois repas par
-     * jour en font trois.
+     * L'absence qui fait une ouverture : on revient dix fois pendant un repas, qui ne
+     * compte que pour une.
      */
     val ABSENCE: Duration = Duration.ofMinutes(30)
 
     /**
-     * La première ouverture qui peut porter un message.
-     *
-     * La troisième : la première est celle de l'onboarding et du tour, la deuxième celle
-     * où l'on essaie seul. Un conseil n'a de sens qu'à quelqu'un qui revient.
+     * La première ouverture qui peut porter un message : la première est celle de
+     * l'onboarding, la deuxième celle où l'on essaie seul.
      */
     const val FIRST_MESSAGE: Int = 3
 
-    /**
-     * Au moins tant d'ouvertures entre deux messages, quels qu'ils soient.
-     *
-     * Quatre, soit à peu près une fois par jour et demi pour qui note trois repas : assez
-     * rare pour qu'un message reste un événement, assez fréquent pour que les treize
-     * astuces passent en trois semaines.
-     */
+    /** Au moins quatre ouvertures entre deux messages, soit environ un par jour et demi. */
     const val SPACING: Int = 4
 
     /** « Plus tard » repousse la demande d'avis d'autant d'ouvertures : trois jours environ. */

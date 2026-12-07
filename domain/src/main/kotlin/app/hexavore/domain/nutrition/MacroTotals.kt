@@ -1,23 +1,11 @@
 package app.hexavore.domain.nutrition
 
 /**
- * Le cumul d'une macro sur plusieurs lignes, et ce qu'on sait de sa fiabilité.
- *
- * [complete] vaut `false` dès qu'une seule ligne du cumul avait une valeur
- * inconnue. Le total reste affichable — c'est la somme de ce qu'on sait — mais
- * l'interface doit dire qu'il est minoré, sinon l'utilisateur lit un chiffre faux
- * en croyant lire un chiffre exact.
- *
- * Sans ce drapeau, additionner des `null` comme des zéros donne exactement le même
- * nombre, et plus rien ne permet de faire la différence.
+ * Le cumul d'une macro et sa fiabilité. [complete] est `false` dès qu'une ligne avait une
+ * valeur inconnue : le total est minoré, et l'interface le dit.
  */
 data class MacroTotal(val value: Double, val complete: Boolean)
 
-/**
- * Les six cumuls d'une journée ou d'un repas.
- *
- * @see docs/donnees.md
- */
 data class MacroTotals(
     val calories: MacroTotal,
     val protein: MacroTotal,
@@ -41,10 +29,8 @@ data class MacroTotals(
         val Empty: MacroTotals = of(emptyList())
 
         /**
-         * Cumule des lignes, en retenant lesquelles étaient incomplètes.
-         *
-         * Une liste vide donne des totaux complets à zéro : ne rien avoir mangé de
-         * noté est une information exacte, pas une lacune.
+         * Cumule des lignes en retenant les incomplètes. Une liste vide donne des totaux
+         * complets à zéro.
          */
         fun of(entries: List<Macros>): MacroTotals {
             fun total(macro: Macro) = MacroTotal(

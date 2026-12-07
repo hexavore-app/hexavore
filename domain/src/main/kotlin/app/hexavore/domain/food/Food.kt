@@ -9,11 +9,8 @@ import java.time.Instant
 value class FoodId(val value: String)
 
 /**
- * D'où vient une fiche.
- *
- * Une énumération et non un booléen « personnel ou pas » : les trois provenances se
- * comportent différemment. Un aliment CIQUAL ne se modifie pas, un produit Open Food
- * Facts se rafraîchit, un aliment personnel se supprime.
+ * D'où vient une fiche. Un aliment CIQUAL ne se modifie pas, un produit Open Food Facts se
+ * rafraîchit, un aliment personnel se supprime.
  */
 enum class FoodSource {
     /** Table de l'ANSES, embarquée. Copiée dans le catalogue au premier usage. */
@@ -26,26 +23,12 @@ enum class FoodSource {
     CUSTOM,
 }
 
-/**
- * Une portion nommée : « 1 pomme moyenne », « 1 tranche ».
- *
- * Elle appartient à une fiche, et c'est pour ça qu'elle n'existait pas avant cette
- * tranche : demander à l'utilisateur de définir lui-même ce que pèse une tranche
- * est exactement le travail qu'on veut lui épargner.
- */
+/** Une portion nommée de la fiche : « 1 pomme moyenne », « 1 tranche ». */
 data class FoodServing(val label: String, val grams: Double, val isDefault: Boolean = false)
 
 /**
- * Une fiche d'aliment : ce qu'on réutilise d'une saisie à l'autre.
- *
- * **Elle ne décide de rien dans le journal.** Une entrée fige ses macros à
- * l'enregistrement et ne relit jamais cette fiche : la modifier
- * ne peut pas réécrire le passé, et la supprimer ne peut pas l'amputer. Le lien
- * `FoodEntry.foodId` sert à la provenance et au ré-ajout.
- *
- * [per100g] porte six valeurs dont l'énergie peut manquer — voir [NutrientValues].
- *
- * @see docs/donnees.md
+ * Une fiche d'aliment. Elle ne décide de rien dans le journal, qui fige ses valeurs : la
+ * modifier ou la supprimer ne réécrit pas le passé. L'énergie de [per100g] peut manquer.
  */
 data class Food(
     val id: FoodId,
@@ -54,96 +37,41 @@ data class Food(
     val sourceRef: String? = null,
     val name: String,
     /**
-     * Le libellé raccourci, quand la fiche en a un.
-     *
-     * **Un affichage, et rien d'autre.** [name] ne bouge jamais : c'est lui qui relie
-     * la fiche à sa source, et c'est sur lui que la recherche compare — un index bâti
-     * sur un titre court ne trouverait plus « poulet cuit au four sans matière grasse ».
-     *
-     * Il ne vit pas dans la table du catalogue : pour une fiche de l'ANSES, il se
-     * relit dans la base de référence par son code, comme le rayon et les portions.
-     * Une copie figerait le titre du jour où elle a été faite, et le corriger
-     * n'atteindrait jamais les fiches déjà utilisées.
-     *
-     * `null` veut dire « le libellé se lit très bien tel quel » : c'est le cas des
-     * deux cinquièmes de la table, des produits scannés et de tout aliment personnel,
-     * que l'utilisateur a nommé lui-même.
+     * Le libellé raccourci, pour l'affichage seulement : la recherche compare sur [name].
+     * Relu par code dans la base de référence, jamais copié. `null` quand le libellé se lit
+     * bien.
      */
     val shortName: String? = null,
     /**
-     * Les noms sous lesquels on demande cette fiche, **normalisés** — vide pour presque
-     * toutes.
-     *
-     * Le classement suppose que la fiche générique porte le nom le plus court de sa
-     * famille, et sur la table de l'ANSES c'est souvent faux : « Riz blanc, cru » est
-     * plus court que le riz cuit, « Café, moulu » que le café qu'on boit. Une table relue
-     * à la main donne « riz » au riz cuit et « café » au café prêt à boire, et
-     * `FoodRanking` pèse ces noms **comme le libellé** : un nom courant est un nom, pas
-     * une règle à côté.
-     *
-     * Une propriété de la **référence**, relue par code comme [shortName] : vide pour un
-     * aliment personnel ou un produit scanné, que personne d'autre n'a nommé. Jamais
-     * affiché, et jamais figé dans une copie.
+     * Les noms courants sous lesquels on demande cette fiche, normalisés (« riz » pour le
+     * riz cuit, « café » pour le café prêt à boire). `FoodRanking` les pèse comme le
+     * libellé. Relus par code, jamais affichés.
      */
     val commonNames: Set<String> = emptySet(),
     val brand: String? = null,
     /**
-     * Le rayon, quand la fiche en a un.
-     *
-     * `null` pour un aliment personnel, pour un produit scanné, et pour les lignes de
-     * l'ANSES qui n'entrent dans aucune des huit cases du bandeau — voir
-     * [FoodCategory]. Ce n'est pas un trou à combler : « ne pas avoir de rayon » est
-     * une réponse, et la seule honnête pour une huile ou une soupe.
+     * Le rayon, `null` hors des huit cases du bandeau (huile, soupe, aliment personnel,
+     * produit scanné).
      */
     val category: FoodCategory? = null,
     val per100g: NutrientValues,
     /**
-     * Celles des six teneurs qui **viennent d'un modèle** et non d'une mesure.
-     *
-     * CIQUAL laisse des trous — 313 fiches sur 3 484 en ont au moins un — et un
-     * petit modèle peut les combler. Mais **une valeur complétée reste une valeur
-     * inventée**, et la fiche doit le porter valeur par valeur : une fiche dont trois
-     * teneurs sur six viennent d'un modèle n'est ni une fiche mesurée ni une
-     * estimation, et un drapeau unique aurait menti dans les deux sens.
-     *
-     * Une estimation entre ici au catalogue. C'est le même vocabulaire que
-     * `DraftLine.edited`, qui dit déjà quelles valeurs d'une ligne n'ont pas été
-     * calculées — un `Set<Macro>` plutôt que six booléens, parce que la question se
-     * pose de la même façon pour les six.
-     *
-     * **La valeur d'origine n'est jamais écrasée.** Elle et la complétion ne se
-     * rangent pas au même endroit : sans cela, un nouvel import de la table de
-     * l'ANSES écraserait les complétions — ou pire, les prendrait pour des mesures.
-     * [per100g] porte ce qui s'affiche, et ce champ dit d'où chaque valeur vient.
+     * Les teneurs complétées par un modèle et non mesurées (313 fiches CIQUAL sur 3 484 ont
+     * un trou). Marquées valeur par valeur ; la valeur d'origine est rangée à part, pour
+     * qu'un nouvel import ne les confonde pas.
      */
     val estimated: Set<Macro> = emptySet(),
     val servings: List<FoodServing> = emptyList(),
     /** Quantité proposée à l'ouverture. `null` vaut 100 g. */
     val defaultServingG: Double? = null,
     /**
-     * `true` pour une boisson, `false` pour un solide, **`null` quand on ne sait pas**.
-     *
-     * Trois états et non deux, pour la même raison que les six teneurs : `false`
-     * affirmerait qu'on a regardé. Rien ne le dit d'un aliment de la table de l'ANSES,
-     * et un produit scanné ne le dit que s'il déclare une portion en millilitres.
-     *
-     * Cette information n'est connaissable qu'**au moment où la fiche est récupérée**,
-     * et c'est pourquoi elle est retenue avant d'avoir un lecteur : la reconstituer
-     * plus tard demanderait de réinterroger Open Food Facts pour chaque produit déjà
-     * en cache. Le résolveur de la tranche 6 la lira, avec la densité.
+     * Boisson, solide, ou `null` si on ne sait pas. Retenu à la récupération d'un produit,
+     * seul moment où on peut le savoir ; aucun lecteur pour l'instant.
      */
     val isLiquid: Boolean? = null,
     /**
-     * Quand la fiche a été récupérée d'Open Food Facts. `null` pour les deux autres
-     * provenances, qui ne se périment pas.
-     *
-     * Elle date le **cache**, et [docs/aliments.md][sources] en fait la condition du
-     * rafraîchissement proposé au-delà de quatre-vingt-dix jours. Ce rafraîchissement
-     * n'existe pas encore ; la date, elle, est écrite dès maintenant, parce qu'un
-     * instant qu'on n'a pas noté ne se retrouve pas — toutes les fiches mises en cache
-     * d'ici là seraient sans âge, et donc indistinguables d'une fiche d'hier.
-     *
-     * [sources]: docs/aliments.md
+     * Quand un produit Open Food Facts a été récupéré ; `null` pour les autres provenances.
+     * Aucun rafraîchissement ne le lit encore, mais une date non notée ne se retrouve pas.
      */
     val fetchedAt: Instant? = null,
     /** `null` tant que l'aliment n'a jamais servi. C'est ce que « Récents » filtre. */
@@ -155,22 +83,11 @@ data class Food(
     val defaultServing: FoodServing? get() = servings.firstOrNull { it.isDefault }
 
     /**
-     * Le nom sous lequel cette fiche se montre : le titre court s'il existe, sinon
-     * le libellé.
-     *
-     * Un seul endroit décide, et c'est ce qui compte : quatre listes, l'écran de
-     * validation et le nom que prend une nouvelle ligne de journal posent la même
-     * question, et six réponses divergeraient au premier oubli. C'est aussi ce nom
-     * que `FoodEntry.displayName` fige à l'enregistrement — le journal garde donc ce
-     * qui était affiché le jour où on l'a écrit.
+     * Le titre court s'il existe, sinon le libellé. Seul endroit qui décide ; c'est ce nom
+     * que le journal fige.
      */
     val displayName: String get() = shortName ?: name
 
-    /**
-     * Ce qu'une fiche modifiable a de particulier.
-     *
-     * Seul un aliment personnel se modifie et se supprime. Un aliment CIQUAL est une
-     * référence publiée ; un produit Open Food Facts est un cache qui se rafraîchit.
-     */
+    /** Seul un aliment personnel se modifie et se supprime. */
     val editable: Boolean get() = source == FoodSource.CUSTOM
 }

@@ -7,13 +7,8 @@ import kotlin.math.ceil
 import kotlin.math.roundToLong
 
 /**
- * L'équivalent énergétique d'un kilo de tissu adipeux.
- *
- * ≈ 7 000 kcal de lipides purs, plus la fraction d'eau et de protéines du tissu.
- * C'est une approximation **linéaire**, qui perd en validité au-delà de six mois —
- * d'où l'adaptation hebdomadaire ([docs/nutrition.md][calculs]).
- *
- * [calculs]: docs/nutrition.md
+ * L'énergie d'un kilo de tissu adipeux. Approximation linéaire, d'où l'adaptation
+ * hebdomadaire.
  */
 const val KCAL_PER_KILOGRAM = 7_700.0
 
@@ -28,9 +23,8 @@ enum class GoalGuard {
     DEVIATION,
 
     /**
-     * 1 200 kcal (femme) · 1 500 (homme) · 1 350 (non précisé).
-     *
-     * Il retient un déficit, et ne crée jamais de surplus.
+     * 1 200 kcal (femme) · 1 500 (homme) · 1 350 (non précisé). Il retient un déficit, ne
+     * crée jamais de surplus.
      */
     FLOOR,
 
@@ -39,17 +33,11 @@ enum class GoalGuard {
 }
 
 /**
- * Le résultat d'un passage par les garde-fous.
+ * Le résultat des garde-fous.
  *
- * [reachableOn] n'est renseignée que si un garde-fou a mordu **et** qu'une date était
- * visée : c'est la date à laquelle le poids cible est atteint au rythme retenu. Elle
- * est ce que l'écran propose — « à un rythme sûr, ce serait atteint vers le 14 mars »,
- * avec un bouton *Utiliser cette date*.
- *
- * [withholdingFloorKcal] est le plancher qui a retenu **tout** le déficit, quand la
- * dépense estimée était déjà dessous ; `null` le reste du temps. Il n'y a alors pas de
- * date à proposer — aucun rythme n'atteint le poids visé sans passer sous le plancher —,
- * et l'écran doit dire pourquoi la perte demandée ne produit rien.
+ * [reachableOn] : la date atteignable au rythme retenu, quand un garde-fou a mordu et
+ * qu'une date était visée ; l'écran la propose. [withholdingFloorKcal] : le plancher, quand
+ * il a retenu tout le déficit (aucune date ne l'atteint) ; `null` sinon.
  */
 data class SafeEnergyBudget(
     val dailyDeltaKcal: Double,
@@ -61,19 +49,8 @@ data class SafeEnergyBudget(
 }
 
 /**
- * Les quatre garde-fous, appliqués dans l'ordre.
- *
- * **Chacun peut réduire l'ambition, jamais l'augmenter.** C'est la propriété qui rend
- * l'ordre sans importance pour le résultat, et elle est éprouvée pour elle-même : un
- * garde-fou qui pourrait relever un déficit serait un garde-fou qui l'aggrave dans
- * certains cas, et personne ne le verrait.
- *
- * **L'application ne refuse jamais.** Quand un garde-fou mord, elle recalcule la date
- * atteignable et la propose. L'interdiction pure et simple pousse les gens à mentir
- * sur leur poids pour contourner l'outil ; expliquer et proposer fonctionne mieux
- * ([docs/nutrition.md][calculs]).
- *
- * [calculs]: docs/nutrition.md
+ * Les quatre garde-fous, dans l'ordre. Chacun peut réduire l'ambition, jamais l'augmenter
+ * (testé). L'application ne refuse jamais : elle propose la date atteignable.
  */
 object GoalSafetyPolicy {
     /**
@@ -105,18 +82,11 @@ object GoalSafetyPolicy {
             dailyDeltaKcal = delta,
             guardsApplied = guards,
             reachableOn = reachableDate(guards, delta, currentWeightKg, targetWeightKg, from),
-            // Le plancher a mordu et il ne reste rien : c'est lui, et lui seul, qui a
-            // ramene le deficit a zero.
             withholdingFloorKcal = sex.kcalFloor.takeIf { GoalGuard.FLOOR in guards && delta == 0.0 },
         )
     }
 
-    /**
-     * Vitesse maximale : 1 % du poids par semaine en perte, 0,5 % en prise.
-     *
-     * Au-delà, la part de masse maigre perdue — ou de masse grasse prise — grimpe
-     * fortement. La borne est asymétrique parce que les deux phénomènes ne le sont pas.
-     */
+    /** Vitesse maximale : 1 % du poids par semaine en perte, 0,5 % en prise. */
     private fun Double.cappedBySpeed(currentWeightKg: Double, guards: MutableSet<GoalGuard>): Double {
         val maxKgPerWeek = currentWeightKg * if (this < 0) MAX_LOSS_RATIO else MAX_GAIN_RATIO
         val limit = maxKgPerWeek * KCAL_PER_KILOGRAM / DAYS_PER_WEEK
@@ -134,31 +104,15 @@ object GoalSafetyPolicy {
         coerceInto(Double.NEGATIVE_INFINITY, tdee * MAX_GAIN_CEILING_RATIO, GoalGuard.GAIN_CEILING, guards)
 
     /**
-     * Plancher absolu, en calories et non en écart — **pour un déficit, et pour lui seul**.
-     *
-     * En dessous, couvrir les besoins en micronutriments devient irréaliste sans
-     * supplémentation. Il s'exprime sur l'objectif final, donc la borne sur l'écart
-     * dépend du TDEE.
-     *
-     * **Il retient un déficit, il ne crée jamais de surplus**. Quand
-     * la dépense estimée est déjà sous le plancher — un petit gabarit, un grand âge, ou
-     * une taille de 1 cm —, la borne tombe à zéro. Elle remontait jusqu'au plancher, et
-     * faisait d'une perte une **prise**, sous l'étiquette « perdre », dépassant au passage
-     * les bornes que les garde-fous précédents venaient de poser :
-     * « Utiliser cette date » ne levait alors jamais l'alerte, puisque aucune date ne
-     * corrigeait un écart qui ne venait pas d'elle. Un maintien devenait une prise de la
-     * même façon. C'est la propriété commune aux quatre — réduire l'ambition, jamais
-     * l'augmenter — qui ne valait jusqu'ici que pour une dépense au-dessus du plancher.
+     * Plancher absolu en calories, **pour un déficit seulement**. Si la dépense est déjà
+     * dessous, la borne tombe à zéro : remonter au plancher ferait d'une perte une prise.
      */
     private fun Double.cappedByFloor(tdee: Double, sex: Sex, guards: MutableSet<GoalGuard>): Double =
         coerceInto(minOf(sex.kcalFloor - tdee, 0.0), Double.POSITIVE_INFINITY, GoalGuard.FLOOR, guards)
 
     /**
-     * Borne, et note **qui** a borné.
-     *
-     * Le drapeau est posé sur la comparaison et non sur une différence de valeur : un
-     * écart déjà nul ne doit pas se déclarer borné, et un `!=` sur des flottants
-     * signalerait un garde-fou qui n'a rien fait.
+     * Borne, et note **qui** a borné. Le drapeau vient de la comparaison, pas d'un `!=` sur
+     * des flottants.
      */
     private fun Double.coerceInto(
         minimum: Double,
@@ -172,12 +126,8 @@ object GoalSafetyPolicy {
     }
 
     /**
-     * La date à laquelle le poids cible est atteint au rythme retenu.
-     *
-     * `null` quand rien n'a été borné — l'échéance demandée tient — ou quand il n'y a
-     * pas de poids cible, cas du maintien. Arrondie au jour **supérieur** : proposer
-     * une date d'un jour trop tôt reviendrait à proposer une échéance qu'on vient
-     * précisément de déclarer intenable.
+     * La date à laquelle le poids cible est atteint au rythme retenu, arrondie au jour
+     * supérieur. `null` si rien n'a été borné ou sans poids cible.
      */
     private fun reachableDate(
         guards: Set<GoalGuard>,

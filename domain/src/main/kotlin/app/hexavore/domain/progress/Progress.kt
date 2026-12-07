@@ -3,13 +3,7 @@ package app.hexavore.domain.progress
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 
-/**
- * Où en est la progression, tout entière.
- *
- * Un seul objet plutôt que quatre flux : l'accueil en montre trois lignes, l'écran
- * dédié en montre tout, et les deux doivent parler du même instant — une série lue
- * avant un déblocage et un niveau lu après raconteraient deux histoires.
- */
+/** Toute la progression en un objet : l'accueil et l'écran dédié parlent du même instant. */
 data class Progress(
     val points: Long,
     val level: Level,
@@ -18,11 +12,8 @@ data class Progress(
     /** Les paliers débloqués, avec le jour où ils l'ont été. */
     val unlocked: Map<Badge, LocalDate>,
     /**
-     * Le prochain palier à tomber, ou `null` quand ils sont tous pris.
-     *
-     * **Calculé ici et non à l'écran** : « ce qu'il reste à faire » est la seule
-     * information qui fait revenir demain, et deux écrans qui la dériveraient chacun
-     * finiraient par désigner deux paliers différents.
+     * Le prochain palier à tomber, `null` quand tout est pris. Calculé ici pour que deux
+     * écrans désignent le même.
      */
     val next: Badge?,
 ) {
@@ -42,28 +33,16 @@ data class Progress(
 }
 
 /**
- * Ce que la progression garde, et que le journal ne peut pas redire.
- *
- * **Trois nombres et une liste de dates.** Tout le reste — la série en cours, les
- * points du jour, le nombre de plats — se dérive du journal, qui est la seule source
- * de vérité de ce qui a été mangé. Ce qui est rangé ici est d'une autre nature : c'est
- * ce qu'on a **traversé**, et qu'aucun recalcul ne retrouverait après une correction.
- *
- * **Les nombres sont des planchers, pas des totaux.** Ils ne descendent jamais : un
- * plat supprimé l'an dernier ne doit pas coûter un niveau, sans quoi corriger une
- * erreur serait puni et plus personne ne corrigerait rien. La lecture prend donc
- * toujours le plus grand des deux — ce que le journal donne, et ce qui est rangé.
- *
- * @see docs/donnees.md
+ * Ce que la progression garde et que le journal ne peut redire : trois planchers et des
+ * dates de déblocage. La lecture prend le plus grand de ce que donne le journal et de ce
+ * qui est rangé.
  */
 interface ProgressStore {
     fun observe(): Flow<StoredProgress>
 
     /**
-     * Relève les planchers, et n'écrit que s'ils montent.
-     *
-     * L'implémentation compare avant d'écrire : un flux qui se réémettrait à chaque
-     * relevé ferait boucler l'écran qui l'observe et qui le déclenche.
+     * Relève les planchers, et n'écrit que s'ils montent (sinon l'écran qui l'observe et le
+     * déclenche bouclerait).
      */
     suspend fun raise(points: Long, bestStreak: Int, bestPerfectStreak: Int)
 

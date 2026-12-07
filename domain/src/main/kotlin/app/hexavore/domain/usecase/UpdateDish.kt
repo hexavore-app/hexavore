@@ -6,34 +6,15 @@ import app.hexavore.domain.diary.toEntries
 import app.hexavore.domain.identity.IdGenerator
 
 /**
- * Réécrit le contenu d'un plat déjà enregistré.
- *
- * **La source et l'heure du plat existant sont conservées, et ce n'est pas un
- * oubli.** L'origine d'un plat est un fait historique, pas un état : corriger une
- * quantité sur une proposition de l'IA ne doit pas la faire passer pour une saisie
- * manuelle, sans quoi on perd la seule trace de ce qui a été deviné. Le cas d'usage
- * ne lit donc jamais `draft.source`, ce qui rend l'erreur impossible plutôt que
- * simplement déconseillée.
- *
- * L'heure suit le même raisonnement : elle dit quand le plat a été mangé, pas quand
- * il a été corrigé. La remettre à jour ferait sauter le plat en bas de la journée à
- * chaque relecture.
- *
- * **Un brouillon vidé de ses lignes supprime le plat.** C'est la même règle que
- * `DeleteEntry` applique déjà à la dernière ligne d'un plat, et elle vaut ici pour la
- * même raison : un plat sans contenu n'est pas un plat à zéro calorie, c'est une saisie
- * qui n'a pas eu lieu. La faire tenir aux deux endroits évite qu'un même geste — retirer
- * les lignes une à une — réussisse par un chemin et se fasse refuser par l'autre.
- *
- * @see docs/architecture.md
+ * Réécrit un plat enregistré. Sa source et son heure restent celles du plat (`draft.source`
+ * n'est jamais lu). Un brouillon vidé supprime le plat, comme le fait `DeleteEntry` sur la
+ * dernière ligne.
  */
 class UpdateDish(private val diary: DiaryRepository, private val ids: IdGenerator) {
     /**
-     * @throws IllegalArgumentException si le brouillon est incomplet ou ne désigne
-     *   aucun plat.
-     * @throws IllegalStateException si le plat désigné n'existe plus — supprimé
-     *   depuis un autre écran pendant l'édition. Le cas ne se pose pas pour un
-     *   brouillon vidé : supprimer ce qui a déjà disparu n'a rien à vérifier.
+     * @throws IllegalArgumentException si le brouillon est incomplet ou ne désigne aucun
+     *   plat.
+     * @throws IllegalStateException si le plat n'existe plus (hors brouillon vidé).
      */
     suspend operator fun invoke(draft: EntryDraft) {
         require(draft.saveable) { "Brouillon incomplet : chaque ligne demande un nom, une quantite et une energie." }
@@ -47,14 +28,11 @@ class UpdateDish(private val diary: DiaryRepository, private val ids: IdGenerato
                 existing.copy(
                     date = draft.date,
                     entries = draft.toEntries(id, ids),
-                    // Le titre et le moment viennent du brouillon : ce sont les deux
-                    // seules choses de l'en-tete qu'on vient corriger. La source et
-                    // l'heure, elles, restent celles du plat existant.
+                    // Titre et moment viennent du brouillon ; source et heure, du plat.
                     title = draft.title?.trim()?.takeIf { it.isNotEmpty() },
                     moment = draft.moment,
-                    // Le lien vers le favori vient du brouillon et non du plat
-                    // existant : il tombe des qu'une ligne est touchee, et c'est
-                    // precisement cette chute qu'il faut enregistrer.
+                    // Le lien au favori vient du brouillon, qui le perd des qu'une ligne
+                    // est touchee.
                     favoriteId = draft.favoriteId,
                 ),
             )

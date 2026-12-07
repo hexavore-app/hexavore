@@ -3,10 +3,8 @@ package app.hexavore.domain.goal
 import app.hexavore.domain.profile.BodyBounds
 
 /**
- * Ce qui ne va pas dans un poids visé : son sens, ou ce qu'un corps peut viser.
- *
- * **Chaque cas porte de quoi se dire en chiffres**. « Visez au moins
- * 57 kg » se corrige ; « poids cible invalide » ne dit pas dans quel sens aller.
+ * Ce qui ne va pas dans un poids visé. Chaque cas porte ses chiffres (« vise au moins 57
+ * kg »).
  */
 sealed interface TargetProblem {
     /** Perdre, vers un poids qui n'est pas plus bas que l'actuel. */
@@ -21,37 +19,15 @@ sealed interface TargetProblem {
     /** Une prise au-delà de ce que ce corps peut peser. */
     data class AboveRange(val heightCm: Double, val maxKg: Double) : TargetProblem
 
-    /**
-     * Déjà au seuil de la maigreur, ou dessous : il n'y a rien à perdre.
-     *
-     * **Indépendant du poids tapé** : c'est la stratégie elle-même qui ne tient pas, et
-     * l'écran le dit dès qu'on la choisit plutôt qu'après une saisie qui ne pouvait pas
-     * aboutir.
-     */
+    /** Déjà au seuil de la maigreur : rien à perdre, quel que soit le poids tapé. */
     data class NoRoomToLose(val heightCm: Double, val leanKg: Double) : TargetProblem
 }
 
 /**
- * Ce que ce poids visé a de faux pour cette stratégie, ou `null` s'il tient.
+ * Ce que ce poids visé a de faux pour cette stratégie, ou `null`.
  *
- * ### Le poids suit le sens de la stratégie
- *
- * Rien ne le vérifiait. Perdre vers un poids plus haut calculait une **prise**, sous
- * l'étiquette « perdre », et l'aperçu annonçait son rythme sans signe : 0,3 kg par
- * semaine, dans le mauvais sens. Le calcul ne le fait plus de son côté — un écart du
- * mauvais côté y vaut zéro —, et c'est ici que l'écran apprend pourquoi.
- *
- * ### Une perte s'arrête au seuil de la maigreur
- *
- * Un IMC de 18,5, et c'est un refus : une application qui calcule
- * des déficits n'aide personne à descendre sous ce seuil. Quelqu'un qui y est déjà ne se
- * voit plus proposer de perte du tout.
- *
- * ### Ce qui n'est pas jugé ici
- *
- * Un poids visé absent : il manque, ce que l'écran dit déjà. Une taille ou un poids
- * actuel invraisemblables : c'est eux qu'il faut corriger, et un second message sur le
- * poids visé ne ferait que brouiller le premier.
+ * Le poids doit suivre le sens de la stratégie, et une perte s'arrête à un IMC de 18,5. Un
+ * poids visé absent ou un profil invraisemblable ne sont pas jugés ici.
  */
 fun checkTarget(strategy: GoalStrategy, heightCm: Double, currentKg: Double, targetKg: Double?): TargetProblem? {
     if (heightCm !in BodyBounds.HEIGHTS_CM || currentKg !in BodyBounds.weightsFor(heightCm)) return null

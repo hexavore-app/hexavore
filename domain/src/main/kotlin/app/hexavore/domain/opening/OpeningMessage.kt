@@ -1,62 +1,31 @@
 package app.hexavore.domain.opening
 
 /**
- * Ce que l'accueil peut avoir à dire en s'ouvrant : une astuce, ou la
- * demande d'avis.
- *
- * ### Un message, et non une pastille
- *
- * Une pastille désigne une situation et s'éteint quand elle cesse ; un message se lit une
- * fois, et se ferme. Les deux ne se confondent pas : une pastille qu'on éteint en la
- * lisant serait une notification déguisée, un message qui reviendrait tant qu'on n'a pas
- * agi serait une pastille qui crie.
- *
- * ### Un champ ouvert
- *
- * Deux sortes aujourd'hui. Une troisième — les nouveautés d'une version, par exemple —
- * s'ajoute ici sans toucher au rythme qui les espace : c'est le `when` exhaustif de
- * l'écran qui dira qu'il lui manque un texte.
+ * Ce que l'accueil peut dire en s'ouvrant : une astuce ou la demande d'avis. Un message se
+ * lit une fois et se ferme, au contraire d'une pastille. Le `when` exhaustif de l'écran
+ * exige un texte pour toute nouvelle sorte.
  */
 sealed interface OpeningMessage {
     /** Une astuce du catalogue, montrée une fois. */
     data class Tip(val tip: OpeningTip) : OpeningMessage
 
     /**
-     * La demande d'avis : cinq étoiles, et **la fiche du Play Store derrière chacune**.
-     *
-     * Quelle que soit l'étoile touchée, c'est la fiche qui s'ouvre, et c'est là qu'on note.
-     * Trier les notes — les bonnes vers le Play Store, les mauvaises vers un courriel —
-     * est courant, et contraire aux consignes de Google sur les avis : l'application ne
-     * choisit pas qui a le droit de se faire entendre.
+     * La demande d'avis : cinq étoiles, et la fiche du Play Store derrière chacune.
+     * L'application ne trie pas les notes (contraire aux consignes de Google).
      */
     data object Rating : OpeningMessage
 }
 
 /**
- * La fiche d'Hexavore sur le Play Store, là où l'on note l'application.
- *
- * **L'identifiant de la version publiée**, jamais celui de la variante en cours : la
- * variante de mise au point porte le sien, et n'a pas de fiche. Une adresse `https`
- * plutôt que `market://` : le Play Store la reconnaît comme sienne et s'ouvre dessus, et
- * un téléphone sans lui l'ouvre dans le navigateur au lieu de ne rien faire.
- *
- * Écrite une fois, ici, pour la demande d'avis et pour l'écran de contact : deux adresses
- * recopiées finissent par différer, et c'est la seconde que personne ne relève.
+ * La fiche Play Store de la version publiée, en `https` : le Play Store l'intercepte, sinon
+ * le navigateur l'ouvre. Seule adresse, pour la demande d'avis et l'écran de contact.
  */
 const val STORE_LISTING: String = "https://play.google.com/store/apps/details?id=app.hexavore"
 
 /**
- * Les astuces, **dans l'ordre où elles se proposent**.
- *
- * Du plus utile au plus anecdotique : ce qui change la façon de noter d'abord — la clé
- * qui manque, le quartier qui s'explique, la photo qui se précise —, ce qui se découvre
- * de toute façon ensuite. Chacune ne paraît **qu'une fois**, et une astuce qui ne
- * s'applique pas — la photo sans clé, la clé quand on en a une — passe son tour sans
- * être perdue.
- *
- * **Rien de ce qu'elles disent n'est ici** : le domaine ne connaît pas les ressources. Le
- * texte vit à l'écran, derrière un `when` sans branche `else` — une astuce ajoutée sans
- * son texte ne compile pas.
+ * Les astuces, du plus utile au plus anecdotique. Chacune ne paraît qu'une fois ; celle qui
+ * ne s'applique pas passe son tour sans être perdue. Le texte vit à l'écran, derrière un
+ * `when` sans `else`.
  */
 enum class OpeningTip(val audience: TipAudience = TipAudience.EVERYONE) {
     /** Pas encore de clé : la phrase et la photo sont à deux minutes, gratuitement. */
@@ -118,12 +87,8 @@ enum class TipAudience {
 }
 
 /**
- * Ce qu'on a répondu à un message.
- *
- * **Trois réponses closent la demande d'avis pour de bon** : une étoile touchée, « J'ai
- * déjà noté », « Ne plus demander ». On ne sait pas si la note a été laissée une fois la
- * fiche ouverte, et ce n'est pas à l'application de le vérifier : redemander à quelqu'un
- * qui a fait le geste serait le punir de l'avoir fait.
+ * Ce qu'on a répondu. Une étoile touchée, « J'ai déjà noté » et « Ne plus demander »
+ * closent la demande d'avis pour de bon.
  */
 enum class OpeningAnswer {
     /** L'astuce est lue, ou la boîte refermée. */

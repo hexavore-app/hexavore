@@ -3,15 +3,9 @@ package app.hexavore.domain.nutrition
 import kotlin.math.abs
 
 /**
- * Les facteurs d'Atwater, utilisés partout dans le projet.
- *
- * Les fibres à 2 kcal/g suivent le règlement UE 1169/2011, cohérent avec CIQUAL et
- * Open Food Facts. L'alcool (7 kcal/g) n'est pas modélisé en v1 : les boissons
- * alcoolisées sont saisies via leur fiche, dont les calories sont déjà justes.
- *
- * Ils vivent dans `nutrition` et non dans `goal`, où ils sont nés : ce sont des
- * facteurs de nutrition, et le calcul d'objectif n'est qu'un de leurs deux usages.
- * L'autre est ici.
+ * Les facteurs d'Atwater. Fibres à 2 kcal/g (règlement UE 1169/2011, comme CIQUAL et Open
+ * Food Facts). L'alcool n'est pas modélisé : la fiche d'une boisson porte déjà ses
+ * calories.
  */
 const val KCAL_PER_GRAM_PROTEIN = 4.0
 
@@ -22,39 +16,23 @@ const val KCAL_PER_GRAM_FAT = 9.0
 const val KCAL_PER_GRAM_FIBER = 2.0
 
 /**
- * Ce que les macros d'une ligne représentent en énergie, quand ça vaut d'être dit.
- *
- * Une **proposition** et jamais une valeur posée d'office : c'est l'utilisateur qui
- * décide de remplacer son énergie par ce calcul. Un écran qui écrirait tout seul dans un
- * champ que quelqu'un vient de remplir ferait exactement ce que `edited` existe pour
- * empêcher.
+ * L'énergie que représentent les macros d'une ligne, **proposée** et jamais posée
+ * d'office : l'utilisateur décide.
  */
 data class EnergyProposal(
     /** L'énergie calculée, en kcal, pour la quantité de la ligne. */
     val kcal: Double,
     /**
-     * `true` quand les fibres n'étaient pas renseignées et n'ont donc rien apporté.
-     *
-     * La valeur est alors **minorée** d'au plus 2 kcal par gramme de fibres ignoré,
-     * et l'écran doit le dire. Une valeur minorée qui s'annonce vaut mieux qu'une
-     * ligne bloquée ; une valeur minorée qui se tait serait un chiffre inventé de
-     * plus.
+     * `true` si les fibres manquaient : la valeur est minorée d'au plus 2 kcal par gramme,
+     * et l'écran le dit.
      */
     val withoutFiber: Boolean,
 )
 
 /**
- * L'énergie que ces macros représentent, ou `null` si l'une des trois exigées manque.
- *
- * **Les sucres n'y figurent pas** : ils sont inclus dans les glucides, et les compter
- * en plus doublerait une partie du total. C'est la même famille d'erreur que les
- * fibres distribuées deux fois — laquelle vient de l'autre côté :
- * les glucides de CIQUAL comme d'Open Food Facts sont déclarés **hors fibres**, si
- * bien qu'ici les additionner tels quels ne compte rien deux fois.
- *
- * Les fibres absentes valent zéro dans ce calcul **et seulement dans ce calcul** :
- * c'est ce que [energyProposal] entoure de son garde-fou, parce qu'un zéro de commodité
- * qui s'échapperait vaudrait affirmation.
+ * L'énergie des macros, ou `null` si une des trois exigées manque. Sans les sucres, inclus
+ * dans les glucides ; les glucides de CIQUAL et d'Open Food Facts sont hors fibres. Des
+ * fibres absentes valent zéro ici seulement.
  */
 val NutrientValues.macroEnergy: Double?
     get() {
@@ -72,19 +50,12 @@ val NutrientValues.macroEnergy: Double?
     }
 
 /**
- * Le calcul à proposer pour ces valeurs, ou `null` s'il n'y a rien à proposer.
+ * Le calcul à proposer, ou `null`.
  *
- * Deux situations le justifient, et une troisième l'interdit :
- *
- * - **L'énergie manque.** La ligne n'est pas enregistrable.
- * - **L'énergie contredit les macros.** Corriger les protéines d'une ligne laisse
- *   l'énergie d'avant en place : présente, donc silencieuse, et fausse. C'est le
- *   défaut qui a motivé la demande, et ne proposer que sur une énergie absente
- *   l'aurait laissé passer entier.
- * - **Les fibres manquent et l'énergie est là.** Rien n'est proposé : l'écart observé
- *   peut n'être que les fibres qu'on ignore, et remplacer une valeur mesurée par un
- *   calcul minoré serait une régression. Quinze fiches de l'ANSES sont exactement dans
- *   ce cas.
+ * - Proposé quand l'énergie manque, ou quand elle contredit les macros (une correction des
+ *   protéines laisse l'ancienne énergie).
+ * - Pas proposé quand les fibres manquent et que l'énergie est là : l'écart peut n'être que
+ *   les fibres.
  */
 val NutrientValues.energyProposal: EnergyProposal?
     get() {
@@ -104,16 +75,8 @@ private fun NutrientValues.proposable(computed: Double): Boolean {
 }
 
 /**
- * `true` quand l'écart mérite qu'on en parle.
- *
- * **Deux seuils, et il en faut deux.** Un seuil relatif seul ferait clignoter la
- * proposition sur les petites lignes — 3 kcal d'écart sur une tisane en font 30 % —
- * et un seuil absolu seul se tairait sur un plat de 2 000 kcal faux de 50. Chacun
- * couvre l'angle mort de l'autre, donc les deux doivent tomber.
- *
- * Un écart sous ces seuils n'est pas une erreur à corriger : c'est l'arrondi à
- * l'entier des six champs, qui ne se rattrape pas et n'a pas à
- * l'être.
+ * L'écart compte s'il dépasse un seuil relatif **et** un seuil absolu : 3 kcal sur une
+ * tisane ou 50 sur 2 000 n'en sont pas. En deçà, c'est l'arrondi des champs.
  */
 private fun significant(computed: Double, current: Double): Boolean {
     val gap = abs(computed - current)

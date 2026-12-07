@@ -8,17 +8,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 /**
- * Les plats favoris, leurs composants nommés **comme leur fiche se nomme aujourd'hui**.
- *
- * Un favori fige le nom de chaque composant le jour où on l'enregistre, et les deux listes
- * l'affichaient tel quel ; l'éditeur, lui, relit la fiche vivante. Après un changement de
- * langue, la liste disait « Rice, white, cooked » et l'éditeur « Riz blanc, cuit » pour le
- * même plat. Le nom affiché est désormais celui de l'éditeur : le titre court de la fiche
- * s'il existe, sinon son libellé, dans la langue en cours.
- *
- * **Le nom figé reste le repli** : un composant tapé à la main n'a pas de fiche, et une
- * fiche supprimée depuis n'en a plus. Une lecture qui échoue retombe sur lui aussi — un
- * nom d'hier vaut mieux qu'une liste qui ne s'affiche pas.
+ * Les plats favoris, avec le nom **actuel** de la fiche de chaque composant (titre court
+ * sinon libellé, dans la langue en cours), comme l'éditeur. Le nom figé sert de repli sans
+ * fiche ou si la lecture échoue.
  */
 class ObserveFavoriteDishes(private val favorites: FavoriteDishes, private val foods: FoodLookup) {
     operator fun invoke(): Flow<List<FavoriteDish>> =

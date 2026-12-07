@@ -15,28 +15,13 @@ import java.time.Duration
 import java.time.Instant
 
 /**
- * Ce que l'accueil dit en s'ouvrant, **et surtout quand il se tait**.
+ * Ce que l'accueil dit en s'ouvrant, et surtout quand il se tait.
  *
- * ### Ce que l'auteur a demandé
- *
- * Toutes les quelques ouvertures, une astuce ; et de temps en temps, la demande d'un avis
- * sur le Play Store — une application gratuite se fait connaître par ses notes —, avec de
- * quoi la repousser, dire qu'on l'a déjà fait, ou ne plus jamais la voir.
- *
- * ### Le rythme
- *
- * Une **ouverture** est un retour sur l'accueil après [OpeningRules.ABSENCE] d'absence, ou
- * la toute première. Aucun message avant la [OpeningRules.FIRST_MESSAGE]e, **un au plus
- * par ouverture**, et au moins [OpeningRules.SPACING] ouvertures entre deux. **La demande
- * d'avis est le premier message** : elle passe devant toute astuce tant qu'on n'y a pas
- * répondu, sans attendre de durée ni de nombre de plats. Rien ne paraît pendant le tour
- * guidé, ni à côté d'un rapport de plantage à proposer.
- *
- * ### Ce qui ne se fait pas
- *
- * **Aucune notification système, aucun travail de fond** : ces messages ne paraissent que
- * sur l'accueil, à quelqu'un qui vient de l'ouvrir. Rien ne sort du téléphone ; la fiche
- * du Play Store ne s'ouvre que sous le doigt de celui qui touche une étoile.
+ * Une ouverture est un retour sur l'accueil après [OpeningRules.ABSENCE], ou la première.
+ * Aucun message avant la [OpeningRules.FIRST_MESSAGE]e, un au plus par ouverture, et
+ * [OpeningRules.SPACING] ouvertures entre deux. La demande d'avis passe en premier tant
+ * qu'on n'y a pas répondu. Rien pendant le tour guidé ni à côté d'un rapport de plantage.
+ * Aucune notification ni travail de fond.
  */
 class OpeningMessages(
     private val ledger: OpeningLedger,
@@ -47,9 +32,8 @@ class OpeningMessages(
     /**
      * L'accueil vient de paraître.
      *
-     * @return le message de cette ouverture, ou `null` — le cas de presque toutes. Un
-     *   message rendu est déjà retenu comme montré : une boîte que la mort du processus
-     *   emporterait ne reviendra pas, et c'est un message de moins, pas un de trop.
+     * @return le message de cette ouverture, ou `null` (presque toujours). Un message rendu
+     *   est déjà noté comme montré.
      */
     suspend fun onHomeStarted(): OpeningMessage? {
         val now = clock.now()
@@ -85,12 +69,7 @@ class OpeningMessages(
         }
     }
 
-    /**
-     * Le message de cette ouverture, s'il en est un de dû.
-     *
-     * La situation n'est relue que si un message est dû : c'est rarement le cas, et elle
-     * demande trois ports.
-     */
+    /** Le message dû, s'il y en a un. La situation n'est relue que dans ce cas. */
     private suspend fun choose(record: OpeningRecord): OpeningMessage? {
         val situation = if (record.dueForMessage()) context.current() else null
         return situation?.takeIf { it.quiet }?.let { record.rating() ?: tip(record, it) }
@@ -104,12 +83,7 @@ class OpeningMessages(
     }
 }
 
-/**
- * Est-ce une ouverture ? La toute première, ou un retour après une absence assez longue.
- *
- * Hors de la classe, comme les suivantes : ce sont des règles sur le registre, pas
- * des gestes du cas d'usage, et le seuil de fonctions n'a pas à les compter.
- */
+/** Est-ce une ouverture ? La première, ou un retour après une absence assez longue. */
 private fun OpeningRecord.opensAt(now: Instant): Boolean =
     lastSeenAt == null || Duration.between(lastSeenAt, now) >= OpeningRules.ABSENCE
 
