@@ -40,6 +40,10 @@ internal sealed interface EntryUiState {
          * nouvelle, comme [copiedTo].
          */
         val reportFailed: Boolean = false,
+        /** La reprise par l'IA : la question, l'attente, l'échec. */
+        val revision: RevisionPhase = RevisionPhase.Idle,
+        /** `true` tant qu'une reprise peut être annulée. */
+        val revisionUndoable: Boolean = false,
         /**
          * La photo du plat, ou celle apportée par le scan ou l'analyse. `null` : un cadre à
          * remplir.

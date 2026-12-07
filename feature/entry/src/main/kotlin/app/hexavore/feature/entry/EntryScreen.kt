@@ -102,6 +102,10 @@ internal fun EntryRoute(
                 onCopyShown = viewModel.filing::copyShown,
                 onReportFailureShown = viewModel.filing::reportFailureShown,
                 onDelete = viewModel.filing::delete,
+                onAskRevision = viewModel.revision::ask,
+                onRevise = viewModel.revision::revise,
+                onDismissRevision = viewModel.revision::dismiss,
+                onUndoRevision = viewModel.revision::undo,
                 onRetry = viewModel::onRetry,
                 onClose = onClose,
             )
@@ -223,6 +227,13 @@ private fun LazyListScope.draftContent(
                 onPick = actions.onPickPhoto,
                 onRemove = actions.onRemovePhoto,
             )
+        }
+    }
+
+    // Seulement sur une proposition pas encore enregistree.
+    if (state.reportable) {
+        item(key = "reprise") {
+            RevisionCard(state, actions)
         }
     }
 

@@ -7,6 +7,7 @@ import app.hexavore.domain.ai.InMemoryPendingProposal
 import app.hexavore.domain.ai.PendingProposal
 import app.hexavore.domain.usecase.AnalyseMeal
 import app.hexavore.domain.usecase.ResolveRecognition
+import app.hexavore.domain.usecase.ReviseMeal
 import app.hexavore.domain.usecase.StageDishPhoto
 import app.hexavore.integration.ai.NetworkLog
 import dagger.Module
@@ -35,6 +36,11 @@ internal object AiWiringModule {
         stagePhoto: StageDishPhoto,
         resolve: ResolveRecognition,
     ): AnalyseMeal = AnalyseMeal(recognizer, pending, stagePhoto, resolve)
+
+    /** La reprise d'une proposition, depuis l'écran de validation. */
+    @Provides
+    fun reviseMeal(recognizer: FoodRecognizer, resolve: ResolveRecognition): ReviseMeal =
+        ReviseMeal(recognizer, resolve)
 
     /** Le journal réseau, en `debug` seulement ; une release reçoit `NetworkLog.Silent`. */
     @Provides

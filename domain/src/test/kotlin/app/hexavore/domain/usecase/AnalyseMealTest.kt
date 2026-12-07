@@ -83,6 +83,15 @@ internal class AnalyseMealTest {
     }
 
     @Test
+    fun `la proposition garde ce que l utilisateur avait ecrit, pour une reprise`() = runTest {
+        analyse(RecognitionInput.Photo(JPEG, note = "l'assiette fait 24 cm"))
+        assertEquals("l'assiette fait 24 cm", pending.take()?.request)
+
+        analyse(RecognitionInput.Text("un bol de riz"))
+        assertEquals("un bol de riz", pending.take()?.request)
+    }
+
+    @Test
     fun `la photo analysee est rangee avec la proposition`() = runTest {
         analyse(RecognitionInput.Photo(JPEG, note = null))
 

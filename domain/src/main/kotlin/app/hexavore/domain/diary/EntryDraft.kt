@@ -180,6 +180,11 @@ data class EntryDraft(
      * modifiable pour rattraper un repas noté plus tard.
      */
     val moment: MealMoment,
+    /**
+     * Ce que l'utilisateur avait écrit au modèle (la phrase, ou la précision de la photo),
+     * pour qu'une reprise lui renvoie le même repas. `null` hors d'une proposition.
+     */
+    val request: String? = null,
 ) {
     /** Le même brouillon, détaché de son favori. Tout geste sur les lignes y passe. */
     fun unlinked(): EntryDraft = if (favoriteId == null) this else copy(favoriteId = null)

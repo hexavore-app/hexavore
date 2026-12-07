@@ -109,10 +109,10 @@ private fun AiConfiguration.request(input: RecognitionInput, prompt: SystemPromp
 internal fun RecognitionInput.blocks(): List<ContentBlock> = when (this) {
     is RecognitionInput.Photo -> listOf(
         ImageBlock(ImageSource(data = Base64.getEncoder().encodeToString(jpeg))),
-        TextBlock(note?.let { "$PHOTO_REQUEST\n\n$it" } ?: PHOTO_REQUEST),
+        TextBlock(userText()),
     )
 
-    is RecognitionInput.Text -> listOf(TextBlock(description))
+    is RecognitionInput.Text -> listOf(TextBlock(userText()))
 }
 
 private fun Response<AnthropicResponse>.toOutcome(): RecognitionOutcome {
@@ -165,8 +165,6 @@ private const val OVERLOADED = 529
 
 /** Assez pour la phrase du fournisseur, pas assez pour une page d erreur entiere. */
 private const val DETAIL_LIMIT = 400
-
-private const val PHOTO_REQUEST = "Analyse ce repas."
 
 /** Anthropic exige `additionalProperties: false` dans sa sortie structurée. */
 private val RECOGNITION_SCHEMA: JsonObject = recognitionSchema(strict = true)
