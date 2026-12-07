@@ -7,18 +7,15 @@ android {
 }
 
 dependencies {
-    // Le declencheur photo et le selecteur de galerie sont deux contrats de resultat
-    // d'activite : c'est le systeme qui prend la photo, pas nous.
+    // Le declencheur photo et le selecteur de galerie.
     implementation(libs.androidx.activity.compose)
 
-    // FileProvider : depuis Android 7, remettre un chemin brut a une autre
-    // application leve FileUriExposedException.
+    // FileProvider : un chemin brut leve FileUriExposedException.
     implementation(libs.androidx.core.ktx)
 
     implementation(libs.kotlinx.coroutines.core)
 
-    // La reduction se teste sans appareil : ce sont deux fonctions sur des entiers,
-    // et ce sont elles qui decident de la memoire qu'une photo occupe.
+    // La reduction se teste sans appareil.
     testImplementation(libs.junit.jupiter)
     testRuntimeOnly(libs.junit.platform.launcher)
 }

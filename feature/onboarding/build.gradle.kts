@@ -7,8 +7,7 @@ android {
 }
 
 dependencies {
-    // `BackHandler` : le retour du systeme recule d'une etape au lieu de fermer
-    // l'application. `rememberLauncherForActivityResult`, qui demande les
-    // notifications au dernier geste, venait deja de ce module sans qu'il soit declare.
+    // `BackHandler` recule d'une etape ; `rememberLauncherForActivityResult` demande les
+    // notifications.
     implementation(libs.androidx.activity.compose)
 }

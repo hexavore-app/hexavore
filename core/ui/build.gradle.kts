@@ -1,7 +1,6 @@
 plugins {
     id("hexavore.android.library")
-    // Pour les cas seulement, qui ecrivent leur propre etat @Serializable : le code de
-    // ce module n'en declare aucun.
+    // Pour l'etat @Serializable des tests.
     alias(libs.plugins.kotlin.serialization)
 }
 
@@ -10,8 +9,7 @@ android {
 }
 
 dependencies {
-    // api : les deux types paraissent dans la signature de FormMemory. Un ecran lui
-    // passe son SavedStateHandle et le serialiseur de son etat.
+    // api : SavedStateHandle et le serialiseur paraissent dans la signature de FormMemory.
     api(libs.androidx.lifecycle.viewmodel.savedstate)
     api(libs.kotlinx.serialization.core)
 

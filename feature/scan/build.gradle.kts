@@ -7,10 +7,8 @@ android {
 }
 
 dependencies {
-    // La seule dependance d'un :feature vers un :integration, et elle est declaree
-    // ici pour se faire remarquer. Une camera est une **surface** et non une source
-    // de donnees : l'abstraire derriere un port demanderait au domaine de connaitre
-    // un type de vue, ce que l'architecture lui interdit.
+    // La seule dependance d'un :feature vers un :integration : une camera est une surface,
+    // pas un port.
     implementation(projects.integration.scanner)
 
     // La demande de permission a l'execution, et sa lecture.

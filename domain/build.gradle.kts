@@ -2,29 +2,22 @@ import org.gradle.language.base.plugins.LifecycleBasePlugin
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 plugins {
-    // Module Kotlin/JVM, sans plugin Android. C'est structurel : personne ne peut
-    // importer android.* par distraction, Gradle ne met tout simplement pas ces
-    // classes sur le classpath. Voir docs/architecture.md.
+    // Kotlin/JVM sans plugin Android : android.* n'est pas sur le classpath.
     id("hexavore.jvm.library")
 }
 
 dependencies {
-    // Et rien d'autre. Chaque ligne ajoutee ici doit se justifier en revue :
-    // c'est la frontiere qui rend le metier testable en quelques millisecondes.
+    // Et rien d'autre : chaque ajout se justifie en revue.
     implementation(libs.kotlinx.coroutines.core)
 
-    // Les fausses implementations des ports servent aux tests du domaine avant de
-    // servir aux ecrans. Elles restent hors du classpath de production.
+    // Les faux des ports, hors du classpath de production.
     testImplementation(projects.core.testing)
     testImplementation(libs.junit.jupiter)
     testImplementation(libs.kotlinx.coroutines.test)
     testRuntimeOnly(libs.junit.platform.launcher)
 }
 
-// --- Couverture --------------------------------------------------------------
-//
-// Un plancher, pas un objectif : il suit ce qui est atteint, un peu en dessous. Le
-// relever quand la couverture monte ; ne jamais le baisser pour faire passer un build.
+// Couverture : un plancher un peu sous l'atteint. Le relever, ne jamais le baisser.
 
 kover {
     reports {
@@ -36,12 +29,8 @@ kover {
     }
 }
 
-// --- Purete du domaine -------------------------------------------------------
-//
-// Sans plugin Android, un import android.* echoue deja a la compilation, mais le
-// compilateur ne sait dire que "unresolved reference". Cette tache s'execute avant
-// lui et explique la raison de l'interdit. La regle detekt AndroidImportInDomain
-// porte le meme message : elle couvre le cas ou seule l'analyse statique tourne.
+// Purete du domaine : cette tache explique l'interdit avant que le compilateur dise
+// "unresolved reference". La regle detekt AndroidImportInDomain porte le meme message.
 
 abstract class VerifyDomainPurity : DefaultTask() {
     @get:InputFiles
@@ -105,8 +94,7 @@ val verifyDomainPurity =
         report.set(layout.buildDirectory.file("reports/domain-purity/result.txt"))
     }
 
-// Avant la compilation, pour que le message explicatif arrive avant le message
-// du compilateur, qui lui ne dit que "unresolved reference".
+// Avant la compilation, pour que l'explication passe en premier.
 tasks.withType<KotlinCompile>().configureEach {
     dependsOn(verifyDomainPurity)
 }
