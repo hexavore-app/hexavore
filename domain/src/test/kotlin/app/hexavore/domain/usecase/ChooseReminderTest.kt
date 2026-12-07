@@ -10,12 +10,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import java.time.LocalTime
 
-/**
- * Régler un rappel le replace aussitôt dans le temps.
- *
- * Écrire le réglage sans replanifier laisserait le rappel sonner à l'ancienne heure
- * jusqu'au prochain lancement : c'est ce que ce cas d'usage empêche.
- */
+/** Régler un rappel le replanifie aussitôt. */
 class ChooseReminderTest {
     private val settings = InMemoryReminderSettings()
     private val scheduler = RecordingScheduler()

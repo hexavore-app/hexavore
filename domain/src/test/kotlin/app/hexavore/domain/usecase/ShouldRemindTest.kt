@@ -19,10 +19,8 @@ import java.time.LocalTime
 import java.time.ZoneId
 
 /**
- * Un rappel ne sonne que s'il a quelque chose à dire.
- *
- * Un rappel qui sonne pour rien finit coupé au niveau du système, et le canal entier
- * se perd avec lui : chaque silence ci-dessous protège les rappels qui servent.
+ * Un rappel ne sonne que s'il a quelque chose à dire : un rappel inutile finit coupé avec
+ * tout le canal.
  */
 class ShouldRemindTest {
     private val diary = InMemoryDiaryRepository()
@@ -51,8 +49,7 @@ class ShouldRemindTest {
 
     @Test
     fun `le moment ecrit sur le plat l'emporte sur son heure`() = runTest {
-        // Note a 13 h, mais range au petit-dejeuner par l'utilisateur : c'est ce que
-        // l'accueil affiche, donc c'est ce qui fait taire le rappel.
+        // Le moment choisi fait taire le rappel, pas l'heure.
         diary.setContent(listOf(dish(TODAY, at = LocalTime.of(13, 0), moment = MealMoment.BREAKFAST)))
 
         assertFalse(shouldRemind(Reminder.BREAKFAST))
@@ -61,8 +58,7 @@ class ShouldRemindTest {
 
     @Test
     fun `l'heure d'un plat se lit dans le fuseau de l'horloge`() = runTest {
-        // 4 h 30 UTC, soit 5 h 30 a Paris en mars : un petit-dejeuner. Lue en UTC, elle
-        // serait encore la nuit, donc un diner.
+        // Lue dans le fuseau, pas en UTC.
         val loggedAt = Instant.parse("2026-03-15T04:30:00Z")
         diary.setContent(listOf(dish(TODAY, loggedAt = loggedAt)))
 
@@ -98,8 +94,7 @@ class ShouldRemindTest {
 
     @Test
     fun `la serie se tait quand hier l'a deja cassee`() = runTest {
-        // Rien hier : la serie est perdue. Le rappel dirait qu'un plat suffit a la
-        // garder, et ce serait faux.
+        // La serie est deja perdue.
         diary.setContent(listOf(dish(TODAY.minusDays(3)), dish(TODAY.minusDays(2))))
 
         assertFalse(shouldRemind(Reminder.STREAK))

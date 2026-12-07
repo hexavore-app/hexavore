@@ -7,21 +7,13 @@ import org.junit.jupiter.api.Test
 import java.time.LocalDate
 import kotlin.math.floor
 
-/**
- * Ce qu'un corps peut mesurer.
- *
- * Chaque borne s'éprouve **de part et d'autre** de son seuil, comme les garde-fous de
- * l'objectif : éprouvée d'un seul côté, une borne peut être posée n'importe où — trop
- * loin, elle laisse passer 999 kg ; trop près, elle refuse quelqu'un de réel — et rien ne
- * le dirait.
- */
+/** Ce qu'un corps peut mesurer, chaque borne éprouvée des deux côtés. */
 class BodyBoundsTest {
     // --- L'age -------------------------------------------------------------------
 
     @Test
     fun `seize ans se comptent au jour pres`() {
-        // La grille des annees laissait choisir, en decembre de l'annee la plus
-        // recente, quelqu'un qui n'avait pas l'age plancher.
+        // L'age plancher au jour pres, pas a l'annee.
         val seizeAnsAujourdHui = AUJOURD_HUI.minusYears(16)
 
         assertNull(implausibleMeasure(seizeAnsAujourdHui, null, null, AUJOURD_HUI))
@@ -68,8 +60,7 @@ class BodyBoundsTest {
 
     @Test
     fun `deux mesures plausibles peuvent former un couple qui ne l est pas`() {
-        // 100 cm et 300 kg passent chacun seuls ; leur IMC de 300, non. C'est pour ce
-        // cas que le poids se juge sur la taille.
+        // Chacun passe seul ; leur IMC de 300, non.
         assertTrue(100.0 in BodyBounds.HEIGHTS_CM && 300.0 in BodyBounds.WEIGHTS_KG)
 
         assertEquals(BodyMeasure.WEIGHT, implausibleMeasure(NAISSANCE, 100.0, 300.0, AUJOURD_HUI))
@@ -88,8 +79,7 @@ class BodyBoundsTest {
 
     @Test
     fun `les bornes de poids sont des kilos entiers`() {
-        // Ce que l'ecran annonce est exactement ce que la regle accepte : un « 37 kg »
-        // qui laisserait passer 36,8 serait une regle que personne ne lit.
+        // L'ecran annonce exactement ce que la regle accepte.
         listOf(152.0, 163.5, 170.0, 182.0, 199.0, 213.0).forEach { taille ->
             val plage = BodyBounds.weightsFor(taille)
 
@@ -113,16 +103,13 @@ class BodyBoundsTest {
 
     @Test
     fun `quand tout est faux, la taille se dit d abord`() {
-        // 1 cm et 999 kg, le signalement lui-meme : les deux sont faux, et c'est la
-        // taille qu'il faut corriger d'abord, puisque le poids se jugera sur elle. Un
-        // poids plausible a cote ne distinguerait pas l'ordre -- seul ce couple le fait.
+        // Deux mesures fausses : la taille d'abord, le poids se juge sur elle.
         assertEquals(BodyMeasure.HEIGHT, implausibleMeasure(null, 1.0, 999.0, AUJOURD_HUI))
     }
 
     @Test
     fun `une mesure absente n est pas invraisemblable`() {
-        // Elle manque, et l'ecran le demande deja : la dire fausse serait un second
-        // message pour une seule absence.
+        // Absente, pas fausse.
         assertNull(implausibleMeasure(null, null, null, AUJOURD_HUI))
     }
 
@@ -130,8 +117,7 @@ class BodyBoundsTest {
 
     @Test
     fun `le seuil de la maigreur se prend au kilo superieur`() {
-        // 18,5 x 1,75 x 1,75 = 56,66 kg. Arrondi en dessous, la limite proposee serait
-        // deja un poids de maigreur.
+        // Arrondi au-dessus, sinon la limite serait un poids de maigreur.
         assertEquals(57.0, BodyBounds.leanWeightFor(175.0))
         assertEquals(62.0, BodyBounds.leanWeightFor(182.0))
     }

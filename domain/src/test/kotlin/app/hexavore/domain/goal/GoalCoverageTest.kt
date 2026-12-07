@@ -6,15 +6,8 @@ import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
 /**
- * Quels jours un objectif couvre, et lesquels il ne couvre pas.
- *
- * `Goal.coversOn` est publique et porte la convention « début inclus, fin exclue ».
- * Rien ne l'éprouvait : les tests qui en dépendent passent tous par `InMemoryGoals`,
- * dont le `maxByOrNull { startedAt }` rend le bon objectif **même si la borne est
- * relâchée**, exactement comme le `ORDER BY started_at DESC LIMIT 1` le fait côté SQL.
- * Deux mécanismes de tri masquaient donc la même règle des deux côtés.
- *
- * Ici, la règle est interrogée seule, sans historique ni tri pour la rattraper.
+ * Les jours qu'un objectif couvre : début inclus, fin exclue. Éprouvé seul, car les tris
+ * d'`InMemoryGoals` et du SQL masquent une borne relâchée.
  */
 class GoalCoverageTest {
     @Test
@@ -34,9 +27,7 @@ class GoalCoverageTest {
 
     @Test
     fun `le jour de fin n est pas couvert`() {
-        // Borne de fin exclue : ce jour-la appartient au successeur. Sans cette
-        // convention, une journee releverait de deux objectifs et son resume
-        // dependrait de l'ordre de lecture.
+        // Le jour de fin appartient au successeur.
         assertFalse(clos.coversOn(FIN), "borne de fin exclue")
     }
 
@@ -52,10 +43,7 @@ class GoalCoverageTest {
 
     @Test
     fun `un objectif clos le jour de son debut ne couvre aucune journee`() {
-        // Ce que produit une correction faite le jour meme : l'ancien objectif est
-        // clos a sa propre date de debut. Il n'a jamais rien couvert, et c'est juste
-        // -- le nouveau prend la journee entiere. Le cas arrivera des que les
-        // reglages profil existeront.
+        // Corrige le jour meme : l'ancien objectif ne couvre rien.
         val remplaceLeJourMeme = ouvert.copy(endedAt = DEBUT)
 
         assertFalse(remplaceLeJourMeme.coversOn(DEBUT))

@@ -15,18 +15,11 @@ import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
-/**
- * La liste des favoris nomme leurs composants comme l'éditeur.
- *
- * Le défaut tenait en une ligne : la liste affichait le nom figé à l'enregistrement,
- * l'éditeur celui de la fiche vivante. Après un changement de langue, le même plat se
- * lisait en anglais d'un côté et en français de l'autre.
- */
+/** La liste des favoris nomme leurs composants comme l'éditeur, dans la langue en cours. */
 class ObserveFavoriteDishesTest {
     @Test
     fun `un composant tire d une fiche porte son nom d aujourd hui`() = runTest {
-        // La fiche s'appelait « Rice, white, cooked » le jour de l'enregistrement ;
-        // elle se lit aujourd'hui en francais.
+        // Enregistree en anglais, lue en francais.
         catalogue.save(RIZ)
         favoris.save(favori(composant("Rice, white, cooked", RIZ.id)))
 

@@ -23,17 +23,13 @@ import org.junit.jupiter.api.Test
 import java.time.Instant
 
 /**
- * Les deux issues d'un scan, côté domaine : le produit existe, ou il faut le créer.
- *
- * La seconde est la moitié qu'on oublie de vérifier. « Un produit absent d'Open Food
- * Facts se crée à la main **en conservant son code-barres** » est un critère de fin de
- * tranche, et il ne tient que si la fiche créée se retrouve ensuite par ce code.
+ * Les deux issues d'un scan : le produit existe, ou il se crée à la main en gardant son
+ * code-barres.
  */
 class ScannedFoodTest {
     @Test
     fun `un aliment cree apres un scan infructueux se retrouve par son code-barres`() = runTest {
-        // Le parcours entier : le service ne connait pas le code, on tape la fiche, et
-        // le prochain scan doit tomber dessus -- sans reseau, cette fois.
+        // Cree a la main, retrouve au scan suivant hors ligne.
         val catalogue = InMemoryFoodCatalog()
         val save = SaveCustomFood(catalogue, SequentialIdGenerator())
 
@@ -47,9 +43,7 @@ class ScannedFoodTest {
 
     @Test
     fun `un aliment cree sans scan n a aucune reference`() = runTest {
-        // Le chemin ordinaire, depuis la recherche : `null` est exact, et l'index
-        // unique sur (source, source_ref) laisse alors cohabiter autant de fiches
-        // personnelles que voulu.
+        // Sans code-barres, `null`, et plusieurs fiches personnelles cohabitent.
         val catalogue = InMemoryFoodCatalog()
         val save = SaveCustomFood(catalogue, SequentialIdGenerator())
 
@@ -60,8 +54,7 @@ class ScannedFoodTest {
 
     @Test
     fun `un produit scanne ouvre un brouillon marque code-barres`() = runTest {
-        // La pastille du plat, et elle ne se reecrit jamais : corriger une quantite ne
-        // doit pas faire passer un scan pour une saisie manuelle.
+        // Un plat scanne reste `BARCODE`.
         val catalogue = InMemoryFoodCatalog(initial = listOf(JUS))
 
         val brouillon = openDraft(catalogue)(DraftOrigin.Scanned(JUS.id))
@@ -72,8 +65,7 @@ class ScannedFoodTest {
 
     @Test
     fun `un produit scanne qui a disparu n ouvre rien`() = runTest {
-        // La ou une saisie neuve rendrait un brouillon vierge : celui-la porterait une
-        // pastille « code-barres » sur un plat que personne n'a scanne.
+        // Fiche disparue : pas de brouillon de scan.
         val brouillon = openDraft(InMemoryFoodCatalog())(DraftOrigin.Scanned(FoodId("partie")))
 
         assertNull(brouillon)
@@ -81,9 +73,7 @@ class ScannedFoodTest {
 
     @Test
     fun `une saisie neuve reste marquee saisie manuelle`() = runTest {
-        // Le pendant du precedent : le meme cas d'usage, la meme charge -- un
-        // identifiant de fiche -- et deux sources differentes. C'est la paire qui rend
-        // la distinction visible si elle venait a se perdre.
+        // Meme charge, deux sources.
         val catalogue = InMemoryFoodCatalog(initial = listOf(JUS))
 
         val brouillon = openDraft(catalogue)(DraftOrigin.New(JUS.id))

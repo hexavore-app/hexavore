@@ -6,13 +6,8 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 /**
- * Ce qu'une ligne propose comme unités.
- *
- * **Le défaut rapporté à l'usage** : « 1 bol » se choisissait à la saisie, puis
- * disparaissait du sélecteur en rouvrant le plat — alors que la quantité, elle, restait
- * juste. Rouvrir reconstruit l'unité depuis ce qui a été écrit, mais sans relire la
- * fiche, donc sans ses portions : le sélecteur ne pouvait pas montrer comme choisie une
- * unité absente de sa propre liste.
+ * Ce qu'une ligne propose comme unités : celle qu'elle porte y figure, même rouverte sans
+ * les portions de sa fiche.
  */
 class DraftLineUnitsTest {
     @Test
@@ -47,9 +42,7 @@ class DraftLineUnitsTest {
 
     @Test
     fun `une portion qui a change de poids n apparait pas deux fois`() {
-        // La comparaison porte sur le **code** et non sur l'unite entiere : la fiche a
-        // pu corriger son bol de 250 a 260 g depuis, et deux « 1 bol » dans la meme
-        // liste ne se distingueraient pas a l'oeil.
+        // Compare par code : la fiche a pu corriger son bol depuis.
         val ligne = ligne(unit = BOL, servings = listOf(QuantityUnit.Serving(BOL.code, 260.0)))
 
         assertEquals(1, ligne.units(UnitSystem.METRIC).count { it.code == BOL.code })

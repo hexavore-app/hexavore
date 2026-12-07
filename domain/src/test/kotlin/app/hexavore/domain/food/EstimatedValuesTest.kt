@@ -9,14 +9,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
-/**
- * La provenance d'une valeur, portée jusqu'à la ligne de saisie.
- *
- * **Une valeur complétée reste une valeur inventée**, et la seule façon de le dire
- * sans mentir est de le dire valeur par valeur : une fiche dont l'énergie a été
- * devinée mais dont les protéines sont mesurées n'est ni une fiche mesurée, ni une
- * estimation. Un drapeau unique aurait menti dans les deux sens.
- */
+/** La provenance d'une valeur, portée valeur par valeur jusqu'à la ligne de saisie. */
 class EstimatedValuesTest {
     @Test
     fun `une ligne herite de la provenance de sa fiche`() {
@@ -27,16 +20,13 @@ class EstimatedValuesTest {
 
     @Test
     fun `une fiche entierement mesuree ne marque rien`() {
-        // Le cas courant : 91 % de la table de l'ANSES n'a aucun trou, et une ligne
-        // sans marque ne porte aucun contour en pointilles.
+        // Le cas courant : la plupart des fiches n'ont aucun trou.
         assertTrue(DraftLine.of(DraftLineId("l1"), CAROTTE).estimated.isEmpty())
     }
 
     @Test
     fun `une valeur estimee pour cent grammes reste estimee pour cent-cinquante`() {
-        // La regle de trois ne transforme pas une supposition en mesure. C'est le
-        // pendant exact de « une valeur inconnue le reste » : la quantite ne change
-        // pas ce qu'on sait d'une valeur, seulement combien il y en a.
+        // La regle de trois ne fait pas d'une supposition une mesure.
         val ligne = DraftLine.of(DraftLineId("l1"), CAPRES).measured(150.0, QuantityUnit.Gram)
 
         assertEquals(setOf(Macro.CALORIES), ligne.estimated)
@@ -45,9 +35,7 @@ class EstimatedValuesTest {
 
     @Test
     fun `corriger une valeur efface sa marque`() {
-        // La valeur est celle de l'utilisateur desormais. Continuer a la presenter
-        // comme incertaine serait faux, et le contour en pointilles designerait un
-        // chiffre que personne n'a devine.
+        // Corrigee a la main, la valeur n'est plus estimee.
         val ligne = DraftLine.of(DraftLineId("l1"), CAPRES).corrected(Macro.CALORIES, 45.0)
 
         assertTrue(ligne.estimated.isEmpty())
@@ -56,8 +44,7 @@ class EstimatedValuesTest {
 
     @Test
     fun `corriger une valeur n efface pas la marque des autres`() {
-        // Une fiche a plusieurs trous : en corriger un ne dit rien des autres, et les
-        // effacer ensemble ferait passer pour mesuree une valeur toujours devinee.
+        // Corriger un trou ne dit rien des autres.
         val ligne = DraftLine.of(DraftLineId("l1"), SANS_RIEN).corrected(Macro.CALORIES, 45.0)
 
         assertEquals(Macro.entries.toSet() - Macro.CALORIES, ligne.estimated)
@@ -65,9 +52,7 @@ class EstimatedValuesTest {
 
     @Test
     fun `l originale l emporte toujours sur la completion`() {
-        // La regle qui commande toute la passe, vue depuis le modele : une fiche dont
-        // l'ANSES publie l'energie ne la marque jamais, meme si une estimation existe
-        // encore dans le fichier. La marque suit ce qui s'affiche, pas ce qui dort.
+        // La marque suit ce qui s'affiche : une energie publiee n'est jamais marquee.
         val ligne = DraftLine.of(DraftLineId("l1"), CAROTTE)
 
         assertEquals(30.2, ligne.values.kcal!!, TOLERANCE)

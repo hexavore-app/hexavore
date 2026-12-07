@@ -18,12 +18,8 @@ import java.time.Duration
 import java.time.LocalDate
 
 /**
- * Le rythme des messages à l'ouverture.
- *
- * Ce qui s'éprouve est **quand l'accueil se tait** autant que ce qu'il dit : une astuce
- * de trop, ou une demande d'avis qui insiste, se paient en désinstallations. Chaque
- * ouverture du décor avance l'horloge d'une heure — au-delà de l'absence qui en fait une —,
- * et l'accueil s'efface juste après avoir paru.
+ * Le rythme des messages à l'ouverture, et surtout quand l'accueil se tait. Chaque
+ * ouverture du décor avance l'horloge d'une heure.
  */
 internal class OpeningMessagesTest {
     private val clock = FixedClock.atNoon(LocalDate.of(2026, 10, 25))
@@ -40,8 +36,7 @@ internal class OpeningMessagesTest {
 
     @Test
     fun `un retour avant trente minutes n est pas une ouverture`() = runTest {
-        // Une photo, l'appareil, la validation : on revient dix fois sur l'accueil
-        // pendant un repas, et ce n'est qu'une ouverture.
+        // Dix retours sur l'accueil pendant un repas font une ouverture.
         ouvrir()
 
         revenirApres(OpeningRules.ABSENCE.minusMinutes(1))
@@ -188,10 +183,7 @@ internal class OpeningMessagesTest {
         ledger.record = ledger.record.copy(ratingClosed = true)
     }
 
-    /**
-     * Les ouvertures **jusqu'à celle qui demande un avis**, pas une de plus : la suite du
-     * cas compte à partir d'elle.
-     */
+    /** Les ouvertures jusqu'à la demande d'avis, pas une de plus. */
     private suspend fun demandeAvisDue() {
         repeat(OpeningRules.FIRST_MESSAGE + OpeningRules.SPACING) {
             if (ouvrir() == OpeningMessage.Rating) return

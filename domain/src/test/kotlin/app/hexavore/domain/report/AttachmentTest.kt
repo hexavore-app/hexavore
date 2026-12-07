@@ -4,12 +4,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Test
 
-/**
- * Une pièce jointe se compare par son contenu.
- *
- * Elle voyage dans des états d'écran : une égalité par référence ferait recomposer
- * un écran à chaque émission, et deux pièces identiques ne seraient jamais égales.
- */
+/** Une pièce jointe se compare par son contenu : elle voyage dans des états d'écran. */
 class AttachmentTest {
     @Test
     fun `deux pieces de meme contenu sont egales, et de meme empreinte`() {

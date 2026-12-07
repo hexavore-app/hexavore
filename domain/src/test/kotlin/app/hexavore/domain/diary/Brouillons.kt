@@ -9,13 +9,7 @@ import java.time.LocalDate
 /** Le 15 mars 2026, la journée de référence de tous les tests du journal. */
 internal val JOUR: LocalDate = LocalDate.of(2026, 3, 15)
 
-/**
- * Une ligne complète, donc enregistrable.
- *
- * `fiber = null` par défaut sur aucune ligne : les tests qui veulent éprouver un
- * trou le demandent explicitement, pour qu'on voie dans le test lui-même ce qui est
- * censé manquer.
- */
+/** Une ligne complète. Un test qui veut un trou le demande, pour qu'on le voie. */
 internal fun ligne(
     id: String,
     nom: String = "Riz",
@@ -46,8 +40,7 @@ internal fun brouillon(
     date: LocalDate = JOUR,
     favoriteId: FavoriteDishId? = null,
     title: String? = null,
-    // Midi comme heure de decor : c'est celle de `FixedClock.atNoon`, que la moitie
-    // des cas d'usage utilise, donc les deux racontent la meme journee.
+    // Midi, comme `FixedClock.atNoon`.
     moment: MealMoment = MealMoment.LUNCH,
 ) = EntryDraft(
     dishId = dishId,

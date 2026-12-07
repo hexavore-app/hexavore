@@ -16,17 +16,8 @@ import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
 /**
- * Ce que deviennent les photos d'un plat, du dépôt au rangement.
- *
- * **Toutes les règles de ce mécanisme sont ici.** L'adaptateur réel n'ajoute que des
- * appels au système de fichiers : où l'image attend, quelle origine en apporte une,
- * quelle origine doit écarter celle qui traîne, et ce qu'un balayage a le droit de
- * retirer.
- *
- * **Le cas qui compte le plus est celui du brouillon abandonné.** Le dépôt n'a qu'un
- * emplacement ; une analyse qu'on ne valide pas y laisse son image, et la saisie
- * manuelle suivante l'aurait adoptée. C'est le seul vrai défaut du mécanisme, et c'est
- * [OpenDraftPhoto] qui le tient.
+ * Les photos d'un plat, du dépôt au rangement. Toutes les règles sont ici ; le cas qui
+ * compte est le brouillon abandonné ([OpenDraftPhoto]).
  */
 class DishPhotoTest {
     private val photos = InMemoryDishPhotos()
@@ -48,12 +39,8 @@ class DishPhotoTest {
     }
 
     /**
-     * Une image **choisie a la main** se depose, et le reglage n'a pas voix au chapitre.
-     *
-     * `ChooseDishPhoto` ne recoit pas `PhotoSettings`, et c'est la toute la regle : elle
-     * est tenue par la forme du constructeur, pas par une condition qu'un cas pourrait
-     * surveiller. Ce que ce cas verifie est l'autre moitie -- que le depot aboutisse et
-     * qu'il dise ou lire, pour que l'ecran montre l'image sans attendre.
+     * Une image choisie a la main se depose, sans reglage (le constructeur ne le recoit
+     * pas), et dit ou la lire.
      */
     @Test
     fun `une image choisie se depose et dit ou la lire`() = runTest {
@@ -75,8 +62,7 @@ class DishPhotoTest {
 
     @Test
     fun `eteindre le reglage vide ce qui attendait`() = runTest {
-        // Quelqu'un qui vient d'eteindre entre deux analyses ne doit pas voir arriver
-        // la photo de la precedente.
+        // Eteint entre deux analyses : pas de photo de la precedente.
         photos.stage(JPEG)
 
         StageDishPhoto(photos, InMemoryPhotoSettings(keep = false))(JPEG)
@@ -86,9 +72,7 @@ class DishPhotoTest {
 
     @Test
     fun `une analyse sans photo ecarte celle qui attendait`() = runTest {
-        // Une description seule ne produit aucune image, et le depot n'a qu'un
-        // emplacement : sans cet ecart, le plat decrit adopterait la photo du
-        // precedent.
+        // Une description vide le depot.
         photos.stage(JPEG)
 
         StageDishPhoto(photos, InMemoryPhotoSettings())(null)
@@ -150,8 +134,7 @@ class DishPhotoTest {
 
     @Test
     fun `enregistrer sans rien de depose ne touche pas a la photo du plat`() = runTest {
-        // Le cas courant d'une correction : on rouvre un plat photographie, on change
-        // une quantite, on enregistre. L'image doit rester.
+        // Corriger une quantite garde l'image.
         photos.stage(JPEG)
         photos.attach(DISH)
 
@@ -191,8 +174,7 @@ class DishPhotoTest {
 
     @Test
     fun `un journal illisible ne fait pas tomber le demarrage`() = runTest {
-        // Ce balayage est du menage : une lecture qui echoue au lancement ne doit pas
-        // empecher l'application de s'ouvrir.
+        // Le balayage avale l'echec.
         val journal = InMemoryDiaryRepository().apply { failure = IllegalStateException("base illisible") }
         photos.stage(JPEG)
         photos.attach(DISH)

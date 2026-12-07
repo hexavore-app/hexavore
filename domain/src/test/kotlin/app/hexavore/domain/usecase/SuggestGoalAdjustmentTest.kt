@@ -34,15 +34,8 @@ import java.time.Instant
 import java.time.LocalDate
 
 /**
- * L'adaptation hebdomadaire, et **le silence comme cas normal**.
- *
- * Trois conditions doivent être réunies — adhérence, persistance, nombre de pesées.
- * Chacune a donc son cas, et chacun le décor complet d'une
- * suggestion qui, sans elle, paraîtrait.
- *
- * Le décor : un objectif qui annonce **un demi-kilo par semaine** (dix kilos en vingt
- * semaines), et un journal où l'on n'en perd qu'**un cinquième** — soit 0,3 kg/semaine
- * d'écart, bien au-delà des 0,15 qui comptent.
+ * L'adaptation hebdomadaire, et le silence comme cas normal. Le décor annonce 0,5 kg par
+ * semaine et en perd 0,1 ; chaque test retire une pièce.
  */
 class SuggestGoalAdjustmentTest {
     private val weights = InMemoryWeightLog()
@@ -76,8 +69,7 @@ class SuggestGoalAdjustmentTest {
 
     @Test
     fun `la correction est bornee a cent cinquante kilocalories`() = runTest {
-        // 0,3 kg/semaine demanderait 330 kcal. La borne existe pour que le systeme ne
-        // surcorrige pas : l'objectif oscillerait et on cesserait d'y croire.
+        // La correction est bornee : pas de surcorrection.
         decor()
 
         assertEquals(-150, suggest().first()!!.deltaKcal)
@@ -85,9 +77,7 @@ class SuggestGoalAdjustmentTest {
 
     @Test
     fun `un garde-fou a le dernier mot sur la correction`() = runTest {
-        // A 2 200 kcal, retirer 150 ferait passer l'objectif sous les 25 % d'ecart au
-        // TDEE que docs/nutrition.md autorise. La correction est alors reduite -- et c'est ce
-        // chiffre-la que la carte doit annoncer, puisque c'est celui qui sera ecrit.
+        // Rabotee par le garde-fou, et la carte annonce le chiffre rabote.
         decor(kcal = SOUS_LE_GARDE_FOU)
 
         val delta = suggest().first()!!.deltaKcal
@@ -98,9 +88,7 @@ class SuggestGoalAdjustmentTest {
 
     @Test
     fun `une correction entierement absorbee ne se propose pas`() = runTest {
-        // L'objectif est deja pose exactement sur la borne des 25 % : la correction
-        // demandee y est integralement rabotee, et proposer un changement de zero
-        // kilocalorie demanderait un geste pour ne rien faire.
+        // Rabotee a zero : rien a proposer.
         decor(kcal = SUR_LE_GARDE_FOU)
 
         assertNull(suggest().first())
@@ -108,11 +96,7 @@ class SuggestGoalAdjustmentTest {
 
     @Test
     fun `un garde-fou ne retourne jamais la correction`() = runTest {
-        // L'objectif a ete pose sur la borne des 25 % quand la depense etait un peu
-        // plus basse, et la borne a monte depuis avec le poids du jour. On perd moins
-        // que prevu -- il faudrait manger moins --, et le garde-fou ramenait l'objectif
-        // sur sa borne : « augmenter l'objectif de 14 kcal ». Il peut annuler une
-        // correction, jamais l'inverser.
+        // Le garde-fou annule une correction, jamais ne l'inverse.
         decor(kcal = SOUS_LA_BORNE_DU_JOUR)
 
         assertNull(suggest().first(), "proposer de manger plus a qui ne perd pas assez")
@@ -122,9 +106,7 @@ class SuggestGoalAdjustmentTest {
 
     @Test
     fun `un journal troue ne declenche rien`() = runTest {
-        // Neuf jours notes sur quatorze : 64 %. On ne saurait pas si l'ecart vient du
-        // metabolisme ou de la saisie, et corriger le premier pour un defaut du second
-        // eloigne du but.
+        // Neuf jours sur quatorze : trop peu.
         decor(joursNotes = 9)
 
         assertNull(suggest().first())
@@ -141,8 +123,7 @@ class SuggestGoalAdjustmentTest {
 
     @Test
     fun `un ecart d une seule semaine ne declenche rien`() = runTest {
-        // La semaine d'avant est pile sur la trajectoire. Une seule semaine ne prouve
-        // rien : la moyenne mobile attenue le bruit, elle ne l'efface pas.
+        // Une seule semaine ne prouve rien.
         decor(perteHebdoKg = listOf(0.5, 0.5, 0.2))
 
         assertNull(suggest().first())
@@ -150,8 +131,7 @@ class SuggestGoalAdjustmentTest {
 
     @Test
     fun `deux ecarts de sens opposes ne sont pas une persistance`() = runTest {
-        // Une semaine trop lente, la suivante trop rapide : c'est une oscillation, et
-        // la corriger l'amplifierait.
+        // Une oscillation ne se corrige pas.
         decor(perteHebdoKg = listOf(0.5, 0.9, 0.2))
 
         assertNull(suggest().first())
@@ -209,8 +189,7 @@ class SuggestGoalAdjustmentTest {
 
     @Test
     fun `treize jours apres un ajustement accepte, la carte se tait`() = runTest {
-        // Il faut deux semaines pour que la moyenne mobile reflete le nouvel objectif :
-        // corriger avant reviendrait a corriger une correction qu'on n'a pas mesuree.
+        // Deux semaines de silence apres une reponse.
         decor()
         settings.accepted(AUJOURD_HUI.minusDays(13))
 
@@ -248,9 +227,8 @@ class SuggestGoalAdjustmentTest {
     /**
      * Un décor complet, dont chaque test retire une pièce.
      *
-     * @param perteHebdoKg le poids perdu chaque semaine, de la plus ancienne des trois
-     *   fenêtres à celle qui finit aujourd'hui. Trois fenêtres, parce que la
-     *   persistance compare deux pentes, et qu'une pente compare deux moyennes.
+     * @param perteHebdoKg la perte par semaine, de la plus ancienne des trois fenêtres à
+     *   aujourd'hui.
      */
     private suspend fun decor(
         perteHebdoKg: List<Double> = listOf(0.2, 0.2, 0.2),
@@ -263,20 +241,13 @@ class SuggestGoalAdjustmentTest {
     ) {
         if (profil) profiles.save(PROFIL)
         if (objectif) goals.replace(objectifDe(cible, kcal))
-        // La trajectoire part du poids connu au debut de l'objectif : sans cette
-        // pesee-la, l'objectif n'annonce aucun cap et rien ne se declenche.
+        // Sans la pesee de depart, aucun cap.
         weights.record(WeightEntry(DEBUT, POIDS_DEPART))
         peser(perteHebdoKg, peseesParSemaine)
         repeat(joursNotes) { noter(AUJOURD_HUI.minusDays(it.toLong())) }
     }
 
-    /**
-     * Le journal de pesées, construit à rebours depuis aujourd'hui.
-     *
-     * Trois fenêtres de sept jours : `[J-20, J-14]`, `[J-13, J-7]`, `[J-6, J]`. La
-     * dernière donne la pente d'aujourd'hui, l'avant-dernière celle d'il y a une
-     * semaine — et il faut les deux pour que la persistance ait un sens.
-     */
+    /** Trois fenêtres de sept jours à rebours : `[J-20, J-14]`, `[J-13, J-7]`, `[J-6, J]`. */
     private suspend fun peser(perteHebdoKg: List<Double>, parSemaine: Int) {
         var poids = POIDS_DEPART
         perteHebdoKg.forEachIndexed { semaine, perte ->
@@ -340,11 +311,8 @@ class SuggestGoalAdjustmentTest {
         const val MAX_CORRECTION = 150
 
         /**
-         * Trois objectifs, et leur distance à la borne des 25 % d'écart au TDEE.
-         *
-         * Le profil du décor dépense ≈ 2 885 kcal, ce qui place cette borne à
-         * ≈ 2 164 kcal. [LOIN_DU_GARDE_FOU] laisse passer la correction entière,
-         * [SOUS_LE_GARDE_FOU] la fait raboter, [SUR_LE_GARDE_FOU] l'annule.
+         * Distances à la borne des 25 % (≈ 2 164 kcal pour une dépense de ≈ 2 885) : la
+         * correction passe entière, rabotée, ou annulée.
          */
         const val LOIN_DU_GARDE_FOU = 2400.0
         const val SOUS_LE_GARDE_FOU = 2200.0

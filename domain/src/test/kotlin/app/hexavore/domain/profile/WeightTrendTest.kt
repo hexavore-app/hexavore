@@ -10,16 +10,7 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
-/**
- * Le lissage, la pente, et la trajectoire annoncée.
- *
- * **Trois pesées, sinon rien.** C'est le plancher que [docs/nutrition.md][calculs] pose pour la
- * pente, et il vaut aussi pour la courbe : une moyenne sur sept jours calculée depuis
- * une seule mesure *est* cette mesure, et la tracer en évidence à côté des points
- * bruts affirmerait un lissage qui n'a pas eu lieu.
- *
- * [calculs]: docs/nutrition.md
- */
+/** Le lissage, la pente et la trajectoire annoncée. */
 class WeightTrendTest {
     // --- La tendance -------------------------------------------------------
 
@@ -28,10 +19,7 @@ class WeightTrendTest {
         assertEquals(80.0, listOf(pesee(LUNDI, 80.0)).trendByDate().getValue(LUNDI))
     }
 
-    /**
-     * Un jour fait parcourir un dixième du chemin : c'est ce qui efface l'eau et le sel
-     * d'un jour à l'autre chez qui se pèse tous les matins.
-     */
+    /** Un jour fait parcourir un dixième du chemin. */
     @Test
     fun `un jour fait parcourir un dixieme du chemin`() {
         val journal = listOf(pesee(LUNDI.minusDays(1), 80.0), pesee(LUNDI, 90.0))
@@ -39,12 +27,7 @@ class WeightTrendTest {
         assertEquals(81.0, journal.trendByDate().getValue(LUNDI), PRECISION)
     }
 
-    /**
-     * Après trois semaines de silence, la tendance a presque rejoint la nouvelle pesée.
-     *
-     * C'est la propriété qui manquait : l'ancienne tendance ne dit plus rien du poids
-     * d'aujourd'hui, et la garder ferait traîner la courbe derrière la réalité.
-     */
+    /** Après un long silence, la tendance rejoint la nouvelle pesée. */
     @Test
     fun `apres un long silence la tendance rejoint la nouvelle pesee`() {
         val journal = listOf(pesee(LUNDI.minusDays(21), 90.0), pesee(LUNDI, 80.0))
@@ -64,8 +47,8 @@ class WeightTrendTest {
 
     @Test
     fun `la moyenne porte sur les sept jours qui finissent au jour dit`() {
-        // Sept jours : LUNDI-6 .. LUNDI. La pesee de LUNDI-7 est dehors, et c'est elle
-        // qui fait le test -- avec une fenetre de huit jours, la moyenne descendrait.
+        // La pesee de LUNDI-7 est hors de la fenetre de sept jours : c'est elle qui fait le
+        // test.
         val journal = listOf(
             pesee(LUNDI.minusDays(7), 100.0),
             pesee(LUNDI.minusDays(6), 80.0),
@@ -78,8 +61,7 @@ class WeightTrendTest {
 
     @Test
     fun `la moyenne ignore ce qui vient apres le jour dit`() {
-        // Une fenetre qui deborderait sur la suite ferait dependre le passe de
-        // l'avenir : le point d'hier changerait encore demain.
+        // Le passe ne depend pas de l'avenir.
         val journal = listOf(
             pesee(LUNDI.minusDays(2), 80.0),
             pesee(LUNDI.minusDays(1), 80.0),
@@ -116,8 +98,7 @@ class WeightTrendTest {
 
     @Test
     fun `sans moyenne il y a sept jours, il n y a pas de pente`() {
-        // La fenetre d'avant est trop pauvre. Une pente contre une moyenne qu'on ne
-        // connait pas serait une pente contre rien -- docs/nutrition.md prefere le silence.
+        // Fenetre d'avant trop pauvre : silence.
         val journal = listOf(pesee(LUNDI.minusDays(7), 81.0)) + semaineA(LUNDI, 80.0)
 
         assertNull(journal.weeklySlopeOn(LUNDI))
@@ -145,8 +126,7 @@ class WeightTrendTest {
 
     @Test
     fun `la pente annoncee est un rythme hebdomadaire`() {
-        // Dix kilos en cent-quarante jours, soit vingt semaines : un demi-kilo par
-        // semaine, en negatif parce que c'est une perte.
+        // Dix kilos en vingt semaines : -0,5 kg/semaine.
         val journal = listOf(pesee(LUNDI, 90.0))
 
         val trajectoire = objectif(cible = 80.0, echeance = LUNDI.plusDays(140)).declaredAim(journal)

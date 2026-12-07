@@ -9,15 +9,7 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
-/**
- * Ce qui a le droit de sortir de l'appareil.
- *
- * **La première écriture sortante du projet**, et [docs/produit.md][perimetre] n'en prévoit aucune.
- * Chaque refus de cette classe est donc une porte qu'on ferme volontairement : ce qui
- * part est public, définitif, et relu par d'autres contributeurs.
- *
- * [perimetre]: docs/produit.md
- */
+/** Ce qui a le droit de sortir de l'appareil : ce qui part est public et définitif. */
 class FoodContributionTest {
     @Test
     fun `un aliment personnel avec code-barres part`() {
@@ -30,37 +22,29 @@ class FoodContributionTest {
 
     @Test
     fun `une fiche de l ANSES ne part pas`() {
-        // On ne reverse pas la table de l'ANSES a Open Food Facts : ce sont deux
-        // bases, et celle-ci n'a pas a recopier celle-la.
         assertNull(FoodContribution.of(TAPENADE.copy(source = FoodSource.CIQUAL)))
     }
 
     @Test
     fun `une fiche venue d Open Food Facts ne repart pas`() {
-        // Elle y est deja, et la renvoyer ecraserait le travail de quelqu'un d'autre
-        // avec une copie vieillie de ce qu'il avait ecrit.
+        // Elle y est deja ; la renvoyer ecraserait le travail d'un autre.
         assertNull(FoodContribution.of(TAPENADE.copy(source = FoodSource.OFF)))
     }
 
     @Test
     fun `une fiche sans code-barres ne part pas`() {
-        // C'est la cle sous laquelle Open Food Facts range un produit : sans elle, la
-        // fiche n'y designe rien.
+        // Sans code-barres, la fiche n'y designe rien.
         assertNull(FoodContribution.of(TAPENADE.copy(sourceRef = null)))
     }
 
     @Test
     fun `un code-barres invalide ne part pas`() {
-        // La cle de controle est verifiee : une suite de chiffres qui n'en est pas un
-        // designerait un produit qui n'existe pas, et la fiche s'y perdrait.
         assertNull(FoodContribution.of(TAPENADE.copy(sourceRef = "3017620422004")))
     }
 
     @Test
     fun `une fiche dont une teneur est estimee ne part pas`() {
-        // **Un chiffre invente qui entre dans une base publique y devient une mesure**
-        // pour tous ceux qui le liront. C'est la regle la plus importante de cette
-        // livraison, et elle se tient ici plutot que dans l'ecran, qui l'oublierait.
+        // Un chiffre invente deviendrait une mesure dans une base publique.
         val completee = TAPENADE.copy(estimated = setOf(Macro.FIBER))
 
         assertNull(FoodContribution.of(completee))
@@ -81,8 +65,7 @@ class FoodContributionTest {
 
     @Test
     fun `une marque vide ne part pas comme une chaine vide`() {
-        // L'envoyer effacerait la marque cote Open Food Facts si quelqu'un l'avait
-        // renseignee, alors qu'on n'a rien a en dire.
+        // Une marque vide effacerait celle d'Open Food Facts.
         assertNull(FoodContribution.of(TAPENADE.copy(brand = "   "))!!.brand)
     }
 
@@ -122,9 +105,7 @@ class FoodContributionTest {
 
     @Test
     fun `un compte ne s imprime jamais`() {
-        // **L'identifiant est la moitie d'un secret.** Le publier dans un journal de
-        // plantage reduirait le mot de passe au seul obstacle -- et un `data class`
-        // imprime tous ses champs par defaut.
+        // L'identifiant est la moitie d'un secret.
         val ecrit = OffAccount(userId = "charly", password = "secret").toString()
 
         assertFalse(ecrit.contains("secret"), "le mot de passe n apparait pas")
@@ -133,8 +114,6 @@ class FoodContributionTest {
 
     @Test
     fun `sans compte, la contribution n est pas ouverte`() {
-        // Le bouton n'apparait pas plutot que de refuser : c'est la regle des modes
-        // d'IA sans cle.
         assertFalse(ContributionSetup().open)
         assertFalse(ContributionSetup(account = OffAccount("charly", "")).open)
         assertTrue(ContributionSetup(account = OffAccount("charly", "secret")).open)
@@ -142,8 +121,7 @@ class FoodContributionTest {
 
     @Test
     fun `le bac a sable est eteint par defaut`() {
-        // Une contribution qui partirait par defaut vers un bac a sable serait une
-        // contribution qui n'existe pas, offerte a quelqu'un qui croit contribuer.
+        // Une contribution vers le bac a sable n'en serait pas une.
         assertFalse(ContributionSetup().sandbox)
     }
 

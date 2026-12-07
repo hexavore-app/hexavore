@@ -17,10 +17,8 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 /**
- * L'appui long sur un plat : une bascule, et l'état du plat dit dans quel sens.
- *
- * Le lien du plat vers son favori ne s'écrit qu'une fois le favori enregistré : un plat
- * qui désignerait un favori absent rallumerait une étoile qui ne mène nulle part.
+ * L'appui long sur un plat : une bascule. Le lien ne s'écrit qu'une fois le favori
+ * enregistré.
  */
 class ToggleDishFavoriteTest {
     @Test

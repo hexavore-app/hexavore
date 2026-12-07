@@ -7,16 +7,9 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 /**
- * La dérivation qui relie ce qui est enregistré à ce qu'on envoie.
- *
- * **La règle éprouvée ici est « demandée et possible »** : la case de l'analyse
- * approfondie peut rester cochée pendant qu'on bascule sur un fournisseur qui ne sait pas
- * appeler d'outils, et c'est ce `&&` — écrit une fois, ici — qui empêche d'envoyer des
- * outils à qui n'en attend pas.
- *
- * Les deux lectures défensives se vérifient aussi : l'état vient d'un fichier que
- * l'application ne contrôle pas seule, et une combinaison incohérente doit se lire comme
- * « aucun fournisseur utilisable » plutôt que faire tomber l'écran.
+ * Ce qui est enregistré, et ce qu'on envoie. Les outils partent si l'analyse approfondie
+ * est demandée **et** possible ; un état incohérent se lit comme « aucun fournisseur
+ * utilisable ».
  */
 class AiCredentialsTest {
     @Test
@@ -28,8 +21,7 @@ class AiCredentialsTest {
 
     @Test
     fun `un fournisseur sans outillage ne la recoit pas`() {
-        // Ce n'est plus un reglage : la seule question est de savoir si le fournisseur
-        // sait appeler des outils.
+        // Seule compte la capacite du fournisseur a appeler des outils.
         assertFalse(AiProvider.OPENAI.tooling, "le cas suppose un fournisseur sans outillage")
 
         val configuration = setup(AiProvider.OPENAI).activeConfiguration()
@@ -52,8 +44,7 @@ class AiCredentialsTest {
 
     @Test
     fun `un fournisseur actif sans cle ne donne aucune configuration`() {
-        // Aucune operation ne produit cet etat ; il vient d'un fichier abime, et se lit
-        // comme un manque plutot qu'en faisant tomber l'ecran.
+        // Un fichier abime : un manque, pas un plantage.
         val setup = AiSetup(active = AiProvider.ANTHROPIC, credentials = emptyMap())
 
         assertNull(setup.activeConfiguration())

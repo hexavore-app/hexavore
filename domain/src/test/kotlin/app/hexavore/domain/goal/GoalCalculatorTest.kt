@@ -17,17 +17,8 @@ import java.time.LocalDate
 import kotlin.math.abs
 
 /**
- * L'exemple chiffré de [docs/nutrition.md][calculs], au kcal près.
- *
- * C'est le test de référence de la tranche : il ne vérifie pas qu'un calcul a lieu,
- * il vérifie **les chiffres publiés dans la conception**. Un écart d'un gramme sur les
- * lipides ne fait rien planter et ne se voit nulle part — sauf ici.
- *
- * Le contrôle de cohérence énergétique en fait partie, et ce n'est pas une précaution
- * de style : c'est lui qui a révélé les 70 kcal de fibres distribuées deux fois.
- * Sans lui, la répartition aurait paru juste.
- *
- * [calculs]: docs/nutrition.md
+ * L'exemple chiffré de `docs/nutrition.md`, au kcal près. Le contrôle de cohérence
+ * énergétique attrape une macro comptée deux fois.
  */
 class GoalCalculatorTest {
     private val clock = FixedClock.atNoon(AUJOURD_HUI)
@@ -49,8 +40,7 @@ class GoalCalculatorTest {
 
     @Test
     fun `un sexe non precise applique la moyenne des deux formules`() {
-        // Et non un repli sur la variante masculine : l'ecran annonce « une estimation
-        // intermediaire », et le calcul doit dire la meme chose que l'ecran.
+        // La variante intermediaire, comme l'annonce l'ecran.
         val homme = EnergyExpenditureCalculator.basalRate(HOMME, POIDS_ACTUEL, AUJOURD_HUI)
         val femme = EnergyExpenditureCalculator.basalRate(HOMME.copy(sex = Sex.FEMALE), POIDS_ACTUEL, AUJOURD_HUI)
         val neutre =
@@ -80,8 +70,7 @@ class GoalCalculatorTest {
 
     @Test
     fun `le controle de coherence energetique retombe a un kcal pres`() {
-        // Le test qui aurait attrape les 70 kcal de fibres distribuees deux fois.
-        // 576 + 630 + 70 + 1 248 = 2 524, soit 1 kcal d'arrondi.
+        // 576 + 630 + 70 + 1 248 = 2 524 : 1 kcal d'arrondi.
         val plan = calculate(HOMME, REFERENCE)
 
         assertEquals(2_524.0, plan.goal.macroEnergy, TOLERANCE)
@@ -93,8 +82,7 @@ class GoalCalculatorTest {
 
     @Test
     fun `les fibres sont deduites du solde et non ajoutees par-dessus`() {
-        // Sans la deduction, les glucides vaudraient
-        // (2525 - 576 - 630) / 4 = 330 g, et la somme depasserait l'objectif de 70 kcal.
+        // Sans deduire les fibres, les glucides feraient deborder de 70 kcal.
         val plan = calculate(HOMME, REFERENCE)
 
         assertEquals(312.0, plan.goal.carbs, TOLERANCE)
@@ -103,9 +91,7 @@ class GoalCalculatorTest {
 
     @Test
     fun `le rythme annonce est celui que l objectif produit vraiment`() {
-        // L'apercu de rythme, derive du budget retenu **apres** garde-fous : c'est le
-        // rythme reel qui interesse, pas celui qu'on esperait. -338 kcal/jour, soit
-        // 2 370 kcal/semaine, soit 0,31 kg.
+        // Le rythme apres garde-fous : -338 kcal/jour, soit 0,31 kg/semaine.
         val plan = calculate(HOMME, REFERENCE)
 
         assertEquals(-0.31, plan.weeklyWeightChangeKg, RYTHME_TOLERANCE)
@@ -113,9 +99,7 @@ class GoalCalculatorTest {
 
     @Test
     fun `un rythme borne suit le budget retenu et non l echeance demandee`() {
-        // 8 kg en 30 jours demanderait 2 053 kcal/jour de deficit ; les garde-fous
-        // ramenent a 716 (25 % du TDEE). Annoncer 1,87 kg/semaine serait annoncer un
-        // rythme que l'objectif ne produira pas.
+        // 8 kg en 30 jours : les garde-fous ramenent a 716 kcal, et l'apercu le dit.
         val presse = REFERENCE.copy(targetDate = AUJOURD_HUI.plusDays(30))
 
         val plan = calculate(HOMME, presse)
@@ -132,11 +116,8 @@ class GoalCalculatorTest {
     }
 
     /**
-     * **Le sens est celui de la stratégie**.
-     *
-     * Perdre vers 95 kg depuis 88 calculait une prise de 0,3 kg par semaine sous
-     * l'étiquette « perdre ». L'écran refuse ce poids et dit pourquoi ; le calcul, lui, ne
-     * produit plus d'écart du mauvais côté — c'est le filet.
+     * Perdre vers un poids plus haut ne calcule pas de prise : l'écran refuse, le calcul
+     * est le filet.
      */
     @Test
     fun `perdre vers un poids plus haut ne calcule pas une prise`() {
@@ -154,12 +135,8 @@ class GoalCalculatorTest {
     }
 
     /**
-     * **Une dépense sous le plancher ne fait pas d'une perte une prise**.
-     *
-     * Femme de 80 ans, 145 cm, 45 kg, assise : 954 kcal de dépense, sous le plancher de
-     * 1 200. Le plancher remontait l'objectif jusqu'à lui — 246 kcal de surplus sous
-     * « perdre ». L'objectif reste désormais sa dépense, et le plan dit quel plancher a
-     * tout retenu, pour que l'écran l'explique.
+     * Une dépense sous le plancher (954 kcal) reste l'objectif, et le plan nomme le
+     * plancher qui a tout retenu.
      */
     @Test
     fun `sous le plancher, une perte reste a la depense et le dit`() {
@@ -185,8 +162,7 @@ class GoalCalculatorTest {
 
     @Test
     fun `les sucres ne sont pas comptes en plus des glucides`() {
-        // Ils y sont inclus. Les additionner ferait deborder le controle de 252 kcal
-        // sur cet exemple, et c'est exactement l'erreur a eviter.
+        // Les sucres sont inclus dans les glucides.
         val plan = calculate(HOMME, REFERENCE)
 
         assertTrue(plan.goal.sugars < plan.goal.carbs, "les sucres sont une part des glucides")

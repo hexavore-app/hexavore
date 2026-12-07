@@ -5,11 +5,8 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 
 /**
- * Le poids visé : il suit le sens de la stratégie, et une perte s'arrête au seuil de la
- * maigreur.
- *
- * Chaque refus porte son chiffre, et c'est aussi ce qui s'éprouve : un refus qui ne dirait
- * pas « au moins 62 kg » laisserait l'écran sans rien à proposer.
+ * Le poids visé suit la stratégie, et une perte s'arrête au seuil de maigreur. Chaque refus
+ * porte son chiffre, pour que l'écran propose.
  */
 class TargetWeightTest {
     // --- Le sens -----------------------------------------------------------------
@@ -50,8 +47,7 @@ class TargetWeightTest {
 
     @Test
     fun `deja au seuil, perdre n est plus propose, des le choix de la strategie`() {
-        // 175 cm, 55 kg : sous le seuil de 57 kg. Le poids vise n'a rien a y changer,
-        // et le dire avant qu'il soit tape evite de chercher celui qui passerait.
+        // Sous le seuil avant de taper : aucun poids vise ne passerait.
         val attendu = TargetProblem.NoRoomToLose(heightCm = 175.0, leanKg = 57.0)
 
         assertEquals(attendu, checkTarget(GoalStrategy.LOSE, heightCm = 175.0, currentKg = 55.0, targetKg = null))
@@ -90,8 +86,7 @@ class TargetWeightTest {
 
     @Test
     fun `une taille ou un poids actuel invraisemblables ne se comparent a rien`() {
-        // C'est eux que l'ecran signale ; un second message sur le poids vise ne ferait
-        // que brouiller le premier.
+        // Les mesures fausses sont signalees seules.
         assertNull(checkTarget(GoalStrategy.GAIN, heightCm = 175.0, currentKg = 999.0, targetKg = 1_000.0))
         assertNull(checkTarget(GoalStrategy.LOSE, heightCm = 1.0, currentKg = 70.0, targetKg = 60.0))
     }

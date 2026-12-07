@@ -5,12 +5,7 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
-/**
- * Le doute du modèle, et le seuil où il se signale.
- *
- * Une confiance de 20 % s'affichait comme une de 95 % : le seuil est celui où le
- * résolveur cesse de remplir seul, et ces cas le tiennent des deux côtés.
- */
+/** Le seuil où le doute du modèle se signale, tenu des deux côtés. */
 class SuggestionTest {
     @Test
     fun `une confiance faible se signale`() {

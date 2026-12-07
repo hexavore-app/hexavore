@@ -20,16 +20,9 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 
 /**
- * Quand la contribution se propose, et sous quelle identité elle part.
- *
- * **Quatre raisons de ne rien proposer, et aucune n'est une erreur.** L'écran se
- * referme alors comme avant, sans rien dire : un message qui expliquerait pourquoi on
- * ne propose pas encombrerait le moment où l'on vient de finir une saisie.
- *
- * **La première est la réserve** : tant qu'aucun envoi réel n'a
- * atteint la vraie base, rien n'est proposé, compte ou pas. Les autres cas éprouvent la
- * proposition **ouverte**, parce que le code est en réserve et non mort — il reviendra
- * en changeant un mot, et doit revenir juste.
+ * Quand la contribution se propose, et sous quelle identité. Ne rien proposer n'est jamais
+ * une erreur. La réserve passe en premier ; les autres cas éprouvent la proposition
+ * ouverte, pour qu'elle revienne juste.
  */
 class OfferContributionTest {
     private val settings = FakeContributionSettings()
@@ -39,8 +32,7 @@ class OfferContributionTest {
 
     @Test
     fun `tenue en reserve, la contribution ne se propose pas, meme avec un compte`() = runTest {
-        // Le cas d'un testeur qui avait saisi son compte avant la mise en reserve : la
-        // proposition ne doit pas reparaitre pour lui.
+        // Un compte saisi avant la reserve ne la rouvre pas.
         settings.set(ContributionSetup(account = COMPTE))
         val catalogue = InMemoryFoodCatalog(initial = listOf(TAPENADE))
 
@@ -60,8 +52,7 @@ class OfferContributionTest {
 
     @Test
     fun `sans compte, rien n est propose`() = runTest {
-        // Le compte est la condition d'ouverture : sans lui, l'envoi serait refuse et
-        // proposer reviendrait a promettre ce qu'on ne peut pas tenir.
+        // Pas de compte, pas de proposition.
         settings.set(ContributionSetup(account = null))
         val catalogue = InMemoryFoodCatalog(initial = listOf(TAPENADE))
 
@@ -79,8 +70,7 @@ class OfferContributionTest {
 
     @Test
     fun `une fiche absente du catalogue ne se propose pas`() = runTest {
-        // Elle n'a pas pu etre relue : proposer d'envoyer ce qu'on n'a pas su lire
-        // enverrait ce qu'on croyait avoir saisi.
+        // Fiche illisible, rien a proposer.
         settings.set(ContributionSetup(account = COMPTE))
 
         assertNull(proposer(InMemoryFoodCatalog())(FoodId("inconnu")))
@@ -88,8 +78,7 @@ class OfferContributionTest {
 
     @Test
     fun `la fiche relue fait foi, pas le formulaire`() = runTest {
-        // Ce qui part est ce qui a ete enregistre. C'est aussi ce qui garantit que la
-        // source vaut bien CUSTOM -- une condition que seule l'ecriture connait.
+        // Ce qui part est la fiche relue.
         settings.set(ContributionSetup(account = COMPTE))
         val catalogue = InMemoryFoodCatalog(initial = listOf(TAPENADE.copy(name = "Nom enregistre")))
 
@@ -110,8 +99,7 @@ class OfferContributionTest {
 
     @Test
     fun `un compte efface entre-temps refuse l envoi`() = runTest {
-        // Le compte est relu au moment d'envoyer, pas porte depuis la proposition :
-        // entre les deux, il a pu etre efface dans les reglages.
+        // Le compte est relu a l'envoi.
         settings.set(ContributionSetup(account = null))
         val cible = RecordingTarget()
 

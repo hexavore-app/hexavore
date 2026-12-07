@@ -5,12 +5,8 @@ import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
 /**
- * Les deux séries, et **le matin où elles ne doivent pas s'effondrer**.
- *
- * C'est le seul cas qui compte vraiment ici : à huit heures, personne n'a encore noté
- * son petit-déjeuner. Une règle naïve — compter à rebours depuis aujourd'hui — remet la
- * série à zéro chaque nuit, et le seul chiffre que l'application montre en permanence
- * annonce un échec tous les matins.
+ * Les deux séries, et le matin où elles ne doivent pas tomber à zéro : aujourd'hui vide ne
+ * casse rien.
  */
 internal class StreaksTest {
     @Test
@@ -30,8 +26,6 @@ internal class StreaksTest {
 
     @Test
     fun `un jour saute casse la serie, et ce qui precede ne se rattrape pas`() {
-        // Une serie qui sauterait un trou pour reprendre plus loin ne serait pas une
-        // serie.
         val logged = setOf(LUNDI, MERCREDI)
 
         assertEquals(1, loggingStreak(logged, today = MERCREDI))
@@ -51,9 +45,7 @@ internal class StreaksTest {
 
     @Test
     fun `la serie parfaite ignore le jour en cours, meme parfait`() {
-        // Une journee en cours n'est pas parfaite : elle n'est pas finie. La juger
-        // ferait passer chaque matin par « parfaite », rien n'etant encore au-dessus
-        // du plafond.
+        // Une journee en cours n'est pas parfaite.
         val perfect = setOf(LUNDI, MARDI, MERCREDI)
 
         assertEquals(2, perfectStreak(perfect, today = MERCREDI))

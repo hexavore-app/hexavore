@@ -14,18 +14,13 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
 /**
- * L'ordre des deux requêtes, qui est toute la fonctionnalité.
- *
- * **Un bouchon et non `InMemoryFoodCatalog`** :
- * ce qui se juge ici n'est pas ce que la recherche trouve — le contrat de `FoodSearch`
- * s'en charge sur les deux implémentations — mais **quelles requêtes partent**, ce
- * qu'aucune des deux ne peut dire. Un faux fidèle ne rendrait pas ce cas observable.
+ * L'ordre des deux requêtes. Un bouchon qui enregistre les requêtes, car c'est ce qui se
+ * juge, pas ce que la recherche trouve.
  */
 class ResolveFoodLabelTest {
     @Test
     fun `une requete qui rend quelque chose n est jamais retentee au singulier`() = runTest {
-        // Le cas mesure : l'index de l'ANSES garde ses pluriels, et « haricots verts »
-        // s'y trouve tel quel. Depluraliser d'emblee le perdrait.
+        // L'index garde ses pluriels : le brut d'abord.
         val catalogue = RecordingSearch("haricots verts" to listOf(HARICOTS_VERTS))
 
         ResolveFoodLabel(catalogue, FRANCAIS)("des haricots verts")
@@ -44,8 +39,7 @@ class ResolveFoodLabelTest {
 
     @Test
     fun `le second essai pese ses candidats contre la requete qui les a trouves`() = runTest {
-        // Sans quoi « Pomme » serait juge sur « pommes », dont il n'est ni l'egal ni
-        // le prefixe : une correspondance certaine deviendrait une relecture.
+        // Juge sur le libelle d'origine, pas sur le singulier.
         val rendu = ResolveFoodLabel(RecordingSearch("pomme" to listOf(POMME)), FRANCAIS)("pommes")
 
         assertEquals(MatchVerdict.AUTOMATIC, rendu.verdict)
@@ -71,12 +65,7 @@ class ResolveFoodLabelTest {
         assertEquals(listOf("pain"), catalogue.queries)
     }
 
-    /**
-     * Ce que le catalogue répond, et ce qu'on lui a demandé.
-     *
-     * Il ne cherche pas : il récite. C'est ce qui permet d'écrire « la première
-     * requête ne rend rien » sans dépendre d'une règle de correspondance.
-     */
+    /** Un catalogue qui récite, et retient ce qu'on lui a demandé. */
     private class RecordingSearch(vararg replies: Pair<String, List<Food>>) : FoodSearch {
         private val answers = replies.toMap()
 

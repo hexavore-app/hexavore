@@ -34,9 +34,7 @@ class UpdateDishTest {
 
     @Test
     fun `modifier un plat ne change pas sa source`() = runTest {
-        // Corriger une quantite sur une proposition de l'IA ne doit pas la
-        // faire passer pour une saisie manuelle : ce serait perdre la seule trace
-        // de ce qui a ete devine. Le brouillon reenvoie MANUAL, exprès.
+        // La source reste celle du plat, meme si le brouillon dit MANUAL.
         val id = logDish(brouillon(ligne("a"), source = EntrySource.PHOTO_AI))
         val relu = getDishDraft(id)!!
 
@@ -47,8 +45,7 @@ class UpdateDishTest {
 
     @Test
     fun `modifier un plat ne change pas son heure`() = runTest {
-        // Sans quoi un plat corrige sauterait en bas de la journee a chaque
-        // relecture, alors que l'heure dit quand il a ete mange.
+        // L'heure reste celle du repas.
         val id = logDish(brouillon(ligne("a")))
         val heure = diary.dishes.single().loggedAt
         clock.instant = clock.instant.plusSeconds(HEURE_EN_SECONDES)
@@ -60,9 +57,7 @@ class UpdateDishTest {
 
     @Test
     fun `le titre et le moment se corrigent, eux`() = runTest {
-        // L'en-tete est justement ce qu'on vient corriger, a la difference de la
-        // source et de l'heure : renommer un plat est une correction, pas une
-        // reecriture de son origine.
+        // Le titre et le moment se corrigent.
         val id = logDish(brouillon(ligne("a"), moment = MealMoment.LUNCH))
         val relu = getDishDraft(id)!!
 
@@ -75,8 +70,7 @@ class UpdateDishTest {
 
     @Test
     fun `un plat relu rend le titre et le moment qui ont ete ecrits`() = runTest {
-        // Sans cela, rouvrir un plat nomme « Poke bowl » proposerait « Dejeuner »
-        // dans son champ, et le simple fait d'enregistrer effacerait le nom.
+        // Un plat nomme garde son nom a la reouverture.
         val id = logDish(brouillon(ligne("a"), title = "Poke bowl", moment = MealMoment.DINNER))
 
         val relu = getDishDraft(id)!!
@@ -87,8 +81,7 @@ class UpdateDishTest {
 
     @Test
     fun `un plat sans moment enregistre rend celui de son heure`() = runTest {
-        // Les plats d'avant les moments : leur heure decide, et le champ de l'ecran
-        // montre alors le meme nom que l'accueil.
+        // Sans moment ecrit, l'heure decide.
         diary.save(
             Dish(
                 id = DishId("ancien"),
@@ -131,8 +124,7 @@ class UpdateDishTest {
 
     @Test
     fun `modifier une ligne laisse les autres telles qu elles ont ete figees`() = runTest {
-        // Une entree de journal fige ses valeurs. Rouvrir un plat pour
-        // corriger une ligne ne doit pas etre l'occasion d'en reecrire une autre.
+        // Une ligne non touchee garde ses valeurs.
         val id = logDish(brouillon(ligne("a", nom = "Riz"), ligne("b", nom = "Sauce", fibres = null)))
         val relu = getDishDraft(id)!!
         val sauceAvant = diary.dishes.single().entries.last()
@@ -145,9 +137,7 @@ class UpdateDishTest {
 
     @Test
     fun `vider un plat de ses lignes le supprime`() = runTest {
-        // Retirer les lignes une a une jusqu'a la derniere est une facon naturelle de
-        // dire « ce plat n'a pas eu lieu ». Le balayage de l'accueil le permettait
-        // deja par `DeleteEntry` ; l'ecran de validation opposait un refus.
+        // Vider un plat le supprime.
         val id = logDish(brouillon(ligne("a"), ligne("b")))
         val relu = getDishDraft(id)!!
 
@@ -158,8 +148,7 @@ class UpdateDishTest {
 
     @Test
     fun `un plat vide est enregistrable, une saisie neuve vide ne l est pas`() = runTest {
-        // La difference tient a ce qu'il y a a supprimer. Sans elle, « Enregistrer »
-        // deviendrait actif sur un ecran de saisie ou l'on n'a encore rien tape.
+        // Une saisie neuve vide n'est pas enregistrable.
         val id = logDish(brouillon(ligne("a")))
         val relu = getDishDraft(id)!!
 
@@ -170,8 +159,7 @@ class UpdateDishTest {
 
     @Test
     fun `vider un plat deja disparu ne leve pas`() = runTest {
-        // Supprimer ce qui n'existe plus n'a rien a verifier, et lever ici forcerait
-        // l'ecran a traiter en echec un etat qui est exactement celui qu'il visait.
+        // Un plat deja supprime : rien a verifier.
         val id = logDish(brouillon(ligne("a")))
         val relu = getDishDraft(id)!!
         diary.deleteDish(id)

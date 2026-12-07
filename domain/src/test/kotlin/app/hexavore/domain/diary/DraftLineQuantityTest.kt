@@ -10,15 +10,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 
-/**
- * La quantité recalcule les valeurs — sauf celles qu'on a corrigées à la main.
- *
- * Deux règles qui se contredisent en apparence, et dont la cohabitation est le sujet
- * de ces tests. Sans la première, changer 100 g en 200 g laisse les calories
- * inchangées : la ligne ment. Sans la seconde, corriger les calories d'une pomme
- * parce que la sienne est petite se perd au gramme suivant, sans que rien ne
- * prévienne.
- */
+/** La quantité recalcule les valeurs, sauf celles corrigées à la main. */
 class DraftLineQuantityTest {
     @Test
     fun `doubler la quantite double les valeurs`() {
@@ -39,8 +31,7 @@ class DraftLineQuantityTest {
 
     @Test
     fun `changer d unite recalcule aussi`() {
-        // Passer de « 1 pomme moyenne » a des grammes change le poids, donc les
-        // valeurs. C'est le meme geste vu autrement.
+        // Changer d'unite change le poids, donc les valeurs.
         val ligne = DraftLine.of(ID, POMME)
 
         val enGrammes = ligne.measured(quantity = 50.0, unit = QuantityUnit.Gram)
@@ -50,8 +41,6 @@ class DraftLineQuantityTest {
 
     @Test
     fun `une valeur corrigee a la main ne bouge plus`() {
-        // Sa pomme est petite : il corrige les calories. Changer la quantite ne doit
-        // pas defaire sa correction sans le prevenir.
         val corrigee = DraftLine.of(ID, POMME).corrected(Macro.CALORIES, 60.0)
 
         val double = corrigee.measured(quantity = 2.0)
@@ -62,8 +51,7 @@ class DraftLineQuantityTest {
 
     @Test
     fun `vider un champ le fige aussi`() {
-        // Vider est une affirmation -- « je ne sais pas » -- et la quantite n'a pas
-        // a la contredire au gramme suivant.
+        // Vider est une reponse (« je ne sais pas »), que la quantite ne contredit pas.
         val videe = DraftLine.of(ID, POMME).corrected(Macro.FIBER, null)
 
         assertNull(videe.measured(quantity = 2.0).values.fiber)
@@ -71,9 +59,7 @@ class DraftLineQuantityTest {
 
     @Test
     fun `sans reference rien ne bouge`() {
-        // Une ligne dont on ignore les valeurs pour 100 g n'a aucune regle de trois
-        // a appliquer, et en inventer une reecrirait des chiffres que personne n'a
-        // donnes.
+        // Sans reference, aucune regle de trois.
         val libre = DraftLine(id = ID, name = "Reste d hier", quantity = 200.0, values = NutrientValues(kcal = 300.0))
 
         assertEquals(300.0, libre.measured(quantity = 400.0).values.kcal)
@@ -91,9 +77,7 @@ class DraftLineQuantityTest {
 
     @Test
     fun `une ligne rouverte retrouve sa reference sans relire la fiche`() {
-        // La regle de trois est exacte, et elle porte sur ce qui a ete enregistre :
-        // un fabricant qui reformule son produit ne doit pas reecrire un journal
-        // vieux de six mois.
+        // La regle de trois porte sur ce qui a ete enregistre.
         val figees = NutrientValues(kcal = 232.0, protein = 4.8)
 
         val reference = DraftLine.referenceOf(figees, grams = 150.0)!!

@@ -11,21 +11,13 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 /**
- * Ce que le catalogue propose au modèle.
- *
- * **Ce jeu ne vérifie aucun choix, et c'est le point.** L'outil cherche et présente ;
- * décider est le travail du modèle. Un cas qui affirmerait « abricot rend d'abord
- * l'abricot » remettrait ici le score qu'on est justement en train de retirer.
- *
- * Ce qui se vérifie est donc la **présentation** : que chaque libellé reçoive sa
- * liste, qu'une fiche non désignable n'y figure pas, et que le repli au singulier
- * fonctionne comme dans la résolution interne.
+ * Ce que le catalogue propose au modèle. Aucun choix n'est vérifié, car choisir est son
+ * travail : seulement la présentation.
  */
 class LookUpCandidatesTest {
     @Test
     fun `chaque libelle recoit sa liste, dans l ordre`() = runTest {
-        // Le modele envoie cinq mots d'un coup : sans le libelle sur chaque groupe, il
-        // devrait relier les listes par leur position.
+        // Chaque groupe porte son libelle.
         val outil = outil(fiche("abricot", "Abricot, pulpe, cru"), fiche("semoule", "Semoule de blé dur, cuite"))
 
         val groupes = outil.candidatesFor(listOf("abricot", "semoule"))
@@ -35,8 +27,7 @@ class LookUpCandidatesTest {
 
     @Test
     fun `un libelle sans candidat rend une liste vide`() = runTest {
-        // Ce n'est pas une erreur, c'est la reponse : c'est elle qui autorise le
-        // modele a inventer des macros.
+        // Une liste vide est une reponse.
         val groupes = outil().candidatesFor(listOf("coriandre"))
 
         assertEquals(emptyList<Any>(), groupes.single().candidates)
@@ -44,8 +35,7 @@ class LookUpCandidatesTest {
 
     @Test
     fun `une fiche sans reference n est pas proposee`() = runTest {
-        // Le modele designe son choix par cette chaine : une fiche sans reference
-        // serait proposee sans pouvoir etre choisie.
+        // Sans reference, pas de choix possible.
         val outil = outil(fiche(reference = null, name = "Ma recette de grand-mere"))
 
         assertEquals(emptyList<Any>(), outil.candidatesFor(listOf("recette")).single().candidates)
@@ -53,8 +43,7 @@ class LookUpCandidatesTest {
 
     @Test
     fun `le candidat porte sa fiche entiere`() = runTest {
-        // C'est ce qui evite un port de relecture : la fiche est deja la quand le
-        // modele rend sa reponse, avec ses portions et son identifiant.
+        // La fiche est deja la quand le modele repond.
         val fiche = fiche("abricot", "Abricot, pulpe, cru")
 
         val candidat = outil(fiche).candidatesFor(listOf("abricot")).single().candidates.single()
@@ -66,8 +55,7 @@ class LookUpCandidatesTest {
 
     @Test
     fun `un pluriel se rattrape au singulier`() = runTest {
-        // Le meme ordre que la resolution interne : le brut d'abord, parce que l'index
-        // de l'ANSES garde ses pluriels et que « haricots verts » s'y trouve tel quel.
+        // Le brut d'abord, comme la resolution interne.
         val candidats = outil(fiche("carotte", "Carotte, cuite"))
             .candidatesFor(listOf("carottes"))
             .single()
@@ -78,8 +66,7 @@ class LookUpCandidatesTest {
 
     @Test
     fun `la liste est bornee a six candidats`() = runTest {
-        // Chaque candidat coute un nom, un rayon et six nombres, multiplies par le
-        // nombre de libelles d'une assiette.
+        // Chaque candidat coute des jetons.
         val fiches = List(12) { fiche("pain-$it", "Pain numero $it") }
 
         val candidats = outil(*fiches.toTypedArray()).candidatesFor(listOf("pain")).single().candidates

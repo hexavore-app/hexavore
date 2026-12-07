@@ -18,19 +18,8 @@ import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
 /**
- * Le jour sur lequel un brouillon s'écrit.
- *
- * **C'est ce qui permet de rattraper un repas oublié.** L'accueil porte une date, et le
- * bouton d'ajout écrit sur elle — sans quoi un plat noté depuis un jour passé
- * atterrirait aujourd'hui, en silence et au mauvais endroit.
- *
- * Le jour voyage par un port et non par la navigation : entre l'accueil et l'écran de
- * validation il y a la recherche, un scan, ou une modale d'IA, et aucune de ces routes
- * n'a de raison de porter une date.
- *
- * **La règle s'éprouve sur les portes, pas seulement sur la fabrique.** Elle n'était
- * vérifiée que sur [CreateDraft], et le favori — qui bâtissait son brouillon à la main —
- * est passé à côté sans qu'aucun cas ne bronche.
+ * Le jour sur lequel un brouillon s'écrit : celui de l'accueil, par un port. Éprouvé sur
+ * chaque origine, pas seulement sur [CreateDraft].
  */
 class DraftDayTest {
     private val selected = InMemorySelectedDay(today = AUJOURD_HUI)
@@ -57,8 +46,6 @@ class DraftDayTest {
 
     @Test
     fun `choisir aujourd hui range null, et non la date du jour`() {
-        // Sans cette regle, un ecran laisse ouvert pendant la nuit continuerait
-        // d'afficher la veille jusqu'a ce que quelqu'un touche une autre pastille.
         selected.select(AUJOURD_HUI)
 
         assertEquals(null, selected.current())
@@ -66,8 +53,7 @@ class DraftDayTest {
 
     @Test
     fun `un brouillon de plusieurs lignes suit le meme jour`() {
-        // Celui d'une reconnaissance : il n'y a aucune raison qu'une photo prise pour
-        // rattraper hier atterrisse aujourd'hui.
+        // Une photo pour rattraper hier va sur hier.
         selected.select(MARDI)
 
         assertEquals(MARDI, create()(EntrySource.PHOTO_AI, emptyList()).date)
@@ -75,8 +61,7 @@ class DraftDayTest {
 
     @Test
     fun `un favori rejoue s ecrit sur le jour regarde`() = runTest {
-        // Le defaut qui a motive ce cas : rejouer un plat favori depuis la veille
-        // l'enregistrait sur aujourd'hui, en silence et au mauvais endroit.
+        // Un favori rejoue depuis la veille va sur la veille.
         selected.select(MARDI)
 
         assertEquals(MARDI, favori().date)

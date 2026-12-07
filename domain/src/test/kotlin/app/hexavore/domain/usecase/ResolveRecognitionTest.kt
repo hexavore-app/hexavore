@@ -30,12 +30,8 @@ import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
 /**
- * Le chaînage : reconnaître, résoudre, convertir, remplir.
- *
- * Ce qui se juge ici est **l'assemblage**, pas les pièces. La recherche de candidats, le
- * score, le verdict et la conversion ont chacun leurs cas ailleurs ; les rejouer ici
- * ferait deux jeux à corriger pour une règle. Ce qui n'existe qu'ici : l'ordre des deux
- * étapes, le sort d'un libellé introuvable, et ce que la ligne garde de la proposition.
+ * Le chaînage, pas les pièces : l'ordre des étapes, le sort d'un libellé introuvable, ce
+ * que la ligne garde de la proposition.
  */
 class ResolveRecognitionTest {
     private val ids = SequentialIdGenerator()
@@ -50,9 +46,7 @@ class ResolveRecognitionTest {
 
     @Test
     fun `la portion nommee de la fiche l emporte sur le forfait`() = runTest {
-        // La portion de la fiche, vue depuis le chainage : la fiche dit qu'une tranche pese
-        // 33 g, et le forfait de docs/aliments.md en dirait 30. Convertir avant de savoir
-        // quelle fiche on vise appliquerait le forfait a tous les coups.
+        // La portion de la fiche (33 g), pas le forfait (30 g).
         val draft = resolve(item("pain de mie", 2.0, EstimatedUnit.SLICE))
 
         assertEquals(66.0, draft.lines.single().quantity)
@@ -62,8 +56,7 @@ class ResolveRecognitionTest {
 
     @Test
     fun `cinq cacahuetes pesent ce que le modele dit, pas cinq cents grammes`() = runTest {
-        // Le defaut qui a motive ce cas : « une piece » n implique aucune taille, et le
-        // forfait de cent grammes faisait cinq cents grammes de cinq cacahuetes.
+        // Le poids estime, pas un forfait de 100 g par piece.
         val draft = resolve(item("cacahuete", 5.0, EstimatedUnit.PIECE, grams = 4.0))
 
         assertEquals(4.0, draft.lines.single().quantity)
@@ -72,10 +65,7 @@ class ResolveRecognitionTest {
 
     @Test
     fun `une ligne en grammes prend le poids du modele, pas sa part`() = runTest {
-        // Le signalement d'origine : « chou-fleur, 1 G, grams 30 » entrait au
-        // journal a un gramme et zero kilocalorie. Le modele avait compte une part la
-        // ou le champ attendait un poids, et « un gramme vaut un gramme » multipliait
-        // sa part par un.
+        // « 1 G, grams 30 » vaut 30 g.
         val draft = resolve(item("pomme", 1.0, EstimatedUnit.G, grams = 30.0))
 
         assertEquals(30.0, draft.lines.single().quantity)
@@ -84,8 +74,7 @@ class ResolveRecognitionTest {
 
     @Test
     fun `un aliment reellement a un gramme reste signale`() = runTest {
-        // Le garde-fou d'echelle ne bouge pas : quand les deux champs s accordent sur un
-        // gramme, c est bien un gramme qui entre -- et l oeil doit aller dessus.
+        // D'accord sur un gramme : un gramme, signale.
         val draft = resolve(item("pomme", 1.0, EstimatedUnit.G, grams = 1.0))
 
         assertEquals(1.0, draft.lines.single().quantity)
@@ -94,8 +83,7 @@ class ResolveRecognitionTest {
 
     @Test
     fun `le poids du modele ne prend pas le pas sur la fiche`() = runTest {
-        // La fiche dit qu une tranche pese 33 g : c est une mesure, et une estimation
-        // ne l ecrase pas -- meme quand elle vient de qui a vu l assiette.
+        // La portion de la fiche l'emporte sur l'estimation.
         val draft = resolve(item("pain de mie", 2.0, EstimatedUnit.SLICE, grams = 100.0))
 
         assertEquals(66.0, draft.lines.single().quantity)
@@ -103,8 +91,7 @@ class ResolveRecognitionTest {
 
     @Test
     fun `une conversion au forfait se signale`() = runTest {
-        // « un bol » de riz : aucune portion nommee sur la fiche, donc le forfait --
-        // et docs/aliments.md exige que la ligne le dise.
+        // Pas de portion : le forfait, et la ligne le dit.
         val draft = resolve(item("riz", 1.0, EstimatedUnit.BOWL))
 
         assertTrue(draft.lines.single().suggestion!!.estimated)
@@ -112,9 +99,7 @@ class ResolveRecognitionTest {
 
     @Test
     fun `un libelle introuvable garde son nom et sa quantite, sans valeurs`() = runTest {
-        // L'ecarter ferait disparaitre un aliment que l'utilisateur a mange, et il ne
-        // saurait pas lequel. La ligne arrive incomplete : l'ecran de validation dit
-        // deja qu'une ligne sans energie n'est pas enregistrable.
+        // Un libelle introuvable garde sa ligne, incomplete.
         val draft = resolve(item("tofu fume au sesame", 100.0, EstimatedUnit.G))
 
         val line = draft.lines.single()
@@ -126,9 +111,7 @@ class ResolveRecognitionTest {
 
     @Test
     fun `les valeurs suivent la quantite reconnue`() = runTest {
-        // 200 g d'une fiche a 52 kcal pour 100 g. Sans cette regle de trois, la ligne
-        // porterait les valeurs de la portion par defaut de la fiche, qui n'a rien a
-        // voir avec ce que le modele a vu.
+        // Les valeurs suivent la quantite reconnue.
         val draft = resolve(item("pomme", 200.0, EstimatedUnit.G))
 
         assertEquals(104.0, draft.lines.single().values.kcal)
@@ -136,9 +119,7 @@ class ResolveRecognitionTest {
 
     @Test
     fun `la ligne garde les deux incertitudes separement`() = runTest {
-        // Le modele est sur de lui, le catalogue beaucoup moins -- il n'a que des
-        // preparations, aucune fiche generique. Les moyenner ferait disparaitre le
-        // seul cas qui compte, celui ou l'une des deux doute.
+        // La confiance la plus basse des deux.
         val draft = resolve(item("pomme de terre", 1.0, EstimatedUnit.PIECE, confidence = 0.95f))
 
         val suggestion = draft.lines.single().suggestion!!
@@ -158,9 +139,7 @@ class ResolveRecognitionTest {
 
     @Test
     fun `une analyse sans ligne rend quand meme un brouillon saisissable`() = runTest {
-        // Le cas ne devrait pas se presenter -- une analyse sans ligne exploitable est
-        // une erreur, pas une reussite -- mais un brouillon a zero ligne n'aurait rien
-        // a afficher, et l'ecran n'a pas d'etat pour ca.
+        // Toujours au moins une ligne.
         val draft = resolve()
 
         assertEquals(1, draft.lines.size)
@@ -187,8 +166,7 @@ class ResolveRecognitionTest {
 
     @Test
     fun `l estimation s annonce avant de partir`() = runTest {
-        // L'ecran qui attend dit ce qu'il attend, et il le dit avant de l'attendre : une
-        // annonce apres l'appel expliquerait une attente deja passee.
+        // L'estimation s'annonce avant l'appel.
         resolve(item("tofu fume au sesame", 100.0, EstimatedUnit.G))
 
         assertEquals(listOf("annonce", "appel"), deroule)
@@ -196,8 +174,7 @@ class ResolveRecognitionTest {
 
     @Test
     fun `rien a estimer ne s annonce pas`() = runTest {
-        // Le cas courant : tout est resolu, rien ne part, et l'ecran n'a pas a parler
-        // d'une estimation qui n'aura pas lieu.
+        // Tout est resolu : pas d'annonce.
         resolve(item("pomme", 1.0, EstimatedUnit.PIECE))
 
         assertEquals(emptyList<String>(), deroule)
@@ -205,8 +182,7 @@ class ResolveRecognitionTest {
 
     @Test
     fun `un libelle resolu ne part pas au repli`() = runTest {
-        // Le cas courant, et le plus cher a manquer : un appel de plus se paie, et il
-        // ne rendrait rien qu'on n'ait deja.
+        // Tout est resolu : pas d'appel.
         resolve(item("pomme", 1.0, EstimatedUnit.PIECE))
 
         assertEquals(emptyList<List<String>>(), demandes)
@@ -233,8 +209,7 @@ class ResolveRecognitionTest {
         val draft = resolve(item("tofu fume au sesame", 200.0, EstimatedUnit.G))
 
         val line = draft.lines.single()
-        // 180 kcal pour 100 g, ramenes a 200 g : la reference est posee, donc la
-        // quantite recalcule comme pour une vraie fiche.
+        // La reference est posee : la quantite recalcule.
         assertEquals(360.0, line.values.kcal)
         assertTrue(line.suggestion!!.estimatedMacros, "un chiffre invente doit le dire")
         assertNull(line.foodId, "une estimation n'est pas une fiche et n'entre pas au catalogue")
@@ -242,10 +217,7 @@ class ResolveRecognitionTest {
 
     @Test
     fun `une estimation reformulee ne se recolle a rien`() = runTest {
-        // Le prompt exige que le libelle soit recopie a l'identique. Un modele qui
-        // reformule -- « tofu fume » pour « tofu fume au sesame » -- rend une
-        // estimation qu'on ne peut plus rattacher : la remettre sur la ligne la plus
-        // proche inventerait un rapprochement que personne n'a demande.
+        // Un libelle reformule ne se rattache pas.
         estimation = EstimationOutcome.Estimated(
             listOf(EstimatedFood("tofu fume", NutrientValues(kcal = 180.0))),
         )
@@ -261,8 +233,7 @@ class ResolveRecognitionTest {
 
     @Test
     fun `un libelle que le modele ne sait pas estimer reste a completer`() = runTest {
-        // Le prompt demande d'omettre plutot que d'inventer : une omission se corrige a
-        // la main, un chiffre invente passe inapercu.
+        // Une omission reste vide.
         estimation = EstimationOutcome.Estimated(emptyList())
 
         val line = resolve(item("sauce maison", 30.0, EstimatedUnit.G)).lines.single()
@@ -273,8 +244,7 @@ class ResolveRecognitionTest {
 
     @Test
     fun `un repli en echec ne fait rien tomber`() = runTest {
-        // Sans cle, sans reseau : la ligne reste telle qu'elle etait, et l'ecran dit
-        // deja qu'une ligne sans energie n'est pas enregistrable.
+        // L'echec laisse la ligne telle quelle.
         estimation = EstimationOutcome.Failed(AiError.NoProviderConfigured)
 
         val line = resolve(item("sauce maison", 30.0, EstimatedUnit.G)).lines.single()
@@ -287,9 +257,7 @@ class ResolveRecognitionTest {
 
     @Test
     fun `une fiche choisie par le modele l emporte sur la recherche`() = runTest {
-        // **Le defaut que l'outillage corrige.** « Pomme » trouve POMME par la
-        // recherche ; le modele, lui, a vu l'assiette et designe la pomme de terre.
-        // C'est lui qui doit gagner -- sans quoi l'outil ne servirait a rien.
+        // Le choix du modele l'emporte sur la recherche.
         val ligne = resolve(item("pomme", 100.0, EstimatedUnit.G).copy(chosen = POMME_DE_TERRE_VAPEUR))
             .lines
             .single()
@@ -307,8 +275,7 @@ class ResolveRecognitionTest {
 
     @Test
     fun `une fiche choisie n est pas signalee a relire`() = runTest {
-        // Les valeurs viennent de la table de l'ANSES et non du modele : ce n'est pas
-        // une estimation, et signaler chaque ligne en permanence ne signalerait rien.
+        // Pas estimee : les valeurs viennent de la table.
         val ligne = resolve(item("pomme", 100.0, EstimatedUnit.G).copy(chosen = POMME)).lines.single()
 
         assertEquals(MatchVerdict.AUTOMATIC, ligne.suggestion?.verdict)
@@ -317,8 +284,7 @@ class ResolveRecognitionTest {
 
     @Test
     fun `la confiance du modele est conservee`() = runTest {
-        // Elle ne devient pas 1 sous pretexte qu'il a choisi dans une liste : il a pu
-        // choisir le moins mauvais, et c'est ce que l'ecran montre ligne par ligne.
+        // La confiance reste celle du modele.
         val ligne = resolve(item("pomme", 100.0, EstimatedUnit.G, confidence = 0.6f).copy(chosen = POMME))
             .lines
             .single()
@@ -328,8 +294,7 @@ class ResolveRecognitionTest {
 
     @Test
     fun `la portion nommee de la fiche choisie sert a convertir`() = runTest {
-        // La conversion reste celle du chemin ordinaire : « une pomme » vaut ce que la
-        // fiche dit qu'elle vaut, et non le forfait.
+        // La conversion ordinaire s'applique.
         val ligne = resolve(item("pomme", 1.0, EstimatedUnit.PIECE).copy(chosen = POMME)).lines.single()
 
         assertEquals(150.0, ligne.quantity)
@@ -352,13 +317,7 @@ class ResolveRecognitionTest {
         val POMME_DE_TERRE_VAPEUR = ciqual("Pomme de terre vapeur", kcal = 85.0)
         val POMME_DE_TERRE_FRITE = ciqual("Pomme de terre frite au four", kcal = 190.0)
 
-        /**
-         * Un catalogue qui récite, comme celui de `ResolveFoodLabelTest`.
-         *
-         * Un faux fidèle chercherait vraiment, donc ce test dépendrait de la règle de
-         * correspondance qu'un autre éprouve déjà — et une ligne verte ici ne dirait
-         * plus si c'est le chaînage ou la recherche qui fonctionne.
-         */
+        /** Un catalogue qui récite, pour juger le chaînage et non la recherche. */
         val CATALOGUE = object : FoodSearch {
             override fun search(query: String, filter: FoodFilter, limit: Int): Flow<List<Food>> = flowOf(
                 when (query) {

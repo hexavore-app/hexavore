@@ -8,11 +8,8 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 /**
- * L'énergie déduite des macros, et les trois occasions de la proposer à tort.
- *
- * Les valeurs de référence sont celles du riz cuit et de la feta, deux fiches réelles
- * de la table de l'ANSES — la seconde parce qu'elle n'a **pas** d'énergie déterminée,
- * et que c'est précisément le cas que cette règle vient débloquer.
+ * L'énergie déduite des macros, et les cas où il ne faut pas la proposer. Le riz cuit et la
+ * feta (sans énergie) sont deux fiches réelles.
  */
 class MacroEnergyTest {
     @Test
@@ -28,8 +25,7 @@ class MacroEnergyTest {
         val sans = NutrientValues(protein = 4.5, carbs = 49.0, fat = 0.5, fiber = 1.3)
         val avec = sans.copy(sugars = 12.0)
 
-        // Les sucres sont **inclus** dans les glucides : les additionner en plus
-        // ajouterait 48 kcal qui sont deja comptees.
+        // Les sucres sont inclus dans les glucides.
         assertEquals(sans.macroEnergy, avec.macroEnergy, "les sucres sont deja dans les glucides")
     }
 
@@ -43,8 +39,7 @@ class MacroEnergyTest {
 
     @Test
     fun `une des trois exigees manque, il n y a rien a calculer`() {
-        // Les glucides d'une eau-de-vie ne sont pas mesures : en supposer zero
-        // fabriquerait une energie que personne n'a donnee.
+        // Des glucides inconnus ne valent pas zero.
         val eauDeVie = NutrientValues(protein = 0.0, fat = 0.0, fiber = 0.0)
 
         assertNull(eauDeVie.macroEnergy, "un inconnu ne vaut pas zero dans ce calcul")
@@ -53,8 +48,7 @@ class MacroEnergyTest {
 
     @Test
     fun `une energie absente se propose`() {
-        // La feta : 143 fiches de l'ANSES n'ont pas d'energie determinee, et la
-        // ligne n'est pas enregistrable tant qu'elle en manque.
+        // La feta n'a pas d'energie et reste inenregistrable sans proposition.
         val feta = NutrientValues(protein = 17.0, carbs = 1.0, fat = 25.0, fiber = 0.0)
 
         val proposition = feta.energyProposal
@@ -66,8 +60,7 @@ class MacroEnergyTest {
 
     @Test
     fun `une energie qui contredit les macros se propose`() {
-        // Le cas qui a motive la demande : on corrige les proteines, l'energie reste
-        // celle d'avant -- presente, donc silencieuse, et fausse.
+        // Les proteines corrigees, l'energie d'avant est fausse.
         val corrigee = NutrientValues(kcal = 100.0, protein = 17.0, carbs = 1.0, fat = 25.0, fiber = 0.0)
 
         assertEquals(297.0, corrigee.energyProposal!!.kcal, TOLERANCE)
@@ -77,15 +70,13 @@ class MacroEnergyTest {
     fun `une energie coherente ne se propose pas`() {
         val feta = NutrientValues(kcal = 300.0, protein = 17.0, carbs = 1.0, fat = 25.0, fiber = 0.0)
 
-        // 297 contre 300 : trois kilocalories d'ecart sont l'arrondi a l'entier des
-        // six champs, et il n'y a rien a corriger.
+        // Trois kcal : l'arrondi des six champs.
         assertNull(feta.energyProposal)
     }
 
     @Test
     fun `un ecart en pourcentage ne suffit pas sur une petite ligne`() {
-        // Une tisane a 5 kcal : 3 kcal d'ecart en font 60 %, et la proposition
-        // clignoterait sur un chiffre que personne ne remarque.
+        // Un ecart relatif enorme sur 5 kcal ne compte pas.
         val tisane = NutrientValues(kcal = 5.0, protein = 0.0, carbs = 0.5, fat = 0.0, fiber = 0.0)
 
         assertNull(tisane.energyProposal, "le seuil absolu couvre l angle mort du seuil relatif")
@@ -93,8 +84,7 @@ class MacroEnergyTest {
 
     @Test
     fun `un ecart en kilocalories ne suffit pas sur un gros plat`() {
-        // 1 980 contre 2 000 : vingt kilocalories passent le seuil absolu, mais un
-        // pour cent d'ecart sur une journee entiere n'est pas une contradiction.
+        // Un pour cent sur une journee n'est pas une contradiction.
         val journee = NutrientValues(kcal = 2000.0, protein = 100.0, carbs = 250.0, fat = 60.0, fiber = 20.0)
 
         assertNull(journee.energyProposal, "le seuil relatif couvre l angle mort du seuil absolu")
@@ -109,8 +99,7 @@ class MacroEnergyTest {
 
     @Test
     fun `sans fibres et sans energie, on propose en le disant`() {
-        // 55 fiches de l'ANSES n'ont ni energie ni fibres. Une valeur minoree qui
-        // s'annonce debloque la ligne ; se taire la laisserait inenregistrable.
+        // Sans fibres ni energie : une valeur minoree qui le dit debloque la ligne.
         val capres = NutrientValues(protein = 2.4, carbs = 0.4, fat = 0.9)
 
         val proposition = capres.energyProposal
@@ -122,9 +111,7 @@ class MacroEnergyTest {
 
     @Test
     fun `sans fibres mais avec une energie, on ne propose rien`() {
-        // **Le garde-fou.** L'ecart peut n'etre que les fibres qu'on ignore, et
-        // remplacer une mesure par un calcul minore serait une regression. Quinze
-        // fiches de l'ANSES ont une energie sans fibres.
+        // Une energie mesuree sans fibres n'est pas remplacee par un calcul minore.
         val mesuree = NutrientValues(kcal = 350.0, protein = 17.0, carbs = 1.0, fat = 25.0)
 
         assertEquals(297.0, mesuree.macroEnergy!!, TOLERANCE)
@@ -133,8 +120,7 @@ class MacroEnergyTest {
 
     @Test
     fun `zero n est pas inconnu, et zero kilocalorie se propose`() {
-        // Un cafe noir : les trois valeurs sont mesurees, et toutes nulles. Le
-        // calcul rend zero, qui est la reponse juste et non une absence.
+        // Zero mesure est une reponse.
         val cafe = NutrientValues(protein = 0.0, carbs = 0.0, fat = 0.0, fiber = 0.0)
 
         assertEquals(0.0, cafe.energyProposal!!.kcal, TOLERANCE)
@@ -142,8 +128,7 @@ class MacroEnergyTest {
 
     @Test
     fun `une energie a zero se corrige quand les macros disent autre chose`() {
-        // Le denominateur du seuil relatif est nul : sans precaution, la comparaison
-        // se serait faite contre zero pour cent et n'aurait jamais rien propose.
+        // Un denominateur nul ne doit pas tout taire.
         val faussementVide = NutrientValues(kcal = 0.0, protein = 5.0, carbs = 5.0, fat = 0.0, fiber = 0.0)
 
         assertEquals(40.0, faussementVide.energyProposal!!.kcal, TOLERANCE)

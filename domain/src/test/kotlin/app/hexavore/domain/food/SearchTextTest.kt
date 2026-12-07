@@ -6,9 +6,8 @@ import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
 
 /**
- * La normalisation est appliquée aux deux bouts — au nom indexé et à la saisie.
- * Ces tests portent donc sur une propriété plutôt que sur une valeur : deux
- * écritures d'une même chose se rejoignent.
+ * La normalisation s'applique au nom indexé et à la saisie : deux écritures d'une même
+ * chose se rejoignent.
  */
 class SearchTextTest {
     @Test
@@ -18,9 +17,8 @@ class SearchTextTest {
 
     @Test
     fun `oeuf trouve oeuf, malgre la ligature`() {
-        // NFD separe une lettre de son accent, mais « œ » n'est pas un « o »
-        // accentue : sans table explicite, « œuf » resterait introuvable a qui tape
-        // « oeuf », c'est-a-dire a tout le monde sur un clavier mobile.
+        // « œ » n'est pas un « o » accentue : sans table, « oeuf » ne trouverait pas
+        // « œuf ».
         assertEquals(SearchText.normalise("Œuf, cru"), SearchText.normalise("oeuf, cru"))
     }
 
@@ -39,8 +37,7 @@ class SearchTextTest {
 
     @Test
     fun `la ponctuation coupe les mots au lieu de les coller`() {
-        // Sans cette regle, « faux-filet » deviendrait « fauxfilet » et ne se
-        // trouverait ni par « faux » ni par « filet ».
+        // Sinon « fauxfilet », introuvable par « faux » comme par « filet ».
         assertEquals("faux filet", SearchText.normalise("faux-filet"))
     }
 
@@ -51,8 +48,6 @@ class SearchTextTest {
 
     @Test
     fun `une saisie deja normalisee ne bouge plus`() {
-        // La fonction est idempotente : l'appliquer deux fois ne peut pas separer
-        // ce qu'un premier passage avait rapproche.
         val once = SearchText.normalise("Crème brûlée, à l'ancienne")
         assertEquals(once, SearchText.normalise(once))
     }

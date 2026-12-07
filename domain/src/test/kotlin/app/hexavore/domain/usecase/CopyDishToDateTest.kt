@@ -17,12 +17,7 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 import java.time.Instant
 
-/**
- * Copier un plat vers un autre jour en fait un plat neuf.
- *
- * La copie ne partage rien avec l'original : ni identifiant, ni lignes, ni favori.
- * Corriger l'une ne doit jamais réécrire l'autre.
- */
+/** Une copie ne partage rien avec l'original : ni identifiant, ni lignes, ni favori. */
 class CopyDishToDateTest {
     @Test
     fun `la copie est un plat neuf, au jour choisi et a l'heure du geste`() = runTest {

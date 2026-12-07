@@ -10,12 +10,7 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
-/**
- * Ce qu'une fiche d'aliment devient quand on la choisit.
- *
- * Le recalcul à la quantité suppose une référence pour 100 g, et les portions
- * nommées supposent une fiche.
- */
+/** Ce qu'une fiche d'aliment devient quand on la choisit. */
 class FoodDraftLineTest {
     @Test
     fun `une pomme arrive a sa portion usuelle, pas a cent grammes`() {
@@ -46,10 +41,7 @@ class FoodDraftLineTest {
 
     @Test
     fun `un aliment sans energie arrive quand meme, avec ce qu on sait de lui`() {
-        // 143 aliments de la table sont dans ce cas, et ce ne sont pas des rebuts :
-        // la feta, les capres, la canneberge. Les ecarter aurait retire des aliments
-        // courants du catalogue ; les vider de leurs valeurs connues aurait oblige a
-        // tout retaper.
+        // Une fiche sans energie (feta, capres) garde ses autres valeurs.
         val ligne = DraftLine.of(ID, FETA)
 
         assertNull(ligne.values.kcal, "l energie n a pas ete determinee")
@@ -59,8 +51,7 @@ class FoodDraftLineTest {
 
     @Test
     fun `un aliment sans energie n est pas enregistrable tel quel`() {
-        // Il manque une seule chose, et l'ecran le dira. Le bouton reste indisponible
-        // plutot que d'ecrire une energie que personne n'a donnee.
+        // Il manque l'energie : la ligne n'est pas enregistrable.
         assertTrue(!DraftLine.of(ID, FETA).complete)
         assertTrue(DraftLine.of(ID, POMME).complete)
     }
@@ -77,8 +68,7 @@ class FoodDraftLineTest {
 
     @Test
     fun `une ligne tapee a la main ne propose aucune portion`() {
-        // Sans fiche, rien ne peut dire ce que pese une tranche, et le demander a
-        // l'utilisateur est exactement le travail qu'on veut lui epargner.
+        // Sans fiche, ni tranche ni portion.
         assertEquals(listOf("g", "ml"), DraftLine.blank(ID).units(UnitSystem.METRIC).map { it.code })
     }
 
