@@ -19,7 +19,7 @@ import java.util.concurrent.ConcurrentHashMap
  * est celui de la langue en vigueur. Ajouter un paramètre aurait donné à six
  * implémentations l'occasion de le remplir différemment.
  *
- * @see docs/05-ia.md § Prompt
+ * @see docs/ia.md § Prompt
  */
 fun interface SystemPrompt {
     fun text(): String
@@ -31,12 +31,12 @@ fun interface SystemPrompt {
  * **Versionné dans le nom du fichier**, et jamais construit par concaténation
  * dispersée dans le code : sans cela, comprendre plus tard pourquoi une extraction
  * s'est mal passée demanderait de reconstituer ce qui avait été envoyé
- * ([docs/05][ia] § Prompt).
+ * ([docs/ia.md][ia] § Prompt).
  *
  * `by lazy` plutôt qu'une lecture par appel : le fichier ne change pas sous
  * l'application, et une analyse ne doit pas payer un accès disque pour le redécouvrir.
  *
- * [ia]: docs/05-ia.md
+ * [ia]: docs/ia.md
  */
 internal class AssetSystemPrompt(
     private val context: Context,
@@ -78,9 +78,7 @@ internal class AssetSystemPrompt(
  * La quatrième version dit ce que `quantity` **signifie** : un nombre de grammes quand
  * l'unité est G, un nombre de pièces quand elle est PIECE. Le texte ne l'avait jamais
  * écrit, et un modèle y mettait « 1 » comme on compte une part, pendant qu'il écrivait
- * le vrai poids dans `grams` ([D155][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * le vrai poids dans `grams`.
  */
 val ContentLanguage.extractPromptVersion: String
     get() = when (this) {
@@ -94,15 +92,13 @@ val ContentLanguage.extractPromptVersion: String
  * La première laissait le modèle taire une valeur en omettant sa clé ; le décodage
  * contraint de Gemini s'en servait par défaut, et une ligne revenait sans glucides,
  * sans lipides et sans fibres. La deuxième a exigé les six clés et fait de `null` la
- * seule façon de dire « je ne sais pas » ([D98][decisions]).
+ * seule façon de dire « je ne sais pas ».
  *
  * La deuxième autorisait aussi l'omission d'un libellé « dont on ne sait rien », et le
  * modèle s'en servait largement : « vol-au-vent », « fond d'artichaut », « crème de
  * jambon » revenaient vides alors qu'ils s'estiment tous par leur famille. La troisième
  * renverse la consigne — tout ce qui se mange s'estime, et l'omission est réservée à ce
- * qui ne nomme rien de mangeable ([D153][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * qui ne nomme rien de mangeable.
  */
 val ContentLanguage.estimatePromptVersion: String
     get() = when (this) {
@@ -114,13 +110,13 @@ val ContentLanguage.estimatePromptVersion: String
 internal fun extractPromptAsset(language: ContentLanguage) = "prompts/extract_${language.extractPromptVersion}.txt"
 
 /**
- * Le prompt d'estimation — l'étape 4 de [docs/04][sources].
+ * Le prompt d'estimation — l'étape 4 de [docs/aliments.md][sources].
  *
  * Un second fichier et non un paragraphe ajouté au premier : ce sont deux questions,
  * posées dans deux appels, et les mêler ferait payer à chaque reconnaissance les
  * consignes d'une estimation qui n'a le plus souvent pas lieu.
  *
- * [sources]: docs/04-sources-de-donnees.md
+ * [sources]: docs/aliments.md
  */
 internal fun estimatePromptAsset(language: ContentLanguage) = "prompts/estimate_${language.estimatePromptVersion}.txt"
 
@@ -139,13 +135,11 @@ internal fun estimatePromptAsset(language: ContentLanguage) = "prompts/estimate_
  * lignes que personne ne compte.
  *
  * **Mais une duplication qu'on garde se recopie à la main, et celle-ci ne l'a pas
- * été.** Le garde-fou d'échelle de [D138][decisions] — *un aliment à un ou deux grammes
+ * été.** Le garde-fou d'échelle — *un aliment à un ou deux grammes
  * n'existe pas* — est entré dans l'extraction et jamais ici, pendant trois versions. Le
  * mode approfondi est précisément celui qui coûte le plus, et il tournait avec le texte
- * le plus ancien. Les deux débuts sont réalignés par [D155][decisions] ; le jour où l'un
+ * le plus ancien. Les deux débuts sont réalignés ; le jour où l'un
  * bouge, l'autre se relit.
- *
- * [decisions]: docs/11-decisions.md
  */
 internal val ContentLanguage.deepPromptVersion: String
     get() = when (this) {

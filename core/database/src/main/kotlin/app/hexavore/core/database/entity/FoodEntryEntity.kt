@@ -22,8 +22,7 @@ import androidx.room.PrimaryKey
  * Aucune source ici : elle appartient au plat. Une ligne n'entre jamais dans le
  * journal toute seule.
  *
- * @see docs/07-modele-de-donnees.md
- * @see docs/11-decisions.md — D05, D32
+ * @see docs/donnees.md
  */
 @Entity(
     tableName = "food_entry",

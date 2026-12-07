@@ -31,14 +31,11 @@ internal sealed interface ScanUiState {
      * Le code est lu, on cherche.
      *
      * Distinct de [Scanning] parce que l'attente doit se voir — mais **en surimpression
-     * et sans dialogue** : [docs/02][parcours] veut un chargement inline.
+     * et sans dialogue**.
      *
      * L'aperçu ne disparaît pas pour autant : il se **fige** sur la trame qui vient
-     * d'être lue ([D69][decisions]). Figer n'est pas couper — l'image reste, elle
+     * d'être lue. Figer n'est pas couper — l'image reste, elle
      * cesse seulement de bouger, et c'est elle qui dit *ce que* l'appareil a lu.
-     *
-     * [parcours]: docs/02-parcours-et-ecrans.md
-     * [decisions]: docs/11-decisions.md
      */
     data object Looking : ScanUiState
 
@@ -63,10 +60,8 @@ internal sealed interface ScanUiState {
  *
  * Il ne connaît ni la caméra ni le réseau : il reçoit un [Barcode] déjà confirmé par
  * l'anti-rebond, et le passe à un cas d'usage qui décide seul de l'ordre — catalogue
- * d'abord, service ensuite ([D64][decisions]). C'est ce qui le rend vérifiable sur la
+ * d'abord, service ensuite. C'est ce qui le rend vérifiable sur la
  * JVM, alors que tout ce qui l'entoure demande un appareil.
- *
- * [decisions]: docs/11-decisions.md
  */
 @HiltViewModel
 internal class ScanViewModel @Inject constructor(
@@ -114,10 +109,8 @@ internal class ScanViewModel @Inject constructor(
      * La trame sur laquelle le code a été lu, en JPEG.
      *
      * **Des octets et non un `Bitmap`** : c'est ce qui garde ce modèle vérifiable sur
-     * la JVM alors que la caméra ne l'est pas ([D66][decisions]). Le dépôt décide
+     * la JVM alors que la caméra ne l'est pas. Le dépôt décide
      * ensuite s'il la garde, selon le réglage des photos ; cet écran ne le connaît pas.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     fun onFrame(jpeg: ByteArray) {
         viewModelScope.launch { runCatching { stagePhoto(jpeg) } }

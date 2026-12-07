@@ -44,13 +44,11 @@ internal fun RestoreWarningDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) 
 }
 
 /**
- * « Revenir à l'état d'avant ? » ([D162][decisions])
+ * « Revenir à l'état d'avant ? »
  *
  * Le geste remplace le journal présent, comme une restauration, et la boîte le dit. Elle
  * dit aussi ce qui le rend sans risque : l'état qu'on quitte devient à son tour la copie
  * de sécurité, et le retour se défait de la même façon.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 internal fun UndoWarningDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
@@ -70,21 +68,20 @@ internal fun UndoWarningDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
 /**
  * « Effacer toutes mes données », et il faut écrire le mot.
  *
- * **La friction est intentionnelle** ([docs/09][donnees]). C'est le seul geste du
+ * **La friction est intentionnelle** ([docs/donnees.md][donnees]). C'est le seul geste du
  * projet qui détruit sans retour possible : la barre d'annulation ne le rattrape pas,
- * la copie de sécurité d'avant restauration part avec le reste ([D162][decisions]), et
+ * la copie de sécurité d'avant restauration part avec le reste, et
  * une double confirmation par boutons s'apprend à traverser en deux frappes.
  *
  * Taper un mot est le seul verrou qui demande de **lire**. Le champ est un
  * [DraftTextField] comme partout ailleurs — non contrôlé, et il refuse une frappe
- * plutôt que de la nettoyer ([D45][decisions]).
+ * plutôt que de la nettoyer.
  *
  * La comparaison ignore la casse et les espaces de bord : quelqu'un qui écrit
  * « supprimer » sur un clavier sans majuscules automatiques a lu la phrase et l'a
  * comprise, et lui refuser le geste ne protège plus rien — cela punit son clavier.
  *
- * [donnees]: docs/09-donnees-et-sauvegarde.md
- * [decisions]: docs/11-decisions.md
+ * [donnees]: docs/donnees.md
  */
 @Composable
 internal fun EraseConfirmDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {

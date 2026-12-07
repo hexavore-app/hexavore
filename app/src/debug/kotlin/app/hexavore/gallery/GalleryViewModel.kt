@@ -15,7 +15,7 @@ import javax.inject.Inject
  * l'ouverture de l'écran plutôt qu'au premier plantage.
  *
  * Il expose une valeur simple plutôt qu'un `StateFlow<UiState>` : rien ici n'est
- * asynchrone et ne le sera. La forme décrite dans docs/06-architecture.md est celle
+ * asynchrone et ne le sera. La forme décrite dans docs/architecture.md est celle
  * des écrans réels, qui ont un état ; celui-ci n'en a pas.
  */
 @HiltViewModel

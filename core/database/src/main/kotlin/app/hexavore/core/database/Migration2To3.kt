@@ -19,8 +19,8 @@ private const val TO_VERSION = 3
  * **Aucune donnée par défaut n'est écrite.** Ni profil, ni objectif : une base migrée
  * n'en a pas, et c'est exact — l'utilisateur n'a pas encore répondu aux questions.
  * Inventer un profil « moyen » produirait un objectif que personne n'a demandé, et les
- * journées déjà notées se retrouveraient jugées sur une règle qu'elles n'avaient pas
- * ([D04][decisions]). L'accueil affiche donc ses totaux sans jauge jusqu'à l'onboarding.
+ * journées déjà notées se retrouveraient jugées sur une règle qu'elles n'avaient pas.
+ * L'accueil affiche donc ses totaux sans jauge jusqu'à l'onboarding.
  *
  * **L'invariant « au plus un objectif actif » est tenu par un index unique**, pas par
  * une convention d'écriture. SQLite ne compare jamais deux `NULL` comme égaux, donc un
@@ -28,8 +28,7 @@ private const val TO_VERSION = 3
  * tant que l'objectif court et l'identifiant une fois clos, ce qui fait entrer deux
  * objectifs actifs en collision.
  *
- * [decisions]: docs/11-decisions.md
- * @see docs/07-modele-de-donnees.md
+ * @see docs/donnees.md
  */
 internal object Migration2To3 : Migration(FROM_VERSION, TO_VERSION) {
     override fun migrate(db: SupportSQLiteDatabase) {

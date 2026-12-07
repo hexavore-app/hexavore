@@ -24,7 +24,7 @@ data class FavoriteWithComponents(
  * mapper : `@Relation` ne garantit aucun ordre, et une liste de lignes qui se
  * réordonne d'un rejeu à l'autre déroute sans jamais produire d'erreur.
  *
- * @see docs/07-modele-de-donnees.md
+ * @see docs/donnees.md
  */
 @Dao
 interface FavoriteDishDao {

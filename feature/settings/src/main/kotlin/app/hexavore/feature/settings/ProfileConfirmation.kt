@@ -18,21 +18,18 @@ import kotlin.math.roundToInt
  * Corriger sa taille de deux centimètres déplace un objectif quotidien, et c'est le
  * genre de conséquence qu'on ne doit pas découvrir sur l'accueil le lendemain. Les six
  * compteurs s'affichent donc face aux anciens, et rien n'est écrit tant que la boîte
- * n'a pas été acceptée ([D60][decisions]).
+ * n'a pas été acceptée.
  *
- * **Un dialogue, contre l'usage de [docs/02][parcours]**, qui les réserve au destructif
+ * **Un dialogue, contre l'usage** qui les réserve au destructif
  * et à l'irréversible. L'écart est assumé : il n'y a ici aucun autre endroit où poser
  * six lignes de chiffres, une barre n'en porterait pas trois, et un encart replié sous
- * les champs serait sous le pouce — le défaut exact que [D56][decisions] a corrigé.
+ * les champs serait sous le pouce.
  * L'action reste réversible, mais elle ouvre une version de l'objectif, et c'est cela
  * qu'on annonce.
  *
  * La boîte n'apparaît **que si les six chiffres bougent**. Un dialogue qui répète ce
  * qu'on vient de lire s'apprend à fermer sans le lire, et il ne protégerait plus rien
  * le jour où il aurait quelque chose à dire.
- *
- * [decisions]: docs/11-decisions.md
- * [parcours]: docs/02-parcours-et-ecrans.md
  */
 @Composable
 internal fun ConfirmationDialog(before: DailyGoal?, after: DailyGoal, onConfirm: () -> Unit, onDismiss: () -> Unit) {

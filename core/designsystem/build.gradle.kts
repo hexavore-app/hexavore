@@ -8,14 +8,14 @@ android {
 
 dependencies {
     // Pour le seul theme de fenetre de `values/themes.xml`, dont `AppCompatActivity`
-    // exige un parent `Theme.AppCompat` (D129). Aucune classe de ce paquet n'est
+    // exige un parent `Theme.AppCompat`. Aucune classe de ce paquet n'est
     // utilisee ici : c'est une dependance de ressources.
     implementation(libs.androidx.appcompat)
 
     // `WindowCompat` : le contenu sous les barres du systeme, et leurs icones qui
-    // suivent le theme de l'application (D162). Leurs couleurs sont dans le theme de
+    // suivent le theme de l'application. Leurs couleurs sont dans le theme de
     // fenetre, et non plus dans `enableEdgeToEdge`, dont Android 15 rend les appels
-    // obsoletes (D170).
+    // obsoletes.
     implementation(libs.androidx.core.ktx)
 
     // api : le vocabulaire des macros fait partie de la signature des composants.

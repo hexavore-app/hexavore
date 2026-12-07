@@ -15,13 +15,11 @@ import org.robolectric.RobolectricTestRunner
 import java.time.Instant
 
 /**
- * Le registre des ouvertures survit à l'objet qui l'a écrit ([D179][decisions]).
+ * Le registre des ouvertures survit à l'objet qui l'a écrit.
  *
  * Sur de vraies `SharedPreferences`, sous Robolectric : un registre qui oublierait ses
  * astuces au redémarrage les remontrerait toutes, et une demande d'avis close
  * reviendrait — exactement ce que le registre existe pour empêcher.
- *
- * [decisions]: docs/11-decisions.md
  */
 @RunWith(RobolectricTestRunner::class)
 class StoredOpeningLedgerTest {

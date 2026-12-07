@@ -50,15 +50,12 @@ class OpenDraftPhoto(private val photos: DishPhotos) {
 }
 
 /**
- * L'image d'un brouillon rendu après la mort du processus, **si elle est encore là**
- * ([D166][decisions]).
+ * L'image d'un brouillon rendu après la mort du processus, **si elle est encore là**.
  *
  * Un brouillon rendu ne repasse pas par [OpenDraftPhoto] : celle-ci viderait le dépôt,
  * où attend justement l'image qu'on avait prise ou choisie pour lui. Le balayage du
  * lancement l'épargne, et le chemin gardé y mène encore — mais un chemin n'est qu'une
  * promesse, et l'image ne se montre que si le dépôt ou le plat la portent toujours.
- *
- * [decisions]: docs/11-decisions.md
  */
 class KeptDraftPhoto(private val photos: DishPhotos) {
     suspend operator fun invoke(kept: PhotoFile, dish: DishId?): PhotoFile? =
@@ -74,7 +71,7 @@ class KeptDraftPhoto(private val photos: DishPhotos) {
  * passant, sans que personne n'ait rien demandé pour cette image-là. Ici, quelqu'un vient
  * d'ouvrir une galerie et de désigner une photo pour ce plat : refuser au nom d'un
  * réglage nommé « garder les photos » reviendrait à lui demander d'aller rallumer un
- * interrupteur ailleurs pour un geste qu'il vient de poser ([D156][decisions]).
+ * interrupteur ailleurs pour un geste qu'il vient de poser.
  *
  * Le réglage dit *n'en garde pas automatiquement*, et non *refuse celles que je te
  * donne*. C'est pourquoi les deux verbes existent plutôt qu'un paramètre : ce ne sont
@@ -88,8 +85,6 @@ class KeptDraftPhoto(private val photos: DishPhotos) {
  *
  * @return où lire l'image déposée, pour que l'écran la montre tout de suite. `null` si
  *   le dépôt n'a pas abouti — l'écran garde alors ce qu'il affichait.
- *
- * [decisions]: docs/11-decisions.md
  */
 class ChooseDishPhoto(private val photos: DishPhotos) {
     suspend operator fun invoke(jpeg: ByteArray): PhotoFile? {
@@ -107,7 +102,7 @@ class ChooseDishPhoto(private val photos: DishPhotos) {
  *
  *   Vrai couvre les deux autres gestes sans les distinguer : garder celle qui était là,
  *   et ranger celle que [ChooseDishPhoto] vient de déposer. Le rangement écrase, donc
- *   remplacer n'a rien de particulier à faire ([D156][decisions]).
+ *   remplacer n'a rien de particulier à faire.
  */
 class AttachDishPhoto(private val photos: DishPhotos) {
     suspend operator fun invoke(dish: DishId, keep: Boolean) {

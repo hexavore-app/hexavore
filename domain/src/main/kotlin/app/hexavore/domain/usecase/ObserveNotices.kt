@@ -42,7 +42,7 @@ import java.time.temporal.ChronoUnit
  *
  * La règle disait d'abord « hier est vide », et elle s'allumait donc chez quelqu'un qui
  * n'a jamais rien noté, chez celui qui vient d'installer l'application, et tous les
- * jours chez celui qui a cessé de s'en servir ([D135][decisions]). Trois situations où
+ * jours chez celui qui a cessé de s'en servir. Trois situations où
  * il n'y a **rien à rattraper** : un oubli suppose une habitude, et une pastille qui
  * réclame ce qu'on n'a jamais fait n'est plus un rappel mais un reproche.
  *
@@ -50,10 +50,6 @@ import java.time.temporal.ChronoUnit
  * quelqu'un tenait son journal la veille encore : hier est alors un trou, et ce trou se
  * rattrape en touchant la pastille. Vide, il n'y a pas de trou — il y a quelqu'un qui
  * ne note pas, et ce n'est pas à une pastille de le lui dire.
- *
- * [decisions]: docs/11-decisions.md
- *
- * @see docs/02-parcours-et-ecrans.md
  */
 class ObserveNotices(
     private val settings: NoticeSettings,

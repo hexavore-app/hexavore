@@ -13,8 +13,8 @@ import kotlinx.coroutines.withTimeout
  *
  * C'est l'outil qui éprouve qu'un port observe vraiment. Une relecture après coup
  * passerait même si le flux n'avait jamais ré-émis — c'est-à-dire même si le port
- * était resté une lecture unique, qui est précisément le défaut corrigé par
- * [D53][decisions] : un instantané ne peut pas se démentir. Ici, l'attente expire et
+ * était resté une lecture unique, qui est précisément le défaut à prévenir :
+ * un instantané ne peut pas se démentir. Ici, l'attente expire et
  * le message le dit.
  *
  * Ici plutôt qu'en copie privée dans chaque jeu de tests de contrat : il en existait
@@ -28,8 +28,6 @@ import kotlinx.coroutines.withTimeout
  *   se décrit.
  * @param timeoutMillis au-delà, l'absence d'émission est un échec et non une attente.
  * @throws IllegalStateException si le flux ne ré-émet pas dans le délai.
- *
- * [decisions]: docs/11-decisions.md
  */
 suspend fun <T> Flow<T>.firstAfter(
     write: suspend () -> Unit,

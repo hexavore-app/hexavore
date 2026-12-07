@@ -22,10 +22,8 @@ import java.time.LocalDate
  * Les trois issues d'une suggestion.
  *
  * **Aucune suggestion n'est appliquée sans accord explicite** — c'est un critère de fin
- * de tranche ([docs/12][plan]), et il tient à une propriété simple : *accepter* est le
+ * de tranche, et il tient à une propriété simple : *accepter* est le
  * seul chemin qui écrit un objectif. Les deux autres cas l'affirment.
- *
- * [plan]: docs/12-plan-de-developpement.md
  */
 class RespondToAdjustmentTest {
     private val goals = InMemoryGoals(listOf(COURANT))
@@ -33,7 +31,7 @@ class RespondToAdjustmentTest {
 
     @Test
     fun `accepter ouvre une version, il n en modifie aucune`() = runTest {
-        // D04 : un objectif n'est jamais modifie en place. L'ancien recoit une date de
+        // Un objectif n'est jamais modifie en place. L'ancien recoit une date de
         // fin, le neuf prend la journee.
         respond()(AdjustmentResponse.ACCEPT, SUGGESTION)
 

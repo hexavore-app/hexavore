@@ -15,7 +15,7 @@ le tableau final dit en trois lignes ce que chacune a répondu.
 ## Pourquoi ça existe
 
 Un appel de Java 9 compilait, passait toute l'analyse statique, et fermait
-l'application sous Android 11 ([D139](../../docs/11-decisions.md)). `:domain`
+l'application sous Android 11. `:domain`
 est du Kotlin pur, donc `NewApi` ne le regarde pas ; la JVM de développement,
 elle, connaît la méthode. **Rien ne pouvait le dire sans ouvrir l'écran sur la
 version concernée** — et personne ne refait ça à la main sept fois.

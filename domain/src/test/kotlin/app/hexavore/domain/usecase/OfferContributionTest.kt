@@ -26,12 +26,10 @@ import org.junit.jupiter.api.Test
  * referme alors comme avant, sans rien dire : un message qui expliquerait pourquoi on
  * ne propose pas encombrerait le moment où l'on vient de finir une saisie.
  *
- * **La première est la réserve** ([D158][decisions]) : tant qu'aucun envoi réel n'a
+ * **La première est la réserve** : tant qu'aucun envoi réel n'a
  * atteint la vraie base, rien n'est proposé, compte ou pas. Les autres cas éprouvent la
  * proposition **ouverte**, parce que le code est en réserve et non mort — il reviendra
  * en changeant un mot, et doit revenir juste.
- *
- * [decisions]: docs/11-decisions.md
  */
 class OfferContributionTest {
     private val settings = FakeContributionSettings()

@@ -74,7 +74,7 @@ class EnergyFromMacrosTest {
     @Test
     fun `accepter le calcul fait revivre le champ`() {
         // **Sans ce compteur, rien ne se verrait.** Un champ de saisie ne relit sa
-        // valeur initiale qu'a la premiere composition (D45) : le brouillon porterait
+        // valeur initiale qu'a la premiere composition : le brouillon porterait
         // la nouvelle energie pendant que le champ afficherait l'ancienne.
         val line = feta()
 
@@ -112,7 +112,7 @@ class EnergyFromMacrosTest {
     @Test
     fun `une energie calculee survit a la mise en favori et au rejeu`() = runTest {
         // **La couture.** Un favori est un modele vivant : une ligne qui cite une
-        // fiche se reconstruit depuis la fiche courante au rejeu (D62). Or la fiche
+        // fiche se reconstruit depuis la fiche courante au rejeu. Or la fiche
         // de la feta n'a toujours pas d'energie -- c'est pour ca qu'on l'a calculee.
         // Sans le deliement que `edited` declenche, le rejeu la reprendrait vide.
         val favoris = InMemoryFavoriteDishes()
@@ -136,7 +136,7 @@ class EnergyFromMacrosTest {
     @Test
     fun `sans calcul, la ligne suit toujours sa fiche au rejeu`() {
         // La contrepartie, et elle est voulue : le deliement ne doit pas s'etendre a
-        // une ligne que personne n'a corrigee, sans quoi D62 ne vaudrait plus rien.
+        // une ligne que personne n'a corrigee, sans quoi le favori ne vaudrait plus rien.
         val intacte = feta(foodId = FETA.id)
 
         assertEquals(FETA.id, intacte.toDraftLine().foodId)
@@ -166,8 +166,8 @@ class EnergyFromMacrosTest {
     @Test
     fun `la marque traverse le formulaire sans se perdre`() {
         // La couture que le formulaire a deja perdue une fois : un brouillon portait
-        // la fiche, l'ecran la perdait, et l'enregistrement citait un aliment absent
-        // (D85). Le meme aller-retour, pour la provenance.
+        // la fiche, l'ecran la perdait, et l'enregistrement citait un aliment absent.
+        // Le meme aller-retour, pour la provenance.
         val ligne = feta().copy(estimated = setOf(Macro.CALORIES))
 
         assertEquals(setOf(Macro.CALORIES), EntryFormLine.of(ligne.toDraftLine()).estimated)

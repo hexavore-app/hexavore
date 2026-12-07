@@ -85,9 +85,7 @@ internal class BackupViewModel @Inject constructor(
     }
 
     /**
-     * Remet le journal d'avant la dernière restauration ([D162][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * Remet le journal d'avant la dernière restauration.
      */
     fun onUndoRestore() = working {
         when (val outcome = undoRestore()) {

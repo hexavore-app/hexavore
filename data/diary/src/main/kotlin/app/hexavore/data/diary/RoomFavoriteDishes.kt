@@ -26,9 +26,7 @@ import javax.inject.Singleton
  *
  * **La normalisation du nom se fait ici**, à l'écriture, par la même fonction que la
  * recherche d'aliments : `name_search` est ce que l'index unique compare, et le nom
- * affiché reste tel qu'il a été tapé ([D49][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * affiché reste tel qu'il a été tapé.
  */
 @Singleton
 class RoomFavoriteDishes @Inject constructor(

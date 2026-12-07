@@ -44,11 +44,9 @@ data class GoalPlan(
      * Le plancher calorique qui a retenu **tout** le déficit, ou `null`.
      *
      * Quand la dépense estimée est déjà sous le plancher, aucun déficit ne tient sans
-     * passer dessous : l'objectif reste la dépense elle-même ([D160][decisions]). Sans
+     * passer dessous : l'objectif reste la dépense elle-même. Sans
      * ce chiffre, l'écran afficherait « 0 kg par semaine » sous « Perdre du poids », sans
      * dire pourquoi.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     val withholdingFloorKcal: Double? = null,
 ) {
@@ -60,21 +58,17 @@ data class GoalPlan(
      * Il vaut quelques kcal d'arrondi, jamais davantage. **Les calories font foi** ;
      * les macros sont des répartitions indicatives, et cet écart n'est ni affiché ni
      * corrigé artificiellement. Il est exposé pour être **éprouvé** : c'est ce
-     * contrôle qui a révélé les 70 kcal de fibres distribuées deux fois ([D24][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * contrôle qui a révélé les 70 kcal de fibres distribuées deux fois.
      */
     val energyGap: Double get() = goal.macroEnergy - goal.kcal
 
     /**
      * Le rythme que cet objectif produit, en kg par semaine. Négatif en perte.
      *
-     * C'est l'aperçu que [docs/02][parcours] demande sous les choix d'échéance —
+     * C'est l'aperçu affiché sous les choix d'échéance —
      * « ≈ 0,6 kg par semaine ». Dérivé du budget retenu **après** garde-fous, et non
      * de l'échéance demandée : c'est le rythme réel qui intéresse, pas celui qu'on
      * espérait. Un second calcul dans l'écran aurait fini par annoncer autre chose.
-     *
-     * [parcours]: docs/02-parcours-et-ecrans.md
      */
     val weeklyWeightChangeKg: Double
         get() = (goal.kcal - tdee) * DAYS_PER_WEEK / KCAL_PER_KILOGRAM
@@ -97,7 +91,7 @@ private const val DAYS_PER_WEEK = 7.0
  * dépendent : un objectif calculé avec `LocalDate.now()` serait invérifiable, et se
  * périmerait le lendemain de sa propre écriture.
  *
- * @see docs/03-nutrition-calculs.md
+ * @see docs/nutrition.md
  */
 class CalculateDailyGoal(private val clock: Clock) {
     operator fun invoke(profile: UserProfile, request: GoalRequest): GoalPlan {
@@ -141,12 +135,10 @@ class CalculateDailyGoal(private val clock: Clock) {
      * par zéro jour rendrait un infini, que les garde-fous ramèneraient certes à une
      * borne, mais en passant par une valeur qui n'a aucun sens.
      *
-     * **Zéro encore quand le poids visé est du mauvais côté** ([D160][decisions]) : le
+     * **Zéro encore quand le poids visé est du mauvais côté** : le
      * sens est celui de la stratégie, jamais celui de la soustraction. Perdre vers un
      * poids plus haut calculait une prise sous l'étiquette « perdre ». L'écran refuse ce
      * poids et dit pourquoi ; ceci est le filet, pour que la règle vive dans le domaine.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     private fun GoalRequest.rawDailyDelta(today: LocalDate): Double {
         val target = targetWeightKg

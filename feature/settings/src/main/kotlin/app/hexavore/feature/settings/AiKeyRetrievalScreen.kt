@@ -46,7 +46,7 @@ import app.hexavore.domain.ai.AiProvider
  * ouvrait trois paragraphes honnêtes qui ne disaient pas la seule chose qui compte :
  * **il va falloir sortir de l'application et faire quelque chose soi-même**. Une
  * personne qui ne sait pas ce qu'est une clé d'API n'a aucune raison d'appuyer sur un
- * lien qui lui en parle comme d'une évidence ([D156][decisions]).
+ * lien qui lui en parle comme d'une évidence.
  *
  * ### Pourquoi un avertissement et pas une invitation
  *
@@ -64,8 +64,6 @@ import app.hexavore.domain.ai.AiProvider
  * Les étapes sont donc écrites **courtes, sans capture d'écran et sans nommer de
  * libellé dont on dépende** : ce qu'elles décrivent — se connecter, créer une clé, la
  * copier — ne changera pas même quand les boutons auront déménagé.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 internal fun AiKeyRetrievalRoute(provider: AiProvider, onClose: () -> Unit) {
@@ -106,7 +104,7 @@ internal fun AiKeyRetrievalScreen(provider: AiProvider, onClose: () -> Unit) {
             // Le bouton est en bas, apres ce qu'il faut avoir lu : le mettre en tete
             // ferait partir avant d'avoir su quoi faire une fois parti.
             //
-            // **Il ouvre le site et referme cet ecran dans le meme geste** (D157) : au
+            // **Il ouvre le site et referme cet ecran dans le meme geste** : au
             // retour du navigateur, on retombe sur le champ ou coller la cle, et non sur
             // des explications deja lues qu'il faudrait quitter d'un appui de plus.
             // L'ecran ne se referme que si le site s'est ouvert -- sans navigateur, il

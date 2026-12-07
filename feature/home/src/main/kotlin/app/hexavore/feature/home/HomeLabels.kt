@@ -22,7 +22,7 @@ internal val Macro.labelRes: Int
  * qu'elles sont la majorité et que « 52,0 g » n'apporte rien.
  *
  * Restera ici tant qu'un seul écran en a besoin. `MacroFormatter` de
- * docs/06-architecture.md naîtra quand un deuxième le réclamera.
+ * docs/architecture.md naîtra quand un deuxième le réclamera.
  */
 internal fun formatGrams(value: Double): String =
     NumberFormat.getNumberInstance().apply { maximumFractionDigits = 1 }.format(value)

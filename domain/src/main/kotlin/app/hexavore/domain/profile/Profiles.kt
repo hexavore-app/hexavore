@@ -27,9 +27,9 @@ data class WeightEntry(val date: LocalDate, val weightKg: Double)
  *
  * Le poids brut est inexploitable — ±2 kg d'un jour à l'autre selon l'hydratation, le
  * sel, le transit — mais c'est lui qu'on stocke : le lissage est un calcul, et un
- * calcul se refait quand sa règle change ([docs/03][calculs]).
+ * calcul se refait quand sa règle change ([docs/nutrition.md][calculs]).
  *
- * [calculs]: docs/03-nutrition-calculs.md
+ * [calculs]: docs/nutrition.md
  */
 interface WeightLog {
     /**
@@ -63,9 +63,7 @@ interface WeightLog {
      * **Par la date, et non par un identifiant** : il n'y a qu'une pesée par jour, et
      * c'est la date que l'écran tient. Une pesée tapée sur le mauvais jour restait dans
      * la courbe, dans la pente de l'adaptation et — la plus récente — dans le poids qui
-     * sert au calcul ([D165][decisions]) : la corriger demandait de tout effacer.
-     *
-     * [decisions]: docs/11-decisions.md
+     * sert au calcul : la corriger demandait de tout effacer.
      */
     suspend fun delete(date: LocalDate)
 }

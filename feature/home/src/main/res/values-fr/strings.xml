@@ -16,7 +16,7 @@
          dont on a besoin au moment de décider quoi manger. -->
     <string name="home_remaining_label">kcal restantes</string>
     <string name="home_over_label">kcal de trop</string>
-    <!-- Un pluriel : au premier gramme de la journée, « 1 consommées sur 2 127 » (D162). -->
+    <!-- Un pluriel : au premier gramme de la journée, « 1 consommées sur 2 127 ». -->
     <plurals name="home_consumed_of_goal">
         <item quantity="one">%1$d consommée sur %2$d</item>
         <item quantity="other">%1$d consommées sur %2$d</item>
@@ -26,7 +26,7 @@
     <!-- Une liste vide dit quoi faire, pas seulement qu'elle est vide. -->
     <string name="home_empty_title">Rien pour l\'instant</string>
     <string name="home_empty_body">Note ton premier repas, les compteurs suivent.</string>
-    <!-- Le même vide, sur un jour passé (D162) : il se dit au passé, et ce qu'on peut y
+    <!-- Le même vide, sur un jour passé : il se dit au passé, et ce qu'on peut y
          faire est rattraper un oubli, pas remplir des compteurs. -->
     <string name="home_empty_past_title">Rien ce jour-là</string>
     <string name="home_empty_past_body">Un repas oublié ? Tu peux encore l\'ajouter ici.</string>
@@ -43,8 +43,8 @@
     <string name="home_no_goal_body">Cinq questions et on calcule tes objectifs. En attendant, tes totaux sont quand même notés.</string>
     <string name="home_no_goal_action">Définir mon objectif</string>
 
-    <!-- Une journée antérieure au premier objectif, quand un objectif court aujourd'hui
-         (D161). Une explication, sans bouton : l'invitation ci-dessus relançait
+    <!-- Une journée antérieure au premier objectif, quand un objectif court aujourd'hui.
+         Une explication, sans bouton : l'invitation ci-dessus relançait
          l'onboarding chez quelqu'un qui venait d'y répondre et revenait noter un repas
          d'avant son installation. -->
     <string name="home_before_goal_title">Avant ton objectif</string>
@@ -57,7 +57,7 @@
 
     <!-- Ce qui a été mangé reste exact sans objectif : c'est la comparaison qui manque.
          Plus de forme « au moins » : l'accueil ne signale plus les totaux minorés, et
-         une valeur non renseignée s'y lit comme zéro (D119). -->
+         une valeur non renseignée s'y lit comme zéro. -->
     <string name="home_total_line">%1$s : %2$d</string>
 
     <!-- Aucune suppression n'est immédiatement définitive. La barre parle du plat :
@@ -84,7 +84,7 @@
     <string name="home_dish_menu">ouvrir le menu du plat</string>
     <string name="home_dish_menu_edit">Modifier</string>
     <!-- Le geste qui manquait a l'appui long : il existait sur l'ecran de saisie
-         seulement (D157). -->
+         seulement. -->
     <string name="home_dish_menu_copy">Copier sur un autre jour</string>
     <string name="home_dish_copied_to">Plat copié au %1$s</string>
     <string name="home_dish_menu_delete">Supprimer</string>
@@ -107,25 +107,25 @@
          écran. -->
     <string name="home_describe_label">Tu as mangé quoi ?</string>
     <!-- Ce qui manque, dit comme une invitation : l'IA est gratuite, il reste à
-         l'activer (D178). « Configurez » parlait à qui sait déjà ce qu'on configure. -->
+         l'activer. « Configurez » parlait à qui sait déjà ce qu'on configure. -->
     <string name="home_describe_locked">Active l\'IA gratuite pour décrire tes repas</string>
     <string name="home_send_description">Analyser ce repas</string>
     <string name="home_shoot">Prendre le repas en photo</string>
     <string name="home_analysing">On regarde ça…</string>
     <string name="home_analysing_busy">L\'IA est débordée, on réessaie…</string>
     <!-- La même phrase que l'écran d'IA : l'estimation s'attendait derrière un écran
-         noir (D176). -->
+         noir. -->
     <string name="home_analysing_estimating">On calcule les valeurs…</string>
     <string name="home_analyse_cancel">Annuler</string>
     <!-- Un fournisseur en panne ne doit jamais empêcher de noter son repas. -->
     <string name="home_analyse_manual">Ajouter à la main</string>
 
     <!-- Sans cle, le champ et l'appareil photo restent visibles et expliquent a l'appui :
-         caches, ils ne s'apprennent jamais ; inertes, ils n'apprennent rien non plus
-         (D73). Le grise ne se voit pas au lecteur d'ecran, d'ou cette phrase. -->
+         caches, ils ne s'apprennent jamais ; inertes, ils n'apprennent rien non plus.
+         Le grise ne se voit pas au lecteur d'ecran, d'ou cette phrase. -->
     <string name="home_analyse_unavailable">pas dispo sans clé d\'IA</string>
 
-    <!-- Ce qui manque, ce que ça coûte, et où aller, en mots de tous les jours (D178) :
+    <!-- Ce qui manque, ce que ça coûte, et où aller, en mots de tous les jours :
          pourquoi l'IA passe par son propre compte, ce qu'est une clé, et que c'est
          gratuit. L'ancienne phrase parlait de fournisseur et de facturation à quelqu'un
          qui ne sait pas ce qu'est une clé d'API. Le bouton ouvre le guide de la clé
@@ -183,8 +183,8 @@
         <item quantity="other">%1$d autres</item>
     </plurals>
 
-    <!-- Les initiales des pastilles vivent dans le design system depuis D162 :
-         l'hexagone lit les mêmes, et avait les siennes, en français. -->
+    <!-- Les initiales des pastilles vivent dans le design system : l'hexagone
+         lit les mêmes. -->
 
     <!-- Le bandeau calendrier et la vue mensuelle. Une journée sans saisie est
          annoncée comme telle : pour un lecteur d'écran, un anneau absent ne se
@@ -224,7 +224,7 @@
          passe, et on continue a noter dessous. -->
     <string name="home_celebration_title">Bravo !</string>
     <!-- Des pluriels et non des chaînes : le premier palier doré tombe à un jour, et
-         s'annonçait « 1 journées dorées d'affilée » (D162). -->
+         s'annonçait « 1 journées dorées d'affilée ». -->
     <plurals name="home_badge_streak">
         <item quantity="one">%1$d jour</item>
         <item quantity="other">%1$d jours d\'affilée</item>
@@ -243,14 +243,14 @@
     <string name="home_badge_first_favorite">Premier favori</string>
     <!-- Au lancement qui suit un plantage : sur le moment, la pile se deroule et
          une boite ouverte depuis un gestionnaire d'exception ne marche qu'une fois
-         sur deux (D138). -->
+         sur deux. -->
     <string name="crash_title">Hexavore a planté</string>
     <string name="crash_body">Désolé ! On a gardé une trace technique : des noms de classes et des numéros de ligne, rien sur tes repas, ton poids ou ta clé. Tu pourras la relire avant de l\'envoyer.</string>
     <string name="crash_send">Envoyer le rapport</string>
     <string name="crash_decline">Non merci</string>
     <string name="crash_subject">Hexavore a planté</string>
     <string name="crash_intro">Voici la trace du dernier plantage.</string>
-    <!-- Le tour guide du premier lancement (D141). -->
+    <!-- Le tour guide du premier lancement. -->
     <string name="tour_day_title">Ta journée d\'un coup d\'œil</string>
     <string name="tour_day_body">L\'hexagone se remplit au fil de tes repas, et les compteurs te disent ce qu\'il reste. Ces repas sont des exemples, ils partent à la fin de la visite.</string>
     <string name="tour_describe_title">Dis-le avec tes mots</string>
@@ -259,7 +259,7 @@
     <string name="tour_photo_body">Une photo, et un mot si l\'image ne dit pas tout. Ce que tu écris passe avant ce que l\'IA voit.</string>
     <string name="tour_more_title">Et pour être précis</string>
     <string name="tour_more_body">Un code-barres, les 3 484 aliments du catalogue (hors ligne), ou un plat déjà gardé. Pas besoin de clé pour ces trois-là.</string>
-    <!-- La première fois qu'on parle de clé, et la plus importante (D178) : pourquoi un
+    <!-- La première fois qu'on parle de clé, et la plus importante : pourquoi un
          compte, ce qu'est une clé, ce que ça coûte. -->
     <string name="tour_ai_title">Une IA gratuite, avec ton compte Google</string>
     <string name="tour_ai_body">Hexavore n\'a ni serveur ni abonnement. Pour les phrases et les photos, il passe par Gemini, l\'IA de Google, avec ton compte. Tu récupères une clé (un code perso) et tu la colles ici. Gratuit, sans carte bancaire, deux minutes, une seule fois.</string>
@@ -288,7 +288,7 @@
     <string name="tour_settings_body">Ton profil, tes objectifs, la clé d\'IA, la sauvegarde, les photos, les rappels, le thème. Rien ne quitte ton téléphone.</string>
     <string name="calendar_day_perfect_a11y">Le %1$d, journée dorée</string>
 
-    <!-- ===== À l'ouverture (D179) ===================================================
+    <!-- ===== À l'ouverture ===================================================
          Une astuce, ou la demande d'avis, toutes les quelques ouvertures. Chaque astuce
          dit un geste qu'on ne devine pas, en une phrase, et ne paraît qu'une fois. -->
     <string name="opening_tip_done">Compris !</string>

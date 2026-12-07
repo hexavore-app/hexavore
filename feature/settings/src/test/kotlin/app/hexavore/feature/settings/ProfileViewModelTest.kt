@@ -65,7 +65,7 @@ internal class ProfileViewModelTest {
     @Test
     fun `l ecran ouvre en consultation, sur ce qui est enregistre`() = runTest(dispatcher) {
         // On relit avant de corriger. Un ecran de reglages en edition permanente
-        // invite a modifier ce qu'on venait seulement verifier (D60).
+        // invite a modifier ce qu'on venait seulement verifier.
         val viewModel = viewModel(objectifCourant())
         val state = viewModel.uiState.value
 
@@ -73,7 +73,7 @@ internal class ProfileViewModelTest {
         assertFalse(state.editing, "l ecran ouvre en consultation")
         assertEquals(PROFIL.birthDate, state.form.birthDate)
         assertEquals(POIDS, state.form.currentWeightKg, "le poids vient du journal de pesees, pas du profil")
-        assertEquals(2_525.0, state.daily?.kcal, "l exemple de reference de docs/03")
+        assertEquals(2_525.0, state.daily?.kcal, "l exemple de reference de docs/nutrition.md")
     }
 
     @Test
@@ -98,7 +98,7 @@ internal class ProfileViewModelTest {
 
     @Test
     fun `en saisie manuelle, corriger le profil ne bouge aucun compteur`() = runTest(dispatcher) {
-        // Le coeur de D60, vu de l'ecran. La taille change, donc la depense change,
+        // La taille change, donc la depense change,
         // donc le plan change -- et les six chiffres, eux, ne bougent pas d'un gramme.
         val viewModel = viewModel(objectifManuel())
         viewModel.onEdit()
@@ -180,7 +180,7 @@ internal class ProfileViewModelTest {
         assertEquals(ProfileBlocker.HORIZON, viewModel.uiState.value.blocker)
     }
 
-    // --- Les bornes du corps (D160) ---------------------------------------------
+    // --- Les bornes du corps ---------------------------------------------
 
     @Test
     fun `un poids qu aucun adulte ne pese refuse l enregistrement`() = runTest(dispatcher) {
@@ -258,7 +258,7 @@ internal class ProfileViewModelTest {
 
         assertTrue(referme)
         assertNull(viewModel.uiState.value.pending)
-        assertEquals(2, goals.all.size, "D04 : une ligne de plus, jamais celle qui court modifiee")
+        assertEquals(2, goals.all.size, "une ligne de plus, jamais celle qui court modifiee")
         assertEquals(178.0, profiles.saved?.heightCm)
     }
 
@@ -325,7 +325,7 @@ internal class ProfileViewModelTest {
 
     // --- Montage -----------------------------------------------------------------
 
-    // --- La mort du processus (D166) ---------------------------------------------
+    // --- La mort du processus ---------------------------------------------
 
     @Test
     fun `une correction en cours survit a la mort du processus`() = runTest(dispatcher) {
@@ -399,7 +399,7 @@ internal class ProfileViewModelTest {
         val AUJOURD_HUI: LocalDate = LocalDate.of(2026, 8, 10)
         const val POIDS = 88.0
 
-        /** L'exemple de docs/03 : homme, 35 ans, 182 cm, 88 kg, 80 kg en 6 mois. */
+        /** L'exemple de docs/nutrition.md : homme, 35 ans, 182 cm, 88 kg, 80 kg en 6 mois. */
         val PROFIL = UserProfile(
             birthDate = LocalDate.of(1991, 3, 4),
             sex = Sex.MALE,

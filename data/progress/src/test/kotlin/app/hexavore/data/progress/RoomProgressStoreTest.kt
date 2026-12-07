@@ -27,10 +27,8 @@ import java.time.LocalDate
  * le vrai les respecte laisserait passer un défaut qui ne se verrait que chez quelqu'un
  * venant de corriger un vieux plat.
  *
- * La troisième est une conséquence de la première, et c'est celle qui ferme la boucle
- * de [D132][decisions] : **un relevé qui n'apporte rien n'écrit rien**.
- *
- * [decisions]: docs/11-decisions.md
+ * La troisième est une conséquence de la première, et c'est celle qui ferme la boucle :
+ * **un relevé qui n'apporte rien n'écrit rien**.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [ROBOLECTRIC_SDK])

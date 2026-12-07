@@ -15,14 +15,12 @@ import kotlinx.coroutines.launch
  * que ce qu'on lui donne, et le nom proposé vivait à côté — l'état de l'écran ne se
  * recalculait donc pas quand il changeait, et la boîte ne s'ouvrait que par accident,
  * à la faveur d'une autre émission. Ce qui appartient à la même question entre dans le
- * même flux ([D118][decisions]).
+ * même flux.
  *
  * `proposal` à `null` **ferme** la boîte : le nom se lit dans la liste des favoris —
  * « Déjeuner » y est peut-être déjà pris — donc il n'est connu qu'après une lecture,
- * et le champ, non contrôlé ([D45][decisions]), garde le texte de sa première
+ * et le champ, non contrôlé, garde le texte de sa première
  * composition. Une boîte ouverte d'avance resterait vide pour de bon.
- *
- * [decisions]: docs/11-decisions.md
  */
 internal data class Naming(val proposal: String? = null, val taken: Boolean = false)
 
@@ -75,9 +73,7 @@ internal class DraftNaming(
      *
      * Un nom déjà pris est une **réponse**, pas une panne : la boîte reste ouverte avec
      * le nom refusé dedans, et c'est ce qui permet de le corriger plutôt que de tout
-     * retaper ([D62][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * retaper.
      */
     fun save(name: String) {
         val current = form.value ?: return
@@ -104,9 +100,7 @@ internal class DraftNaming(
      *
      * C'est le seul chemin pour retirer un plat de sa liste : la liste des favoris ne
      * sert qu'à en choisir un, et lui ajouter un geste de suppression aurait fait deux
-     * endroits pour la même décision ([D62][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * endroits pour la même décision.
      */
     fun remove() {
         val id = form.value?.favoriteId ?: return

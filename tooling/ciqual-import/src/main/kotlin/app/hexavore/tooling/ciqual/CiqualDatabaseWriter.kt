@@ -13,7 +13,7 @@ import java.sql.Types
  * L'écriture de `ciqual.db`, la base livrée en lecture seule dans les assets.
  *
  * Elle n'est jamais migrée : à chaque publication de l'ANSES, elle est remplacée en
- * bloc ([docs/07][modele]). C'est ce qui autorise à faire évoluer ce schéma sans
+ * bloc ([docs/donnees.md][modele]). C'est ce qui autorise à faire évoluer ce schéma sans
  * cérémonie — contrairement à `hexavore.db`, où la moindre colonne demande une
  * migration et son test.
  *
@@ -25,7 +25,7 @@ import java.sql.Types
  * lignes de plus : c'est ce qui rend [ContentLanguage] extensible sans toucher à ce
  * fichier.
  *
- * [modele]: docs/07-modele-de-donnees.md
+ * [modele]: docs/donnees.md
  */
 internal class CiqualDatabaseWriter(private val target: File) {
     fun write(
@@ -99,12 +99,10 @@ internal class CiqualDatabaseWriter(private val target: File) {
      * indexée. Le coût est quelques kilo-octets d'index ; le gain est qu'aucune table
      * virtuelle ne porte le nom d'une langue.
      *
-     * **L'index reçoit le libellé suivi des noms courants** ([D164][decisions]). Sans
+     * **L'index reçoit le libellé suivi des noms courants**. Sans
      * eux, « café noir », nom courant d'une fiche dont le libellé ne dit pas « noir »,
      * ne la trouverait pas : la recherche par mots ne rend que ce que l'index contient,
      * et le classement ne pèse que ce que la recherche a rendu.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     private fun Connection.insertNames(
         foods: List<CiqualFood>,
@@ -245,7 +243,7 @@ internal class CiqualDatabaseWriter(private val target: File) {
                     -- traite » : la generation ne demande que les libelles longs.
                     short_name TEXT,
                     group_name TEXT,
-                    -- Les noms courants (D164) : les noms sous lesquels on demande la
+                    -- Les noms courants : les noms sous lesquels on demande la
                     -- forme qu'on mange, normalises et separes par `|`. NULL sans
                     -- nom courant. Ils ne s'affichent jamais ; ils se pesent.
                     common_names TEXT

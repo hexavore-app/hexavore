@@ -17,7 +17,7 @@ import app.hexavore.domain.nutrition.Macro
  *
  * ### Pourquoi mesurer plutôt que décrire
  *
- * Le tour parle de l'application **réelle** et non d'une maquette ([D141][decisions]) :
+ * Le tour parle de l'application **réelle** et non d'une maquette :
  * la bulle doit donc tomber à côté de l'élément dont elle parle, et le trou de lumière
  * dessus. Or ces positions dépendent de la taille de l'écran, de la langue, du clavier
  * et de la barre système — rien de tout cela ne se devine au moment d'écrire le texte.
@@ -31,8 +31,6 @@ import app.hexavore.domain.nutrition.Macro
  * Il traverse l'accueil jusqu'à la barre du bas et jusqu'aux six barres de macros. Le
  * faire descendre comme paramètre aurait ajouté une ligne à une dizaine de signatures
  * qui n'ont rien à voir avec un tour.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Stable
 class TourAnchors {
@@ -49,16 +47,14 @@ class TourAnchors {
      *
      * **La figure s'éclaire elle-même.** Les six étapes de macros désignaient leur barre
      * en bas d'écran ; or une barre nommée et chiffrée n'a rien à expliquer, alors que
-     * le triangle qui lui correspond dans l'hexagone, lui, ne se devine pas
-     * ([D147][decisions]). Le tour pose donc ici la macro dont il parle, et l'hexagone
+     * le triangle qui lui correspond dans l'hexagone, lui, ne se devine pas.
+     * Le tour pose donc ici la macro dont il parle, et l'hexagone
      * la met en avant **avec son propre mécanisme** — celui du doigt, un quartier qui
      * avance et cinq qui reculent.
      *
      * Passer par la mise en avant de la figure plutôt que par un découpage du voile a
      * une conséquence qui vaut le détour : le tour montre le comportement réel de
      * l'application, et non une imitation qui s'en écarterait au premier changement.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     var spotlight: Macro? by mutableStateOf(null)
         internal set
@@ -80,9 +76,7 @@ fun Modifier.tourAnchor(anchors: TourAnchors, target: TourTarget): Modifier =
  * Les ancres comptent depuis la racine de la composition ; le voile, depuis sa propre
  * place. Les deux coïncidaient tant que l'accueil commençait au coin de l'écran. En
  * paysage, le cadre des écrans l'en écarte de la largeur de l'encoche ou de la barre de
- * navigation, et le trou se serait décalé d'autant sur le côté ([D171][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * navigation, et le trou se serait décalé d'autant sur le côté.
  */
 internal fun Rect.seenFrom(origin: Offset): Rect = translate(-origin)
 
@@ -100,9 +94,7 @@ fun Modifier.tourAnchorOrNot(anchors: TourAnchors?, target: TourTarget): Modifie
  *
  * **Un par élément, et non un par zone.** Éclairer la barre du bas entière pour parler
  * du champ de description revient à ne rien désigner : l'œil ne sait pas lequel des
- * trois boutons on lui montre ([D143][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * trois boutons on lui montre.
  */
 enum class TourTarget {
     /** Le bloc de la journée : l'hexagone et ce qu'il porte. */
@@ -112,7 +104,7 @@ enum class TourTarget {
      * La figure elle-même, pour les six étapes de macros.
      *
      * Une seule cible pour six étapes : ce qui change d'une à l'autre n'est pas l'endroit
-     * mais le **quartier mis en avant**, que [TourAnchors.spotlight] porte (D147).
+     * mais le **quartier mis en avant**, que [TourAnchors.spotlight] porte.
      */
     HEXAGON,
 

@@ -15,8 +15,8 @@ class ObserveReminders(private val settings: ReminderSettings) {
 /**
  * Change un rappel, **et le replace dans le temps**.
  *
- * **Les deux gestes n'en font qu'un**, et c'est toute la raison de ce cas d'usage
- * ([D134][decisions]). Écrire le réglage sans replanifier laisse le rappel sonner à
+ * **Les deux gestes n'en font qu'un**, et c'est toute la raison de ce cas d'usage.
+ * Écrire le réglage sans replanifier laisse le rappel sonner à
  * l'ancienne heure jusqu'au prochain lancement de l'application — c'est-à-dire jusqu'à
  * ce que quelqu'un l'ouvre pour comprendre pourquoi son réglage n'a rien changé.
  *
@@ -26,8 +26,6 @@ class ObserveReminders(private val settings: ReminderSettings) {
  * **La replanification porte sur tout**, et non sur le seul rappel touché : c'est un
  * appel de plus qui ne coûte rien — chaque travail est unique et remplacé — et une
  * branche de moins à se tromper.
- *
- * [decisions]: docs/11-decisions.md
  */
 class ChooseReminder(private val settings: ReminderSettings, private val scheduler: ReminderScheduler) {
     suspend fun setEnabled(reminder: Reminder, enabled: Boolean) {

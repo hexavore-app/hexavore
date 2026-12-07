@@ -38,7 +38,7 @@ import app.hexavore.core.designsystem.theme.NeonTheme
  * qui lui permet d'apparaître et de changer de macro sans faire clignoter l'écran
  * entier. En contrepartie, c'est l'appelant qui doit refermer sur un appui à côté :
  * seule la bulle elle-même avale les appuis, pour qu'on puisse la lire sans rien
- * changer à ce qu'elle dit ([D122][decisions]).
+ * changer à ce qu'elle dit.
  *
  * **Elle se pose entièrement sous ce qu'elle explique** ([bubbleSpot]) : recouvrir la
  * figure qu'on vient de mettre en avant serait l'annuler.
@@ -51,8 +51,6 @@ import app.hexavore.core.designsystem.theme.NeonTheme
  *
  * @param anchorX l'abscisse du point visé, dans le repère de cette bulle.
  * @param below le bas de la figure, sous lequel la bulle se pose.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 fun AnchoredBubble(anchorX: Float, below: Float, modifier: Modifier = Modifier, content: @Composable () -> Unit) {

@@ -36,11 +36,8 @@ import org.junit.jupiter.api.Test
  * L'affichage n'est pas éprouvé ici — il n'y a pas d'émulateur. Ce qui l'est, c'est la
  * séparation qui structure l'écran et qui casserait en silence : **le formulaire n'est
  * pas les réglages enregistrés**. L'essai porte sur ce qu'on tape, et l'enregistrement
- * n'a lieu **qu'après** un essai accepté — c'est la règle que [D156][decisions] a
- * ramenée d'un bouton à l'autre, et celle qui empêche une clé jamais éprouvée d'allumer
- * les boutons d'analyse.
- *
- * [decisions]: docs/11-decisions.md
+ * n'a lieu **qu'après** un essai accepté — c'est la règle qui empêche une clé jamais
+ * éprouvée d'allumer les boutons d'analyse.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class AiSettingsViewModelTest {
@@ -64,13 +61,11 @@ internal class AiSettingsViewModelTest {
     fun tearDown() = Dispatchers.resetMain()
 
     /**
-     * **Le fournisseur recommandé est ouvert dès l'arrivée** ([D156][decisions]).
+     * **Le fournisseur recommandé est ouvert dès l'arrivée**.
      *
      * C'est le premier des trois murs retirés : tout était replié, et il fallait deviner
      * qu'une carte se déplie avant de voir qu'il y a une clé à coller. Aucun testeur ne
      * l'a deviné.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     @Test
     fun `le fournisseur recommande est deplie d emblee`() = runTest {
@@ -84,7 +79,7 @@ internal class AiSettingsViewModelTest {
     fun `ouvrir un fournisseur vierge propose son URL et son premier modele`() = runTest {
         // Un champ obligatoire laisse vide est une enigme : celui qui monte un relais
         // saura remplacer l'URL, celui qui colle une cle ne devrait pas avoir a la
-        // chercher. Les deux vivent desormais sous « Reglages avances » (D156), ce qui
+        // chercher. Les deux vivent desormais sous « Reglages avances », ce qui
         // ne change rien a la valeur qu'ils portent.
         val viewModel = viewModel()
         advanceUntilIdle()
@@ -106,7 +101,7 @@ internal class AiSettingsViewModelTest {
         viewModel.onOpen(AiProvider.ANTHROPIC)
         advanceUntilIdle()
 
-        // La cle se relit : docs/05 veut un champ masque avec revelation temporaire,
+        // La cle se relit : docs/ia.md veut un champ masque avec revelation temporaire,
         // pas un champ qu'on ne peut que reecrire.
         assertEquals(CLE.apiKey.value, viewModel.uiState.value.form.apiKey)
         assertEquals(CLE.model, viewModel.uiState.value.form.model)
@@ -182,9 +177,7 @@ internal class AiSettingsViewModelTest {
      *
      * Le `503` des modèles gratuits les plus demandés arrivait sous la forme « le
      * service est indisponible », affiché pendant qu'on vient de coller sa première
-     * clé : la phrase se lisait comme un refus de cette clé ([D156][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * clé : la phrase se lisait comme un refus de cette clé.
      */
     @Test
     fun `un fournisseur deborde a son propre message`() = runTest {
@@ -249,8 +242,7 @@ internal class AiSettingsViewModelTest {
      *
      * Cet écran se referme au moment même où il l'annonce : c'est celui sur lequel on
      * revient — l'accueil le plus souvent — qui la dit. Elle était posée dans l'état de
-     * navigation, et seul le hub savait l'y lire ; venus de l'accueil, on ne voyait rien
-     * (D157).
+     * navigation, et seul le hub savait l'y lire ; venus de l'accueil, on ne voyait rien.
      */
     @Test
     fun `valider annonce la nouvelle a l ecran sur lequel on revient`() = runTest {
@@ -365,7 +357,7 @@ internal class AiSettingsViewModelTest {
 
     @Test
     fun `la liste ne montre que les fournisseurs eprouves`() = runTest {
-        // **Deux et non six** (D138). Le code des six existe et passe ses tests ; ce qui
+        // **Deux et non six**. Le code des six existe et passe ses tests ; ce qui
         // manque aux quatre autres est un appel reel avec une vraie cle. Les afficher
         // grises revenait a poser six questions a quelqu'un qui n'en cherchait aucune.
         val viewModel = viewModel()

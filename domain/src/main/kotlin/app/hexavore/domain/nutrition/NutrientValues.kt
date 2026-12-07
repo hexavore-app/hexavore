@@ -18,7 +18,7 @@ package app.hexavore.domain.nutrition
  * une valeur absente reste absente, elle ne devient pas zéro parce qu'on a
  * multiplié.
  *
- * @see docs/04-sources-de-donnees.md
+ * @see docs/aliments.md
  */
 data class NutrientValues(
     val kcal: Double? = null,

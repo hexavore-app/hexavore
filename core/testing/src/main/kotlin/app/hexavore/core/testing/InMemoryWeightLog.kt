@@ -18,10 +18,8 @@ import java.time.LocalDate
  * rendait la dernière **écrite** là où Room rend celle du jour le plus **récent** —
  * donc rattraper une pesée oubliée la veille aurait fait recalculer l'objectif sur un
  * poids périmé. Aucun test ne le disait, parce que le seul appelant n'écrivait jamais
- * qu'une pesée. C'est la forme exacte du défaut que [D53][decisions] a nommée : le
+ * qu'une pesée. C'est le défaut du
  * faux plus indulgent que le vrai.
- *
- * [decisions]: docs/11-decisions.md
  */
 class InMemoryWeightLog(initial: List<WeightEntry> = emptyList()) : WeightLog {
     private val state = MutableStateFlow(initial.recentesDAbord())

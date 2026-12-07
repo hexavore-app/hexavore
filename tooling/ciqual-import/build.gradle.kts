@@ -60,7 +60,7 @@ tasks.register<JavaExec>("importCiqual") {
 
 // `CommonNamesCsvTest` relit les tables livrees, et un test ne declare que ses classes :
 // une table corrigee laissait Gradle juger le test a jour, et le vert ne disait plus
-// rien d'elle. Le dossier est donc aussi une entree des tests (D168).
+// rien d'elle. Le dossier est donc aussi une entree des tests.
 tasks.withType<Test>().configureEach {
     inputs.dir(catalogueDirectory).withPropertyName("catalogue").withPathSensitivity(PathSensitivity.RELATIVE)
 }

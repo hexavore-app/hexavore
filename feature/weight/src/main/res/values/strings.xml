@@ -5,7 +5,7 @@
     <string name="weight_close">Close</string>
 
     <!-- Weights are always stored in kilograms; imperial is a display conversion, never
-         a storage one (docs/07). -->
+         a storage one (docs/donnees.md). -->
     <string name="weight_kg">%1$.1f kg</string>
     <string name="weight_pound">%1$.1f lb</string>
 
@@ -15,21 +15,21 @@
         <item quantity="one">Weight curve, %1$d reading</item>
         <item quantity="other">Weight curve, %1$d readings</item>
     </plurals>
-    <!-- The date, then the weight as the list writes it, in kilograms or pounds (D162). -->
+    <!-- The date, then the weight as the list writes it, in kilograms or pounds. -->
     <string name="weight_axis_label">%1$s · %2$s</string>
 
     <!-- A row is a single accessibility node: date, weight, trend, in one sentence
-         rather than three stops. Pounds have their own sentence (D162): the screen
+         rather than three stops. Pounds have their own sentence: the screen
          reader announced kilograms to someone reading pounds. -->
     <string name="weight_row_smoothed_a11y">%1$s, %2$.1f kilograms, trend %3$.1f</string>
     <string name="weight_row_smoothed_a11y_pounds">%1$s, %2$.1f pounds, trend %3$.1f</string>
 
-    <!-- A single weigh-in does not make a curve. Saying so saves looking for the chart
-         (D159). -->
+    <!-- A single weigh-in does not make a curve. Saying so saves looking for the chart.
+         -->
     <string name="weight_curve_missing">The curve shows up after your second weigh-in.</string>
 
     <!-- The chart legend: two unnamed lines read poorly, and the trend checkbox sits
-         next to its name (D159). -->
+         next to its name. -->
     <string name="weight_legend_measures">Weigh-ins</string>
     <string name="weight_legend_trend">Trend</string>
     <string name="weight_legend_aim">Target path</string>
@@ -44,17 +44,17 @@
     <string name="weight_error_title">Oops, can\'t load your log</string>
     <string name="weight_error_body">Nothing\'s lost, your readings are still there. Try again.</string>
 
-    <!-- Adding a reading: weight and date, that is all (docs/02). -->
+    <!-- Adding a reading: weight and date, that is all. -->
     <string name="weight_add">Add a reading</string>
     <string name="weight_add_title">New reading</string>
-    <!-- No unit: the design system field adds it, in the chosen system (D160). -->
+    <!-- No unit: the design system field adds it, in the chosen system. -->
     <string name="weight_field">Weight</string>
     <string name="weight_date_field">Date of the reading</string>
     <string name="weight_add_confirm">Save</string>
     <string name="weight_add_cancel">Cancel</string>
 
-    <!-- A reading is removed like a dish: its menu, then the bar that brings it back
-         (D165). Correcting a value does not go through here: a new reading on the same
+    <!-- A reading is removed like a dish: its menu, then the bar that brings it back.
+         Correcting a value does not go through here: a new reading on the same
          day replaces the old one. -->
     <string name="weight_row_menu">open the reading menu</string>
     <string name="weight_row_delete">Delete</string>

@@ -34,7 +34,7 @@ class CiqualValueParserTest {
     @ParameterizedTest
     @CsvSource("< 0,5|0.25", "< 0,01|0.005", "< 20|10.0", "< 700|350.0", "<0,1|0.05", delimiter = '|')
     fun `une majoration vaut le milieu de son intervalle`(raw: String, expected: Double) {
-        // docs/04 ne cite que « < 0,5 ». L'edition 2025 compte 250 seuils distincts,
+        // docs/aliments.md ne cite que « < 0,5 ». L'edition 2025 compte 250 seuils distincts,
         // de « < 0,0001 » a « < 700 » : reconnaitre la seule ecriture citee aurait
         // rejete 16 000 valeurs.
         assertEquals(expected, known(raw))

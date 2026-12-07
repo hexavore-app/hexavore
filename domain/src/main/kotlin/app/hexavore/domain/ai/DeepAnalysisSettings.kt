@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.Flow
  * **Décoché par défaut**, parce que c'est plus lent et plus cher. La case le dit, et
  * l'utilisateur choisit en connaissance de cause.
  *
- * @see docs/04-sources-de-donnees.md
+ * @see docs/aliments.md
  */
 interface DeepAnalysisSettings {
     fun observe(): Flow<Boolean>

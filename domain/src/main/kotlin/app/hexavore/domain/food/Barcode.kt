@@ -15,7 +15,7 @@ package app.hexavore.domain.food
  * et elle ne change pas la clé de contrôle — le zéro ajouté tombe sur un poids 1.
  * C'est pour ça qu'elle est faite ici, une fois, et pas au cas par cas.
  *
- * **UPC-E n'est pas accepté**, et c'est un écart assumé avec [docs/02][parcours].
+ * **UPC-E n'est pas accepté**, et c'est assumé.
  * Huit chiffres ne disent pas s'ils sont un EAN-8 ou un UPC-E compressé, rien ne les
  * décompresse en amont, et lire un UPC-E comme un EAN-8 produirait un code **plausible
  * désignant un autre produit** — la pire des issues, puisqu'elle afficherait une
@@ -24,8 +24,7 @@ package app.hexavore.domain.food
  * UPC-E est réellement scanné, la symbologie descendra jusqu'ici, et la
  * décompression avec.
  *
- * [parcours]: docs/02-parcours-et-ecrans.md
- * @see docs/04-sources-de-donnees.md
+ * @see docs/aliments.md
  */
 @JvmInline
 value class Barcode private constructor(val value: String) {

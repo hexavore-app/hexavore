@@ -46,8 +46,8 @@ BUBBLE_ROW = re.compile(r"^\d+(?:[.,]\d+)?\s*g$")
 EDIT_SCROLL = 220
 
 # Les sondes de recherche. Le francais montre au passage que « creme » trouve
-# « creme brulee » : la recherche compare des formes sans accent des deux cotes
-# (D49). L'anglais n'a pas de quoi le montrer -- les libelles de la table y sont
+# « creme brulee » : la recherche compare des formes sans accent des deux cotes.
+# L'anglais n'a pas de quoi le montrer -- les libelles de la table y sont
 # sans diacritiques -- donc il montre simplement l'etendue du catalogue.
 SEARCH_PROBE = {"fr": "creme", "en": "chicken"}
 
@@ -132,7 +132,7 @@ def shoot(d: Driver, language: str, out: Path) -> list[Path]:
     # trouve rien.
 
     # 6. L'IA gratuite : l'ecran d'analyse, la photo d'une assiette et un mot pour la
-    #    preciser, juste avant « Analyser » (D180). Elle remplace le mois deplie : l'IA
+    #    preciser, juste avant « Analyser ». Elle remplace le mois deplie : l'IA
     #    gratuite est ce qu'une fiche doit dire, le mois se decouvre.
     d.launch(fresh=True, settle=4)
     open_analysis(d, language)
@@ -221,7 +221,7 @@ def _lift(d: Driver, rows: int, floor: int) -> int:
 def settle_notification_question(d: Driver) -> None:
     """Repondre d'avance a la question des notifications.
 
-    Depuis D162, l'application la pose a l'ouverture tant qu'Android ne l'a pas
+    L'application la pose a l'ouverture tant qu'Android ne l'a pas
     tranchee. Sa boite systeme se poserait sur la premiere capture, ou volerait
     le premier appui du tir. Refusee et figee, comme le fait quelqu'un qui a deja
     repondu : un refus plutot qu'un accord, pour qu'aucun rappel ne s'affiche en

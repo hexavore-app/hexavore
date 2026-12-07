@@ -23,14 +23,14 @@ internal data class Serving(val grams: Double, val liquid: Boolean)
  * **Un millilitre compte pour un gramme, et ce n'est pas une approximation ici.**
  * Open Food Facts publie les teneurs d'une boisson pour 100 **ml** sous les mêmes
  * clés `_100g` ; traiter les deux unités de la même façon rend donc le calcul d'une
- * portion de 250 ml exact. La densité de [docs/04][sources] sert à autre chose : à
+ * portion de 250 ml exact. La densité de [docs/aliments.md][sources] sert à autre chose : à
  * convertir un volume **tapé par l'utilisateur** pour un aliment dont la référence
  * est une masse, et elle arrive avec le résolveur de la tranche 6.
  *
  * Rien de reconnaissable rend `null` — pas 100 g. L'appelant sait quoi faire d'une
  * portion absente ; recevoir un chiffre inventé, non.
  *
- * [sources]: docs/04-sources-de-donnees.md
+ * [sources]: docs/aliments.md
  */
 internal fun servingOf(text: String?): Serving? = text
     ?.let(MEASURE::find)

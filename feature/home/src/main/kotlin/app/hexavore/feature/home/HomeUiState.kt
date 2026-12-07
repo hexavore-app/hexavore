@@ -11,7 +11,7 @@ import app.hexavore.domain.diary.PhotoFile
  * `error`) : les combinaisons impossibles — chargement *et* contenu — cessent de
  * compiler au lieu d'être évitées à la main.
  *
- * @see docs/06-architecture.md
+ * @see docs/architecture.md
  */
 sealed interface HomeUiState {
     /** Premier rendu, avant la première émission du journal. */

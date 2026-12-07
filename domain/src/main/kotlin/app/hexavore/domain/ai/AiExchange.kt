@@ -17,7 +17,7 @@ import java.time.Instant
  * fichier de mise au point qui survit à la session est un fichier que personne
  * n'efface, et qui finit dans une sauvegarde.
  *
- * @see docs/05-ia.md § Sécurité des clés
+ * @see docs/ia.md § Sécurité des clés
  */
 data class AiExchange(
     val at: Instant,
@@ -56,19 +56,16 @@ interface AiExchangeLog {
  *
  * Un seul échange : celui qu'un signalement joint. Le bouton de signalement promet
  * d'envoyer « ce qui a été demandé à l'IA et ce qu'elle a répondu » ; sans cette
- * mémoire-là il n'envoyait que le corps du courriel, et la promesse était fausse
- * ([D153][decisions]).
+ * mémoire-là il n'envoyait que le corps du courriel, et la promesse était fausse.
  *
  * **C'est devenu la seule profondeur.** Il y en avait deux : vingt échanges quand le
  * mode de mise au point était allumé, un sinon. L'interrupteur est parti avec l'écran
  * qu'il ouvrait — signaler un plat joint déjà l'échange, donc un écran pour le relire
- * à la main ne servait plus personne ([D156][decisions]). Ce qui reste est la règle qui
+ * à la main ne servait plus personne. Ce qui reste est la règle qui
  * valait déjà par défaut : rien ne s'**accumule**, et on cesse seulement de ne rien
  * retenir du tout, parce qu'une fonction de l'application en dépend.
  *
  * Il vit en mémoire, meurt avec le processus, ne part que si l'utilisateur appuie sur
  * « signaler » **puis** sur « envoyer » dans son client de courriel.
- *
- * [decisions]: docs/11-decisions.md
  */
 const val REPORTABLE_HISTORY = 1

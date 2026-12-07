@@ -54,10 +54,8 @@ import kotlin.math.roundToInt
 /**
  * Les plats de la journée, du plus ancien au plus récent.
  *
- * Chaque plat porte un nom, déduit de son heure ou écrit à la main ([D118][decisions]) :
+ * Chaque plat porte un nom, déduit de son heure ou écrit à la main :
  * c'est ce qui permet de lire une journée sans lire chaque aliment.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 internal fun DishList(
@@ -99,16 +97,13 @@ internal fun DishList(
  * Un plat, du badge de source à ses apports.
  *
  * **Le plat entier est la cible tactile.** Il l'est parce qu'il est l'unité de
- * saisie ([D31][decisions]) : ses lignes ont été entrées ensemble et se corrigent
+ * saisie : ses lignes ont été entrées ensemble et se corrigent
  * ensemble. Restreindre le tap aux seules lignes d'aliment laissait l'heure, la
  * pastille, le total et les apports inertes — c'est-à-dire la moitié de la surface
- * du plat, sans que rien ne dise pourquoi elle ne répond pas ([D48][decisions]).
+ * du plat, sans que rien ne dise pourquoi elle ne répond pas.
  *
  * **Plus aucun balayage ici.** Celui qui supprimait une ligne a été retiré, et
- * l'horizontal appartient désormais à la journée entière : il change de jour
- * ([D117][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * l'horizontal appartient désormais à la journée entière : il change de jour.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -188,11 +183,11 @@ private fun DishBlock(
 /**
  * La photo d'un plat, à la taille d'une ligne de liste.
  *
- * **Décorative au sens de [docs/08][design]** : le plat dit déjà son nom, son heure et
+ * **Décorative au sens de [docs/interface.md][design]** : le plat dit déjà son nom, son heure et
  * ses calories juste à côté, et « photo du plat » annoncé par un lecteur d'écran
  * n'apprendrait rien à personne.
  *
- * [design]: docs/08-design-system.md
+ * [design]: docs/interface.md
  */
 @Composable
 private fun DishThumbnail(photo: PhotoFile) {
@@ -218,12 +213,10 @@ private enum class DishAsk { NAME, COPY, DELETE }
  * Sorties de [DishBlock] pour que celui-ci reste lisible — il portait déjà le clic, le
  * clic long, le menu, l'en-tête, les lignes et les apports.
  *
- * **Un seul état pour les trois**, depuis que la copie a rejoint les deux autres
- * ([D157][decisions]) : elles ne peuvent pas être ouvertes ensemble, et trois booléens
+ * **Un seul état pour les trois**, depuis que la copie a rejoint les deux autres:
+ * elles ne peuvent pas être ouvertes ensemble, et trois booléens
  * auraient laissé croire le contraire. C'est la forme que l'en-tête de l'écran de
  * saisie a déjà prise, pour la même raison.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 @Suppress("LongParameterList")
@@ -260,7 +253,7 @@ private fun DishDialogs(
         )
 
         // **Le meme calendrier que l'ecran de saisie** : meme titre, meme phrase qui dit
-        // que l'original reste, memes jours permis (D157). Le jour du plat est deja
+        // que l'original reste, memes jours permis. Le jour du plat est deja
         // choisi -- dupliquer un plat sur sa propre journee tient en un appui.
         DishAsk.COPY -> CopyDateDialog(
             today = today,
@@ -290,9 +283,7 @@ private fun DishDialogs(
  *
  * **Le titre est ce qui a manqué le plus longtemps.** Un plat se lisait par ses
  * aliments, ce qui oblige à tous les lire pour savoir de quel repas il s'agit ; il
- * porte désormais un nom, déduit de son moment ou écrit à la main ([D118][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * porte désormais un nom, déduit de son moment ou écrit à la main.
  */
 @Composable
 private fun DishHeader(summary: DishSummary, zone: ZoneId, goal: DailyGoal?, timeFormatter: DateTimeFormatter) {
@@ -335,9 +326,7 @@ private fun DishHeader(summary: DishSummary, zone: ZoneId, goal: DailyGoal?, tim
  *
  * **« Copier » est arrivé en deuxième**, juste après « Modifier » : les deux gardent le
  * plat, là où le favori le transforme en modèle et la suppression l'emporte. La
- * suppression reste en dernier, là où le doigt ne tombe pas par hasard ([D157][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * suppression reste en dernier, là où le doigt ne tombe pas par hasard.
  */
 @Composable
 @Suppress("LongParameterList")

@@ -13,14 +13,14 @@ import java.io.File
 internal data class CiqualCommonName(val code: String, val name: String)
 
 /**
- * La table des noms courants, écrite et **relue à la main** ([D164][decisions]).
+ * La table des noms courants, écrite et **relue à la main**.
  *
  * Le classement suppose que la fiche générique porte le nom le plus court de sa
  * famille, et sur CIQUAL c'est souvent faux : « Riz blanc, cru » est plus court que
  * « Riz blanc, cuit, sans sel ajouté », « Café, moulu » que le café qu'on boit. Ce
  * fichier dit quelle fiche est la forme qu'on mange, en lui donnant le nom sous
  * lequel on la demande. **Un nom courant est un nom** : indexé avec le libellé, pesé
- * par le même score ([D74][decisions]).
+ * par le même score.
  *
  * La sévérité est celle de [ShortNamesCsv], pour la même raison : c'est ici qu'une
  * correction à la main se trompe. Chaque refus arrête l'import en nommant la ligne :
@@ -30,8 +30,6 @@ internal data class CiqualCommonName(val code: String, val name: String)
  *   deux seraient à égalité sur le mot même qu'on a voulu trancher ;
  * - un nom égal au libellé d'une fiche : d'une **autre**, elles seraient à égalité ;
  *   de la **sienne**, il ne servirait à rien.
- *
- * [decisions]: docs/11-decisions.md
  */
 internal object CommonNamesCsv {
     private const val HEADER = "code_ciqual,nom_courant"

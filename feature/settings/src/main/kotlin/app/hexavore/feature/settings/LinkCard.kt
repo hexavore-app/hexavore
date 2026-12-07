@@ -27,11 +27,9 @@ import kotlinx.coroutines.launch
  * s'apprête à quitter l'application —, et elle reste lisible pour qui voudra la
  * recopier ailleurs.
  *
- * **Sortie de l'écran Contact** quand « À propos » en a eu besoin à son tour
- * ([D161][decisions]) : deux cartes qui disent la même chose de la même façon, écrites
+ * **Sortie de l'écran Contact** quand « À propos » en a eu besoin à son tour:
+ * deux cartes qui disent la même chose de la même façon, écrites
  * deux fois, auraient divergé à la première marge retouchée.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 internal fun LinkCard(title: String, address: String, detail: String? = null, onClick: () -> Unit) {
@@ -58,15 +56,13 @@ internal fun LinkCard(title: String, address: String, detail: String? = null, on
 }
 
 /**
- * Ouvre une adresse, et dit quand rien ne sait l'ouvrir ([D162][decisions]).
+ * Ouvre une adresse, et dit quand rien ne sait l'ouvrir.
  *
  * `openUri` lève une exception quand aucune application ne prend l'adresse : un
  * téléphone sans navigateur, ou sans messagerie pour un `mailto:`. L'appui sur une carte
  * faisait alors tomber l'application. L'échec se dit maintenant dans une barre, qui
  * renvoie à l'adresse : elle est écrite sur la carte, en toutes lettres, justement pour
  * qu'on puisse la recopier.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 internal fun rememberLinkOpener(host: SnackbarHostState): (String) -> Unit {

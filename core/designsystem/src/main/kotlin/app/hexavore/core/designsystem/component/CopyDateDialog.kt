@@ -27,7 +27,7 @@ import java.time.ZoneOffset
  *
  * Il ne servait qu'à l'écran de saisie. L'accueil copie désormais un plat depuis son
  * appui long, et le geste doit ouvrir **le même calendrier** — même titre, même
- * explication, mêmes jours permis ([D157][decisions]). Deux copies de cette boîte
+ * explication, mêmes jours permis. Deux copies de cette boîte
  * auraient divergé à la première correction, et la limite des jours à venir a déjà été
  * corrigée une fois.
  *
@@ -35,7 +35,7 @@ import java.time.ZoneOffset
  *
  * Un calendrier qui s'ouvre ne dit pas ce qu'il attend. Le titre est donc une phrase
  * entière, à la taille d'un titre et non d'une étiquette, et une seconde ligne dit ce
- * qui arrivera — **l'original reste** ([D144][decisions]). Sans elle, le geste ressemble
+ * qui arrivera — **l'original reste**. Sans elle, le geste ressemble
  * à un déplacement, et on hésite à s'en servir.
  *
  * ### Le jour d'origine est déjà choisi
@@ -46,17 +46,14 @@ import java.time.ZoneOffset
  *
  * ### Pas de jour à venir
  *
- * Comme partout ailleurs : on note ce qu'on a mangé, et le futur ne se mange pas
- * ([décision par défaut n°10][parcours]). La limite se compte depuis **aujourd'hui** et
+ * Comme partout ailleurs : on note ce qu'on a mangé, et le futur ne se mange pas.
+ * La limite se compte depuis **aujourd'hui** et
  * non depuis le plat : elle recevait la date du plat ouvert, si bien que depuis une
  * journée passée on pouvait recopier vers n'importe quel jour **sauf** aujourd'hui.
  *
  * @param today le jour de l'horloge, et non celui du plat : c'est la limite du
  *   calendrier.
  * @param source le jour du plat qu'on copie, déjà sélectionné à l'ouverture.
- *
- * [parcours]: docs/02-parcours-et-ecrans.md
- * [decisions]: docs/11-decisions.md
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -90,13 +87,11 @@ fun CopyDateDialog(today: LocalDate, source: LocalDate, onPick: (LocalDate) -> U
  *
  * **À la taille d'un titre, pas d'un gros titre.** Il était en `headlineSmall` : sur deux
  * lignes, il poussait le calendrier vers le bas au point que sa première semaine venait
- * buter contre les initiales des jours ([D150][decisions]). Un titre court et une ligne
+ * buter contre les initiales des jours. Un titre court et une ligne
  * d'explication suffisent à dire ce que la boîte attend.
  *
  * Il porte lui-même ses marges : la boîte ne lui en donne aucune, et sans elles il se
  * posait dans le coin arrondi, qui lui rognait sa première lettre.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 private fun CopyTitle() {

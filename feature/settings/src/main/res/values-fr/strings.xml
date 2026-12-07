@@ -7,7 +7,7 @@
     <string name="profile_edit">Modifier</string>
     <string name="profile_cancel">Annuler les modifications</string>
 
-    <!-- D04 rendu visible : corriger un objectif n'en modifie aucun, il en ouvre un
+    <!-- Corriger un objectif n'en modifie aucun, il en ouvre un
          nouveau. Sans cette phrase, l'utilisateur croirait repeindre son mois. -->
     <string name="profile_history_note">Si tu changes tes objectifs, les jours déjà notés gardent ceux qui valaient ce jour-là.</string>
 
@@ -25,7 +25,7 @@
     <!-- Une pesée est un fait daté : ouvrir cet écran n'en crée pas une. -->
     <string name="profile_weight_note">Si tu corriges ce poids, ça ajoute une pesée datée d\'aujourd\'hui. Sinon, rien n\'est ajouté.</string>
 
-    <!-- Deux questions la ou il n'y en avait qu'une (D137). -->
+    <!-- Deux questions la ou il n'y en avait qu'une. -->
     <string name="profile_privacy">Tout ce qui est ici reste sur ton téléphone. Pas de compte, pas de serveur, rien n\'est envoyé.</string>
     <string name="profile_work_title">Ta journée de travail</string>
     <string name="profile_work_body">Ce que tu fais la plupart du temps, en semaine. Le sport s\'ajoute juste en dessous, une fois pour toutes.</string>
@@ -57,9 +57,9 @@
     <string name="profile_horizon_twelve">Dans 12 mois</string>
     <string name="profile_horizon_reachable">Au rythme sain : %1$s</string>
     <string name="profile_pace">Environ %1$.2f kg par semaine.</string>
-    <!-- Le même rythme en livres, pour l'impérial (D162). -->
+    <!-- Le même rythme en livres, pour l'impérial. -->
     <string name="profile_pace_pounds">Environ %1$.2f lb par semaine.</string>
-    <!-- La depense estimee est deja sous le plancher : aucun deficit ne tient (D160). -->
+    <!-- La depense estimee est deja sous le plancher : aucun deficit ne tient. -->
     <string name="profile_no_deficit">Ta dépense estimée (%1$d kcal) est déjà sous le minimum conseillé de %2$d kcal, donc pas de déficit : ton objectif reste ta dépense. Parles-en à un professionnel de santé.</string>
     <string name="profile_capped">Trop rapide pour ta santé. À un rythme sain, tu atteindrais ton poids cible vers le %1$s.</string>
     <string name="profile_carbs_low">À ce niveau de calories, il reste peu de place pour les glucides. Un objectif un peu plus haut serait plus facile à tenir.</string>
@@ -130,7 +130,7 @@
     <string name="profile_unreadable_title">Oups, le profil ne s\'affiche pas</string>
     <string name="profile_unreadable_body">Rien n\'est perdu, ton profil et ton objectif sont toujours là. Réessaie.</string>
 
-    <!-- Le hub, qui naît avec sa deuxième section (D59). -->
+    <!-- Le hub, qui naît avec sa deuxième section. -->
     <!-- La croix des deux ecrans dont elle etait muette au lecteur d’ecran. -->
     <string name="settings_close">Fermer les réglages</string>
     <string name="ai_close">Fermer</string>
@@ -161,15 +161,15 @@
     <!-- L'écran des fournisseurs. -->
     <string name="ai_title">IA</string>
     <!-- Ce que personne ne lit dans un paragraphe : c'est gratuit. La reponse qui
-         decide si quelqu'un configure une cle ou referme l'ecran (D138). -->
+         decide si quelqu'un configure une cle ou referme l'ecran. -->
     <string name="ai_free_title">%1$s est gratuit</string>
-    <!-- En mots de tous les jours (D178) : « palier » et « usage courant » ne disaient pas
+    <!-- En mots de tous les jours : « palier » et « usage courant » ne disaient pas
          que les repas d'une journée y tiennent largement. -->
     <string name="ai_free_body">Un compte suffit, et l\'offre gratuite couvre largement tes repas de la journée. Pas d\'abonnement, pas de carte bancaire. La clé (un code perso à coller ici) se récupère en deux minutes, une seule fois.</string>
-    <!-- Ce qu'est une clé, avant de dire où elle reste (D178). -->
+    <!-- Ce qu'est une clé, avant de dire où elle reste. -->
     <string name="ai_intro">Une clé, c\'est un code perso qui relie Hexavore à ton compte chez un fournisseur d\'IA. Elle reste chiffrée sur ton téléphone, et les demandes partent directement chez le fournisseur : Hexavore n\'a pas de serveur.</string>
 
-    <!-- Le compteur d'usage. La date du releve accompagne le montant : docs/05 veut
+    <!-- Le compteur d'usage. La date du releve accompagne le montant : docs/ia.md veut
          que la table de tarifs soit datee et signalee comme indicative, parce qu'une
          estimation perimee presentee comme exacte serait pire que pas d'estimation. -->
     <string name="ai_usage_billing">Hexavore n\'estime aucun coût. Seule la facture de ton fournisseur compte.</string>
@@ -194,26 +194,26 @@
     <string name="ai_reveal">Afficher la clé</string>
     <string name="ai_hide">Masquer la clé</string>
     <!-- Un seul geste la ou il y en avait deux : valider teste, puis enregistre, et
-         s'arrete au premier refus (D156). « Tester » et « Effacer la cle » sont partis. -->
+         s'arrete au premier refus. « Tester » et « Effacer la cle » sont partis. -->
     <string name="ai_validate">Valider la clé</string>
     <string name="ai_validating">Vérification…</string>
     <string name="ai_in_use">Utilisé</string>
     <string name="ai_advanced">Réglages avancés</string>
 
     <!-- Le bouton qui ouvre l'ecran de recuperation. Le seul mur sur lequel tous les
-         testeurs se sont arretes etait un lien souligne en petit (D156). -->
+         testeurs se sont arretes etait un lien souligne en petit. -->
     <string name="ai_key_get">Récupérer la clé</string>
 
     <!-- Coller demande un appui long puis une bulle du systeme a viser, sur un champ
          masque par des points : le geste que les testeurs ratent au retour du
-         navigateur. Un bouton le reduit a un appui (D157). -->
+         navigateur. Un bouton le reduit a un appui. -->
     <string name="ai_key_paste">Coller la clé</string>
     <string name="ai_key_paste_empty">Rien à coller. Copie d\'abord la clé sur le site, puis reviens ici.</string>
 
     <!-- ===== Récupérer une clé =====================================================
          Un ecran, et non un lien discret : il annonce la sortie de l'application, dit
          qu'elle ne peut pas etre faite a la place de quelqu'un, et qu'elle ne se fait
-         qu'une fois (D156). Les etapes sont courtes et ne dependent d'aucun libelle
+         qu'une fois. Les etapes sont courtes et ne dependent d'aucun libelle
          precis : les consoles changent de forme plusieurs fois par an. -->
     <string name="ai_get_title">Récupérer une clé</string>
     <string name="ai_get_close">Fermer</string>
@@ -236,7 +236,7 @@
 
     <!-- ===== Sauvegarde ============================================================
          La garantie de reversibilite du projet : un format ouvert, un export qui
-         fonctionne, et un effacement qui tient sa promesse (docs/09). -->
+         fonctionne, et un effacement qui tient sa promesse (docs/donnees.md). -->
     <string name="settings_backup_title">Sauvegarde</string>
     <string name="settings_backup_subtitle">Exporter, restaurer ou tout effacer</string>
 
@@ -259,7 +259,7 @@
     <string name="backup_restore_confirm_title">Remplacer toutes tes données ?</string>
     <string name="backup_restore_confirm_body">Le fichier remplace tout ce qu\'il y a sur ce téléphone, sans fusionner. On garde une copie juste avant : si tu t\'es trompé de fichier, tu pourras revenir en arrière depuis cet écran.</string>
     <string name="backup_restore_confirm_accept">Choisir un fichier</string>
-    <!-- Un pluriel : une sauvegarde d'un seul aliment s'annonçait « 1 aliments notés » (D162). -->
+    <!-- Un pluriel : une sauvegarde d'un seul aliment s'annonçait « 1 aliments notés ». -->
     <plurals name="backup_restored">
         <item quantity="one">Restauré, %1$d aliment noté</item>
         <item quantity="other">Restauré, %1$d aliments notés</item>
@@ -268,7 +268,7 @@
     <string name="backup_unreadable">Fichier illisible. Rien n\'a changé.</string>
     <string name="backup_restore_failed">La restauration a raté. Une copie de tes données d\'avant est sur le téléphone.</string>
 
-    <!-- Le retour sur la copie de sécurité (D162) : la boîte de restauration le
+    <!-- Le retour sur la copie de sécurité : la boîte de restauration le
          promettait, et aucun écran ne l'offrait. La carte ne paraît qu'après une
          restauration, qui laisse la copie. -->
     <string name="backup_undo_title">Revenir en arrière</string>
@@ -282,7 +282,7 @@
     </plurals>
 
     <string name="backup_erase_title">Effacer toutes mes données</string>
-    <!-- La copie d'avant restauration est nommée (D162) : elle survivait à l'effacement,
+    <!-- La copie d'avant restauration est nommée : elle survivait à l'effacement,
          et le journal entier restait sur le téléphone. -->
     <string name="backup_erase_body">Supprime le journal, les photos, le profil, les objectifs, les pesées, les clés et les comptes, plus la copie gardée avant la dernière restauration. Les fichiers déjà exportés ne bougent pas.</string>
     <string name="backup_erase_action">Tout effacer</string>
@@ -296,8 +296,7 @@
     <string name="backup_erased">Tout a été effacé</string>
 
     <!-- ===== Apparence ===========================================================
-         La section que docs/02 annoncait et qui n ouvrait rien. Elle ouvre le theme, les
-         unites, l affichage des plats et la langue. -->
+         Elle ouvre le theme, les unites, l affichage des plats et la langue. -->
     <!-- Les photos gardees avec les plats : le reglage, ce qu'elles pesent, et
          de quoi les effacer. Une section a elles plutot qu'une case dans
          Apparence : ce qu'elle decide n'est pas ce qu'on voit mais ce qui
@@ -365,26 +364,26 @@
 
     <string name="notices_title">Notifications</string>
     <string name="notices_close">Fermer</string>
-    <!-- Les pastilles, et elles seules (D162) : l'écran porte aussi les rappels, qui
+    <!-- Les pastilles, et elles seules : l'écran porte aussi les rappels, qui
          sonnent et demandent une permission, et la phrase semblait parler d'eux. -->
     <string name="notices_intro">Les pastilles sont juste des points de couleur dans l\'appli : pas de son, rien sur l\'écran verrouillé, aucune permission. Chacune s\'éteint quand le souci est réglé. Seuls les rappels, plus bas, sonnent en dehors de l\'appli.</string>
     <string name="settings_section_flagged">Un truc à régler ici</string>
     <string name="notices_active_now">Allumée en ce moment</string>
 
     <string name="notices_ai_absent_title">Pas d\'IA configurée</string>
-    <!-- La barre n'est plus grisée sans clé : elle passe au rouge et dit ce qui manque (D162). -->
+    <!-- La barre n'est plus grisée sans clé : elle passe au rouge et dit ce qui manque. -->
     <string name="notices_ai_absent_body">Sur l\'icône du profil, tant qu\'il n\'y a pas de clé. Sans elle, la barre d\'analyse passe en rouge et dit ce qui manque.</string>
 
     <string name="notices_ai_rejected_title">Clé d\'IA refusée</string>
     <string name="notices_ai_rejected_body">Sur l\'icône du profil, quand la dernière analyse a été refusée. Sinon, l\'analyse arrêterait de marcher sans prévenir.</string>
 
     <string name="notices_weight_title">Pas de pesée depuis une semaine</string>
-    <!-- La tendance ne se tait plus depuis D159 : c'est l'adaptation qui manque d'appui (D162). -->
+    <!-- La tendance ne se tait pas : c'est l'adaptation qui manque d'appui. -->
     <string name="notices_weight_body">Sur l\'icône du poids. Sans pesées régulières, l\'ajustement de la semaine n\'a rien sur quoi s\'appuyer.</string>
 
     <string name="notices_yesterday_title">Rien de noté hier</string>
     <string name="notices_yesterday_body">Sur la pastille d\'hier dans le calendrier. Touche ce jour pour ajouter le repas oublié.</string>
-    <!-- Le chemin du retour de « Ne plus afficher d'astuces » (D179). -->
+    <!-- Le chemin du retour de « Ne plus afficher d'astuces ». -->
     <string name="notices_tips_title">Astuces à l\'ouverture</string>
     <string name="notices_tips_body">De temps en temps, à l\'ouverture, une astuce qu\'on ne devine pas. Chacune une seule fois, jamais deux d\'un coup.</string>
 
@@ -416,15 +415,15 @@
     <string name="settings_contact_site">Le site</string>
     <string name="settings_contact_github">Le code et les tickets</string>
     <string name="settings_contact_mail">Nous écrire</string>
-    <!-- La demande d'avis de l'ouverture, toujours à portée (D179). -->
+    <!-- La demande d'avis de l'ouverture, toujours à portée. -->
     <string name="settings_contact_rate">Noter Hexavore sur le Play Store</string>
     <!-- Quand rien sur le téléphone ne sait ouvrir l'adresse d'une carte, de Contact
-         comme d'À propos (D162). Elle renvoie à l'adresse, écrite sur la carte pour
+         comme d'À propos. Elle renvoie à l'adresse, écrite sur la carte pour
          cette raison. -->
     <string name="settings_link_unavailable">Aucune appli de ce téléphone ne sait ouvrir ce lien. L\'adresse est sur la carte, tu peux la recopier.</string>
 
     <!-- ===== À propos =============================================================
-         Ce qu'est l'application, et ce qu'elle doit à d'autres (D161) : la politique de
+         Ce qu'est l'application, et ce qu'elle doit à d'autres : la politique de
          confidentialité que Google Play veut atteignable depuis l'application,
          l'avertissement médical, la provenance des valeurs nutritionnelles, et les
          licences de ce que l'APK embarque. Les noms propres ne se traduisent pas et

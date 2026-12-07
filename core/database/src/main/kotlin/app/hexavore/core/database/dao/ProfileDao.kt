@@ -42,7 +42,7 @@ interface ProfileDao {
 /**
  * Les objectifs, et le seul chemin d'écriture qui préserve l'invariant.
  *
- * @see docs/03-nutrition-calculs.md
+ * @see docs/nutrition.md
  */
 @Dao
 interface GoalDao {

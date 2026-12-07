@@ -19,7 +19,7 @@ import androidx.compose.ui.res.stringResource
  * l'écran de recherche : elle a son port, son état et ses quatre phrases. Le seuil de
  * fonctions de detekt a posé la question ; la coupure existait déjà dans la lecture.
  *
- * @see docs/04-sources-de-donnees.md
+ * @see docs/aliments.md
  */
 
 /**
@@ -60,7 +60,7 @@ internal fun LazyListScope.remoteSection(remote: RemoteSearch, actions: SearchAc
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            // Et de quoi reessayer sans retaper la requete (D163) : la recherche d'Open
+            // Et de quoi reessayer sans retaper la requete : la recherche d'Open
             // Food Facts repond « indisponible » par intermittence, et la phrase seule
             // laissait l'echec sans issue.
             item {

@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.Flow
  * Les deux DAO adressent la même table, et ce n'est pas un problème : un DAO est une
  * façon de poser des questions, pas un propriétaire de table.
  *
- * @see docs/10-qualite-et-livraison.md
+ * @see docs/developpement.md
  */
 @Dao
 interface FoodMarksDao {

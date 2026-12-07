@@ -28,9 +28,7 @@ internal data class EntryActions(
      * Met le plat en favori sous ce nom.
      *
      * Le nom vient de l'écran parce que c'est lui qui le fait saisir ; un nom déjà
-     * pris revient dans l'état, pas en valeur de retour ([D62][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * pris revient dans l'état, pas en valeur de retour.
      */
     /** Le titre du plat vient d'être écrit. */
     val onTitle: (String) -> Unit,
@@ -43,12 +41,10 @@ internal data class EntryActions(
      *
      * **Seulement sur un plat proposé par un modèle** : il n'y a rien à signaler d'une
      * saisie qu'on a faite soi-même, et un bouton présent partout ne désignerait plus
-     * rien ([D138][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * rien.
      */
     val onReport: (subject: String, body: String) -> Unit,
-    /** Recopier ce plat sur un autre jour. L'original reste, et l'écran aussi (D144). */
+    /** Recopier ce plat sur un autre jour. L'original reste, et l'écran aussi. */
     val onCopyTo: (LocalDate) -> Unit,
     /** Le jour de la copie a été annoncé : il n'y a plus de nouvelle à donner. */
     val onCopyShown: () -> Unit,
@@ -64,8 +60,7 @@ internal data class EntryActions(
     /**
      * L'image retiree. Elle n'efface le fichier qu'a l'enregistrement.
      *
-     * Le seul des trois gestes de la photo qui existait : les deux autres -- la prendre
-     * et la choisir -- sont arrives avec D156.
+     * Retirer la photo ; la prendre et la choisir sont les deux autres gestes.
      */
     val onRemovePhoto: () -> Unit,
     /** Ouvre l'appareil photo du systeme. Ce qu'il rend part directement au modele. */

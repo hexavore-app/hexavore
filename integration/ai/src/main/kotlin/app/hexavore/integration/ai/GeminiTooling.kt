@@ -29,7 +29,7 @@ import java.util.Base64
  * quatre façons d'en sortir, et le parseur du repas rendu. C'est ce que `Tooling.kt`
  * porte, et c'est la moitié qui compte.
  *
- * @see docs/04-sources-de-donnees.md
+ * @see docs/aliments.md
  */
 internal suspend fun GeminiApi.deepRecognize(
     input: RecognitionInput,

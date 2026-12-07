@@ -22,14 +22,14 @@ import app.hexavore.domain.nutrition.Macro
  * Les deux dernières colonnes ne sont pas affichées en v1. Elles sont collectées
  * quand même : la donnée est là, la prendre coûte zéro, et ne pas la prendre
  * coûterait un import complet à refaire le jour où on décide de les montrer
- * ([docs/07][modele]).
+ * ([docs/donnees.md][modele]).
  *
  * Le nom de colonne vit ici aussi, et pas dans le schéma SQL. C'est ce qui rend
  * impossible le défaut auquel cette table se prête : réordonner l'énumération et
  * décaler silencieusement huit colonnes, de sorte que les lipides reçoivent les
  * glucides. Une seule liste, un seul ordre.
  *
- * [modele]: docs/07-modele-de-donnees.md
+ * [modele]: docs/donnees.md
  */
 enum class Nutrient(val constCode: String, val column: String, val expectedLabel: String) {
     KCAL("328", "kcal_100", "Energie, Règlement UE N° 1169/2011 (kcal/100 g)"),

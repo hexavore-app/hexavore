@@ -27,7 +27,7 @@ import javax.inject.Singleton
  * l'autre ferait de ce module le rangement à secrets de tout le projet, et le premier
  * appelant pressé y aurait mis autre chose.
  *
- * @see docs/06-architecture.md
+ * @see docs/architecture.md
  */
 @Module
 @InstallIn(SingletonComponent::class)
@@ -85,10 +85,10 @@ internal object AiSettingsModule {
  * Un fichier à part, et non les préférences par défaut de l'application.
  *
  * Deux raisons se renforcent : les règles d'extraction de données peuvent l'exclure
- * nommément des sauvegardes ([docs/05][ia] veut qu'une clé ne soit jamais sauvegardée),
+ * nommément des sauvegardes ([docs/ia.md][ia] veut qu'une clé ne soit jamais sauvegardée),
  * et un effacement des réglages d'IA ne touche à rien d'autre.
  *
- * [ia]: docs/05-ia.md
+ * [ia]: docs/ia.md
  */
 private const val AI_PREFERENCES_FILE = "ai_settings"
 

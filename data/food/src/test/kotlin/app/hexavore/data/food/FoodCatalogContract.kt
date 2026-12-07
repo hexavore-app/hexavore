@@ -27,7 +27,7 @@ import java.time.Instant
  * `InMemoryFoodCatalog` et `RoomFoodCatalog` — et deux défauts livrés sont passés
  * par l'écart entre elles : le faux rendait des fiches qui **existent déjà**, le vrai
  * en fabrique qui n'y sont pas encore. Un test écrit contre le faux éprouvait donc un
- * chemin que l'application n'emprunte jamais, et il passait ([D53][decisions]).
+ * chemin que l'application n'emprunte jamais, et il passait.
  *
  * Ce jeu est écrit une fois et exécuté deux fois. Une propriété que le faux
  * s'autorise à ne pas tenir devient un test rouge, et non une découverte sur
@@ -35,13 +35,11 @@ import java.time.Instant
  *
  * **Il tourne en JUnit 4** parce que Robolectric est un lanceur JUnit 4 et que le
  * vrai adaptateur a besoin de Room, donc d'Android — la même raison qui a fait
- * cohabiter les deux moteurs dans `:core:database` ([D35][decisions]). Le moteur
+ * cohabiter les deux moteurs dans `:core:database`. Le moteur
  * vintage les rassemble sous `./gradlew check`.
  *
  * **Ce qu'il ne prouve pas.** Ni l'affichage, ni l'ergonomie, ni ce qu'un `ViewModel`
  * fait de ces flux. Il porte sur le contrat des ports et sur rien d'autre.
- *
- * [decisions]: docs/11-decisions.md
  */
 abstract class FoodCatalogContract {
     /**

@@ -13,7 +13,7 @@ private const val TO_VERSION = 7
  * Version 6 → 7 : un plat porte un nom.
  *
  * Deux colonnes sur `dish` — `title`, le nom écrit à la main, et `moment`, celui que
- * la saisie a retenu ([D118][decisions]).
+ * la saisie a retenu.
  *
  * **Les deux restent à `NULL` sur les plats existants, et c'est exact.** Personne n'a
  * nommé ces plats ni choisi leur moment : l'application ne le demandait pas. Leur
@@ -25,8 +25,6 @@ private const val TO_VERSION = 7
  * dans toutes les versions de SQLite, et rien ne touche aux deux index de `dish` ni à
  * sa clé étrangère vers `favorite_dish`. Un test de comportement l'affirme quand même
  * — c'est la propriété qui compte, pas le moyen.
- *
- * [decisions]: docs/11-decisions.md
  */
 internal object Migration6To7 : Migration(FROM_VERSION, TO_VERSION) {
     override fun migrate(db: SupportSQLiteDatabase) {

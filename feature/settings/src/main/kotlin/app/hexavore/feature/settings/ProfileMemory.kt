@@ -9,13 +9,10 @@ import kotlinx.serialization.Serializable
 import java.time.LocalDate
 
 /**
- * Le profil en cours de modification, sous une forme qu'Android range avec l'écran
- * ([D166][decisions]).
+ * Le profil en cours de modification, sous une forme qu'Android range avec l'écran.
  *
  * **Seulement en modification** : en consultation, l'écran relit la base, qui dit déjà
  * tout. Ce qui se perdait, c'étaient les corrections pas encore enregistrées.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Serializable
 internal data class ProfileMemory(

@@ -19,10 +19,8 @@ import javax.inject.Inject
  * **Le mot de passe n'est jamais rendu à l'écran.** L'état ne dit que s'il y en a un,
  * pas lequel : un `StateFlow` qui le porterait le ferait vivre en mémoire pour rien, et
  * la première capture d'écran d'un rapport de bogue l'emporterait. C'est plus strict
- * que pour les clés d'IA, où le champ se révèle à la demande ([D77][decisions]) — ici
+ * que pour les clés d'IA, où le champ se révèle à la demande — ici
  * rien ne le demande, puisqu'on ne relit pas un mot de passe, on le remplace.
- *
- * [decisions]: docs/11-decisions.md
  */
 @HiltViewModel
 internal class ContributionSettingsViewModel @Inject constructor(private val settings: ContributionSettings) :

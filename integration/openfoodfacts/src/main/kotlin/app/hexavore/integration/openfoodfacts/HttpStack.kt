@@ -12,11 +12,8 @@ import java.util.concurrent.TimeUnit
  *
  * Il vit ici plutôt que dans le module Hilt pour que le test puisse assembler
  * exactement la même pile devant un serveur local. Recopié dans le test, il aurait
- * éprouvé un client qui ressemble au vrai — et l'en-tête `User-Agent`, dont [D26]
- * dit qu'il est obligatoire, aurait pu manquer en production avec un test vert :
- * c'est la forme de défaut que [D53] a nommée et que ce projet ne veut plus payer.
- *
- * @see docs/11-decisions.md
+ * éprouvé un client qui ressemble au vrai — et l'en-tête `User-Agent`, pourtant
+ * obligatoire, aurait pu manquer en production avec un test vert.
  */
 internal fun openFoodFactsClient(identity: ClientIdentity): OkHttpClient = OkHttpClient.Builder()
     // Plus courts que les dix secondes par defaut d'OkHttp : la promesse de la
@@ -41,13 +38,11 @@ internal fun openFoodFactsApi(baseUrl: String, client: OkHttpClient): OpenFoodFa
  * **Une seconde fabrique et non un second client** : le client OkHttp est partagé, donc
  * l'intercepteur d'identification l'est aussi — Open Food Facts bloque les clients
  * anonymes, et une écriture qui l'oublierait échouerait sous les traits d'une panne
- * réseau ([D26][decisions]).
+ * réseau.
  *
  * La `baseUrl` est ici purement formelle : l'appel porte son URL complète, parce qu'un
  * réglage peut le faire viser le bac à sable sans reconstruire quoi que ce soit.
  * Retrofit en exige une quand même.
- *
- * [decisions]: docs/11-decisions.md
  */
 internal fun contributionApi(baseUrl: String, client: OkHttpClient): ContributionApi = Retrofit.Builder()
     .baseUrl(baseUrl)

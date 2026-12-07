@@ -53,7 +53,7 @@ class DishPhotoTest {
      * `ChooseDishPhoto` ne recoit pas `PhotoSettings`, et c'est la toute la regle : elle
      * est tenue par la forme du constructeur, pas par une condition qu'un cas pourrait
      * surveiller. Ce que ce cas verifie est l'autre moitie -- que le depot aboutisse et
-     * qu'il dise ou lire, pour que l'ecran montre l'image sans attendre (D156).
+     * qu'il dise ou lire, pour que l'ecran montre l'image sans attendre.
      */
     @Test
     fun `une image choisie se depose et dit ou la lire`() = runTest {

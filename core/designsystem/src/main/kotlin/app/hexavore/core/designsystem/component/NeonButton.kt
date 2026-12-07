@@ -54,7 +54,7 @@ import app.hexavore.domain.nutrition.Macro
  * aplat néon imposerait du texte foncé par-dessus, ce que la charte interdit —
  * illisible en extérieur, et le néon doit rester l'élément clair de la paire.
  *
- * @see docs/08-design-system.md
+ * @see docs/interface.md
  */
 @Composable
 fun NeonButton(
@@ -137,7 +137,7 @@ enum class NeonButtonStyle {
  * Deux façons d'être éteint, et elles ne disent pas la même chose. Le cas qui
  * manquait est [UNAVAILABLE] : un bouton grisé mais qui répond, parce qu'un appui
  * sans le moindre retour laisse croire que l'application n'a rien reçu. C'est
- * exactement ce que demande docs/02 pour les modes IA sans clé configurée —
+ * le cas des modes IA sans clé configurée —
  * « visible mais grisé ; un tap ouvre une explication courte ».
  */
 enum class NeonButtonAvailability {

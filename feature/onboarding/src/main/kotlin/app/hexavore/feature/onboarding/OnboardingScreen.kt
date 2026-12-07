@@ -75,7 +75,7 @@ internal fun OnboardingRoute(onDone: () -> Unit, viewModel: OnboardingViewModel 
  *
  * Ici, elle arrive **après** les cinq questions et l'écran des six objectifs : quelqu'un
  * qui vient de poser un objectif comprend ce qu'un rappel de repas viendra faire. C'est
- * le moment où la question a le plus de chances d'être lue ([D134][decisions]).
+ * le moment où la question a le plus de chances d'être lue.
  *
  * ### Elle ne bloque rien
  *
@@ -85,8 +85,6 @@ internal fun OnboardingRoute(onDone: () -> Unit, viewModel: OnboardingViewModel 
  *
  * En dessous d'Android 13, il n'y a rien à demander : le lanceur rend immédiatement, et
  * le geste ne se voit pas.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 private fun rememberNotificationRequest(onSettled: () -> Unit): () -> Unit {
@@ -107,24 +105,21 @@ private fun rememberNotificationRequest(onSettled: () -> Unit): () -> Unit {
 /**
  * Une question par écran, barre de progression en haut.
  *
- * **Chaque étape exige ses champs** ([D56][decisions]), et le refus se voit : appuyer
+ * **Chaque étape exige ses champs**, et le refus se voit : appuyer
  * sur « Continuer » alors qu'il manque quelque chose affiche une barre qui dit **quoi**.
- * Un bouton qui ne fait rien laisse croire que l'application n'a pas reçu l'appui — et
- * c'est exactement ce que [D28][decisions] interdisait déjà.
+ * Un bouton qui ne fait rien laisse croire que l'application n'a pas reçu l'appui.
  *
  * La barre plutôt qu'un texte sous les boutons : la version discrète existait, et elle
  * était invisible. Ce qui interrompt le regard est ce qui se lit.
  *
- * **Le refus referme aussi le clavier** ([D160][decisions]) : un champ qu'on quitte dit
+ * **Le refus referme aussi le clavier** : un champ qu'on quitte dit
  * ce qui ne va pas sous lui, et c'est ainsi que le chiffre fautif se désigne en rouge au
  * moment où la barre en parle.
  *
- * **Le retour du système recule d'une étape**, comme le bouton « Retour »
- * ([D161][decisions]). Il fermait l'application, et les réponses déjà données partaient
+ * **Le retour du système recule d'une étape**, comme le bouton « Retour ».
+ * Il fermait l'application, et les réponses déjà données partaient
  * avec elle : on rouvrait sur la première question. À la première étape, il n'y a rien
  * derrière, et le système reprend la main.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 internal fun OnboardingScreen(state: OnboardingUiState, actions: OnboardingActions) {
@@ -210,7 +205,7 @@ private fun Navigation(state: OnboardingUiState, actions: OnboardingActions, onB
             NeonButton(
                 text = stringResource(R.string.onboarding_next),
                 // Le bouton indisponible reagit et **repond** : c'est lui qui
-                // declenche l'explication, pas un texte permanent (D28, D48).
+                // declenche l'explication, pas un texte permanent.
                 onClick = { if (state.canContinue) actions.onNext() else onBlocked() },
                 modifier = Modifier.fillMaxWidth(),
                 style = NeonButtonStyle.FILLED,
@@ -237,9 +232,9 @@ private fun Navigation(state: OnboardingUiState, actions: OnboardingActions, onB
  *
  * Quand un garde-fou a mordu, l'écran ne bloque pas : il affiche la date atteignable
  * et propose de s'y caler. L'interdiction pure pousse les gens à mentir sur leur poids
- * pour contourner l'outil ([docs/03][calculs]).
+ * pour contourner l'outil ([docs/nutrition.md][calculs]).
  *
- * [calculs]: docs/03-nutrition-calculs.md
+ * [calculs]: docs/nutrition.md
  */
 @Composable
 private fun ResultStep(plan: GoalPlan?, strategy: GoalStrategy?, actions: OnboardingActions) {
@@ -260,7 +255,7 @@ private fun ResultStep(plan: GoalPlan?, strategy: GoalStrategy?, actions: Onboar
             )
         }
         // Le plancher a retenu tout le deficit : il n'y a pas de date a proposer, et
-        // le dire evite de chercher pourquoi la perte demandee ne change rien (D160).
+        // le dire evite de chercher pourquoi la perte demandee ne change rien.
         if (plan.withholdingFloorKcal != null) Pace(plan)
         if (plan.carbsBelowMinimum) Body(stringResource(R.string.onboarding_carbs_low))
 
@@ -285,11 +280,9 @@ private fun GoalLines(goal: DailyGoal, strategy: GoalStrategy?) {
 /**
  * La phrase de la barre, pour ce qui bloque.
  *
- * **Une valeur invraisemblable reprend la phrase de son champ** ([D160][decisions]),
+ * **Une valeur invraisemblable reprend la phrase de son champ**,
  * mot pour mot : la barre et le rouge sous le champ disent la même plage, parce qu'ils
  * la tiennent de la même fonction.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 private fun blockerMessage(blocker: OnboardingBlocker, answers: OnboardingAnswers): String = when (blocker) {
@@ -316,13 +309,11 @@ private val Macro.lineRes: Int
     }
 
 /**
- * La phrase qui explique un compteur, selon l'objectif ([D162][decisions]).
+ * La phrase qui explique un compteur, selon l'objectif.
  *
  * **Un maintien n'a ni échéance ni poids cible** — le choisir les efface. Il s'entendait
  * dire que ses calories étaient « ajustées à votre échéance », et ses protéines
  * « calculées sur votre poids cible », alors qu'elles le sont sur le poids actuel.
- *
- * [decisions]: docs/11-decisions.md
  */
 private fun Macro.explanationRes(strategy: GoalStrategy?): Int {
     val maintaining = strategy == GoalStrategy.MAINTAIN

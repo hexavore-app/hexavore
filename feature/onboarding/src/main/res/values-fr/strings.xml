@@ -4,21 +4,20 @@
     <!-- 1. Accueil. L'avertissement est à accepter pour continuer : c'est la seule
          étape bloquante des cinq. -->
     <string name="onboarding_welcome_title">Salut, bienvenue !</string>
-    <!-- D56 : le « Passer » a disparu, et cette phrase le promettait encore. Un
+    <!-- Pas de « Passer » : un
          objectif calculé sur des valeurs par défaut est l'objectif de quelqu'un
          d'autre, affiché avec l'autorité d'un chiffre personnel. -->
     <string name="onboarding_welcome_body">Cinq questions, une minute, et on calcule tes six compteurs.</string>
     <!-- L'avertissement lui-même vit dans le design system (ds_medical_disclaimer) :
-         « À propos » l'affiche aussi, et les deux ne doivent pas diverger (D161). -->
+         « À propos » l'affiche aussi, et les deux ne doivent pas diverger. -->
     <!-- Le libelle de la case, d'une ligne : le paragraphe au-dessus est l'information,
-         ceci est l'accord (D158). -->
+         ceci est l'accord. -->
     <string name="onboarding_disclaimer_accept">J\'ai lu et compris</string>
 
     <!-- 2. Vous. Rien n'est pré-rempli : une valeur plausible affichée serait acceptée
          par distraction, et l'objectif serait celui de quelqu'un d'autre. -->
     <string name="onboarding_you_title">Toi</string>
-    <!-- D56 : le champ ouvre un sélecteur, il ne se tape pas. Le format restait
-         demandé sous un champ qui n'accepte plus aucune frappe. -->
+    <!-- Le champ ouvre un sélecteur, il ne se tape pas : aucun format à demander. -->
     <string name="onboarding_birth_date">Date de naissance</string>
     <string name="onboarding_sex_label">Sexe</string>
     <string name="onboarding_sex_male">Homme</string>
@@ -26,7 +25,7 @@
     <string name="onboarding_sex_unspecified">Je préfère ne pas répondre</string>
     <string name="onboarding_sex_unspecified_note">On prendra une estimation entre les deux, tu pourras l\'ajuster ensuite.</string>
     <!-- Sans unite : le champ du design system l'ajoute, et c'est lui qui la change le
-         jour ou l'onboarding parlera imperial (D160). -->
+         jour ou l'onboarding parlera imperial. -->
     <string name="onboarding_height">Taille</string>
     <string name="onboarding_weight">Poids actuel</string>
 
@@ -64,7 +63,7 @@
     <!-- Le rythme réel, après garde-fous, et non celui qu'on espérait. -->
     <string name="onboarding_pace">Environ %1$.2f kg par semaine.</string>
     <!-- La depense estimee est deja sous le plancher : aucun deficit ne tient, et
-         l'apercu disait « 0,00 kg par semaine » sans dire pourquoi (D160). -->
+         l'apercu disait « 0,00 kg par semaine » sans dire pourquoi. -->
     <string name="onboarding_no_deficit">Ta dépense estimée (%1$d kcal) est déjà sous le minimum conseillé de %2$d kcal, donc pas de déficit : ton objectif reste ta dépense. Parles-en à un professionnel de santé.</string>
 
     <!-- 5. Vos objectifs. L'application ne refuse jamais : elle explique et propose. -->
@@ -84,7 +83,7 @@
     <!-- Une phrase par compteur : un chiffre sans raison est un chiffre qu'on ignore. -->
     <string name="onboarding_why_calories">Ta dépense estimée, ajustée à ton échéance.</string>
     <string name="onboarding_why_protein">Calculé sur ton poids cible, pour garder ton muscle.</string>
-    <!-- Les mêmes, pour un maintien (D162) : il n'a ni échéance ni poids cible, et ses
+    <!-- Les mêmes, pour un maintien : il n'a ni échéance ni poids cible, et ses
          protéines se calculent sur le poids actuel. -->
     <string name="onboarding_why_calories_maintain">Ta dépense estimée : de quoi garder ton poids.</string>
     <string name="onboarding_why_protein_maintain">Calculé sur ton poids actuel, pour garder ton muscle.</string>

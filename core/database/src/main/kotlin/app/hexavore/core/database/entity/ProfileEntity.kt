@@ -8,7 +8,7 @@ import androidx.room.PrimaryKey
 /**
  * Le profil, en **une seule ligne**.
  *
- * `id` vaut toujours `"singleton"` ([docs/07][modele]). Une table à une ligne plutôt
+ * `id` vaut toujours `"singleton"` ([docs/donnees.md][modele]). Une table à une ligne plutôt
  * qu'un fichier de préférences : ces valeurs entrent dans un calcul, elles doivent
  * partir dans la sauvegarde avec le reste, et elles se migrent comme le reste.
  *
@@ -19,7 +19,7 @@ import androidx.room.PrimaryKey
  * Le poids n'est pas ici : il change, on veut sa tendance, et il vit donc dans
  * `weight_entry`.
  *
- * [modele]: docs/07-modele-de-donnees.md
+ * [modele]: docs/donnees.md
  */
 @Entity(tableName = "profile")
 data class ProfileEntity(
@@ -35,13 +35,12 @@ data class ProfileEntity(
     /**
      * Le métier, désormais : `DESK`, `ON_FEET` ou `PHYSICAL`.
      *
-     * **La colonne garde son nom** alors que son contenu a changé de sens
-     * ([D137][decisions]). La renommer aurait demandé de recréer la table pour un mot,
-     * et [docs/07][modele] préfère une colonne nullable à une table nouvelle, et une
+     * **La colonne garde son nom** alors que son contenu a changé de sens.
+     * La renommer aurait demandé de recréer la table pour un mot,
+     * et [docs/donnees.md][modele] préfère une colonne nullable à une table nouvelle, et une
      * table nouvelle à un renommage — c'est le renommage qui casse les sauvegardes.
      *
-     * [decisions]: docs/11-decisions.md
-     * [modele]: docs/07-modele-de-donnees.md
+     * [modele]: docs/donnees.md
      */
     @ColumnInfo(name = "activity_level")
     val activityLevel: String,
@@ -89,7 +88,7 @@ data class WeightEntryEntity(
  * Un objectif, **versionné**.
  *
  * Jamais modifié en place : chaque changement crée une ligne, l'ancienne recevant
- * `ended_at` ([D04][decisions]). Une journée est donc toujours comparée à l'objectif
+ * `ended_at`. Une journée est donc toujours comparée à l'objectif
  * qui était le sien.
  *
  * **Invariant : au plus une ligne avec `ended_at IS NULL`.** Il est tenu par l'index
@@ -100,9 +99,7 @@ data class WeightEntryEntity(
  *
  * `origin` porte à lui seul la provenance des six chiffres. La colonne `manual_fields`,
  * qui listait les compteurs figés à l'intérieur d'un objectif calculé, est partie en
- * migration 3 → 4 : le verrou par compteur est devenu un mode ([D60][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * migration 3 → 4 : le verrou par compteur est devenu un mode.
  */
 @Entity(
     tableName = "goal",

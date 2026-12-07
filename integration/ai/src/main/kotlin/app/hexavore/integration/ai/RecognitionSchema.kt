@@ -12,15 +12,13 @@ import kotlinx.serialization.json.JsonObject
  *
  * **Il ne borne pas `confidence` entre 0 et 1.** Les contraintes numériques ne font
  * partie du sous-ensemble accepté ni chez l'un ni chez l'autre, et c'est le parseur
- * qui ramène la valeur dans l'intervalle ([D72][decisions]) — la garde existait avant
+ * qui ramène la valeur dans l'intervalle — la garde existait avant
  * les schémas et leur survit.
  *
  * @param strict ajoute `additionalProperties: false`. La sortie structurée d'Anthropic
  *   **l'exige** ; le sous-ensemble de schéma de Gemini ne le connaît pas et le
  *   refuserait. C'est la seule différence entre les deux, et la nommer vaut mieux que
  *   deux constantes qu'on croirait identiques.
- *
- * [decisions]: docs/11-decisions.md
  */
 internal fun recognitionSchema(strict: Boolean): JsonObject = Json.parseToJsonElement(
     """
@@ -51,7 +49,7 @@ internal fun recognitionSchema(strict: Boolean): JsonObject = Json.parseToJsonEl
 ) as JsonObject
 
 /**
- * La forme d'une estimation groupée — l'étape 4 de [docs/04][sources].
+ * La forme d'une estimation groupée — l'étape 4 de [docs/aliments.md][sources].
  *
  * **Les six valeurs sont obligatoires, et chacune peut valoir `null`.**
  *
@@ -69,7 +67,7 @@ internal fun recognitionSchema(strict: Boolean): JsonObject = Json.parseToJsonEl
  * Se taire sur un aliment **entier** reste possible, et c'est le prompt qui le porte :
  * un libellé dont le modèle ne sait rien s'omet de la réponse.
  *
- * [sources]: docs/04-sources-de-donnees.md
+ * [sources]: docs/aliments.md
  */
 internal fun estimationSchema(strict: Boolean): JsonObject = Json.parseToJsonElement(
     """

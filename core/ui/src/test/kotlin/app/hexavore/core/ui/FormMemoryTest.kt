@@ -7,12 +7,10 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 
 /**
- * La mémoire d'une saisie à travers la mort du processus ([D166][decisions]).
+ * La mémoire d'une saisie à travers la mort du processus.
  *
  * Le `SavedStateHandle` partagé entre deux mémoires tient le rôle de ce qu'Android range
  * avec l'écran et lui rend à sa recréation.
- *
- * [decisions]: docs/11-decisions.md
  */
 class FormMemoryTest {
     private val handle = SavedStateHandle()

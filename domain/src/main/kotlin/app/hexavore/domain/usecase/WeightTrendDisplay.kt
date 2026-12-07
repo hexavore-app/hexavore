@@ -9,9 +9,7 @@ import kotlinx.coroutines.flow.catch
  *
  * **Un fichier illisible vaut « oui »**, le défaut : c'est la tendance qui porte
  * l'information de la courbe, et une préférence qu'on ne sait pas relire ne doit pas
- * l'éteindre en silence ([D159][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * l'éteindre en silence.
  */
 class ObserveWeightTrendShown(private val settings: AppearanceSettings) {
     operator fun invoke(): Flow<Boolean> = settings.observeWeightTrend().catch { emit(true) }

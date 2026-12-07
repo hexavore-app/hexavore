@@ -49,22 +49,15 @@ import app.hexavore.domain.food.CONTRIBUTION_OFFERED
 import app.hexavore.domain.notice.Notice
 
 /**
- * Le hub de réglages, **né avec sa deuxième section**.
- *
- * [D59][decisions] l'avait remis à plus tard pour une raison précise : un écran de
- * transit qui ne désigne qu'une seule destination est un écran de trop, et quatre
- * entrées qui n'ouvrent rien ne sont pas une avance. La deuxième section arrive, donc
- * lui aussi — c'est exactement l'échéance qui avait été écrite.
+ * Le hub de réglages. Un écran de transit qui ne désignerait qu'une seule destination
+ * serait un écran de trop, et une entrée qui n'ouvre rien n'est pas une avance.
  *
  * **Sauvegarde arrive avec son écran**, et pas avant : c'est la même règle qui l'avait
  * tenue dehors. **Apparence arrive de la même façon**, le jour où le thème est devenu
- * réglable. **À propos arrive en dernier** ([D161][decisions]) : elle n'ouvrait rien
+ * réglable. **À propos arrive en dernier** : elle n'ouvrait rien
  * tant qu'on la pensait faite d'une version et d'un lien de dépôt ; elle porte
  * désormais ce que la publication exige — la politique de confidentialité, les
  * attributions des deux bases et les licences.
- *
- * [parcours]: docs/02-parcours-et-ecrans.md
- * [decisions]: docs/11-decisions.md
  */
 /**
  * Le hub, branché sur les pastilles.
@@ -126,10 +119,7 @@ internal fun SettingsHubScreen(
      * **La confirmation se lit où l'on revient.** Une boîte posée sur l'écran d'IA
      * aurait demandé un appui de plus pour une bonne nouvelle, et l'écran se referme de
      * toute façon : la nouvelle le suit plutôt que de le retenir. Le hub n'est qu'un des
-     * deux endroits où l'on revient — l'accueil est l'autre, et le plus fréquent
-     * ([D157][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * deux endroits où l'on revient — l'accueil est l'autre, et le plus fréquent.
      */
     keyAccepted: AcceptedKey? = null,
     onKeyAcceptedShown: () -> Unit = {},
@@ -155,7 +145,7 @@ internal fun SettingsHubScreen(
                 // **La liste defile**, et il a fallu une neuvieme entree pour s'en
                 // apercevoir : les sept premieres tenaient a l'ecran, si bien qu'une
                 // colonne sans defilement se comportait comme une colonne qui defile.
-                // « Contact » tombait dessous, et rien ne permettait d'y arriver (D151).
+                // « Contact » tombait dessous, et rien ne permettait d'y arriver.
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = Spacing.screenMargin),
             verticalArrangement = Arrangement.spacedBy(Spacing.betweenCards),
@@ -182,7 +172,7 @@ private fun HubSections(sections: SettingsSections, aiFlagged: Boolean) {
             onClick = sections.onOpenProfile,
         )
         // Les deux etincelles, et non l'etoile : l'etoile designe les favoris dans
-        // toute l'application, et la section juste en dessous est la leur (D148).
+        // toute l'application, et la section juste en dessous est la leur.
         SectionCard(
             titleRes = R.string.settings_ai_title,
             // Muet, comme les autres icones de cette liste : le titre est juste a
@@ -230,14 +220,12 @@ private fun HubSections(sections: SettingsSections, aiFlagged: Boolean) {
 }
 
 /**
- * Les deux entrées qui ne règlent rien, en dernier ([D161][decisions]).
+ * Les deux entrées qui ne règlent rien, en dernier.
  *
  * On ne va pas les chercher pour changer quelque chose : on y va quand on a quelque
  * chose à dire au projet, ou à apprendre de lui. Sorties de [HubSections] quand « À
  * propos » l'a fait passer au seuil de longueur, et le découpage suit, là encore, ce que
  * les entrées sont.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 private fun ProjectSections(sections: SettingsSections) {
@@ -258,13 +246,11 @@ private fun ProjectSections(sections: SettingsSections) {
 }
 
 /**
- * Open Food Facts, **tenu en réserve** ([D158][decisions]).
+ * Open Food Facts, **tenu en réserve**.
  *
  * Aucun envoi réel n'a encore atteint la vraie base, et c'est la seule écriture publique
  * de l'application : la section se tait tant que la contribution n'a pas été éprouvée.
  * L'écran existe toujours, et la section revient avec le drapeau.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 private fun ContributionSection(onClick: () -> Unit) {
@@ -283,12 +269,10 @@ private fun ContributionSection(onClick: () -> Unit) {
  *
  * **L'icône se cherche, le nom se lit.** Sept cartes de texte se parcourent en lisant
  * les sept titres ; sept icônes se parcourent d'un coup d'œil, et c'est à ce prix
- * qu'une liste de réglages cesse d'être une liste ([D137][decisions]).
+ * qu'une liste de réglages cesse d'être une liste.
  *
  * **Elle est muette pour un lecteur d'écran** : le titre est juste à côté, et une
  * icône qui répéterait « profil » ferait deux arrêts pour une seule entrée.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 private fun SectionCard(

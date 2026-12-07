@@ -26,19 +26,19 @@ import app.hexavore.domain.ai.RecognitionOutcome
  * la même clé, la même pile HTTP et la même traduction des codes ; les séparer aurait
  * fait deux objets par fournisseur — douze — pour un seul appel HTTP de différence.
  *
- * @see docs/05-ia.md § Ajouter un fournisseur
+ * @see docs/ia.md § Ajouter un fournisseur
  */
 internal interface ProviderRecognizer {
     suspend fun recognize(input: RecognitionInput, configuration: AiConfiguration): RecognitionOutcome
 
     /**
-     * L'étape 4 de [docs/04][sources] : ce que valent, pour 100 g, des libellés
+     * L'étape 4 de [docs/aliments.md][sources] : ce que valent, pour 100 g, des libellés
      * qu'aucune base ne connaît.
      *
      * Un appel de plus, avec un autre prompt et un autre schéma — mais la même route,
      * la même clé et le même parseur tolérant.
      *
-     * [sources]: docs/04-sources-de-donnees.md
+     * [sources]: docs/aliments.md
      */
     suspend fun estimate(labels: List<String>, configuration: AiConfiguration): EstimationOutcome
 

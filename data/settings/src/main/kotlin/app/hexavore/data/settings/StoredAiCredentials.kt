@@ -33,7 +33,7 @@ import kotlinx.coroutines.withContext
  * **Une seule classe pour deux ports**, comme le catalogue d'aliments : la séparation
  * sert les appelants — le résolveur ne voit que [AiSettings] — pas le nombre d'objets.
  *
- * @see docs/05-ia.md § Sécurité des clés
+ * @see docs/ia.md § Sécurité des clés
  */
 internal class StoredAiCredentials(
     private val preferences: SharedPreferences,

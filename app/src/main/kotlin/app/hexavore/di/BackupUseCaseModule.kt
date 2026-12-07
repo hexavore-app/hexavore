@@ -52,7 +52,7 @@ object BackupUseCaseModule {
         @SafetyCopy safety: BackupTarget,
     ): RestoreArchive = RestoreArchive(store, archive, createBackup, safety)
 
-    /** Le retour sur la copie de sécurité que [restoreArchive] laisse derrière elle (D162). */
+    /** Le retour sur la copie de sécurité que [restoreArchive] laisse derrière elle. */
     @Provides
     fun undoRestore(
         store: SnapshotStore,
@@ -61,7 +61,7 @@ object BackupUseCaseModule {
         @SafetyCopy safety: BackupTarget,
     ): UndoRestore = UndoRestore(store, codec, createBackup, safety)
 
-    /** La copie de sécurité part avec le reste : c'est le journal entier (D162). */
+    /** La copie de sécurité part avec le reste : c'est le journal entier. */
     @Provides
     fun eraseEverything(
         store: SnapshotStore,

@@ -13,7 +13,7 @@ android {
 
 dependencies {
     // Pour `AppCompatDelegate.setApplicationLocales`, et pour elle seule : c'est la seule
-    // API qui impose une langue de l'API 26 a l'API 36 (D129). Aucun widget, aucun
+    // API qui impose une langue de l'API 26 a l'API 36. Aucun widget, aucun
     // fragment, aucune activite de ce paquet ne sert ici.
     implementation(libs.androidx.appcompat)
 
@@ -28,7 +28,7 @@ dependencies {
     testImplementation(projects.core.testing)
     testImplementation(libs.androidx.test.core)
     // Robolectric est un lanceur JUnit 4 : le module declare donc junit4 et le moteur
-    // vintage, qui rassemble les deux sous ./gradlew check (D35, D53).
+    // vintage, qui rassemble les deux sous ./gradlew check.
     testImplementation(libs.robolectric)
     testImplementation(libs.junit4)
     testImplementation(libs.junit.jupiter)

@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
 /**
- * L'étape 1 de [docs/04][sources], et la ligne de partage entre ses deux moitiés.
+ * L'étape 1 de [docs/aliments.md][sources], et la ligne de partage entre ses deux moitiés.
  *
  * Casse, accents et ponctuation ne sont pas éprouvés ici : ils appartiennent à
  * `SearchText`, qui a ses propres cas. Ce qui se juge ici est ce que la résolution
@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test
  * vérifient est qu'aucune des deux ne s'applique à l'autre — un article français retiré
  * d'un libellé anglais viderait la requête.
  *
- * [sources]: docs/04-sources-de-donnees.md
+ * [sources]: docs/aliments.md
  */
 class LabelNormalisationTest {
     @Test

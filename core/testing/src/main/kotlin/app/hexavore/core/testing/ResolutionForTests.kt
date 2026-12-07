@@ -11,7 +11,7 @@ import java.time.LocalDate
 /**
  * La résolution d'une proposition, pour les écrans qui analysent.
  *
- * Depuis [D176][decisions], l'analyse résout ce que le modèle propose avant de le
+ * L'analyse résout ce que le modèle propose avant de le
  * déposer : l'écran d'IA et la barre du bas ont donc besoin d'une résolution pour
  * construire leur cas d'usage.
  *
@@ -22,8 +22,6 @@ import java.time.LocalDate
  *
  * Le catalogue est vide par défaut : un libellé n'y rejoint rien, donc **toute ligne part
  * à l'étape 4**, et la ligne garde son nom et sa quantité.
- *
- * [decisions]: docs/11-decisions.md
  */
 fun resolutionForTests(
     catalogue: FoodSearch = InMemoryFoodCatalog(),

@@ -48,17 +48,13 @@ import app.hexavore.core.media.MealCapture
  * Le cadre du haut : l'image, et les deux façons d'en obtenir une.
  *
  * **Les deux boutons vivent dans le cadre**, ronds et côte à côte, plutôt qu'en une
- * rangée de boutons sous lui ([D120][decisions]). Ce qu'on regarde et ce qui le change
+ * rangée de boutons sous lui. Ce qu'on regarde et ce qui le change
  * sont alors au même endroit : le cadre vide invite, le cadre plein montre, et les
  * mêmes boutons remplacent l'image sans qu'on ait à chercher ailleurs.
  *
  * **Vide, le cadre est en pointillés** — la forme que le projet réserve à ce qui n'est
- * pas encore renseigné ([D25][decisions]) — et il dit ce qu'on attend de lui : une
- * assiette entière, vue de dessus. C'est le conseil de cadrage que [docs/02][parcours]
- * voulait en surimpression de l'aperçu, et il se lit mieux **avant** d'appuyer.
- *
- * [parcours]: docs/02-parcours-et-ecrans.md
- * [decisions]: docs/11-decisions.md
+ * pas encore renseigné — et il dit ce qu'on attend de lui : une
+ * assiette entière, vue de dessus. C'est un conseil de cadrage, et il se lit mieux **avant** d'appuyer.
  */
 @Composable
 internal fun PhotoFrame(
@@ -76,7 +72,7 @@ internal fun PhotoFrame(
             .clip(shape)
             .background(MaterialTheme.colorScheme.surface)
             // **Pointille tant qu'il n'y a pas d'image**, plein des qu'il y en a une :
-            // c'est la forme que le projet reserve depuis D25 a ce qui n'est pas encore
+            // c'est la forme que le projet reserve a ce qui n'est pas encore
             // renseigne, et elle dit « il manque quelque chose ici » sans une phrase.
             .then(if (photo == null) Modifier.dashedFrame(edge) else Modifier.border(FrameBorder, edge, shape)),
     ) {

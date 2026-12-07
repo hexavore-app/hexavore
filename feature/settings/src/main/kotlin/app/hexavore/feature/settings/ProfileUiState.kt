@@ -26,11 +26,9 @@ import java.time.LocalDate
  * un formulaire qui refuserait de représenter cet état obligerait à réécrire dedans un
  * chiffre que l'utilisateur vient d'effacer.
  *
- * [manual] est le mode, et c'est lui qui décide de tout le reste ([D60][decisions]).
+ * [manual] est le mode, et c'est lui qui décide de tout le reste.
  * En calculé, les six chiffres viennent du profil et de l'échéance ; en manuel, ils
  * viennent de [macros] et plus rien ne les recalcule.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Immutable
 internal data class ProfileForm(
@@ -38,9 +36,8 @@ internal data class ProfileForm(
     val sex: Sex? = null,
     val heightCm: Double? = null,
     val currentWeightKg: Double? = null,
-    /** Le métier, et le sport qui s'y ajoute ([D137][decisions]).
+    /** Le métier, et le sport qui s'y ajoute.
      *
-     * [decisions]: docs/11-decisions.md
      */
     val work: WorkActivity? = null,
     val sessions: WeeklySessions = WeeklySessions.NONE,
@@ -57,10 +54,7 @@ internal data class ProfileForm(
      * Même règle que la deuxième des cinq questions, réécrite ici plutôt que partagée :
      * l'onboarding la porte sur son propre type de réponses, qui compte en plus un
      * avertissement à accepter et une étape courante. Les mettre en commun demanderait
-     * de remanier ce type-là, ce dont cette tranche n'a pas besoin — c'est une
-     * duplication choisie, écrite en [D59][decisions].
-     *
-     * [decisions]: docs/11-decisions.md
+     * de remanier ce type-là : c'est une duplication choisie.
      */
     val identityComplete: Boolean
         get() = birthDate != null && sex != null && heightCm != null && currentWeightKg != null
@@ -71,22 +65,18 @@ internal data class ProfileForm(
      * En calculé, oui — sans eux l'écart calorique vaudrait zéro et « perdre du poids »
      * produirait un objectif de maintien sous une étiquette qui ment. En **manuel**,
      * non : ils décrivent le cap annoncé mais ne pilotent aucun des six chiffres, et
-     * exiger une date qui ne sert à rien serait exiger pour la forme ([D60][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * exiger une date qui ne sert à rien serait exiger pour la forme.
      */
     val horizonRequired: Boolean get() = !manual && strategy != null && strategy != GoalStrategy.MAINTAIN
 
     val horizonComplete: Boolean get() = !horizonRequired || (targetWeightKg != null && targetDate != null)
 
     /**
-     * Ce que le poids visé a de faux pour la stratégie choisie, ou `null` ([D160][decisions]).
+     * Ce que le poids visé a de faux pour la stratégie choisie, ou `null`.
      *
      * **Jugé aussi en saisie manuelle.** Le poids visé n'y pilote aucun des six chiffres,
      * mais il trace la trajectoire du journal de poids : une perte vers la maigreur y
      * serait dessinée comme un cap.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     val targetProblem: TargetProblem?
         get() {
@@ -112,9 +102,7 @@ private val EMPTY_GOAL = DailyGoal(kcal = 0.0, protein = 0.0, carbs = 0.0, sugar
  * Ce qui empêche d'enregistrer. L'écran le traduit en phrase, l'état ne connaît pas les ressources.
  *
  * [AGE], [HEIGHT], [WEIGHT] et [TARGET] disent qu'une valeur sort de ce qu'un corps peut
- * être, et non qu'elle manque ([D160][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * être, et non qu'elle manque.
  */
 internal enum class ProfileBlocker {
     IDENTITY,
@@ -132,21 +120,19 @@ internal enum class ProfileBlocker {
  * L'état de l'écran « Profil et objectifs ».
  *
  * [editing] est la première chose que l'écran regarde : **on consulte par défaut**, et
- * le crayon est la seule porte vers la modification ([D60][decisions]). Un écran de
+ * le crayon est la seule porte vers la modification. Un écran de
  * réglages en édition permanente invite à corriger ce qu'on venait seulement relire.
  *
  * [plan] est recalculé à chaque correction et vaut `null` tant qu'un champ manque.
  * En mode manuel il continue d'être calculé — c'est ce qui permet de revenir au calcul
  * sans quitter l'écran — mais il ne décide plus des six chiffres.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Immutable
 internal data class ProfileUiState(
     /** La journée de l'horloge, portée par l'état plutôt que relue par l'écran. */
     val today: LocalDate,
     val loaded: Boolean = false,
-    /** La lecture du profil ou de l'objectif a échoué ([D39][decisions]). */
+    /** La lecture du profil ou de l'objectif a échoué. */
     val unreadable: Boolean = false,
     val editing: Boolean = false,
     /**
@@ -190,12 +176,10 @@ internal data class ProfileUiState(
 }
 
 /**
- * « Vous » : rien ne doit manquer, puis tout doit tenir ([D160][decisions]).
+ * « Vous » : rien ne doit manquer, puis tout doit tenir.
  *
  * Une naissance enregistrée avant que les bornes ne bougent se dit ici : l'écran ne la
  * corrige pas tout seul, il demande d'en choisir une autre.
- *
- * [decisions]: docs/11-decisions.md
  */
 private fun ProfileForm.identityBlocker(today: LocalDate): ProfileBlocker? = if (!identityComplete) {
     ProfileBlocker.IDENTITY
@@ -223,9 +207,9 @@ private fun ProfileForm.choicesBlocker(): ProfileBlocker? = when {
  *
  * Quatre absences, en deux marches plutôt qu'en une conjonction : c'est le seuil de
  * complexité de condition de detekt, et la réponse est de le respecter plutôt que de le
- * relever ([docs/10][qualite]).
+ * relever ([docs/developpement.md][qualite]).
  *
- * [qualite]: docs/10-qualite-et-livraison.md
+ * [qualite]: docs/developpement.md
  */
 internal fun ProfileForm.toProfile(): UserProfile? = when {
     birthDate == null || sex == null -> null
@@ -243,9 +227,7 @@ internal fun ProfileForm.toProfile(): UserProfile? = when {
  *
  * Le poids visé et l'échéance y figurent **même en mode manuel**, où ils ne pilotent
  * rien : ils décrivent le cap annoncé, et c'est de là que le journal de poids tirera sa
- * trajectoire ([D60][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * trajectoire.
  */
 internal fun ProfileForm.toRequest(): GoalRequest? =
     if (currentWeightKg != null && strategy != null && horizonComplete) {

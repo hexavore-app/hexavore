@@ -88,7 +88,7 @@ internal fun AnalyseRoute(
 /**
  * L'appareil photo s'ouvre tout seul quand c'est par lui qu'on est venu.
  *
- * **Une fois par arrivée, et pas une de plus** ([D131][decisions]). Le déclencheur du
+ * **Une fois par arrivée, et pas une de plus**. Le déclencheur du
  * système rend la main à cet écran, qui se recompose : sans ce garde-fou, l'appareil
  * photo se rouvrirait sur sa propre sortie et on ne quitterait plus la boucle qu'en
  * appuyant sur « retour ». Le drapeau survit à la rotation, parce que la rotation est
@@ -96,8 +96,6 @@ internal fun AnalyseRoute(
  *
  * Il tient compte du retour de l'appareil, quel qu'il soit : une photo annulée laisse
  * le cadre vide, et c'est un écran utilisable — on reprend une photo, ou on décrit.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 private fun ShootOnArrival(shoot: Boolean, capture: MealCapture) {
@@ -113,7 +111,7 @@ private fun ShootOnArrival(shoot: Boolean, capture: MealCapture) {
 /**
  * Un cadre pour l'image, un cadre pour le texte, un bouton en bas.
  *
- * **Un seul écran pour les deux modes** ([D120][decisions]). « Photographier » et
+ * **Un seul écran pour les deux modes**. « Photographier » et
  * « Décrire » étaient deux modales qui ne différaient que par ce qu'elles envoyaient :
  * même reconnaissance, même dépôt, mêmes erreurs, même sortie. Ici, une photo, une
  * phrase, ou les deux — et le bouton s'allume dès que l'un des deux existe.
@@ -122,8 +120,6 @@ private fun ShootOnArrival(shoot: Boolean, capture: MealCapture) {
  * qu'on prend d'abord quand on en prend une ; le texte la précise en dessous, et
  * décrit tout seul quand il n'y a pas d'image. Son libellé change selon le cas : un
  * champ qui demande « décrivez votre repas » sous une photo ferait tout retaper.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 internal fun AnalyseScreen(state: AnalyseUiState, capture: MealCapture, actions: AnalyseActions) {
@@ -172,7 +168,7 @@ internal fun AnalyseScreen(state: AnalyseUiState, capture: MealCapture, actions:
                 // de plusieurs lignes garde d'ordinaire le retour a la ligne, et c'est
                 // juste pour un texte qu'on redige ; ici on precise une photo en une
                 // phrase, et la touche servait a se retrouver coince sous un clavier
-                // qu'aucun geste evident ne referme (D136).
+                // qu'aucun geste evident ne referme.
                 imeAction = ImeAction.Done,
                 onImeAction = { keyboard?.hide() },
             )
@@ -193,10 +189,7 @@ internal fun AnalyseScreen(state: AnalyseUiState, capture: MealCapture, actions:
 /**
  * Le bouton d'analyse, et **l'annulation qui coupe vraiment**.
  *
- * [docs/02][parcours] l'écrit noir sur blanc, et c'est une question d'argent autant
- * que de patience : une requête abandonnée qu'on laisse courir se paie quand même.
- *
- * [parcours]: docs/02-parcours-et-ecrans.md
+ * C'est une question d'argent autant que de patience : une requête abandonnée qu'on laisse courir se paie quand même.
  */
 @Composable
 private fun Analysis(state: AnalyseUiState, onAnalyse: () -> Unit, onCancel: () -> Unit) {
@@ -208,7 +201,7 @@ private fun Analysis(state: AnalyseUiState, onAnalyse: () -> Unit, onCancel: () 
         ) {
             CircularProgressIndicator(modifier = Modifier.padding(Spacing.xs))
             // Le meme emplacement pour les trois phrases, et non une ligne de plus : ce
-            // qui change est la raison d'attendre, pas le fait d'attendre (D156, D176).
+            // qui change est la raison d'attendre, pas le fait d'attendre.
             Text(
                 text = stringResource(
                     when {
@@ -223,7 +216,7 @@ private fun Analysis(state: AnalyseUiState, onAnalyse: () -> Unit, onCancel: () 
             TextButton(onClick = onCancel) { Text(stringResource(R.string.analyse_cancel)) }
         }
         // Sous l'indicateur et non a sa place : elle ne dit pas ce qu'on attend, elle
-        // dit que c'est normal d'attendre (D177).
+        // dit que c'est normal d'attendre.
         state.slow?.let { SlowAnalysisNote(it) }
         return
     }
@@ -263,14 +256,14 @@ private fun Failure(state: AnalyseUiState, onManual: () -> Unit) {
 /**
  * Ce qui se dit **une fois**, avant que la première photo parte.
  *
- * [docs/05][ia] § Confidentialité l'exige, et exige qu'il nomme le fournisseur : « votre
+ * [docs/ia.md][ia] § Confidentialité l'exige, et exige qu'il nomme le fournisseur : « votre
  * photo part chez Mistral » se vérifie, « chez votre fournisseur » non. Refuser laisse
  * la photo en place — on peut changer d'avis sans reprendre la photo.
  *
  * **Il ne se montre que pour une photo**, jamais pour une phrase : celui qui écrit sait
  * exactement ce qu'il envoie, là où une image emporte aussi ce qui entoure l'assiette.
  *
- * [ia]: docs/05-ia.md
+ * [ia]: docs/ia.md
  */
 @Composable
 private fun ConsentDialog(provider: String, onAccept: () -> Unit, onDecline: () -> Unit) {

@@ -36,7 +36,7 @@ import javax.inject.Singleton
  *
  * Le module ne fait qu'appeler le montage — il est **la portée**, pas la recette.
  *
- * @see docs/06-architecture.md
+ * @see docs/architecture.md
  */
 @Module
 @InstallIn(SingletonComponent::class)
@@ -75,12 +75,10 @@ internal object OpenFoodFactsModule {
      *
      * L'intercepteur d'identification y est donc, et c'est le point : Open Food Facts
      * bloque les clients anonymes, et une écriture qui l'oublierait échouerait sous
-     * les traits d'une panne réseau ([D26][decisions]).
+     * les traits d'une panne réseau.
      *
      * L'URL de base passée ici est formelle — l'appel porte la sienne, parce qu'un
      * réglage peut le faire viser le bac à sable sans rien reconstruire.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     @Provides
     @Singleton

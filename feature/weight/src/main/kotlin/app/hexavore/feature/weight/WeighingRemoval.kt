@@ -13,10 +13,8 @@ import app.hexavore.domain.usecase.TrendPoint
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
- * Retirer une pesée, et la rendre ([D165][decisions]) : ce que la liste et la barre
+ * Retirer une pesée, et la rendre : ce que la liste et la barre
  * d'annulation ont à se dire.
- *
- * [decisions]: docs/11-decisions.md
  */
 internal data class WeighingRemoval(
     /** La pesée qu'on vient de retirer, tant qu'elle se rattrape ; `null` sinon. */

@@ -57,7 +57,7 @@ android {
     defaultConfig {
         // Verrouille des la premiere publication sur le Play Store : le changer
         // ensuite cree une application entierement nouvelle, sans ses installations
-        // ni ses mises a jour. Voir docs/10-qualite-et-livraison.md.
+        // ni ses mises a jour. Voir docs/developpement.md.
         applicationId = "app.hexavore"
         targetSdk =
             libs.versions.targetSdk
@@ -73,13 +73,13 @@ android {
         // Hilt : le tour de l'application se joue sur **le vrai graphe**, celui que
         // `HexavoreApplication` assemble. Un graphe de test aurait remplace les
         // adaptateurs par des faux, et c'est precisement les adaptateurs qu'on veut
-        // voir tourner sur chaque version d'Android (D139).
+        // voir tourner sur chaque version d'Android.
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         // **Chaque methode part d'une installation neuve.**
         //
         // Le tour guide ne se montre qu'a qui ne l'a pas vu, et son souvenir ne s'oublie
-        // pas -- c'est une decision produit (D141), et c'est une contrainte de test : sans
+        // pas -- c'est une decision produit, et c'est une contrainte de test : sans
         // remise a neuf, seule la premiere methode executee voit un tour, et les autres
         // passent au vert sans sujet.
         //
@@ -103,7 +103,7 @@ android {
     }
 
     // AGP 8 ne genere plus BuildConfig sans qu'on le demande. Un seul champ y est lu :
-    // VERSION_NAME, que le User-Agent d'Open Food Facts exige (D26). C'est aussi la
+    // VERSION_NAME, que le User-Agent d'Open Food Facts exige. C'est aussi la
     // raison pour laquelle il est lu ici et pas dans le module d'integration -- la
     // version est celle du binaire, suffixe de variante compris.
     buildFeatures {
@@ -181,7 +181,7 @@ android {
          *
          * Ce qu'aucune de ces images ne donne : One UI. Samsung ne publie pas d'image
          * systeme pour l'emulateur, et le telephone du signalement tourne sous One UI 8.5.
-         * Voir docs/10 pour le chemin qui y mene (Remote Test Lab).
+         * Voir docs/developpement.md pour le chemin qui y mene (Remote Test Lab).
          */
         managedDevices {
             localDevices {
@@ -214,7 +214,7 @@ dependencies {
     implementation(projects.core.common)
     implementation(projects.core.designsystem)
     // Le balayage des photos de capture au demarrage : ce qu'un processus tue en cours
-    // de route a laisse dans le cache (D156 l'a deplace de :feature:capture ici).
+    // de route a laisse dans le cache.
     implementation(projects.core.media)
     implementation(projects.feature.home)
     implementation(projects.feature.entry)
@@ -237,13 +237,13 @@ dependencies {
     implementation(projects.data.backup)
 
     // La fabrique de travailleurs de Hilt, et le `Configuration.Provider` que
-    // `HexavoreApplication` implemente : c'est `:app` qui assemble les deux (D134).
+    // `HexavoreApplication` implemente : c'est `:app` qui assemble les deux.
     implementation(libs.androidx.work.runtime)
     implementation(libs.androidx.hilt.work)
     ksp(libs.androidx.hilt.compiler)
 
     // AppCompat pour `setApplicationLocales`, et pour rien d'autre : aucun widget, aucun
-    // fragment, aucune ressource de ce paquet ne sert ici. Voir D129.
+    // fragment, aucune ressource de ce paquet ne sert ici.
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
@@ -271,7 +271,7 @@ dependencies {
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.core)
     // UiAutomator et non le testeur de Compose : celui-ci ne voit que la fenetre de
-    // l'activite, et la feuille du  +  est une fenetre a elle (D139).
+    // l'activite, et la feuille du  +  est une fenetre a elle.
     androidTestImplementation(libs.androidx.test.uiautomator)
     // `androidTestUtil` et non `androidTestImplementation` : l'orchestrateur s'installe a
     // cote de l'APK de test, il n'en fait pas partie.

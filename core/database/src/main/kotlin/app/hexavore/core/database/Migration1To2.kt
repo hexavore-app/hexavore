@@ -6,7 +6,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 /**
  * Version 1 → 2 : le catalogue d'aliments arrive.
  *
- * La première migration réelle du projet. Elle porte la forme que [docs/07][modele]
+ * La première migration réelle du projet. Elle porte la forme que [docs/donnees.md][modele]
  * privilégie — **une colonne nullable plutôt qu'une table nouvelle, une table
  * nouvelle plutôt qu'un renommage** — et elle est de la meilleure espèce : rien
  * d'existant ne change de sens, rien n'est réécrit, et une base d'avant la
@@ -19,7 +19,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
  * **`SET NULL` et surtout pas `CASCADE`** sur le lien vers `food`. Supprimer un
  * aliment personnel ne doit pas amputer l'historique : la ligne de journal survit
  * avec ses macros figées et son nom d'affichage, et c'est le lien de provenance qui
- * se défait ([D05][decisions]).
+ * se défait.
  *
  * L'ajout de colonne se fait par recopie de table plutôt que par `ALTER TABLE ADD
  * COLUMN ... REFERENCES`. SQLite accepte la seconde forme quand la valeur par
@@ -28,8 +28,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
  * de rien : c'est la forme que Room génère lui-même, et celle que le test compare
  * au schéma versionné.
  *
- * [modele]: docs/07-modele-de-donnees.md
- * [decisions]: docs/11-decisions.md
+ * [modele]: docs/donnees.md
  */
 internal object Migration1To2 : Migration(1, 2) {
     override fun migrate(db: SupportSQLiteDatabase) {

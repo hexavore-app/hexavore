@@ -6,14 +6,13 @@ import app.hexavore.domain.nutrition.KCAL_PER_GRAM_FIBER
 import app.hexavore.domain.nutrition.KCAL_PER_GRAM_PROTEIN
 import kotlin.math.roundToInt
 
-/** Ce que l'utilisateur cherche à faire. Trois cartes à l'onboarding ([docs/02][parcours]).
+/** Ce que l'utilisateur cherche à faire. Trois cartes à l'onboarding.
  *
- * [parcours]: docs/02-parcours-et-ecrans.md
  */
 enum class GoalStrategy(
-    /** Protéines en g par kg de poids **cible** ([docs/03][calculs]).
+    /** Protéines en g par kg de poids **cible** ([docs/nutrition.md][calculs]).
      *
-     * [calculs]: docs/03-nutrition-calculs.md
+     * [calculs]: docs/nutrition.md
      */
     val proteinPerKg: Double,
     /** Lipides en fraction des calories. */
@@ -47,15 +46,14 @@ data class MacroDistribution(val goal: DailyGoal, val carbsBelowMinimum: Boolean
  * glucides parce qu'elles consomment de l'énergie : 2 kcal/g au sens du règlement
  * UE 1169/2011, et elles sont comptées séparément des glucides dans CIQUAL comme dans
  * Open Food Facts. Les calculer après le solde distribuerait deux fois les mêmes
- * calories — sur l'exemple de référence, 70 kcal ([D24][decisions]).
+ * calories — sur l'exemple de référence, 70 kcal.
  *
  * **Les grammes sont entiers, et le solde se calcule sur eux.** Personne ne compte les
  * demi-grammes de lipides, et une décimale affichée est une précision que la formule ne
  * tient pas. Calculer les glucides sur des valeurs non arrondies puis arrondir donnerait
- * un contrôle de cohérence qui ne retombe pas sur ce qui est **affiché** ([D52][decisions]).
+ * un contrôle de cohérence qui ne retombe pas sur ce qui est **affiché**.
  *
- * [decisions]: docs/11-decisions.md
- * @see docs/03-nutrition-calculs.md
+ * @see docs/nutrition.md
  */
 object MacroDistributionPolicy {
     /**

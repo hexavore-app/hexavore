@@ -26,13 +26,11 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
 /**
- * L'aliment personnel à travers la mort du processus ([D166][decisions]).
+ * L'aliment personnel à travers la mort du processus.
  *
  * Le `SavedStateHandle` partagé entre deux `ViewModel` tient le rôle de ce qu'Android
  * range avec l'écran et lui rend à sa recréation. Vérifié à l'émulateur avant la
- * correction : seul le nom, venu de la route, revenait ([D163][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * correction : seul le nom, venu de la route, revenait.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class CustomFoodViewModelTest {

@@ -14,7 +14,7 @@ import kotlinx.serialization.Serializable
 import java.time.LocalDate
 
 /**
- * Ce que l'écran de validation garde pour survivre à la mort du processus ([D166][decisions]).
+ * Ce que l'écran de validation garde pour survivre à la mort du processus.
  *
  * **Le formulaire tel qu'il est tapé**, champs de texte compris : « 12, » doit revenir
  * « 12, », pas « 12 ». Et le formulaire tel qu'il s'était ouvert, sans quoi la question
@@ -27,8 +27,6 @@ import java.time.LocalDate
  * sérialisables, et les rendre tels ferait dépendre le domaine d'un format qui ne regarde
  * que cet écran. Les énumérations passent par leur nom ; un nom inconnu rend la mémoire
  * illisible, et l'écran repart alors de sa route.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Serializable
 internal data class EntryMemory(

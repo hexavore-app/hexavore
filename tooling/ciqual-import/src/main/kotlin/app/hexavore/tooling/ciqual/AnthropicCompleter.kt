@@ -9,8 +9,8 @@ import com.anthropic.models.messages.MessageCreateParams
  * L'estimation des teneurs manquantes, demandée à Claude.
  *
  * **Le seul endroit du projet où un modèle produit un chiffre qui entrera au
- * catalogue.** [D83][decisions] avait posé la règle inverse — une estimation ne
- * devient jamais une fiche — et cette passe est l'exception assumée qui la prolonge :
+ * catalogue.** Ailleurs, une estimation ne
+ * devient jamais une fiche ; cette passe est l'exception assumée :
  * ici l'estimation entre, mais elle entre dans ses **propres colonnes**, et chaque
  * valeur porte sa provenance jusqu'à l'écran.
  *
@@ -45,12 +45,10 @@ internal class AnthropicCompleter(
         /**
          * La consigne, et son insistance sur le droit de se taire.
          *
-         * C'est la même que celle du repli d'estimation ([D83][decisions]) : une
+         * C'est la même que celle du repli d'estimation : une
          * omission se corrige à la main, un chiffre inventé passe inaperçu. Ici
          * davantage encore — ces valeurs entrent au catalogue et se retrouveront dans
          * un journal alimentaire.
-         *
-         * [decisions]: docs/11-decisions.md
          */
         val SYSTEM_PROMPT =
             """

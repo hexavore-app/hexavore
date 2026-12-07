@@ -8,6 +8,6 @@ android {
 
 dependencies {
     // L'appareil photo du systeme, la galerie et la reduction JPEG : partages avec
-    // l'ecran de validation depuis qu'il sait remplacer l'image d'un plat (D156).
+    // l'ecran de validation depuis qu'il sait remplacer l'image d'un plat.
     implementation(projects.core.media)
 }

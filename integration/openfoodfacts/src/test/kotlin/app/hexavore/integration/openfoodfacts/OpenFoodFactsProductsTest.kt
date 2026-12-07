@@ -25,17 +25,13 @@ import org.junit.jupiter.api.Test
  * Le client devant un vrai serveur, sur la boucle locale.
  *
  * **Pas un faux `OpenFoodFactsApi`.** Ce qu'on veut éprouver vit précisément
- * *sous* cette interface : l'en-tête que [D26][decisions] rend obligatoire, le
+ * *sous* cette interface : l'en-tête `User-Agent` obligatoire, le
  * décodage tolérant, la distinction entre « inconnu » et « injoignable », et le
  * retrait exponentiel. Un faux à ce niveau aurait rendu vert un client sans
- * `User-Agent` — c'est-à-dire le piège que [docs/12][plan] annonce depuis la
- * conception.
+ * `User-Agent`.
  *
  * L'attente du retrait est du **temps virtuel** : les trois tentatives s'exécutent
  * en millisecondes, et le cas reste lisible.
- *
- * [decisions]: docs/11-decisions.md
- * [plan]: docs/12-plan-de-developpement.md
  */
 class OpenFoodFactsProductsTest {
     private val server = MockWebServer()
@@ -127,7 +123,7 @@ class OpenFoodFactsProductsTest {
         products().byBarcode(nutella)
 
         // Sans lui, Open Food Facts refuse, et le symptome ressemble a une panne
-        // reseau : on cherche alors un defaut la ou il n'est pas (D26).
+        // reseau : on cherche alors un defaut la ou il n'est pas.
         assertEquals(USER_AGENT, server.takeRequest().getHeader("User-Agent"))
     }
 
@@ -154,7 +150,7 @@ class OpenFoodFactsProductsTest {
     fun `un etat a zero rend Unknown, meme avec un code 200 et un produit`() = runTest {
         // L'enveloppe fait foi. Le produit est fourni **exprès** : un corps vide
         // ferait passer ce cas meme si l'etat n'etait plus lu, et on croirait tenir
-        // une regle qu'on n'a pas -- c'est le defaut que D57 a nomme.
+        // une regle qu'on n'a pas.
         server.enqueue(ok("""{"code":"3017620422003","product_name":"Nutella"}""", status = 0))
 
         assertEquals(ProductLookup.Unknown, products().byBarcode(nutella))

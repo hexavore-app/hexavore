@@ -8,11 +8,10 @@ import java.time.LocalDate
  *
  * **Aucune méthode de mise à jour**, et c'est délibéré : [replace] est le seul chemin
  * d'écriture, et il clôt l'ancien objectif en même temps qu'il en ouvre un nouveau.
- * Un `update(goal)` dans ce contrat aurait été l'endroit exact par lequel [D04][decisions]
- * se serait perdue — « c'est plus simple » — et le calendrier se serait repeint.
+ * Un `update(goal)` dans ce contrat aurait été l'endroit exact par lequel le versionnement
+ * se serait perdu — « c'est plus simple » — et le calendrier se serait repeint.
  *
- * [decisions]: docs/11-decisions.md
- * @see docs/03-nutrition-calculs.md
+ * @see docs/nutrition.md
  */
 interface Goals {
     /**

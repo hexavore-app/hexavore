@@ -30,11 +30,11 @@ import app.hexavore.domain.food.Barcode
  * **L'aperçu se fige au lieu de continuer.** À la confirmation, la caméra est déliée
  * et la trame qui a porté la lecture prend sa place. Ce n'est pas la couper : l'image
  * reste, elle cesse de bouger. C'est ce qui dit *ce que* l'appareil a lu, et ce qui
- * permet de juger le cadrage quand la lecture n'aboutit à rien ([D69][decisions]).
+ * permet de juger le cadrage quand la lecture n'aboutit à rien.
  *
  * **[onFrame] rend la même trame en JPEG**, sur un fil d'arrière-plan. C'est ce qui
  * permet à l'écran de validation de la montrer et à l'enregistrement de la garder,
- * sans qu'aucun `Bitmap` ne traverse `:feature:scan` ([D66][decisions]).
+ * sans qu'aucun `Bitmap` ne traverse `:feature:scan`.
  *
  * [onBarcode] n'est appelé qu'après deux lectures d'accord ([SteadyBarcode]), et une
  * seule fois : c'est [resumeKey] qui rouvre la lecture et fait repartir la caméra. Un
@@ -44,9 +44,6 @@ import app.hexavore.domain.food.Barcode
  * **Rien n'est vérifiable ici sans appareil.** Le liage CameraX, la rotation de
  * l'image et la torche ne s'éprouvent pas sur la JVM ; les deux règles qui pouvaient
  * l'être sont dans [SteadyBarcode] et [frameScale].
- *
- * [decisions]: docs/11-decisions.md
- * @see docs/02-parcours-et-ecrans.md
  */
 @Composable
 fun BarcodeCamera(
@@ -80,7 +77,7 @@ fun BarcodeCamera(
 private fun FrozenFrame(frame: Bitmap) {
     Image(
         bitmap = frame.asImageBitmap(),
-        // Decorative au sens de docs/08 : un lecteur d'ecran n'a rien a en dire, et
+        // Decorative au sens de docs/interface.md : un lecteur d'ecran n'a rien a en dire, et
         // l'issue de la lecture est annoncee par la surimpression qui la recouvre.
         contentDescription = null,
         // Le meme cadrage que PreviewView, qui recadre au centre. Sans cela l'image

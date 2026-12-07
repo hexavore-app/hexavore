@@ -21,8 +21,6 @@ import kotlinx.coroutines.flow.Flow
  *
  * **Chacune s'éteint séparément** ([NoticeSettings]). Un interrupteur unique aurait
  * obligé à renoncer à celle du poids pour se débarrasser de celle de l'IA.
- *
- * @see docs/02-parcours-et-ecrans.md
  */
 enum class Notice {
     /**
@@ -60,10 +58,7 @@ enum class Notice {
      *
      * **Les deux moitiés de la règle comptent.** « Hier est vide » seul s'allumait chez
      * quelqu'un qui n'a jamais rien noté, et tous les jours chez celui qui a cessé : un
-     * oubli suppose une habitude, et l'avant-veille est ce qui l'atteste
-     * ([D135][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * oubli suppose une habitude, et l'avant-veille est ce qui l'atteste.
      */
     YESTERDAY_EMPTY,
 }

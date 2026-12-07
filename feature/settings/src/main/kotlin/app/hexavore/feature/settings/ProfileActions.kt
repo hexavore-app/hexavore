@@ -13,9 +13,8 @@ import app.hexavore.domain.nutrition.Macro
  */
 @Immutable
 internal data class ProfileActions(
-    /** Le crayon. Seule porte vers la modification, switch de mode compris ([D60][decisions]).
+    /** Le crayon. Seule porte vers la modification, switch de mode compris.
      *
-     * [decisions]: docs/11-decisions.md
      */
     val onEdit: () -> Unit,
     val onForm: (ProfileForm) -> Unit,

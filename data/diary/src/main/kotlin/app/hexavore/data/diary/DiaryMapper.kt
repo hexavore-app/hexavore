@@ -23,7 +23,7 @@ import java.time.LocalDate
  * domaine ne bouge pas — et c'est exactement ce que la tranche 1 vient de
  * démontrer en remplaçant une implémentation en mémoire par celle-ci.
  *
- * @see docs/06-architecture.md
+ * @see docs/architecture.md
  */
 fun DishWithEntries.toDomain(): Dish {
     val id = DishId(dish.id)

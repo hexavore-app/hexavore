@@ -8,7 +8,7 @@ import java.time.LocalDate
 import kotlin.math.floor
 
 /**
- * Ce qu'un corps peut mesurer (D160).
+ * Ce qu'un corps peut mesurer.
  *
  * Chaque borne s'éprouve **de part et d'autre** de son seuil, comme les garde-fous de
  * l'objectif : éprouvée d'un seul côté, une borne peut être posée n'importe où — trop

@@ -36,13 +36,11 @@ internal data class AppearanceUiState(
  * les montre côte à côte parce que c'est là qu'on les cherche ; le modèle, lui, va les
  * chercher chacun chez soi. Les réunir dans un magasin commun aurait fait voyager le
  * thème dans la sauvegarde, empêché les unités d'y voyager, ou fait croire qu'une langue
- * se lit dans un fichier à nous ([D129][decisions]).
+ * se lit dans un fichier à nous.
  *
  * **Un magasin illisible retombe sur les défauts plutôt que sur un écran vide.** C'est la
  * même règle que partout : l'apparence est un confort, et rien n'y justifie de refuser
  * l'écran à quelqu'un dont un fichier a été abîmé.
- *
- * [decisions]: docs/11-decisions.md
  */
 @HiltViewModel
 internal class AppearanceViewModel @Inject constructor(

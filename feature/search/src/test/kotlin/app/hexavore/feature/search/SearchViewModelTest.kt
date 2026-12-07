@@ -29,14 +29,12 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
 /**
- * Les deux règles d'ergonomie de saisie de [D23][decisions], éprouvées sur le temps
+ * Les deux règles d'ergonomie de saisie (deux caractères, 120 ms), éprouvées sur le temps
  * simulé plutôt que sur un chronomètre.
  *
  * Elles ne se voient pas à l'œil : une recherche sans anti-rebond marche
  * parfaitement, elle clignote seulement. Et un seuil à trois caractères ne se
  * remarque que le jour où on cherche « riz ».
- *
- * [decisions]: docs/11-decisions.md
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class SearchViewModelTest {
@@ -48,9 +46,7 @@ class SearchViewModelTest {
      * [BLE] n'est **pas** au catalogue : c'est ce que la table de l'ANSES propose
      * sans l'avoir copié. Sans cette moitié-là, le faux ne rendait que des fiches
      * déjà écrites — et un test écrit contre lui éprouvait un chemin que
-     * l'application n'emprunte jamais ([D53][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * l'application n'emprunte jamais.
      */
     private val catalogue = InMemoryFoodCatalog(
         initial = listOf(RIZ, RIZ_COMPLET, POMME, PATES_DE_MAMIE),
@@ -72,7 +68,7 @@ class SearchViewModelTest {
 
     @Test
     fun `un seul caractere ne lance rien`() = runTest(dispatcher) {
-        // Le seuil de docs/12. A un caractere, la moitie du catalogue
+        // A un caractere, la moitie du catalogue
         // correspondrait, et la liste serait du bruit.
         val viewModel = collecting()
 
@@ -432,11 +428,9 @@ class SearchViewModelTest {
      *
      * Ce que ce `ViewModel` doit prouver est qu'il demande le compte et le transmet ;
      * que ce compte suive vraiment le journal est une propriété du port, et elle est
-     * éprouvée là où les deux implémentations tournent côte à côte — `DiaryContract`
-     * ([D71][decisions]). Un faux qui se contenterait d'une carte posée à la main
+     * éprouvée là où les deux implémentations tournent côte à côte — `DiaryContract`.
+     * Un faux qui se contenterait d'une carte posée à la main
      * **à la place** d'un contrat serait le défaut d'origine.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     private fun viewModel(
         distant: ProductSearch = ProductSearch { _, _ -> ProductResults.Unreachable },
@@ -511,7 +505,7 @@ class SearchViewModelTest {
             per100g = NutrientValues(kcal = 54.0),
         )
 
-        /** Un aliment personnel : aucun rayon, par décision ([D54][decisions]). */
+        /** Un aliment personnel : aucun rayon, par décision. */
         val PATES_DE_MAMIE = Food(
             id = FoodId("f-pates"),
             source = FoodSource.CUSTOM,

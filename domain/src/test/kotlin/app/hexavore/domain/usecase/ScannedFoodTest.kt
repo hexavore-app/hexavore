@@ -61,7 +61,7 @@ class ScannedFoodTest {
     @Test
     fun `un produit scanne ouvre un brouillon marque code-barres`() = runTest {
         // La pastille du plat, et elle ne se reecrit jamais : corriger une quantite ne
-        // doit pas faire passer un scan pour une saisie manuelle (D32).
+        // doit pas faire passer un scan pour une saisie manuelle.
         val catalogue = InMemoryFoodCatalog(initial = listOf(JUS))
 
         val brouillon = openDraft(catalogue)(DraftOrigin.Scanned(JUS.id))

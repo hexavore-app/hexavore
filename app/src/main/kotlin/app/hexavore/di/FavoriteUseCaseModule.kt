@@ -26,7 +26,7 @@ import dagger.hilt.components.SingletonComponent
  * le seuil de fonctions de detekt se franchit vite, et la réponse du projet est de
  * découper selon ce que les choses sont plutôt que de relever le seuil. L'ouverture d'un
  * brouillon, qui vivait ici, a rejoint [DraftUseCaseModule] quand les favoris ont gagné
- * leur lecture nommée (D167).
+ * leur lecture nommée.
  */
 @Module
 @InstallIn(SingletonComponent::class)
@@ -58,7 +58,7 @@ object FavoriteUseCaseModule {
     @Provides
     fun removeFavoriteDish(favorites: FavoriteDishes): RemoveFavoriteDish = RemoveFavoriteDish(favorites)
 
-    /** Les favoris, nommés comme leurs fiches se nomment aujourd'hui (D167). */
+    /** Les favoris, nommés comme leurs fiches se nomment aujourd'hui. */
     @Provides
     fun observeFavoriteDishes(favorites: FavoriteDishes, foods: FoodLookup): ObserveFavoriteDishes =
         ObserveFavoriteDishes(favorites, foods)

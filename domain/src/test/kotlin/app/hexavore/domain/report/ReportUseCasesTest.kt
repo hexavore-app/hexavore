@@ -15,11 +15,9 @@ import java.time.Instant
 /**
  * Ce qui part, ce qui ne part pas, et ce qui ne revient pas.
  *
- * Les trois choses que [D138][decisions] tient et qu'une relecture du code ne montre
+ * Les trois choses que les rapports tiennent et qu'une relecture du code ne montre
  * pas : la trace est **oubliée dans les deux cas**, un échange absent n'empêche pas le
  * signalement, et la clé d'API n'a rien à faire dans un rapport.
- *
- * [decisions]: docs/11-decisions.md
  */
 class ReportUseCasesTest {
     private val rapports = RecordedReports()

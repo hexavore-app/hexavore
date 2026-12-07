@@ -47,17 +47,15 @@ import kotlin.math.roundToInt
  * **Le dépassement rétrécit la barre**, comme il rétrécit l'hexagone. Au-delà de
  * l'objectif, l'échelle suit la valeur et le remplissage recule ; un repère
  * apparaît là où l'objectif se situe désormais. Ce repère n'existe donc que
- * lorsqu'il a quelque chose à dire ([D48][decisions]).
+ * lorsqu'il a quelque chose à dire.
  *
  * Ce que la macro décide encore, et que l'appelant ne choisit pas : le suffixe
  * `max` d'une limite, et la phrase annoncée par TalkBack — « sur une limite de »
  * au lieu de « sur un objectif de ». La distinction est portée par le texte, seul
  * canal où elle ne peut pas se confondre avec un état de remplissage.
  *
- * [decisions]: docs/11-decisions.md
- *
- * @see docs/03-nutrition-calculs.md
- * @see docs/08-design-system.md
+ * @see docs/nutrition.md
+ * @see docs/interface.md
  */
 @Composable
 fun MacroBar(
@@ -185,11 +183,9 @@ private fun DrawScope.drawTrack(color: Color) {
  * Le remplissage, identique pour une cible et pour une limite.
  *
  * **Les six barres s'allument de la même façon**, quel que soit le niveau et quelle
- * que soit la nature de la macro ([D47][decisions]). Ce que la distinction perd
+ * que soit la nature de la macro. Ce que la distinction perd
  * ici, elle le garde là où elle se lit sans ambiguïté — le suffixe `max` sur la
  * valeur, et la phrase annoncée par TalkBack.
- *
- * [decisions]: docs/11-decisions.md
  *
  * @param scale ce que représente la barre pleine, en part de l'objectif.
  */
@@ -235,15 +231,13 @@ private fun DrawScope.drawFill(color: Color, width: Float) {
  * La lueur portée, **à pleine intensité quel que soit le niveau**.
  *
  * Elle était auparavant atténuée proportionnellement au remplissage. C'était la
- * dernière condition posée sur le néon, et elle produisait le défaut que
- * [D47][decisions] avait déjà corrigé ailleurs : une barre peu remplie paraissait
+ * dernière condition posée sur le néon, et elle produisait un défaut
+ * connu : une barre peu remplie paraissait
  * mal rendue plutôt que basse. La quantité se lit au remplissage et au chiffre ;
- * la lueur n'a pas à la redire ([D48][decisions]).
+ * la lueur n'a pas à la redire.
  *
  * Le retrait en thème clair n'est pas une condition de la barre mais une propriété
  * de la palette — un halo sur fond blanc ressemble à un défaut d'affichage.
- *
- * [decisions]: docs/11-decisions.md
  */
 private fun DrawScope.drawGlow(palette: MacroPalette, width: Float) {
     if (palette.glow.alpha == 0f) return

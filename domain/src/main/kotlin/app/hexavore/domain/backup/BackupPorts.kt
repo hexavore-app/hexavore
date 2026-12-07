@@ -7,13 +7,13 @@ import java.time.Instant
 /**
  * Ce que l'application sait d'elle-même, et comment on le remplace.
  *
- * **Le remplacement est complet, jamais une fusion** ([docs/09][donnees]). Fusionner
+ * **Le remplacement est complet, jamais une fusion** ([docs/donnees.md][donnees]). Fusionner
  * demanderait une résolution de conflits par entité — même identifiant, contenus
  * différents, dates proches — qui produit des données corrompues en silence. Tant
  * qu'il n'y a pas de scénario multi-appareils réel à servir, la complexité n'est pas
  * justifiée.
  *
- * [donnees]: docs/09-donnees-et-sauvegarde.md
+ * [donnees]: docs/donnees.md
  */
 interface SnapshotStore {
     /** Tout ce que l'utilisateur a écrit, maintenant. */
@@ -30,10 +30,10 @@ interface SnapshotStore {
     /**
      * Vide tout, et n'écrit rien.
      *
-     * Le bouton « Effacer toutes mes données » de [docs/09][donnees]. Il ne touche pas
+     * Le bouton « Effacer toutes mes données » de [docs/donnees.md][donnees]. Il ne touche pas
      * aux secrets — ce n'est pas ce port qui les range.
      *
-     * [donnees]: docs/09-donnees-et-sauvegarde.md
+     * [donnees]: docs/donnees.md
      */
     suspend fun erase()
 }
@@ -67,7 +67,7 @@ interface SnapshotCodec {
  * c'est ce qui permet de refuser un fichier trop récent **avant** d'avoir touché à la
  * moindre photo.
  *
- * @see docs/09-donnees-et-sauvegarde.md
+ * @see docs/donnees.md
  */
 interface SnapshotArchive {
     /** @return le nombre d'octets écrits, pour que l'écran puisse le dire. */
@@ -96,11 +96,11 @@ sealed interface SnapshotRead {
     /**
      * Le fichier vient d'une version plus récente de l'application.
      *
-     * **Refusé, jamais importé partiellement** ([docs/09][donnees]) : les champs qu'on
+     * **Refusé, jamais importé partiellement** ([docs/donnees.md][donnees]) : les champs qu'on
      * ne sait pas lire seraient silencieusement perdus, et l'utilisateur croirait avoir
      * restauré.
      *
-     * [donnees]: docs/09-donnees-et-sauvegarde.md
+     * [donnees]: docs/donnees.md
      */
     data class TooRecent(val formatVersion: Int) : SnapshotRead
 
@@ -117,7 +117,7 @@ sealed interface SnapshotRead {
  * il n'y a rien à lister ni à faire tourner, et un port qui rendrait `emptyList()` pour
  * la moitié de ses implémentations ne serait pas un port.
  *
- * @see docs/09-donnees-et-sauvegarde.md
+ * @see docs/donnees.md
  */
 interface BackupTarget {
     /** Les fichiers présents, du plus récent au plus ancien. */
@@ -138,9 +138,9 @@ value class BackupFileId(val value: String)
  * Un fichier de sauvegarde, tel que l'écran de restauration le présente.
  *
  * Date et taille suffisent à reconnaître le bon sans l'ouvrir — c'est ce que
- * [docs/09][donnees] demande.
+ * [docs/donnees.md][donnees] demande.
  *
- * [donnees]: docs/09-donnees-et-sauvegarde.md
+ * [donnees]: docs/donnees.md
  */
 data class BackupFile(val id: BackupFileId, val name: String, val createdAt: Instant, val sizeBytes: Long)
 

@@ -50,7 +50,7 @@ import app.hexavore.domain.diary.EntrySource
  * Le pointillé plutôt qu'un triangle d'alerte : une proposition n'est pas un
  * problème, c'est une valeur moins sûre. Le signal doit le dire sans dramatiser.
  *
- * @see docs/08-design-system.md
+ * @see docs/interface.md
  */
 @Composable
 fun SourceBadge(source: EntrySource, modifier: Modifier = Modifier) {

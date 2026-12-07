@@ -34,7 +34,7 @@ import java.time.LocalDate
  * les flux** — un magasin qui garderait son `MutableStateFlow` d'avant annoncerait une
  * clé qui n'existe plus, jusqu'au prochain lancement.
  *
- * @see docs/09-donnees-et-sauvegarde.md
+ * @see docs/donnees.md
  */
 @RunWith(RobolectricTestRunner::class)
 class ErasablePreferencesTest {
@@ -64,7 +64,7 @@ class ErasablePreferencesTest {
     // l'utilisateur, donc le meme endroit a vider.
     private val reminders = StoredReminderSettings(noticeFile, dispatchers)
 
-    // Le registre des ouvertures aussi, et pour la meme raison (D179).
+    // Le registre des ouvertures aussi, et pour la meme raison.
     private val openings = StoredOpeningLedger(noticeFile, dispatchers)
 
     private val erasable = ErasablePreferences(
@@ -119,7 +119,7 @@ class ErasablePreferencesTest {
     @Test
     fun `les astuces se rallument et le registre des ouvertures repart a zero`() = runTest {
         // Une installation neuve recommence au debut : astuces comprises, et la demande
-        // d'avis attend de nouveau sa semaine (D179).
+        // d'avis attend de nouveau sa semaine.
         openings.setEnabled(false)
         openings.write(OpeningRecord(openings = 12, ratingClosed = true))
 

@@ -6,7 +6,7 @@ import app.hexavore.feature.home.tour.seenFrom
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
-/** Le trou du voile tombe sur sa cible, d'où que le voile se dessine (D171). */
+/** Le trou du voile tombe sur sa cible, d'où que le voile se dessine. */
 class TourAnchorsTest {
     @Test
     fun `un voile pose au coin de l ecran voit l ancre telle quelle`() {

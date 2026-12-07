@@ -7,18 +7,18 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
 /**
- * L'ordre des résultats, éprouvé sur les cas que [docs/04][sources] cite comme
+ * L'ordre des résultats, éprouvé sur les cas que [docs/aliments.md][sources] cite comme
  * ceux qui rendent une recherche inutilisable.
  *
  * C'est la seule partie de la recherche dont la justesse ne se voit pas à l'œil sur
  * un écran : une liste mal triée reste une liste plausible.
  *
- * [sources]: docs/04-sources-de-donnees.md
+ * [sources]: docs/aliments.md
  */
 class FoodRankingTest {
     @Test
     fun `pomme rend la pomme avant la pomme de terre`() {
-        // Le cas nomme par docs/04. Les deux contiennent « pomme » exactement une
+        // Le cas nomme par docs/aliments.md. Les deux contiennent « pomme » exactement une
         // fois : c'est la longueur du nom qui les departage, pas la frequence.
         val resultats = FoodRanking.sort(listOf(POMME_DE_TERRE, POMME), "pomme")
 
@@ -88,7 +88,7 @@ class FoodRankingTest {
         assertEquals(FoodRanking.sort(listOf(a, b), "riz"), FoodRanking.sort(listOf(b, a), "riz"))
     }
 
-    // --- Le mot entier (D163) ------------------------------------------------------
+    // --- Le mot entier ------------------------------------------------------
 
     @Test
     fun `lait rend du lait et non de la laitue`() {
@@ -155,7 +155,7 @@ class FoodRankingTest {
 
     @Test
     fun `le meme prefixe sur un aliment deja mange se remplit tout seul`() {
-        // Le sens du x1,5 de docs/04 : une ressemblance moyenne sur un aliment
+        // Le sens du x1,5 de docs/aliments.md : une ressemblance moyenne sur un aliment
         // familier vaut mieux que la meme sur un inconnu, et le poids doit pouvoir
         // faire franchir le seuil. Meme fiche, meme requete que le cas precedent :
         // seul l'usage les separe.
@@ -173,11 +173,11 @@ class FoodRankingTest {
         assertEquals(MatchVerdict.NONE, verdictFor(FoodRanking.confidence(compote, "pomme")))
     }
 
-    // --- Les noms courants (D164) ----------------------------------------------
+    // --- Les noms courants ----------------------------------------------
 
     @Test
     fun `un nom courant rend la forme qu on mange`() {
-        // Le defaut de D163, sur les vrais libelles : le riz cru est plus court, et
+        // Le defaut d'origine, sur les vrais libelles : le riz cru est plus court, et
         // passait devant sur « riz » comme sur « riz blanc ». Le riz cuit s'appelle
         // « riz » dans la table des noms courants, et ce nom est pese comme un nom.
         val resultats = listOf("riz", "riz blanc").map { FoodRanking.sort(listOf(RIZ_CRU, RIZ_CUIT), it) }

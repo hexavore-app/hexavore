@@ -11,15 +11,13 @@ import app.hexavore.core.testing.InMemoryDiaryRepository
  *
  * `diary` et `citations` sont **le même objet**, et c'est ce qui rend le faux
  * honnête : le compte se dérive des plats que le journal contient, il n'a pas de
- * réserve à lui qu'un test pourrait poser à la main ([D71][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * réserve à lui qu'un test pourrait poser à la main.
  */
 class InMemoryDiaryRepositoryTest : DiaryContract() {
     override fun open(): OpenJournal {
         val journal = InMemoryDiaryRepository()
         // Rien a faire : le faux n'a pas de catalogue, donc pas de cle etrangere a
-        // satisfaire. L'asymetrie est assumee et ecrite en D71.
+        // satisfaire. L'asymetrie est assumee.
         return OpenJournal(diary = journal, citations = journal, givenFood = {})
     }
 }

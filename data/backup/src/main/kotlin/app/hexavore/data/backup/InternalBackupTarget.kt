@@ -17,13 +17,13 @@ import java.time.format.DateTimeFormatter
  * meurent avec l'application, et ils ne protègent de rien si le téléphone est perdu.
  * Ils servent à autre chose — la copie de sécurité écrite juste avant qu'une
  * restauration n'écrase tout, celle qui permet de revenir en arrière quand on a choisi
- * le mauvais fichier ([docs/09][donnees]).
+ * le mauvais fichier ([docs/donnees.md][donnees]).
  *
  * C'est aussi la **première implémentation de [BackupTarget]**, celle contre laquelle
  * la rotation et l'ordre se vérifient sans OAuth ni réseau. Drive sera la seconde, et
  * le critère de fin de tranche est qu'elles soient interchangeables.
  *
- * [donnees]: docs/09-donnees-et-sauvegarde.md
+ * [donnees]: docs/donnees.md
  */
 class InternalBackupTarget(private val directory: File, private val dispatchers: DispatcherProvider) : BackupTarget {
     constructor(context: Context, dispatchers: DispatcherProvider, name: String) :
@@ -84,13 +84,13 @@ private fun stampOf(name: String): Instant? = runCatching {
 }.getOrNull()
 
 /**
- * `hexavore-{ISO8601}.json.gz`, comme [docs/09][donnees] le nomme.
+ * `hexavore-{ISO8601}.json.gz`, comme [docs/donnees.md][donnees] le nomme.
  *
  * Les deux-points d'une heure ISO sont interdits dans un nom de fichier sur la plupart
  * des systèmes — et un fichier exporté finit sur une clé, un Nextcloud, un Windows. Ils
  * deviennent des tirets ; l'ordre lexicographique du nom reste l'ordre chronologique.
  *
- * [donnees]: docs/09-donnees-et-sauvegarde.md
+ * [donnees]: docs/donnees.md
  */
 private fun fileName(at: Instant): String = "$PREFIX${STAMP.format(at)}$EXTENSION"
 

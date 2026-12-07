@@ -14,9 +14,7 @@ import kotlinx.coroutines.flow.asStateFlow
  * du comportement — il retire seulement la borne de la file, dont aucun test ne parle.
  *
  * L'ordre est celui de l'arrivée : c'est `lastOrNull()` qui désigne le dernier échange,
- * et c'est ce que le signalement joint ([D138][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * et c'est ce que le signalement joint.
  */
 class InMemoryAiExchanges(initial: List<AiExchange> = emptyList()) : AiExchangeLog {
     private val state = MutableStateFlow(initial)

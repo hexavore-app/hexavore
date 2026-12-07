@@ -149,7 +149,7 @@ internal class BackupViewModelTest {
         assertEquals(BackupMessage.Restored(PLEIN.entryCount), viewModel.uiState.value.message)
     }
 
-    // --- Revenir en arriere (D162) ----------------------------------------------------
+    // --- Revenir en arriere ----------------------------------------------------
 
     @Test
     fun `sans restauration, rien ne se propose a defaire`() = runTest {

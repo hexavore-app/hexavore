@@ -11,7 +11,7 @@ import java.time.LocalTime
  *
  * [Notice][app.hexavore.domain.notice.Notice] posait une règle nette : *rien ne sort de
  * l'application* — pas de notification système, pas de permission, pas de travail de
- * fond. Ces rappels la lèvent, et c'est une vraie dépense ([D134][decisions]) : une
+ * fond. Ces rappels la lèvent, et c'est une vraie dépense : une
  * permission à demander, un travail planifié à tenir, et surtout quelqu'un qu'on peut
  * agacer. Une notification coupée au niveau du système ne se rallume pas, et l'on perd
  * alors le canal entier.
@@ -26,8 +26,6 @@ import java.time.LocalTime
  * Trois repas, parce que c'est là que la saisie se joue, et un rappel de fin de journée
  * pour la série. Le goûter n'en a pas : il n'est pas un repas que tout le monde prend,
  * et un rappel qui ne concerne pas la moitié des gens est un rappel qu'on désactive.
- *
- * [decisions]: docs/11-decisions.md
  */
 enum class Reminder(
     /**
@@ -35,10 +33,8 @@ enum class Reminder(
      *
      * C'est lui qui décide du silence : un rappel de repas se tait quand un plat de ce
      * moment existe déjà. Il s'appuie sur [MealMoment], qui range déjà les plats par
-     * moment depuis [D118][decisions] — rien de neuf à décider, donc rien qui puisse
+     * moment — rien de neuf à décider, donc rien qui puisse
      * diverger du titre affiché sous chaque plat.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     val moment: MealMoment?,
     /** L'heure à laquelle il sonne, tant que personne ne l'a déplacée. */
@@ -118,9 +114,7 @@ interface ReminderSettings {
      *
      * Elle se pose au dernier geste de l'onboarding, et **à la première ouverture de
      * l'accueil** pour qui avait déjà installé l'application avant que les rappels
-     * existent ([D135][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * existent.
      */
     suspend fun permissionAsked(): Boolean
 
@@ -131,12 +125,10 @@ interface ReminderSettings {
  * Les rappels **déjà affichés**, et le seul geste qu'on leur demande.
  *
  * **Ouvrir l'application les rend caducs.** Un rappel dit *« il y a quelque chose à
- * noter »* ; celui qui a ouvert l'écran où l'on note l'a entendu ([D136][decisions]).
+ * noter »* ; celui qui a ouvert l'écran où l'on note l'a entendu.
  * Vérifier au moment de sonner ne suffit pas : une notification vit bien plus longtemps
  * que l'instant où elle est postée, et celle de 8 h avait l'air de se tromper pendant
  * qu'on notait son petit-déjeuner à 8 h 29.
- *
- * [decisions]: docs/11-decisions.md
  */
 fun interface PostedReminders {
     /** Retire ce qui est affiché. Ne fait rien quand il n'y a rien. */

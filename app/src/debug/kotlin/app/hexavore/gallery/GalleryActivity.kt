@@ -19,12 +19,10 @@ import dagger.hilt.android.AndroidEntryPoint
  *
  * **`AppCompatActivity` comme l'activité principale**, pour la même raison et non par
  * symétrie : elle porte le thème de fenêtre `Theme.Hexavore`, qui descend désormais de
- * `Theme.AppCompat` ([D129][decisions]). Une `ComponentActivity` sous ce thème démarre
+ * `Theme.AppCompat`. Une `ComponentActivity` sous ce thème démarre
  * encore, mais la galerie sert justement à regarder le design system dans les deux
  * thèmes et les deux langues — autant qu'elle le fasse par le même chemin que
  * l'application.
- *
- * [decisions]: docs/11-decisions.md
  */
 @AndroidEntryPoint
 class GalleryActivity : AppCompatActivity() {

@@ -55,8 +55,7 @@ import app.hexavore.domain.nutrition.Macro
  * l'anneau et les barres ; l'incohérence serait d'en changer d'un composant à
  * l'autre.
  *
- * @see docs/08-design-system.md — section `MacroHexagon`
- * @see docs/11-decisions.md — D33
+ * @see docs/interface.md
  */
 @Composable
 fun MacroHexagon(
@@ -87,7 +86,7 @@ fun MacroHexagon(
     }
     val emphasis = rememberEmphasis(selected, spec)
 
-    // Les initiales de la langue de l'application, les memes que sous les plats (D162).
+    // Les initiales de la langue de l'application, les memes que sous les plats.
     val initials = Macro.entries.associateWith { stringResource(it.initialRes) }
 
     // Ce qu'une initiale occupe autour de son centre. La plus grande des deux
@@ -199,9 +198,7 @@ private const val GLOW_MAX_FRACTION = 0.12f
  * sourdes sous leur seuil : une figure où trois macros sur six s'allument et trois
  * non se lit comme un défaut d'affichage plutôt que comme une information. Ce que
  * la distinction objectif/limite perd ici, elle le garde dans les barres — le
- * suffixe `max` sur la valeur et la phrase annoncée par TalkBack ([D47][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * suffixe `max` sur la valeur et la phrase annoncée par TalkBack.
  */
 private fun DrawScope.drawQuarter(
     centre: Offset,

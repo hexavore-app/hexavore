@@ -28,7 +28,7 @@ import kotlin.math.roundToInt
 /**
  * Ce que l'adaptation hebdomadaire a à proposer, s'il y a lieu.
  *
- * **Elle ne modifie jamais rien toute seule** ([docs/03][calculs]). Ce cas d'usage
+ * **Elle ne modifie jamais rien toute seule** ([docs/nutrition.md][calculs]). Ce cas d'usage
  * calcule et se tait ; c'est [RespondToAdjustment] qui écrit, et seulement après un
  * appui.
  *
@@ -42,13 +42,13 @@ import kotlin.math.roundToInt
  *    **deux semaines de suite et dans le même sens** ;
  * 5. la correction retenue, garde-fous compris, ne s'annule pas et ne change pas de sens.
  *
- * **La signature s'écarte de [docs/06][archi]**, qui prévoyait une lecture unique de
+ * **La signature s'écarte de [docs/architecture.md][archi]**, qui prévoyait une lecture unique de
  * trois dépôts. Un flux, parce que la carte paraît et disparaît sur deux écrans à la
  * fois ; cinq sources, parce que la correction repasse par les garde-fous et qu'ils
  * demandent la dépense — donc le profil — et parce qu'un refus doit se rappeler.
  *
- * [calculs]: docs/03-nutrition-calculs.md
- * [archi]: docs/06-architecture.md
+ * [calculs]: docs/nutrition.md
+ * [archi]: docs/architecture.md
  */
 class SuggestGoalAdjustment(
     private val weights: WeightLog,
@@ -128,7 +128,7 @@ class SuggestGoalAdjustment(
      * `null` si la correction retenue s'annule — proposer de changer de zéro kcal
      * demanderait un geste pour ne rien faire.
      *
-     * **`null` aussi si elle part à rebours** ([D163][decisions]). Les bornes se
+     * **`null` aussi si elle part à rebours**. Les bornes se
      * recalculent sur la dépense du jour, pas sur celle du jour où l'objectif a été
      * posé : un objectif réglé sur la borne des 25 % quand on pesait un peu moins se
      * retrouve **sous** la borne d'aujourd'hui, et le garde-fou y ramenait la
@@ -136,8 +136,6 @@ class SuggestGoalAdjustment(
      * bouge pas sous un objectif de perte. Un garde-fou réduit l'ambition jusqu'à
      * l'annuler, jamais au-delà : la même propriété que [GoalSafetyPolicy], tenue sur
      * l'ajustement.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     private fun propose(facts: Facts, ingredients: Ingredients, gapKgPerWeek: Double): AdjustmentSuggestion? {
         val (goal, profile, aim) = ingredients

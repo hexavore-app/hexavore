@@ -16,7 +16,7 @@
          you need at the moment of deciding what to eat. -->
     <string name="home_remaining_label">kcal left</string>
     <string name="home_over_label">kcal over</string>
-    <!-- Plurals, for the languages that agree the participle with the count (D162). -->
+    <!-- Plurals, for the languages that agree the participle with the count. -->
     <plurals name="home_consumed_of_goal">
         <item quantity="one">%1$d eaten of %2$d</item>
         <item quantity="other">%1$d eaten of %2$d</item>
@@ -26,7 +26,7 @@
     <!-- An empty list says what to do, not just that it is empty. -->
     <string name="home_empty_title">Nothing logged yet</string>
     <string name="home_empty_body">Log your first meal and the counters fill up.</string>
-    <!-- The same emptiness, on a past day (D162): it is said in the past, and what can be
+    <!-- The same emptiness, on a past day: it is said in the past, and what can be
          done there is catch up on a forgotten meal, not fill counters. -->
     <string name="home_empty_past_title">Nothing that day</string>
     <string name="home_empty_past_body">Forgot a meal? You can still add it here.</string>
@@ -43,7 +43,7 @@
     <string name="home_no_goal_body">Five quick questions and we\'ll work out your targets. Your totals are still logged meanwhile.</string>
     <string name="home_no_goal_action">Set my target</string>
 
-    <!-- A day before the first target, while one is running today (D161). An explanation,
+    <!-- A day before the first target, while one is running today. An explanation,
          no button: the invitation above restarted the onboarding for someone who had
          just answered it and came back to log a meal from before installing. -->
     <string name="home_before_goal_title">Before your target</string>
@@ -56,7 +56,7 @@
 
     <!-- What was eaten stays accurate without a target: it is the comparison that is
          missing. No more "at least" form: the home screen no longer flags undercounted
-         totals, and a value left blank reads as zero there (D119). -->
+         totals, and a value left blank reads as zero there. -->
     <string name="home_total_line">%1$s: %2$d</string>
 
     <!-- No deletion is immediately final. The bar speaks of the dish: it is the only
@@ -82,8 +82,8 @@
          the menu gives access to what has no place on the dish itself. -->
     <string name="home_dish_menu">open the dish menu</string>
     <string name="home_dish_menu_edit">Edit</string>
-    <!-- The gesture the long press was missing: it only existed on the entry screen
-         (D157). -->
+    <!-- The gesture the long press was missing: it only existed on the entry screen.
+         -->
     <string name="home_dish_menu_copy">Copy to another day</string>
     <string name="home_dish_copied_to">Dish copied to %1$s</string>
     <string name="home_dish_menu_delete">Delete</string>
@@ -103,26 +103,26 @@
     <!-- The bottom bar. Writing what you ate is the most frequent gesture of the
          application, so it is the bar itself and not a button that opens a screen. -->
     <string name="home_describe_label">What did you eat?</string>
-    <!-- What is missing, said as an invitation: the AI is free, it only needs turning on
-         (D178). "Set up" spoke to someone who already knows what there is to set up. -->
+    <!-- What is missing, said as an invitation: the AI is free, it only needs turning on.
+         "Set up" spoke to someone who already knows what there is to set up. -->
     <string name="home_describe_locked">Turn on the free AI to describe your meals</string>
     <string name="home_send_description">Analyse this meal</string>
     <string name="home_shoot">Snap the meal</string>
     <string name="home_analysing">Taking a look…</string>
     <string name="home_analysing_busy">The AI is swamped, trying again…</string>
     <!-- The same sentence as the AI screen: the estimate used to be waited for behind a
-         black screen (D176). -->
+         black screen. -->
     <string name="home_analysing_estimating">Working out the numbers…</string>
     <string name="home_analyse_cancel">Cancel</string>
     <!-- A provider that is down must never stop you from logging a meal. -->
     <string name="home_analyse_manual">Add by hand</string>
 
     <!-- Without a key, the field and the camera stay visible and explain when tapped:
-         hidden, they are never learned; inert, they teach nothing either (D73). The
+         hidden, they are never learned; inert, they teach nothing either. The
          dimming is invisible to a screen reader, hence this sentence. -->
     <string name="home_analyse_unavailable">needs an AI key</string>
 
-    <!-- What is missing, what it costs, and where to go, in everyday words (D178): why the
+    <!-- What is missing, what it costs, and where to go, in everyday words: why the
          AI goes through your own account, what a key is, and that it is free. The old
          sentence spoke of providers and billing to someone who does not know what an API
          key is. The button opens the Gemini key guide, laid over the AI section: that is
@@ -182,8 +182,8 @@
         <item quantity="other">%1$d others</item>
     </plurals>
 
-    <!-- The chip initials live in the design system since D162: the hexagon reads the
-         same ones, and had its own, in French. -->
+    <!-- The chip initials live in the design system: the hexagon reads the same
+         ones. -->
 
     <!-- The calendar strip and the month view. A day with no entry is announced as such:
          to a screen reader, a missing ring is indistinguishable from an empty one, while
@@ -223,7 +223,7 @@
          passe, et on continue a noter dessous. -->
     <string name="home_celebration_title">Well done!</string>
     <!-- Plurals, not strings: the first golden milestone falls at one day, and read
-         "1 golden days in a row" (D162). -->
+         "1 golden days in a row". -->
     <plurals name="home_badge_streak">
         <item quantity="one">%1$d day</item>
         <item quantity="other">%1$d days in a row</item>
@@ -242,14 +242,14 @@
     <string name="home_badge_first_favorite">First favourite</string>
     <!-- Au lancement qui suit un plantage : sur le moment, la pile se deroule et
          une boite ouverte depuis un gestionnaire d'exception ne marche qu'une fois
-         sur deux (D138). -->
+         sur deux. -->
     <string name="crash_title">Hexavore crashed</string>
     <string name="crash_body">Sorry about that! We kept a technical trace: class names and line numbers, nothing about your meals, weight or key. You can read it before sending.</string>
     <string name="crash_send">Send the report</string>
     <string name="crash_decline">No thanks</string>
     <string name="crash_subject">Hexavore crashed</string>
     <string name="crash_intro">Here is the trace of the last crash.</string>
-    <!-- Le tour guide du premier lancement (D141). -->
+    <!-- Le tour guide du premier lancement. -->
     <string name="tour_day_title">Your day, at a glance</string>
     <string name="tour_day_body">The hexagon fills up as you log, and the counters show what\'s left. These meals are just examples, they go when the tour ends.</string>
     <string name="tour_describe_title">Say it in your own words</string>
@@ -258,7 +258,7 @@
     <string name="tour_photo_body">One photo, plus a word if the picture doesn\'t say it all. What you write beats what the AI sees.</string>
     <string name="tour_more_title">And when you want it exact</string>
     <string name="tour_more_body">A barcode, the 3,484 foods in the catalogue (offline), or a saved meal. No key needed for these three.</string>
-    <!-- The first time a key is mentioned, and the one that matters most (D178): why an
+    <!-- The first time a key is mentioned, and the one that matters most: why an
          account, what a key is, what it costs. -->
     <string name="tour_ai_title">A free AI, with your Google account</string>
     <string name="tour_ai_body">Hexavore has no server and no subscription. For sentences and photos, it uses Gemini, Google\'s AI, with your account. Grab a key (a personal code) and paste it here. Free, no card, two minutes, once.</string>
@@ -287,7 +287,7 @@
     <string name="tour_settings_body">Your profile, targets, AI key, backup, photos, reminders, theme. Nothing leaves your phone.</string>
     <string name="calendar_day_perfect_a11y">The %1$d, a golden day</string>
 
-    <!-- ===== When the app opens (D179) ================================================
+    <!-- ===== When the app opens ================================================
          A tip, or the request for a rating, every few openings. Each tip tells a gesture
          nobody guesses, in one sentence, and appears only once. -->
     <string name="opening_tip_done">Got it</string>

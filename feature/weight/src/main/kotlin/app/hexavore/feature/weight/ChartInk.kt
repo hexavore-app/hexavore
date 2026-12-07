@@ -12,11 +12,9 @@ import app.hexavore.core.designsystem.theme.NeonTheme
  * L'encre et les traits de la courbe, **partagés avec sa légende**.
  *
  * Une légende dont la pastille n'aurait pas exactement la teinte, l'épaisseur ou les
- * pointillés du trait qu'elle nomme serait une légende fausse ([D159][decisions]). Les
+ * pointillés du trait qu'elle nomme serait une légende fausse. Les
  * deux lisent donc ici, et nulle part ailleurs : un changement de palette ou de trait
  * les emporte ensemble.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Immutable
 internal data class ChartInk(val measure: Color, val trend: Color, val aim: Color)

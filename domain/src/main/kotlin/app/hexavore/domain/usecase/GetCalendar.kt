@@ -14,7 +14,7 @@ import java.time.LocalDate
  * Ce qu'une plage de jours a reçu, jour par jour.
  *
  * **Une journée sans saisie n'a pas de clé**, et c'est toute la conception de ce
- * type. [docs/12][plan] en fait un critère de fin de tranche : une journée sans
+ * type : une journée sans
  * saisie est visuellement neutre et n'est **jamais** comptée comme une journée à
  * zéro. Rendre une carte de trente jours dont vingt à zéro obligerait chaque écran à
  * refaire la distinction, et le premier qui l'oublierait afficherait vingt jours de
@@ -25,12 +25,9 @@ import java.time.LocalDate
  *
  * **Aucun `SUM` en SQL**, comme pour une seule journée : agréger en base traiterait
  * les valeurs inconnues comme absentes, ce qui est juste arithmétiquement mais perd
- * la trace de ce qui manquait ([D29][decisions]). Les plats remontent entiers et le
+ * la trace de ce qui manquait. Les plats remontent entiers et le
  * domaine totalise — quelques centaines de lignes pour un mois, et la distinction
  * survit.
- *
- * [plan]: docs/12-plan-de-developpement.md
- * [decisions]: docs/11-decisions.md
  */
 class GetCalendar(private val diary: DiaryRepository, private val goals: Goals) {
     /**
@@ -45,14 +42,14 @@ class GetCalendar(private val diary: DiaryRepository, private val goals: Goals) 
                     val totals = MacroTotals.of(ofDay.flatMap { dish -> dish.entries }.map { it.macros })
                     // L'objectif **qui valait ce jour-la**, comme pour une journee
                     // ouverte : sans lui, changer d'objectif repeindrait tout le mois
-                    // ecoule en depassement ([D04]).
+                    // ecoule en depassement.
                     val goal = all.activeOn(date)
                     CalendarDay(
                         date = date,
                         totals = totals,
                         goal = goal?.daily,
                         // Calculee ici parce que la strategie vit sur l'objectif, et
-                        // qu'elle ne survit pas au passage en `DailyGoal` (D143).
+                        // qu'elle ne survit pas au passage en `DailyGoal`.
                         perfect = goal != null && PerfectDay.of(totals, goal.daily, goal.strategy),
                     )
                 }

@@ -13,7 +13,7 @@ package app.hexavore.domain.backup
  * Ici, celui qui répond est celui qui **range** — il connaît ses fichiers, y compris
  * ce que personne n'a modélisé.
  *
- * @see docs/09-donnees-et-sauvegarde.md
+ * @see docs/donnees.md
  */
 fun interface StoredPreferences {
     /**

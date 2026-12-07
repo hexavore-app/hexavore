@@ -90,7 +90,7 @@ internal class PerfectDayTest {
 
     @Test
     fun `sans objectif, aucune journee n est parfaite`() {
-        // Elle n'a rien a quoi se comparer (D04), et « parfaite par defaut » donnerait
+        // Elle n'a rien a quoi se comparer, et « parfaite par defaut » donnerait
         // une serie a qui n'a pas encore repondu aux cinq questions.
         assertFalse(PerfectDay.of(totalsOf(2000.0, 120.0), goal = null, strategy = GoalStrategy.LOSE))
     }

@@ -53,7 +53,7 @@ import app.hexavore.feature.weight.weightScreen
  * Routes typées : une destination est une `data class` sérialisable, et un argument
  * oublié devient une erreur de compilation plutôt qu'un `null` à l'exécution.
  *
- * @see docs/06-architecture.md
+ * @see docs/architecture.md
  */
 @Composable
 fun HexavoreNavHost(modifier: Modifier = Modifier, viewModel: StartDestinationViewModel = hiltViewModel()) {
@@ -86,8 +86,7 @@ private fun HexavoreNavHost(startDestination: Any, modifier: Modifier = Modifier
         startDestination = startDestination,
         modifier = modifier,
         // Le fondu par defaut du NavHost, sauf vers la validation : l'ecran qu'on quitte
-        // y reste peint dessous, au lieu d'un aplat sombre le temps qu'elle se compose
-        // (D181).
+        // y reste peint dessous, au lieu d'un aplat sombre le temps qu'elle se compose.
         exitTransition = { keptUnderEntry(otherwise = fadeOut(tween(NAV_FADE_MILLIS))) },
     ) {
         homeScreen(
@@ -101,7 +100,7 @@ private fun HexavoreNavHost(startDestination: Any, modifier: Modifier = Modifier
                 onAnalyse = { navController.navigateToAnalyse() },
                 // La meme destination, mais l'appareil photo s'y ouvre tout seul :
                 // appuyer sur l'appareil photo de la barre du bas *est* la demande de
-                // photographier, et un cadre vide la ferait refaire (D131).
+                // photographier, et un cadre vide la ferait refaire.
                 onShoot = { navController.navigateToAnalyse(shoot = true) },
                 // L'accueil est desormais un ecran de capture : ce que la barre du bas
                 // a obtenu attend dans le depot, et la validation va l'y chercher. Rien
@@ -109,11 +108,9 @@ private fun HexavoreNavHost(startDestination: Any, modifier: Modifier = Modifier
                 onProposal = { navController.navigateToEntryForProposal() },
                 onEditDish = { dishId -> navController.navigateToEntry(dishId) },
                 onSetUpGoal = { navController.navigate(OnboardingDestination) },
-                // Le hub existe desormais : sa deuxieme section est arrivee, ce qui est
-                // exactement l echeance que D59 avait ecrite.
                 onOpenSettings = { navController.navigateToSettings() },
                 // Le guide de la cle gratuite, pose sur les reglages d'IA : c'est la qu'on
-                // revient la coller (D178).
+                // revient la coller.
                 onConfigureAi = { navController.navigateToKeyGuide() },
                 onOpenFavorites = { navController.navigateToFavorites() },
                 onOpenWeight = { navController.navigateToWeight() },
@@ -134,7 +131,7 @@ private fun HexavoreNavHost(startDestination: Any, modifier: Modifier = Modifier
             },
         )
         // Corriger un favori ouvre l'ecran de saisie sur le favori lui-meme : c'est
-        // ici que les deux modules se rencontrent, et nulle part ailleurs (D149).
+        // ici que les deux modules se rencontrent, et nulle part ailleurs.
         settingsScreens(navController, onEditFavorite = navController::navigateToFavoriteEditor)
         weightScreen(onClose = { navController.popBackStack() })
         progressScreen(onClose = { navController.popBackStack() })
@@ -151,13 +148,10 @@ private fun HexavoreNavHost(startDestination: Any, modifier: Modifier = Modifier
  * milieu des autres destinations, les trois `popBackStack` se lisaient comme trois
  * précautions séparées.
  *
- * C'est la traduction en graphe de ce que [docs/02][parcours] pose en tête : les
- * quatre modes de saisie convergent sur un seul écran. L'IA vient de s'y ajouter sans
+ * Les quatre modes de saisie convergent sur un seul écran. L'IA vient de s'y ajouter sans
  * que rien du reste ne bouge — sa modale se déclare comme les autres, et sa sortie
  * emprunte le même `popBackStack`. Ce qui a changé est ailleurs : elle ne transporte
  * rien, parce qu'une route ne porte pas cinq lignes.
- *
- * [parcours]: docs/02-parcours-et-ecrans.md
  */
 private fun NavGraphBuilder.captureScreens(navController: NavHostController) {
     entryScreen(
@@ -172,7 +166,7 @@ private fun NavGraphBuilder.captureScreens(navController: NavHostController) {
             navController.popBackStack(HomeDestination, inclusive = false)
             navController.navigateToEntryForProposal()
         },
-        // La porte de sortie que docs/02 exige : un fournisseur en panne ne doit pas
+        // La porte de sortie : un fournisseur en panne ne doit pas
         // empecher de noter son repas. La recherche porte aussi la saisie manuelle.
         onManual = {
             navController.popBackStack(HomeDestination, inclusive = false)

@@ -13,14 +13,11 @@ import kotlinx.coroutines.flow.map
  * pour cocher la bonne case. Chacun lisant le magasin pour son compte, chacun aurait
  * décidé ce que vaut un réglage illisible — et l'un des deux aurait fini par décider
  * autrement, donc par afficher une liste dans un style que la case ne montre pas.
- * C'est le raisonnement d'`ObserveUnitSystem`, appliqué une seconde fois
- * ([D111][decisions]).
+ * C'est le raisonnement d'`ObserveUnitSystem`, appliqué une seconde fois.
  *
  * **Un fichier illisible rend le simplifié**, qui est le défaut d'une installation
  * neuve. Le détaillé serait le pire des deux replis : il est plus long à lire, et un
  * réglage qu'on croit avoir mis se retrouverait ignoré sans un mot.
- *
- * [decisions]: docs/11-decisions.md
  */
 class ObserveDishStyle(private val settings: AppearanceSettings) {
     operator fun invoke(): Flow<DishDisplayStyle> = settings

@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test
  *
  * **Le tour présente le champ et l'appareil photo** : les montrer en rouge au même
  * moment accusait une clé manquante à quelqu'un qui découvre l'application, et
- * contredisait la bulle posée au-dessus (D158). La dernière étape sans clé est
+ * contredisait la bulle posée au-dessus. La dernière étape sans clé est
  * l'exception, et c'est elle qui compte le plus : elle dit que ces deux gestes
  * « restent en rouge », et le rouge doit être là quand elle le dit.
  */

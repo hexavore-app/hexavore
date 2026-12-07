@@ -37,7 +37,7 @@ import javax.inject.Inject
  * L'écran de recherche.
  *
  * **L'anti-rebond et le seuil de deux caractères vivent ici**, et non dans le port.
- * Ce sont des règles d'ergonomie de saisie ([D23][decisions]) : les mettre dans le
+ * Ce sont des règles d'ergonomie de saisie : les mettre dans le
  * contrat les imposerait au résolveur de la tranche 6, qui interroge la même
  * recherche avec un mot déjà complet et n'a pas de clavier.
  *
@@ -50,8 +50,6 @@ import javax.inject.Inject
  * sont jetées, et les résultats clignotent pendant la frappe. Une frappe qui arrive
  * avant l'échéance annule la précédente : c'est ce que fait [flatMapLatest], et
  * c'est ce qui rend la liste lisible pendant qu'on écrit.
- *
- * [decisions]: docs/11-decisions.md
  */
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 @HiltViewModel
@@ -155,15 +153,11 @@ internal class SearchViewModel @Inject constructor(
      *
      * **Sur un tap, jamais toute seule.** La recherche locale part à la frappe parce
      * qu'elle coûte une lecture SQLite ; celle-ci coûte un aller-retour réseau, et
-     * huit requêtes pour taper « chocolat » seraient huit de trop ([D23][decisions]).
+     * huit requêtes pour taper « chocolat » seraient huit de trop.
      *
-     * **La ligne est offerte même hors ligne**, contrairement à ce qu'annonçait
-     * [docs/02][parcours]. Un test de connectivité ment — un portail captif se déclare
+     * **La ligne est offerte même hors ligne.** Un test de connectivité ment — un portail captif se déclare
      * connecté — et une ligne qui disparaît sans raison visible est plus déroutante
      * qu'une phrase qui dit « pas de connexion ».
-     *
-     * [decisions]: docs/11-decisions.md
-     * [parcours]: docs/02-parcours-et-ecrans.md
      */
     fun onSearchRemotely() {
         val query = typed.value.trim()
@@ -191,8 +185,8 @@ internal class SearchViewModel @Inject constructor(
      * Épingler, y compris une fiche que le catalogue ne connaît pas encore.
      *
      * Le [FoodStore.place] n'est pas une précaution : un résultat de la table de
-     * l'ANSES porte un identifiant provisoire tant qu'il n'y est pas écrit
-     * ([D51][decisions]), et `setFavorite` sur cet identifiant ne mettait à jour
+     * l'ANSES porte un identifiant provisoire tant qu'il n'y est pas écrit,
+     * et `setFavorite` sur cet identifiant ne mettait à jour
      * **aucune ligne**. L'étoile ne s'allumait donc jamais sur un aliment neuf, et
      * relancer la recherche n'y changeait rien.
      *
@@ -220,13 +214,11 @@ internal class SearchViewModel @Inject constructor(
     /**
      * Demande la suppression d'une fiche personnelle.
      *
-     * Elle n'est jamais immédiate : [docs/02][parcours] réserve le dialogue à ce qui
+     * Elle n'est jamais immédiate : le dialogue est réservé à ce qui
      * est destructif, et supprimer un aliment utilisé dans l'historique en fait
      * partie. Le nombre d'entrées concernées est lu avant de demander, parce que
      * c'est lui qui fait la différence entre « êtes-vous sûr » et une vraie
      * information.
-     *
-     * [parcours]: docs/02-parcours-et-ecrans.md
      */
     fun onDeleteRequested(food: Food) {
         viewModelScope.launch {
@@ -251,13 +243,13 @@ internal class SearchViewModel @Inject constructor(
 
     private companion object {
         // --- Reglages ---------------------------------------------------------
-        /** [D23][decisions] : la requête part 120 ms après la dernière frappe. */
+        /** La requête part 120 ms après la dernière frappe. */
         const val DEBOUNCE_MILLIS = 120L
 
-        /** [D23][decisions] : dès le deuxième caractère. */
+        /** Dès le deuxième caractère. */
         const val MINIMUM_CHARACTERS = 2
 
-        /** Les vingt derniers aliments distincts, comme docs/02 le demande. */
+        /** Les vingt derniers aliments distincts. */
         const val RECENT_COUNT = 20
 
         /**
@@ -277,16 +269,15 @@ internal class SearchViewModel @Inject constructor(
  * recherche en cours annule aussi son état de chargement, et l'écran ne reste jamais
  * à « je cherche » pour une requête abandonnée.
  *
- * Le port rend un flux ([D53][decisions]) : les résultats suivent les écritures du
+ * Le port rend un flux : les résultats suivent les écritures du
  * catalogue sans qu'on relance la recherche. `onStart` et non une émission manuelle,
  * parce qu'il n'y a plus une lecture mais une suite.
  *
  * **Hors du `ViewModel`** : c'est une façon de construire un flux, pas une chose que
  * l'écran déclenche. La sortir est la réponse du projet au seuil de fonctions —
- * découper selon ce que les choses sont ([docs/10][qualite]).
+ * découper selon ce que les choses sont ([docs/developpement.md][qualite]).
  *
- * [decisions]: docs/11-decisions.md
- * [qualite]: docs/10-qualite-et-livraison.md
+ * [qualite]: docs/developpement.md
  */
 private fun FoodSearch.resultsFor(query: String, filter: FoodFilter): Flow<SearchUiState> =
     search(query, filter, SearchLimits.RESULTS)

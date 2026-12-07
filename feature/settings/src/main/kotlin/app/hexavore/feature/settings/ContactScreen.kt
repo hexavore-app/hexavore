@@ -27,16 +27,15 @@ import app.hexavore.domain.report.REPORT_ADDRESS
  *
  * Il n'y avait aucun chemin vers les auteurs. Le seul courriel que l'application sache
  * ouvrir part d'un bouton de signalement, qui n'existe que sur un plat proposé par un
- * modèle : qui voulait écrire pour autre chose n'avait nulle part où aller
- * ([D148][decisions]).
+ * modèle : qui voulait écrire pour autre chose n'avait nulle part où aller.
  *
  * ### Les quatre, et pas une de plus
  *
  * Le dépôt pour **lire le code** et ouvrir un ticket, le site pour **savoir ce que
  * c'est**, l'adresse pour **écrire**. Chacune s'adresse à quelqu'un de différent, et
  * aucune ne remplace les deux autres. La fiche du Play Store s'y ajoute pour **noter
- * l'application** quand on le veut, et non seulement quand l'ouverture le propose
- * ([D179][decisions]) : c'est la même adresse que la demande d'avis.
+ * l'application** quand on le veut, et non seulement quand l'ouverture le propose:
+ * c'est la même adresse que la demande d'avis.
  *
  * **L'adresse est celle du signalement**, lue depuis le domaine et non recopiée : deux
  * adresses écrites à deux endroits finissent par différer, et c'est la seconde que
@@ -47,9 +46,7 @@ import app.hexavore.domain.report.REPORT_ADDRESS
  * `LocalUriHandler` pour les quatre, y compris le `mailto:` — c'est le même geste pour
  * l'utilisateur, et le système sait seul quelle application s'en charge. Un `Intent`
  * construit à la main demanderait de savoir ce qui est installé. Quand rien ne s'en
- * charge, [rememberLinkOpener] le dit au lieu de faire tomber l'écran ([D162][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * charge, [rememberLinkOpener] le dit au lieu de faire tomber l'écran.
  */
 @Composable
 internal fun ContactRoute(onClose: () -> Unit) {

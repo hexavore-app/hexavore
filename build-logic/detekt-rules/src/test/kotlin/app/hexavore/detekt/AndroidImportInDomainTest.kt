@@ -37,7 +37,7 @@ class AndroidImportInDomainTest {
         val message = AndroidImportInDomain().lint("import android.os.Build").single().message
 
         assertTrue(message.contains("adaptateur"), "le message doit indiquer ou va le code Android")
-        assertTrue(message.contains("docs/06-architecture.md"), "le message doit renvoyer a la doc")
+        assertTrue(message.contains("docs/architecture.md"), "le message doit renvoyer a la doc")
     }
 
     @Test

@@ -23,9 +23,7 @@ import androidx.compose.ui.unit.dp
  * et `onPreScroll` va du parent vers l'enfant. Défiler *dans* le mois déplié le
  * refermait donc au lieu de le faire défiler. La réponse n'est pas ici mais dans la
  * disposition — la connexion n'est plus un ancêtre du calendrier, seulement du contenu
- * qui le suit ([D103][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * qui le suit.
  */
 internal fun collapsingDelta(expanded: Boolean, available: Offset): Offset =
     if (expanded && available.y < 0f) available else Offset.Zero

@@ -12,11 +12,11 @@ import org.junit.jupiter.api.Test
 /**
  * Ce qui a le droit de sortir de l'appareil.
  *
- * **La première écriture sortante du projet**, et [01][perimetre] n'en prévoit aucune.
+ * **La première écriture sortante du projet**, et [docs/produit.md][perimetre] n'en prévoit aucune.
  * Chaque refus de cette classe est donc une porte qu'on ferme volontairement : ce qui
  * part est public, définitif, et relu par d'autres contributeurs.
  *
- * [perimetre]: docs/01-perimetre.md
+ * [perimetre]: docs/produit.md
  */
 class FoodContributionTest {
     @Test

@@ -102,7 +102,7 @@ class GetCalendarTest {
     @Test
     fun `chaque jour porte l objectif qui valait ce jour-la`() = runTest {
         // Sans cela, changer d'objectif repeindrait tout le mois ecoule en
-        // depassement. C'est la raison d'etre des objectifs versionnes (D04).
+        // depassement. C'est la raison d'etre des objectifs versionnes.
         val ancien = objectif("v1", debut = LUNDI, fin = MERCREDI, kcal = 2500.0)
         val nouveau = objectif("v2", debut = MERCREDI, kcal = 2000.0)
         diary.setContent(listOf(repas(LUNDI, kcal = 100.0), repas(MERCREDI, kcal = 200.0, id = "d2")))

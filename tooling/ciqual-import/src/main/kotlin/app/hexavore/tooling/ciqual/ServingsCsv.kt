@@ -8,7 +8,7 @@ import java.io.File
  *
  * CIQUAL ne donne que des valeurs pour 100 g. Or personne ne pèse une pomme, et
  * c'est ce qui fait la différence entre une application utilisable et une balance
- * de cuisine obligatoire ([docs/04][sources]).
+ * de cuisine obligatoire ([docs/aliments.md][sources]).
  *
  * Ce fichier est **le point d'entrée idéal pour contribuer sans écrire de Kotlin**,
  * et c'est ce qui dicte la sévérité de ce lecteur : un code CIQUAL inexistant, un
@@ -22,7 +22,7 @@ import java.io.File
  * colonnes écrite à la main se serait tue, et les portions de la nouvelle langue
  * seraient simplement restées introuvables.
  *
- * [sources]: docs/04-sources-de-donnees.md
+ * [sources]: docs/aliments.md
  */
 internal object ServingsCsv {
     /**

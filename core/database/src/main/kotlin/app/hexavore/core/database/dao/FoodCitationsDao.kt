@@ -10,13 +10,11 @@ import androidx.room.Query
  * n'appartient franchement ni à [FoodDao] ni à [DiaryDao]. Elle a vécu dans le
  * premier, où elle laissait croire que le catalogue savait compter ses citations —
  * et c'est cette illusion qui rendait le faux du catalogue impossible à écrire
- * honnêtement ([D71][decisions]).
+ * honnêtement.
  *
  * Le seuil de fonctions de detekt a posé la question du placement — [DiaryDao] est à
  * dix — mais la réponse ne vient pas de lui : une classe pour une requête nomme la
  * couture au lieu de la cacher, comme `RoomBarcodeLookup` pour `source_ref`.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Dao
 interface FoodCitationsDao {

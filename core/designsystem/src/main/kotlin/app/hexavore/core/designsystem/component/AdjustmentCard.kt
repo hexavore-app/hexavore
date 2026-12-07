@@ -29,7 +29,7 @@ import kotlin.math.abs
  *
  * *Accepter* écrit une nouvelle version de l'objectif, *Ignorer* la fait revenir dans
  * deux semaines, *Ne plus proposer* éteint l'adaptation. Rien n'est jamais appliqué
- * sans accord ([docs/02][parcours]).
+ * sans accord.
  *
  * **Ici et non dans un module d'écran**, parce que deux écrans la portent — le journal
  * de poids et l'accueil — et qu'un `:feature` ne dépend jamais d'un autre. La recopier
@@ -40,11 +40,8 @@ import kotlin.math.abs
  * les deux rythmes n'ont pas le même sens : quelqu'un qui vise une prise et qui perd du
  * poids lirait « vous perdez 0,2, pour 0,5 visé » et comprendrait l'inverse.
  *
- * **Dans le système choisi** ([D162][decisions]) : la carte parlait en kilos juste au-dessus
+ * **Dans le système choisi** : la carte parlait en kilos juste au-dessus
  * d'une liste de pesées écrite en livres.
- *
- * [parcours]: docs/02-parcours-et-ecrans.md
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 fun AdjustmentCard(

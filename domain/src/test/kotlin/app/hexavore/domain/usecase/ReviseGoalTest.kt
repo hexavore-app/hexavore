@@ -31,7 +31,7 @@ import java.time.LocalDate
  * Deux règles se croisent ici, et chacune protège quelque chose de différent.
  * [app.hexavore.domain.goal.GoalOrigin] protège le travail de l'utilisateur : un
  * objectif saisi à la main n'est le résultat d'aucun calcul, et rien ne doit le
- * recalculer à sa place. `D04` protège son histoire : l'objectif de la semaine dernière
+ * recalculer à sa place. Le versionnement protège son histoire : l'objectif de la semaine dernière
  * ne doit pas être repeint par celui d'aujourd'hui.
  *
  * Les deux se cassent en silence. Un cas d'usage qui recalculerait par prudence ne
@@ -42,7 +42,7 @@ import java.time.LocalDate
 class ReviseGoalTest {
     @Test
     fun `corriger son profil ecrit une nouvelle ligne et clot celle qui court`() = runTest {
-        // D04. Le port n'offre aucun `update`, mais rien n'empecherait un appelant
+        // Le port n'offre aucun `update`, mais rien n'empecherait un appelant
         // d'ecrire une seconde ligne active : c'est `replace` qui clot la premiere,
         // et ce test dit qu'on passe bien par lui.
         val goals = goals(objectifCourant())
@@ -59,7 +59,7 @@ class ReviseGoalTest {
 
     @Test
     fun `les six chiffres sont ecrits tels quels, jamais recalcules`() = runTest {
-        // Le coeur de D60, vu du domaine. Un objectif manuel n'est le resultat
+        // Un objectif manuel n'est le resultat
         // d'aucun calcul : ce cas d'usage n'a donc aucun moyen de le reconstruire, et
         // il ne doit surtout pas essayer. Les chiffres passes ici ne ressemblent a
         // rien de ce que `CalculateDailyGoal` produirait pour ce profil.
@@ -206,7 +206,7 @@ class ReviseGoalTest {
         val INITIAL = GoalId("goal-initial")
         const val POIDS = 88.0
 
-        /** L'exemple de docs/03 : homme, 35 ans, 182 cm, 88 kg, 80 kg en 6 mois. */
+        /** L'exemple de docs/nutrition.md : homme, 35 ans, 182 cm, 88 kg, 80 kg en 6 mois. */
         val PROFIL = UserProfile(
             birthDate = LocalDate.of(1991, 3, 4),
             sex = Sex.MALE,

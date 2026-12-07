@@ -13,15 +13,15 @@ import java.time.LocalDate
 /**
  * Le lissage, la pente, et la trajectoire annoncée.
  *
- * **Trois pesées, sinon rien.** C'est le plancher que [docs/03][calculs] pose pour la
+ * **Trois pesées, sinon rien.** C'est le plancher que [docs/nutrition.md][calculs] pose pour la
  * pente, et il vaut aussi pour la courbe : une moyenne sur sept jours calculée depuis
  * une seule mesure *est* cette mesure, et la tracer en évidence à côté des points
  * bruts affirmerait un lissage qui n'a pas eu lieu.
  *
- * [calculs]: docs/03-nutrition-calculs.md
+ * [calculs]: docs/nutrition.md
  */
 class WeightTrendTest {
-    // --- La tendance (D159) -------------------------------------------------------
+    // --- La tendance -------------------------------------------------------
 
     @Test
     fun `la premiere pesee est sa propre tendance`() {
@@ -117,7 +117,7 @@ class WeightTrendTest {
     @Test
     fun `sans moyenne il y a sept jours, il n y a pas de pente`() {
         // La fenetre d'avant est trop pauvre. Une pente contre une moyenne qu'on ne
-        // connait pas serait une pente contre rien -- docs/03 prefere le silence.
+        // connait pas serait une pente contre rien -- docs/nutrition.md prefere le silence.
         val journal = listOf(pesee(LUNDI.minusDays(7), 81.0)) + semaineA(LUNDI, 80.0)
 
         assertNull(journal.weeklySlopeOn(LUNDI))

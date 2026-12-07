@@ -38,5 +38,5 @@ include(":detekt-rules")
 
 // Les plugins de convention. Ils vivent a cote des regles detekt parce qu'ils ont
 // la meme nature : du code qui s'execute sur la JVM de Gradle et jamais sur un
-// telephone. Voir D16 dans docs/11-decisions.md.
+// telephone.
 include(":convention")

@@ -28,19 +28,18 @@ internal interface SecretCipher {
 /**
  * Le chiffrement adossé au Keystore d'Android, **sans `EncryptedSharedPreferences`**.
  *
- * [docs/05][ia] prescrivait `EncryptedSharedPreferences`. La bibliothèque qui la porte
+ * [docs/ia.md][ia] prescrivait `EncryptedSharedPreferences`. La bibliothèque qui la porte
  * — `androidx.security:security-crypto` — est **dépréciée** depuis juin 2025, et son
  * avis de dépréciation renvoie explicitement à l'usage direct du Keystore. L'adopter
  * aujourd'hui reviendrait à prendre une dette sur la donnée qu'on a le moins envie de
- * migrer deux fois ([D77][decisions]).
+ * migrer deux fois.
  *
  * Ce qu'elle faisait tient en peu de choses : une clé AES-256 en mode GCM, générée
  * dans le Keystore, qui ne quitte jamais le matériel sécurisé quand l'appareil en a
  * un. Le vecteur d'initialisation est préfixé au chiffré — il n'est pas secret, et le
  * ranger à part aurait fait deux entrées à garder cohérentes.
  *
- * [ia]: docs/05-ia.md
- * [decisions]: docs/11-decisions.md
+ * [ia]: docs/ia.md
  */
 internal class KeystoreCipher(private val alias: String = KEY_ALIAS) : SecretCipher {
     override fun encrypt(plain: String): String {
@@ -71,10 +70,10 @@ internal class KeystoreCipher(private val alias: String = KEY_ALIAS) : SecretCip
      * La clé du trousseau, créée au premier usage.
      *
      * Pas de `setUserAuthenticationRequired` : il exigerait un déverrouillage à chaque
-     * analyse, sur une application qu'on ouvre pour noter un repas. [docs/05][ia] ne
+     * analyse, sur une application qu'on ouvre pour noter un repas. [docs/ia.md][ia] ne
      * le demande pas, et le refus d'accès serait indiscernable d'une clé invalide.
      *
-     * [ia]: docs/05-ia.md
+     * [ia]: docs/ia.md
      */
     private fun secretKey(): SecretKey {
         val store = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }

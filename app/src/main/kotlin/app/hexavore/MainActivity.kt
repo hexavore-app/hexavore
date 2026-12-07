@@ -29,13 +29,11 @@ import dagger.hilt.android.AndroidEntryPoint
  * langue. En dessous d'Android 13, `AppCompatDelegate.setApplicationLocales` n'applique
  * la langue qu'aux activités qui passent par son délégué — la documentation d'Android le
  * dit sans détour pour Compose. Avec `minSdk 26`, s'en passer aurait laissé le réglage
- * sans effet sur une part importante du parc ([D129][decisions]).
+ * sans effet sur une part importante du parc.
  *
  * **La langue ne se lit pas ici**, contrairement au thème. Elle est appliquée avant que
  * la première activité s'attache — voir [HexavoreApplication] — parce qu'une langue posée
  * dans `onCreate` arriverait après que les ressources de l'écran ont été résolues.
- *
- * [decisions]: docs/11-decisions.md
  */
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
@@ -44,7 +42,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Avant la premiere image, le mode du systeme : celui de l'application n'est pas
-        // encore lu, et c'est celui que peint le theme de fenetre (D170).
+        // encore lu, et c'est celui que peint le theme de fenetre.
         edgeToEdgeFollowing(darkTheme = systemIsDark())
         setContent {
             val mode by theme.mode.collectAsStateWithLifecycle()
@@ -54,7 +52,7 @@ class MainActivity : AppCompatActivity() {
             val dark = mode.isDark(isSystemInDarkTheme())
 
             // Les icones des barres suivent ce theme-ci, et non celui du systeme : force
-            // a l'inverse de lui, il les laissait illisibles (D162).
+            // a l'inverse de lui, il les laissait illisibles.
             DisposableEffect(dark) {
                 edgeToEdgeFollowing(dark)
                 onDispose { }
@@ -62,7 +60,7 @@ class MainActivity : AppCompatActivity() {
 
             NeonTheme(darkTheme = dark) {
                 // Les cotes de l'ecran, une fois pour tous : l'encoche et une barre de
-                // navigation posee sur le cote, en paysage (D171).
+                // navigation posee sur le cote, en paysage.
                 ScreenFrame {
                     HexavoreNavHost()
                 }

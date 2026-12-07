@@ -19,7 +19,7 @@ le scan d'un produit inconnu et l'analyse par IA n'en sont pas capables.
 « Illimitée » ne s'écrit qu'avec son renvoi : l'offre gratuite de Google a un
 plafond quotidien, que la description et la sixième capture disent toutes deux.
 
-**La description parle à qui l'installe** ([D180](../../docs/11-decisions.md)).
+**La description parle à qui l'installe.**
 Ce qu'on y gagne d'abord — noter un repas en une photo ou une phrase, une IA
 gratuite —, comment ça marche ensuite, et ce que l'application ne fait pas en
 dernier. L'ancienne ouvrait sur un constat (« la saisie coûte trop cher ») et
@@ -197,13 +197,13 @@ prises en `en-GB` : la semaine y commence le lundi, comme en français.
 | Tags | Régime, Perte de poids, Santé et remise en forme | Les trois seuls de la liste fermée qui décrivent l'application. Aucun tag « calories », « nutrition » ni « macros » n'existe : ces mots ne peuvent entrer dans l'index que par le titre et les deux descriptions. |
 | Vidéo | aucune | Facultatif, et une mauvaise vidéo coûte plus qu'elle ne rapporte. |
 | Éléments tablette | aucun | L'application n'a pas de mise en page tablette : des captures étirées promettraient un confort qui n'existe pas. |
-| Déclaration des applications de santé | Nutrition et gestion du poids | La catégorie de ce que l'application fait : des repas, des objectifs, un poids. Rien de médical n'est mesuré ni déduit ([D168](../../docs/11-decisions.md)). |
+| Déclaration des applications de santé | Nutrition et gestion du poids | La catégorie de ce que l'application fait : des repas, des objectifs, un poids. Rien de médical n'est mesuré ni déduit. |
 
 ---
 
 ## L'avertissement santé, et pourquoi il a deux phrases
 
-La règle *Contenus et services de santé* de Google Play demande à toute application de santé qui n'est pas un dispositif médical **un avertissement clair dans sa description** : elle n'est pas un dispositif médical, et elle ne diagnostique, ne traite, ne guérit ni ne prévient aucune maladie. Elle demande aussi de **rappeler de consulter un professionnel de santé** pour un avis, un diagnostic ou un traitement. Les applications de suivi nutritionnel y sont nommées. Les deux phrases closent donc les deux descriptions, et ce sont, mot pour mot, celles que l'application fait lire à l'accueil et garde dans « À propos » (`ds_medical_disclaimer`) : deux textes d'une même promesse finiraient par en dire deux ([D168](../../docs/11-decisions.md)).
+La règle *Contenus et services de santé* de Google Play demande à toute application de santé qui n'est pas un dispositif médical **un avertissement clair dans sa description** : elle n'est pas un dispositif médical, et elle ne diagnostique, ne traite, ne guérit ni ne prévient aucune maladie. Elle demande aussi de **rappeler de consulter un professionnel de santé** pour un avis, un diagnostic ou un traitement. Les applications de suivi nutritionnel y sont nommées. Les deux phrases closent donc les deux descriptions, et ce sont, mot pour mot, celles que l'application fait lire à l'accueil et garde dans « À propos » (`ds_medical_disclaimer`) : deux textes d'une même promesse finiraient par en dire deux.
 
 La même règle veut qu'une application qui se sert d'un capteur de l'appareil, la caméra par exemple, le dise dans sa description : c'est la ligne « Le scan et la photo demandent un téléphone équipé d'un appareil photo ».
 
@@ -227,144 +227,9 @@ Shorter, friendlier wording all over the app.
 
 ---
 
-## Notes de version 1.1.1 (500 max)
-
-Trois textes français corrigés : Hexavore s'y accorde au masculin
-([D182](../../docs/11-decisions.md)). Rien ne change en anglais, d'où une note sans
-détail. fr-CA reprend fr-FR, en-US reprend en-GB, mot pour mot.
-
-### fr-FR et fr-CA
-
-```
-Quelques textes corrigés.
-```
-
-### en-GB et en-US
-
-```
-Minor fixes.
-```
-
----
-
-## Notes de version 1.1.0 (500 max)
-
-Les quatre langues que la Console demande : fr-CA reprend fr-FR, en-US reprend
-en-GB, mot pour mot.
-
-### fr-FR et fr-CA
-
-```
-Nouveautés.
-
-• Après une analyse, l'écran de saisie s'ouvre aussitôt, déjà rempli : fini l'écran noir quand l'IA prend son temps.
-• Quand l'IA met plus de dix secondes à répondre, l'application le dit, et pourquoi.
-• Activer l'IA gratuite est expliqué plus simplement, et « Obtenir ma clé » mène droit au guide.
-• De temps en temps, une astuce à l'ouverture, et la possibilité de noter Hexavore sur le Play Store.
-```
-
-### en-GB et en-US
-
-```
-What's new.
-
-• After an analysis, the entry screen opens straight away, already filled in: no more black screen when the AI takes its time.
-• When the AI takes more than ten seconds to answer, the app says so, and why.
-• Turning on the free AI is explained more simply, and "Get my key" leads straight to the guide.
-• Now and then, a tip when you open the app, and a chance to rate Hexavore on the Play Store.
-```
-
----
-
-## Notes de version 1.0.2 (500 max)
-
-La 1.0.1 (code 9) n'est jamais partie : la 1.0.2 (code 10) est la première version
-publiée après la 1.0.0, et ses notes disent tout ce qui a changé depuis elle.
-
-Les quatre langues que la Console demande : fr-CA reprend fr-FR, en-US reprend
-en-GB, mot pour mot. La ligne sur la virgule n'a pas d'équivalent anglais : en
-anglais, le séparateur était déjà le bon.
-
-### fr-FR et fr-CA
-
-```
-Corrections.
-
-• Le guide du premier lancement s'arrête après « Configurer » et ne revient plus.
-• En paysage, le contenu et la barre d'ajout ne passent plus sous l'encoche ni sous la barre de navigation.
-• Les nombres s'écrivent avec une virgule : « 65,3 kg ».
-• Un champ de nombres entiers dit pourquoi il refuse une virgule, au lieu de l'ignorer.
-• Un poids à moitié tapé est gardé quand Android ferme l'application en arrière-plan.
-• Une application plus légère.
-```
-
-### en-GB et en-US
-
-```
-Fixes.
-
-• The first-launch guide ends after "Set it up" and no longer comes back.
-• In landscape, content and the add bar no longer slip under the camera cutout or the navigation bar.
-• A whole-number field now says so when you type a decimal separator, instead of silently ignoring it.
-• A half-typed weight is kept when Android closes the app in the background.
-• A lighter app.
-```
-
----
-
-## Notes de version 1.0.0 (500 max)
-
-### fr-FR
-
-```
-Première version publique d'Hexavore.
-
-• Quatre façons de noter un repas : code-barres, recherche hors ligne dans la table CIQUAL, photo ou phrase analysées par l'IA de votre choix, avec votre propre clé.
-• La recherche trouve la forme qu'on mange : « riz » propose le riz cuit, « café » le café qu'on boit.
-• Une pesée se supprime depuis le journal de poids, avec annulation.
-• Une saisie en cours survit quand Android ferme l'application en arrière-plan.
-```
-
-### en-GB
-
-```
-First public release of Hexavore.
-
-• Four ways to log a meal: barcode, offline search in the CIQUAL table, or a photo or sentence analysed by the AI of your choice, with your own key.
-• Search finds the form you eat: "rice" suggests cooked rice, "coffee" the coffee you drink.
-• A weigh-in can be deleted from the weight log, and undone.
-• An entry in progress survives when Android closes the app in the background.
-```
-
-### fr-CA et en-US
-
-La Console demande aussi ces deux langues. Le français canadien reprend le texte
-de fr-FR tel quel ; l'anglais américain reprend en-GB, à un mot près —
-*analyzed* et non *analysed*.
-
-```
-Première version publique d'Hexavore.
-
-• Quatre façons de noter un repas : code-barres, recherche hors ligne dans la table CIQUAL, photo ou phrase analysées par l'IA de votre choix, avec votre propre clé.
-• La recherche trouve la forme qu'on mange : « riz » propose le riz cuit, « café » le café qu'on boit.
-• Une pesée se supprime depuis le journal de poids, avec annulation.
-• Une saisie en cours survit quand Android ferme l'application en arrière-plan.
-```
-
-```
-First public release of Hexavore.
-
-• Four ways to log a meal: barcode, offline search in the CIQUAL table, or a photo or sentence analyzed by the AI of your choice, with your own key.
-• Search finds the form you eat: "rice" suggests cooked rice, "coffee" the coffee you drink.
-• A weigh-in can be deleted from the weight log, and undone.
-• An entry in progress survives when Android closes the app in the background.
-```
-
----
-
 ## Accès à l'application, pour l'examen
 
-**Aucune clé n'est fournie** ([D168](../../docs/11-decisions.md)) : l'IA est facultative, et une clé donnée à l'examen serait une clé de l'auteur, facturée à chaque essai et lisible par quiconque relit la Console. Rien d'autre n'est verrouillé : pas de compte, pas d'abonnement, pas de contenu réservé. Dans la Console, *Accès à l'application* se règle sur « Tout ou partie des fonctionnalités sont soumises à restrictions », avec ce texte :
+**Aucune clé n'est fournie** : l'IA est facultative, et une clé donnée à l'examen serait une clé de l'auteur, facturée à chaque essai et lisible par quiconque relit la Console. Rien d'autre n'est verrouillé : pas de compte, pas d'abonnement, pas de contenu réservé. Dans la Console, *Accès à l'application* se règle sur « Tout ou partie des fonctionnalités sont soumises à restrictions », avec ce texte :
 
 ```
 No account, no login, no subscription. Every screen opens without credentials.

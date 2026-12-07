@@ -26,7 +26,7 @@ import javax.inject.Singleton
  * base en mémoire remplace ce module entier plutôt que d'aller chercher une ligne
  * au milieu du graphe applicatif.
  *
- * @see docs/06-architecture.md
+ * @see docs/architecture.md
  */
 @Module
 @InstallIn(SingletonComponent::class)

@@ -28,14 +28,12 @@ import java.util.concurrent.Executors
  *
  * **C'est ici que vit le `Bitmap`, et c'est délibéré.** Le mettre dans l'état de
  * l'écran ferait entrer un type Android dans `ScanViewModel`, qui est la seule chose
- * que cet écran ait de vérifiable sur la JVM ([D66][decisions]). La trame appartient
+ * que cet écran ait de vérifiable sur la JVM. La trame appartient
  * à la surface qui l'a produite ; l'écran n'a pas à savoir qu'elle existe.
  *
  * **Rien ici ne s'éprouve sans appareil** — le liage CameraX, la rotation, la torche.
  * Ce qui pouvait en être sorti l'a été : l'anti-rebond dans [SteadyBarcode], la
  * réduction de la trame dans [frameScale].
- *
- * [decisions]: docs/11-decisions.md
  */
 internal class CameraSession(
     private val context: Context,

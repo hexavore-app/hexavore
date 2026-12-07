@@ -34,7 +34,7 @@ import javax.inject.Singleton
  * Le catalogue d'aliments, adossé aux deux bases.
  *
  * Une classe pour six ports, alors que le domaine les sépare : la séparation existe
- * pour que **les appelants** ne dépendent que de ce qu'ils utilisent ([docs/06][archi]),
+ * pour que **les appelants** ne dépendent que de ce qu'ils utilisent ([docs/architecture.md][archi]),
  * pas pour forcer cinq objets. L'écran de recherche ne voit que [FoodSearch], et son
  * test n'a donc pas besoin d'un faux à quinze méthodes.
  *
@@ -45,7 +45,7 @@ import javax.inject.Singleton
  * 1,6 Mo au premier appel ; cinq instances feraient cinq copies concurrentes du
  * même fichier.
  *
- * [archi]: docs/06-architecture.md
+ * [archi]: docs/architecture.md
  */
 @Singleton
 class RoomFoodCatalog @Inject constructor(
@@ -75,7 +75,7 @@ class RoomFoodCatalog @Inject constructor(
      *
      * **Le flux vient du catalogue local, et lui seul rythme les ré-émissions.** Room
      * invalide sur écriture — épingler, supprimer, verser une fiche — et c'est ce qui
-     * fait suivre les résultats sans qu'on relance la recherche ([D53][decisions]).
+     * fait suivre les résultats sans qu'on relance la recherche.
      * La table de l'ANSES, livrée en lecture seule, ne change jamais : la relire à
      * chaque invalidation coûte deux requêtes sur des libellés courts, et c'est ce
      * qui garde la fusion et le dédoublonnage justes quand une fiche vient d'être
@@ -83,11 +83,9 @@ class RoomFoodCatalog @Inject constructor(
      *
      * **Une qualité demandée écarte la table de l'ANSES.** « Mon aliment » et
      * « Favori » ne peuvent désigner qu'une fiche déjà écrite : une ligne de la table
-     * n'est ni personnelle ni épinglée tant qu'elle n'a pas été versée au catalogue
-     * ([D54][decisions]). L'interroger quand même rendrait des résultats que le
+     * n'est ni personnelle ni épinglée tant qu'elle n'a pas été versée au catalogue.
+     * L'interroger quand même rendrait des résultats que le
      * filtre du domaine rejetterait juste après.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     override fun search(query: String, filter: FoodFilter, limit: Int): Flow<List<Food>> {
         val normalised = SearchText.normalise(query)
@@ -191,8 +189,8 @@ private fun CiqualDatabase.results(
     // versee au catalogue n'est ni personnelle ni epinglee.
     val proposed =
         if (filter.traits.isEmpty()) notYetCopied(local, normalised, filter, limit, language) else emptyList()
-    // **Classer, puis couper, puis habiller** -- dans cet ordre et dans aucun autre
-    // (D161). Couper avant de classer laissait l'ordre de l'index choisir ce que le
+    // **Classer, puis couper, puis habiller** -- dans cet ordre et dans aucun autre.
+    // Couper avant de classer laissait l'ordre de l'index choisir ce que le
     // classement verrait.
     return FoodRanking.sort(local + proposed, query)
         .take(limit)
@@ -206,7 +204,7 @@ private fun CiqualDatabase.results(
  * de la base embarquée, pas une des six capacités que le catalogue expose.
  *
  * **Toutes les correspondances**, et non les [limit] premières : c'est le classement qui
- * choisit, donc il doit les voir toutes ([D161][decisions]). Seul le mode parcours —
+ * choisit, donc il doit les voir toutes. Seul le mode parcours —
  * un rayon, aucun mot — reste borné en SQL, parce qu'il y est déjà trié comme le
  * classement le trierait.
  *
@@ -214,8 +212,6 @@ private fun CiqualDatabase.results(
  * habiller toutes coûterait une requête de portions par correspondance, un millier
  * sur un préfixe de deux lettres, pour en garder trente. [dressed] s'en charge après
  * la coupe.
- *
- * [decisions]: docs/11-decisions.md
  */
 private fun CiqualDatabase.notYetCopied(
     local: List<Food>,
@@ -243,12 +239,10 @@ private fun CiqualDatabase.notYetCopied(
  * Un identifiant **provisoire**, régénéré à chaque appel. Il ne désigne rien tant que
  * [FoodStore.place] n'a pas été appelé, et c'est volontaire : copier les 3 484 lignes
  * à l'installation gonflerait la base, les sauvegardes et la recherche avec 99 % de
- * contenu jamais utilisé ([D51][decisions]). Et ses portions, qui ne se lisent qu'ici,
+ * contenu jamais utilisé. Et ses portions, qui ne se lisent qu'ici,
  * pour les seules lignes qui s'afficheront.
  *
  * Une fiche du catalogue local passe telle quelle : elle a déjà les deux.
- *
- * [decisions]: docs/11-decisions.md
  */
 private fun CiqualDatabase.dressed(food: Food, ids: IdGenerator, language: ContentLanguage): Food =
     if (food.id.value.startsWith(PENDING)) {
@@ -273,12 +267,10 @@ private const val PENDING = "ciqual-en-attente:"
  * correspondance du jour où elle a été faite : corriger un rayon dans
  * `CiqualCategories`, ou un titre à rallonge dans `short-names.csv`, ne l'atteindrait
  * jamais — et une migration ne pourrait pas le rattraper, les deux bases étant deux
- * fichiers ([D54][decisions]). Ce sont des propriétés de la **référence**, pas de la
- * copie, contrairement aux six valeurs, que le journal fige exprès ([D05][decisions]).
+ * fichiers. Ce sont des propriétés de la **référence**, pas de la
+ * copie, contrairement aux six valeurs, que le journal fige exprès.
  *
  * En un seul lot : une requête par ligne en ferait des centaines par affichage.
- *
- * [decisions]: docs/11-decisions.md
  */
 private fun CiqualDatabase.withAnnotations(rows: List<FoodEntity>, language: ContentLanguage): List<Food> {
     val annotations = annotationsOf(rows.mapNotNull { it.ciqualCode }, language.tag)

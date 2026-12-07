@@ -38,11 +38,11 @@ import java.util.Locale
  * points reliés d'un trait fin, parce qu'elles varient de deux kilos avec l'hydratation
  * et décourageraient sans raison —, la tendance porte l'information, et la trajectoire
  * annoncée passe en pointillés derrière les deux : c'est un repère, pas une mesure
- * ([D25][decisions] : une forme, jamais une couleur seule).
+ * (une forme, jamais une couleur seule).
  *
  * **Une légende, parce que deux traits sans nom se lisent mal.** Le trait gris et le
- * trait coloré se ressemblaient assez pour qu'on se demande lequel était quoi
- * ([D159][decisions]). La légende les nomme sous le graphique, et c'est elle qui porte
+ * trait coloré se ressemblaient assez pour qu'on se demande lequel était quoi.
+ * La légende les nomme sous le graphique, et c'est elle qui porte
  * la case de la tendance : le geste qui l'éteint se pose à côté du nom de ce qu'il éteint.
  *
  * **La tendance existe partout**, depuis qu'elle n'est plus une moyenne sur sept jours
@@ -53,8 +53,6 @@ import java.util.Locale
  * trois polylignes, pas de zoom, pas de sélection, pas de second type de graphique.
  * Une bibliothèque apporterait des axes et des animations dont rien ici n'a besoin, et
  * demanderait en échange de plier son thème au nôtre.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 internal fun WeightChart(
@@ -125,11 +123,9 @@ internal fun WeightTrend.axisEnds(): Pair<TrendPoint, TrendPoint>? = points.firs
  * avec la liste. Les mesures brutes et non la tendance, pour la même raison : ce sont
  * elles que la liste montre.
  *
- * **Et comme la liste les écrit** ([D162][decisions]) : en livres pour l'impérial, et
+ * **Et comme la liste les écrit** : en livres pour l'impérial, et
  * la date dans l'ordre de la langue. L'axe disait « 14/10 · 80,0 kg » au-dessus d'une
  * liste en livres, et un jour/mois fixe se lit à l'envers en anglais américain.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 private fun Axis(first: TrendPoint, last: TrendPoint, units: UnitSystem) {
@@ -170,9 +166,7 @@ private fun DrawScope.drawAim(scale: ChartScale, fromKg: Double, toKg: Double, c
  *
  * Elle n'a plus de trous : elle existe à chaque pesée, et suit les pesées espacées sans
  * leur inventer de progression — après un long silence, elle a presque rejoint la
- * nouvelle pesée ([D159][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * nouvelle pesée.
  */
 private fun DrawScope.drawTrend(scale: ChartScale, points: List<TrendPoint>, color: Color) {
     points.zipWithNext { previous, next ->
@@ -191,9 +185,7 @@ private fun DrawScope.drawTrend(scale: ChartScale, points: List<TrendPoint>, col
  *
  * C'est la mesure et non un lissage : relier deux pesées séparées de trois jours ne
  * prétend rien d'autre que ce qu'elles disent. Fin et à moitié effacé, pour rester sous
- * la tendance sans lui disputer l'œil ([D158][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * la tendance sans lui disputer l'œil.
  */
 private fun DrawScope.drawMeasureLine(scale: ChartScale, points: List<TrendPoint>, color: Color) {
     points.zipWithNext { previous, next ->

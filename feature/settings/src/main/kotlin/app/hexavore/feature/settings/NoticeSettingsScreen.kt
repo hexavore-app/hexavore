@@ -30,14 +30,12 @@ import java.time.LocalTime
 /**
  * Les quatre pastilles, et leur interrupteur.
  *
- * **Deux sortes, et l'écran dit laquelle est laquelle** ([D134][decisions]). Les
+ * **Deux sortes, et l'écran dit laquelle est laquelle**. Les
  * **pastilles** sont des points colorés que l'on voit en ouvrant l'application ; les
  * **rappels** sonnent dehors, demandent une permission et un travail de fond. Ils
  * partagent cet écran parce qu'ils répondent à la même question — de quoi l'application
  * a-t-elle le droit de me parler — et les séparer obligerait à chercher dans deux
  * endroits pour faire taire ce qui agace.
- *
- * [decisions]: docs/11-decisions.md
  *
  * **Chaque ligne montre si sa pastille est allumée *maintenant*.** Un interrupteur seul
  * laisse celui qui vient de l'activer se demander ce qu'il surveille ; le point à côté
@@ -102,7 +100,7 @@ private fun NoticeSettingsScreen(
             }
 
             // Les astuces se voient elles aussi en ouvrant l'application : elles suivent les
-            // pastilles, avant ce qui sonne dehors (D179).
+            // pastilles, avant ce qui sonne dehors.
             TipsRow(enabled = state.tips, onToggle = onToggleTips)
 
             // Les rappels viennent apres les pastilles, et l'ordre dit leur cout :
@@ -144,13 +142,10 @@ private fun NoticeRow(notice: Notice, enabled: Boolean, active: Boolean, onToggl
 }
 
 /**
- * Les astuces de l'ouverture : **le chemin du retour** de « Ne plus afficher d'astuces »
- * ([D179][decisions]).
+ * Les astuces de l'ouverture : **le chemin du retour** de « Ne plus afficher d'astuces ».
  *
  * Sans lui, un appui de travers dans une boîte éteindrait les astuces pour de bon. Pas de
  * point « en ce moment » : une astuce ne surveille rien, elle paraît ou non.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 private fun TipsRow(enabled: Boolean, onToggle: (Boolean) -> Unit) {

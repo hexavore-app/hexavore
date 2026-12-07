@@ -14,7 +14,7 @@ private const val TO_VERSION = 5
  *
  * Deux tables neuves, et une colonne sur `dish` — `favorite_id`, qui dit de quel favori
  * un plat a été rejoué. C'est elle qui rallume l'étoile en rouvrant un plat, et elle
- * seule qui rend « ce plat est un favori » vérifiable ([D62][decisions]).
+ * seule qui rend « ce plat est un favori » vérifiable.
  *
  * **`dish` est recréée, et c'est le point délicat de cette migration.** Ajouter une
  * colonne se fait bien en `ALTER TABLE ADD COLUMN`, mais pas une **clé étrangère** :
@@ -31,8 +31,7 @@ private const val TO_VERSION = 5
  * **Aucun favori n'est inventé.** Une base migrée n'en a pas, et c'est exact : ils se
  * créent à l'étoile, un par un.
  *
- * [decisions]: docs/11-decisions.md
- * @see docs/07-modele-de-donnees.md
+ * @see docs/donnees.md
  */
 internal object Migration4To5 : Migration(FROM_VERSION, TO_VERSION) {
     override fun migrate(db: SupportSQLiteDatabase) {

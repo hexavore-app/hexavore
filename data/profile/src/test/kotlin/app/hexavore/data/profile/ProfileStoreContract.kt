@@ -26,8 +26,7 @@ import java.time.LocalDate
  * `Profiles`, `WeightLog` et `Goals` ont chacun deux implémentations depuis la
  * tranche 4, et aucune ne les éprouvait ensemble. C'est la configuration qui a produit
  * quatre défauts livrés : un faux plus indulgent que le vrai, des tests écrits contre
- * le faux, et un chemin que l'application emprunte sans que rien ne le parcoure
- * ([D53][decisions]).
+ * le faux, et un chemin que l'application emprunte sans que rien ne le parcoure.
  *
  * Ce jeu est écrit une fois et exécuté deux fois — sur les faux de `:core:testing` et
  * sur `RoomProfileStore` sous Robolectric. Une propriété que le faux s'autorise à ne
@@ -39,8 +38,6 @@ import java.time.LocalDate
  * soumettre une valeur que le mapper aurait à replier. Cette propriété-là n'appartient
  * pas au contrat mais à la sérialisation, et elle est éprouvée dans
  * `ProfileMapperTest`, qui écrit directement en base.
- *
- * [decisions]: docs/11-decisions.md
  */
 abstract class ProfileStoreContract {
     /** Le magasin sous test, vide. Tout ce que les cas contiennent y entre par les ports. */
@@ -167,7 +164,7 @@ abstract class ProfileStoreContract {
     @Test
     fun `retirer une pesee la sort du journal, et la derniere redevient la precedente`() = runBlocking {
         // Une pesee tapee sur le mauvais jour restait dans la courbe et dans le poids du
-        // calcul (D165). La retirer rend la derniere d'avant, sans trou ni fantome.
+        // calcul. La retirer rend la derniere d'avant, sans trou ni fantome.
         val magasin = store()
         magasin.record(WeightEntry(LUNDI, POIDS_INITIAL))
         magasin.record(WeightEntry(MERCREDI, POIDS_CORRIGE))
@@ -337,12 +334,10 @@ abstract class ProfileStoreContract {
          * Un cap différent, avec ce que le premier n'a pas : une cible et une échéance.
          *
          * Et **saisi à la main tout en portant une cible**, ce qui n'est pas une
-         * incohérence de fixture : depuis [D60][decisions], le poids visé et l'échéance
+         * incohérence de fixture : le poids visé et l'échéance
          * décrivent le cap annoncé, dont le journal de poids tire sa trajectoire, sans
          * piloter les six chiffres. C'est la combinaison la plus facile à perdre dans un
          * aller-retour, donc celle que le contrat fait voyager.
-         *
-         * [decisions]: docs/11-decisions.md
          */
         val SECOND = Goal(
             id = GoalId("goal-second"),

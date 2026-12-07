@@ -31,7 +31,7 @@ import java.time.LocalDate
  * Et la quatrième est celle qui a été prise en défaut : **un corps coupé trop tôt**.
  * Elle ne casse rien, elle rend un fichier qui a l'air entier — et c'est ce qui la rend
  * pire que les trois autres, puisqu'on ne la découvre qu'en cherchant longtemps dans ce
- * qu'il ne contient pas (D155).
+ * qu'il ne contient pas.
  */
 class ExchangeInterceptorTest {
     private val server = MockWebServer()
@@ -48,7 +48,7 @@ class ExchangeInterceptorTest {
      *
      * Il sortait a sa premiere ligne quand celui-ci etait eteint, et un signalement ne
      * joignait alors jamais l'echange qu'il promet de porter. La profondeur gardee est
-     * l'affaire du journal, pas de l'intercepteur (D153) : voir RecentExchangesTest.
+     * l'affaire du journal, pas de l'intercepteur : voir RecentExchangesTest.
      */
     @Test
     fun `l echange est note sans condition`() {

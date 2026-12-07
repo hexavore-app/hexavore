@@ -28,22 +28,20 @@ import okio.Buffer
  * **Ce qui reste tient en entier**, et c'est ce qui a changé : la borne valait huit
  * mille caractères, c'est-à-dire moins qu'un seul tour d'analyse approfondie. Un
  * signalement partait donc avec une consigne coupée en son milieu, et sans rien dire de
- * ce qui manquait ([D155][decisions]).
+ * ce qui manquait.
  *
  * **Le corps de la réponse est lu par [Response.peekBody]**, qui en prend une copie
  * sans consommer le flux : le lire autrement le viderait, et l'appelant recevrait une
  * réponse vide — un défaut de journalisation qui casse ce qu'il observe.
  *
- * [decisions]: docs/11-decisions.md
- *
- * @see docs/05-ia.md § Sécurité des clés
+ * @see docs/ia.md § Sécurité des clés
  */
 internal class ExchangeInterceptor(private val log: AiExchangeLog, private val clock: Clock) : Interceptor {
     /**
      * **Il note toujours.** Il sortait ici quand le mode de mise au point etait eteint,
      * si bien qu'un signalement ne joignait jamais l'echange qu'il promet de porter.
      * C'est le journal qui decide desormais de ce qu'il **garde** -- un echange, ou
-     * vingt --, parce que c'est une question de retention et non d'interception (D153).
+     * vingt --, parce que c'est une question de retention et non d'interception.
      */
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
@@ -89,9 +87,7 @@ internal val SilentExchanges = Interceptor { chain -> chain.proceed(chain.reques
  * ce qu'on vient y chercher — les outils déclarés et la configuration pour une requête,
  * la raison d'arrêt et le compte de jetons pour une réponse. Les garder tous les deux
  * coûte une ligne ; dire combien de caractères manquent en coûte zéro, et évite de
- * confondre « il manque trois lignes » avec « il manque la moitié » ([D155][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * confondre « il manque trois lignes » avec « il manque la moitié ».
  */
 private fun String.readable(): String {
     val elided = BASE64_RUN.replace(this) { "…${it.value.length} caractères élidés…" }

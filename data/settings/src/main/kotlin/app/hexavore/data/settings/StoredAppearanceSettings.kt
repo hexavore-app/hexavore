@@ -25,9 +25,7 @@ import kotlinx.coroutines.withContext
  * **La langue n'est pas ici**, alors qu'elle se règle sur le même écran. Elle vit dans
  * [StoredLanguageSettings], parce qu'elle est la seule des quatre préférences que
  * l'application n'applique pas elle-même : c'est la plateforme qui sélectionne un
- * `values-fr/`, et c'est donc elle qui doit détenir la réponse ([D129][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * `values-fr/`, et c'est donc elle qui doit détenir la réponse.
  */
 internal class StoredAppearanceSettings(
     private val preferences: SharedPreferences,
@@ -37,7 +35,7 @@ internal class StoredAppearanceSettings(
     private val dishStyle = MutableStateFlow(preferences.readDishStyle())
 
     // Allumee tant que rien n'a ete choisi : c'est elle qui porte l'information de la
-    // courbe (D159).
+    // courbe.
     private val weightTrend = MutableStateFlow(preferences.getBoolean(WEIGHT_TREND, true))
 
     override fun observeTheme(): Flow<ThemeMode> = theme

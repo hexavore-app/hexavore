@@ -159,7 +159,7 @@ class BackupUseCasesTest {
     @Test
     fun `effacer emporte la copie de securite`() = runTest {
         // Elle n'est pas rangee par l'utilisateur : c'est le journal entier, dans le
-        // stockage interne. Elle survivait a l'effacement (D162).
+        // stockage interne. Elle survivait a l'effacement.
         store.content = RESTAURE
         restoreArchive()(FICHIER.inputStream())
 
@@ -181,7 +181,7 @@ class BackupUseCasesTest {
 
     @Test
     fun `revenir en arriere remet l etat d avant la restauration`() = runTest {
-        // La copie existait, et la boite la promettait : aucun ecran ne la relisait (D162).
+        // La copie existait, et la boite la promettait : aucun ecran ne la relisait.
         store.content = AVANT
         restoreArchive()(FICHIER.inputStream())
         codec.read = SnapshotRead.Readable(AVANT)

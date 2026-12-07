@@ -18,9 +18,7 @@ import dagger.hilt.components.SingletonComponent
  * **Lire et faire avancer sont séparés**, et le graphe le montre : [ObserveProgress]
  * ne voit jamais d'écriture, [AdvanceProgress] ne voit jamais le journal. Un seul cas
  * d'usage qui ferait les deux se déclencherait lui-même — l'écriture réémet le dépôt,
- * qui relance le calcul, qui réécrit ([D132][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * qui relance le calcul, qui réécrit.
  */
 @Module
 @InstallIn(SingletonComponent::class)

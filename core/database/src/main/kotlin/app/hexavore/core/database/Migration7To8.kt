@@ -13,7 +13,7 @@ private const val TO_VERSION = 8
  * Version 7 → 8 : la progression a une mémoire.
  *
  * Deux tables neuves — `progress`, qui tient trois planchers en une ligne, et
- * `unlocked_badge`, un palier par ligne avec le jour où il est tombé ([D132][decisions]).
+ * `unlocked_badge`, un palier par ligne avec le jour où il est tombé.
  *
  * **Rien n'est rempli, et c'est exact.** Une base existante porte peut-être des mois de
  * journal ; la progression qu'elle vaut se recalcule au premier affichage, depuis les
@@ -24,13 +24,10 @@ private const val TO_VERSION = 8
  * L'absence de ligne dans `progress` **est** la valeur de départ : le dépôt la lit
  * comme trois zéros, ce qui est la vérité d'une progression qui n'a encore rien figé.
  * Une ligne écrite ici à zéro dirait la même chose, moins clairement, et un seul chemin
- * vaut mieux que deux ([D92][decisions] pour les journées sans saisie, même
- * raisonnement).
+ * vaut mieux que deux (même raisonnement que pour les journées sans saisie).
  *
  * **Aucune table n'est recréée**, et rien n'est touché ailleurs : deux `CREATE TABLE`
  * sur une base qui ne les connaît pas ne peuvent rien casser de ce qui existe.
- *
- * [decisions]: docs/11-decisions.md
  */
 internal object Migration7To8 : Migration(FROM_VERSION, TO_VERSION) {
     override fun migrate(db: SupportSQLiteDatabase) {

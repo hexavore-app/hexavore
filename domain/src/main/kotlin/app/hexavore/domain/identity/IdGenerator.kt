@@ -16,7 +16,7 @@ package app.hexavore.domain.identity
  * auto-incrémentés : un compteur rendrait toute fusion de sauvegardes impossible et
  * interdirait des identifiants stables entre appareils.
  *
- * @see docs/07-modele-de-donnees.md
+ * @see docs/donnees.md
  */
 fun interface IdGenerator {
     /** Un identifiant qui n'a jamais été rendu et ne le sera jamais deux fois. */

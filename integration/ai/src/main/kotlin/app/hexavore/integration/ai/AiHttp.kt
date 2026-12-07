@@ -23,13 +23,11 @@ import java.util.concurrent.TimeUnit
  * production avec un test vert.
  *
  * **Une seule pile pour les six fournisseurs**, ce qui est l'argument qui a fait
- * retenir Retrofit ([D73][decisions]) : un seul intercepteur de redaction à écrire,
+ * retenir Retrofit : un seul intercepteur de redaction à écrire,
  * donc un seul à ne pas oublier.
- *
- * [decisions]: docs/11-decisions.md
  */
 internal fun aiClient(log: NetworkLog, exchanges: Interceptor): OkHttpClient = OkHttpClient.Builder()
-    // Soixante secondes de lecture, la valeur que docs/05 fixe pour AiError.Timeout :
+    // Soixante secondes de lecture, la valeur que docs/ia.md fixe pour AiError.Timeout :
     // une analyse d'image est lente, et abandonner trop tot ferait recommencer
     // quelqu'un qui n'avait qu'a attendre. La connexion, elle, se juge vite.
     .connectTimeout(CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS)
@@ -116,11 +114,11 @@ private const val JSON_MEDIA_TYPE = "application/json"
  * question « que faire d'un réseau absent » n'a pas deux réponses.
  *
  * La pile de l'exception est perdue, et c'est délibéré : elle ne dit rien que l'issue
- * ne dise, et [docs/05][ia] veut que le détail technique s'arrête ici. Ce que la
+ * ne dise, et [docs/ia.md][ia] veut que le détail technique s'arrête ici. Ce que la
  * fonction achète est que la perte soit un geste nommé plutôt qu'un oubli — la forme
  * qu'a déjà prise `ProductLookup.Unreachable` pour Open Food Facts.
  *
- * [ia]: docs/05-ia.md
+ * [ia]: docs/ia.md
  */
 internal fun IOException.reducedTo(error: AiError): RecognitionOutcome = RecognitionOutcome.Failed(error)
 

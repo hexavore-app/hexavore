@@ -33,12 +33,10 @@ enum class FoodTrait {
  * aliment » les fiches personnelles épinglées.
  *
  * Rien à l'écran ne dit qu'il y a deux familles ; c'est le bandeau qui doit le
- * montrer, en les séparant visuellement ([D54][decisions]). Cette classe se contente
+ * montrer, en les séparant visuellement. Cette classe se contente
  * d'être la règle, et de l'être **une seule fois** : la recherche, les récents et les
  * favoris passent tous par [matches], donc aucun des trois ne peut obéir à une
  * variante.
- *
- * [decisions]: docs/11-decisions.md
  */
 data class FoodFilter(val categories: Set<FoodCategory> = emptySet(), val traits: Set<FoodTrait> = emptySet()) {
     /** Aucune pastille : tout passe, et l'écran retrouve son comportement d'avant. */

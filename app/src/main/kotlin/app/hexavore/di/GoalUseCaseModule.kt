@@ -37,12 +37,12 @@ object GoalUseCaseModule {
     @Provides
     fun getWeightTrend(weights: WeightLog, goals: Goals): GetWeightTrend = GetWeightTrend(weights, goals)
 
-    /** La taille du profil juge la pesee avant qu'elle s'ecrive (D160). */
+    /** La taille du profil juge la pesee avant qu'elle s'ecrive. */
     @Provides
     fun recordWeight(weights: WeightLog, profiles: Profiles, clock: Clock): RecordWeight =
         RecordWeight(weights, profiles, clock)
 
-    /** Retirer une pesee, puis la rendre pendant la barre d'annulation (D165). */
+    /** Retirer une pesee, puis la rendre pendant la barre d'annulation. */
     @Provides
     fun deleteWeight(weights: WeightLog): DeleteWeight = DeleteWeight(weights)
 

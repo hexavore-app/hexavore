@@ -11,8 +11,7 @@ import kotlinx.coroutines.flow.Flow
  * de navigation, et seul le hub des réglages savait l'y lire. Or la plupart des gens
  * n'arrivent pas à l'écran des clés par le hub : ils y arrivent **depuis l'accueil** —
  * le tour guidé, ou le bouton d'analyse grisé qui propose de configurer. Ils revenaient
- * donc sur l'accueil après avoir validé, et rien ne leur disait que c'était fait
- * ([D157][decisions]).
+ * donc sur l'accueil après avoir validé, et rien ne leur disait que c'était fait.
  *
  * Un résultat de navigation suppose de savoir sur quel écran on revient. Ce port ne
  * le suppose pas : la nouvelle attend ici, et **l'écran qui reprend la main la dit**,
@@ -24,8 +23,6 @@ import kotlinx.coroutines.flow.Flow
  * n'est pas perdue : la clé, elle, est enregistrée, et les boutons d'analyse
  * s'allument d'eux-mêmes au lancement suivant. C'est la même raison que le jour
  * regardé, qui vit lui aussi en mémoire.
- *
- * [decisions]: docs/11-decisions.md
  */
 interface KeyAcceptance {
     /** La nouvelle en attente, ou `null` quand il n'y a rien à dire. */

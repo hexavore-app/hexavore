@@ -125,7 +125,7 @@ class ObserveNoticesTest {
     @Test
     fun `deux journees vides ne s allument pas`() = runTest {
         // Ce n'est pas un oubli, c'est quelqu'un qui ne note pas -- et ce n'est pas a
-        // une pastille de le lui dire (D135).
+        // une pastille de le lui dire.
         assertFalse(Notice.YESTERDAY_EMPTY in notices())
     }
 

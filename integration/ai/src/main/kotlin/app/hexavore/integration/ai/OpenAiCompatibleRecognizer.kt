@@ -23,19 +23,18 @@ import java.util.Base64
  * quatre endroits à corriger pour un champ, et — plus grave — auraient laissé croire
  * que le quatrième est un fournisseur alors que c'est **une porte** : une URL de base
  * et un nom de modèle suffisent à y brancher OpenRouter, Groq, un Ollama du réseau
- * local ou un service qui n'existe pas encore ([docs/05][ia] § Fournisseurs).
+ * local ou un service qui n'existe pas encore ([docs/ia.md][ia] § Fournisseurs).
  *
  * **La seule variation est [strictSchema]**, et elle est un paramètre plutôt qu'un
  * `when` sur le fournisseur : la fabrique est le seul endroit du projet qui ait le
- * droit de savoir qui est qui ([docs/12][plan]), et un `when` ici l'aurait dupliquée.
+ * droit de savoir qui est qui, et un `when` ici l'aurait dupliquée.
  * OpenAI accepte un schéma complet ; les autres ne promettent que « du JSON », et
  * c'est le prompt qui porte alors la forme — il la décrit déjà, avec un exemple.
  *
  * **Ni température ni pénalités.** La régularité vient du schéma chez les six
  * fournisseurs ; deux réglages pour la même intention finiraient par diverger.
  *
- * [ia]: docs/05-ia.md
- * [plan]: docs/12-plan-de-developpement.md
+ * [ia]: docs/ia.md
  */
 internal class OpenAiCompatibleRecognizer(
     private val api: OpenAiApi,
@@ -185,7 +184,7 @@ private fun Response<OpenAiResponse>.chatError(): AiError = when (code()) {
     CHAT_UNAUTHORIZED, CHAT_FORBIDDEN -> AiError.InvalidKey
     CHAT_PAYMENT_REQUIRED, CHAT_TOO_MANY_REQUESTS -> AiError.QuotaExceeded
     // Un relais devant un modele sature rend ce code tel quel : la traduction est la
-    // meme que chez les deux autres, et l'embouteillage se lit partout pareil (D156).
+    // meme que chez les deux autres, et l'embouteillage se lit partout pareil.
     CHAT_UNAVAILABLE, CHAT_OVERLOADED -> AiError.ProviderBusy
     else -> AiError.Server(code(), chatDetail())
 }
@@ -199,9 +198,7 @@ private fun Response<OpenAiResponse>.chatDetail(): String? =
  * `length` dit qu'il manque la fin du JSON — le parseur échouerait sur un texte
  * parfaitement bien formé jusqu'à sa coupure —, `content_filter` que le fournisseur a
  * décliné. Ni l'un ni l'autre n'invite à soupçonner un défaut technique, et les deux
- * appellent le même geste que le refus d'Anthropic ([D76][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * appellent le même geste que le refus d'Anthropic.
  */
 private val INCOMPLETE_REASONS = setOf("length", "content_filter")
 

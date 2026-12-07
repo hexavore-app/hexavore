@@ -1,8 +1,8 @@
 name: Politique
 
-# La politique de confidentialite vit ici et se publie sur le site (D124). Quand elle
+# La politique de confidentialite vit ici et se publie sur le site. Quand elle
 # change sur main, le site doit se republier : ce depot y pousse un commit vide, et la
-# poussee declenche sa publication (D125). Une cle de deploiement plutot qu'un jeton :
+# poussee declenche sa publication. Une cle de deploiement plutot qu'un jeton :
 # elle n'ouvre que ce depot-la, et elle n'expire pas.
 on:
   push:

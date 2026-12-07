@@ -27,7 +27,7 @@ import javax.inject.Inject
  * Une application qui vient de planter n'a plus d'écran : la pile se déroule, le
  * processus est condamné, et ouvrir une boîte depuis un gestionnaire d'exception non
  * rattrapée ne marche qu'une fois sur deux — quand cela ne provoque pas un second
- * plantage par-dessus le premier ([D138][decisions]).
+ * plantage par-dessus le premier.
  *
  * Ce qui se fait sur le moment tient en une ligne : écrire la trace. La proposition
  * arrive ici, où l'application est entière et où quelqu'un regarde.
@@ -37,8 +37,6 @@ import javax.inject.Inject
  * Accepter ou refuser **oublie la trace** dans les deux cas. Une proposition qu'on
  * décline et qui reviendrait à chaque lancement serait une punition pour un plantage
  * dont on n'est pas l'auteur, et l'on finirait par ne plus lire ce qu'elle propose.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 internal fun CrashReportOffer(viewModel: CrashOfferViewModel = hiltViewModel()) {

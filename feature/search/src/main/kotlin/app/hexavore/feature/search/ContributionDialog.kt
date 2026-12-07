@@ -20,14 +20,11 @@ import kotlin.math.roundToInt
  * C'est tout le choix de ce dialogue : ni un bouton dans une liste, ni une entrée de
  * menu, mais l'instant qui suit la création d'une fiche pour un produit que le scan
  * n'a pas trouvé. À ce moment-là, le travail vient d'être fait, on sait pourquoi on
- * l'a fait, et c'est celui où il a le plus de valeur pour quelqu'un d'autre
- * ([D91][decisions]).
+ * l'a fait, et c'est celui où il a le plus de valeur pour quelqu'un d'autre.
  *
  * **Le récapitulatif montre les champs exacts**, et à chaque fois. Un accord donné une
  * seule fois pour toutes porterait sur des données qu'on n'avait pas encore saisies ;
  * ici on lit ce qui part avant que ça parte, parce que c'est public et définitif.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 internal fun ContributionDialog(state: CustomFoodUiState.Offering, actions: CustomFoodActions) {

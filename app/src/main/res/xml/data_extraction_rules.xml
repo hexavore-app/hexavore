@@ -9,7 +9,7 @@
   vers Google Drive sans que l'utilisateur en soit informe. L'application fournit
   son propre mecanisme de sauvegarde, explicite et sans les cles.
 
-  Voir docs/09-donnees-et-sauvegarde.md.
+  Voir docs/donnees.md.
 -->
 <data-extraction-rules>
     <cloud-backup>

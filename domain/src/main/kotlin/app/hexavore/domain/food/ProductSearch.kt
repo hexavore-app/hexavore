@@ -7,13 +7,12 @@ package app.hexavore.domain.food
  * que l'argument diffère : celle-ci ne part **jamais toute seule**. Un code-barres
  * arrive d'un scan, donc d'un geste ; un nom arrive d'un clavier, et interroger le
  * réseau à chaque frappe serait huit requêtes pour taper « chocolat ». Elle est
- * offerte en dernière ligne de résultats et attend qu'on la touche ([docs/02][parcours]).
+ * offerte en dernière ligne de résultats et attend qu'on la touche.
  *
  * **Aucune exception ne franchit cette frontière**, comme pour [ProductSource] : une
  * panne réseau est une réponse du port.
  *
- * [parcours]: docs/02-parcours-et-ecrans.md
- * @see docs/04-sources-de-donnees.md
+ * @see docs/aliments.md
  */
 fun interface ProductSearch {
     suspend fun byName(query: String, limit: Int): ProductResults

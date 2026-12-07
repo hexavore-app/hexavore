@@ -30,7 +30,7 @@ plugins {
 // Un plugin `hexavore.quality` serait plus idiomatique, mais il s'appliquerait
 // module par module : oublier de l'appeler desactiverait silencieusement detekt
 // sur un module entier, sans qu'aucun build n'echoue pour le signaler. Ici,
-// l'oubli est impossible. Voir D37 dans docs/11-decisions.md.
+// l'oubli est impossible.
 subprojects {
     apply(plugin = rootProject.libs.plugins.detekt.get().pluginId)
     apply(plugin = rootProject.libs.plugins.ktlint.get().pluginId)

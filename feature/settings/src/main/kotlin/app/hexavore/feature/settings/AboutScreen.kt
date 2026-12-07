@@ -29,7 +29,7 @@ import app.hexavore.core.designsystem.theme.Spacing
 import app.hexavore.core.designsystem.R as DesignStrings
 
 /**
- * Ce qu'est l'application, et ce qu'elle doit à d'autres ([D161][decisions]).
+ * Ce qu'est l'application, et ce qu'elle doit à d'autres.
  *
  * ### Pourquoi l'écran existe enfin
  *
@@ -50,8 +50,6 @@ import app.hexavore.core.designsystem.R as DesignStrings
  * Aucun texte de licence long : la GPL, l'OFL et l'Apache 2.0 se lisent à leur adresse,
  * écrite en toutes lettres. La MIT fait exception parce qu'elle tient en trois
  * paragraphes et qu'elle exige d'être reproduite.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 internal fun AboutRoute(onClose: () -> Unit) {

@@ -7,7 +7,7 @@ import kotlinx.serialization.json.JsonObject
 /**
  * Le corps d'un appel à `/v1/messages`.
  *
- * **Ni `temperature`, ni `top_p`, ni `top_k`.** [docs/05][ia] prescrivait
+ * **Ni `temperature`, ni `top_p`, ni `top_k`.** [docs/ia.md][ia] prescrivait
  * `temperature = 0.2` ; les trois sont retirés des modèles Claude actuels et leur
  * présence rend un `400`. La régularité qu'on cherchait par là vient maintenant du
  * schéma de sortie, qui contraint la forme, et de l'effort, qui règle la profondeur.
@@ -16,7 +16,7 @@ import kotlinx.serialization.json.JsonObject
  * actif par défaut ; le désactiver s'écrirait ici, et ne s'écrit pas — voir
  * [AnthropicRecognizer].
  *
- * [ia]: docs/05-ia.md
+ * [ia]: docs/ia.md
  */
 @Serializable
 internal data class AnthropicRequest(
@@ -24,11 +24,11 @@ internal data class AnthropicRequest(
     /**
      * Le plafond porte sur le raisonnement **et** la réponse ensemble.
      *
-     * C'est ce qui condamne les 1 024 jetons de [docs/05][ia] : avec un raisonnement
+     * C'est ce qui condamne les 1 024 jetons de [docs/ia.md][ia] : avec un raisonnement
      * actif, une réponse d'une dizaine de lignes se fait tronquer en silence, et le
      * JSON arrive coupé au milieu d'un libellé.
      *
-     * [ia]: docs/05-ia.md
+     * [ia]: docs/ia.md
      */
     @SerialName("max_tokens") val maxTokens: Int,
     val system: String,
@@ -78,14 +78,13 @@ internal data class OutputConfig(val effort: String?, val format: OutputFormat)
 /**
  * La sortie structurée : le modèle **ne peut pas** rendre autre chose que ce schéma.
  *
- * C'est un écart avec [docs/05][ia], qui prescrivait un outil forcé (`tool_choice`).
+ * C'est un écart avec [docs/ia.md][ia], qui prescrivait un outil forcé (`tool_choice`).
  * L'outil forcé rend le JSON dans `tool_use.input`, donc par un chemin que le parseur
  * commun ne lit pas — il aurait fallu une seconde extraction pour ce seul
- * fournisseur. Ici la réponse **est** du texte, et le parseur de [D72][decisions] la
+ * fournisseur. Ici la réponse **est** du texte, et le parseur commun la
  * lit sans rien savoir d'Anthropic.
  *
- * [ia]: docs/05-ia.md
- * [decisions]: docs/11-decisions.md
+ * [ia]: docs/ia.md
  */
 @Serializable
 internal data class OutputFormat(val type: String = "json_schema", val schema: JsonObject)

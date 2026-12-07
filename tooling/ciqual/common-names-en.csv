@@ -4,7 +4,7 @@
 # les noms, eux, sont ceux qu'on tape en anglais.
 #
 # Meme role et memes regles que common-names-fr.csv, qui les explique : un nom
-# courant est un nom, indexe avec le libelle et pese par le meme score (D164).
+# courant est un nom, indexe avec le libelle et pese par le meme score.
 # L'import s'arrete en nommant la ligne si le code n'existe pas, si le nom est
 # vide, si un meme nom designe deux fiches, ou s'il est deja le libelle d'une
 # fiche.

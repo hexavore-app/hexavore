@@ -24,9 +24,9 @@ import java.time.LocalDate
  * ou son échéance : les recalculer au moment d'écrire ouvrirait la possibilité
  * d'enregistrer autre chose que ce qui était affiché — un écart qui n'apparaîtrait
  * qu'une fois la ligne écrite. Ce qui est montré est ce qui est écrit, comme l'aperçu
- * de rythme de [D56][decisions].
+ * de rythme.
  *
- * Ensuite, un objectif **manuel** n'est le résultat d'aucun calcul ([D60][decisions]).
+ * Ensuite, un objectif **manuel** n'est le résultat d'aucun calcul.
  * Un cas d'usage qui calculerait lui-même n'aurait aucun moyen de produire ces
  * six chiffres-là, et il faudrait lui passer quand même — donc revenir ici.
  *
@@ -34,8 +34,6 @@ import java.time.LocalDate
  * `MANUAL` ne suit plus rien. [GoalRequest.targetWeightKg] et
  * [GoalRequest.targetDate] restent enregistrés dans les deux cas, parce qu'ils
  * décrivent le cap annoncé — mais en mode manuel, ils ne pilotent aucun des six.
- *
- * [decisions]: docs/11-decisions.md
  */
 data class GoalRevision(
     val profile: UserProfile,
@@ -48,7 +46,7 @@ data class GoalRevision(
  * Corriger son profil, et l'objectif qui en découle.
  *
  * **Un objectif corrigé est une ligne de plus, jamais la même modifiée** — c'est
- * [D04][decisions], et c'est le piège que le plan de développement désigne nommément.
+ * le versionnement des objectifs, et c'est le piège le plus facile.
  * Le port n'offre d'ailleurs aucun `update` : [Goals.replace] clôt l'ancien et écrit le
  * neuf en une transaction. Une correction faite le jour même clôt donc l'ancien
  * objectif à sa propre date de début, où il ne couvre plus aucune journée — c'est juste,
@@ -58,8 +56,7 @@ data class GoalRevision(
  * raison : l'objectif découle des deux autres, et les écrire après lui laisserait un
  * instant pendant lequel l'accueil aurait un objectif sans savoir d'où il vient.
  *
- * [decisions]: docs/11-decisions.md
- * @see docs/03-nutrition-calculs.md
+ * @see docs/nutrition.md
  */
 class ReviseGoal(
     private val profiles: Profiles,

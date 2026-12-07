@@ -42,7 +42,7 @@ import dagger.assisted.AssistedInject
  * ### Il se tait le plus souvent
  *
  * C'est [ShouldRemind] qui décide, et c'est la contrepartie qui rend ces notifications
- * tenables ([D134][decisions]) : un rappel qui sonne tous les jours à la même heure
+ * tenables : un rappel qui sonne tous les jours à la même heure
  * quoi qu'on fasse devient prévisible, donc ignoré, puis coupé au niveau du système —
  * et l'on perd alors le canal entier.
  *
@@ -52,8 +52,6 @@ import dagger.assisted.AssistedInject
  * afficher de boîte de dialogue, et une notification postée sans permission est
  * simplement ignorée par le système. Il vérifie donc, et s'abstient — sans erreur,
  * parce que ce n'en est pas une.
- *
- * [decisions]: docs/11-decisions.md
  */
 @HiltWorker
 internal class ReminderWorker @AssistedInject constructor(
@@ -86,7 +84,7 @@ internal class ReminderWorker @AssistedInject constructor(
             // **La marque, et non le « i » du systeme.** C'etait `ic_dialog_info`, que
             // tout le monde reconnait precisement comme n'appartenant a personne : une
             // notification sans visage ne se distingue pas de la quinzaine d'autres qui
-            // attendent dans le volet (D152).
+            // attendent dans le volet.
             .setSmallIcon(look.icon)
             // La teinte que le systeme pose sur l'icone et sur le nom de
             // l'application. Sans elle, les deux restent gris.
@@ -104,7 +102,7 @@ internal class ReminderWorker @AssistedInject constructor(
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             // **Elle ouvre l'application**, et c'est tout ce qu'on lui demande : un
             // rappel de repas sert a ouvrir l'ecran ou l'on note, pas a choisir un mode
-            // de saisie depuis l'ecran de verrouillage (D136).
+            // de saisie depuis l'ecran de verrouillage.
             .setContentIntent(openApp())
             // Elle disparait quand on la touche : un rappel qu'il faut balayer une
             // seconde fois est un rappel de trop.

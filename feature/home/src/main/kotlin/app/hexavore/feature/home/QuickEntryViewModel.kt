@@ -38,26 +38,19 @@ data class QuickEntryUiState(
      *
      * **La même phrase que l'écran d'IA**, sur la ligne d'attente de la barre : les
      * deux chemins traversent le même cas d'usage, et une attente expliquée d'un côté
-     * et muette de l'autre serait deux comportements pour un seul code ([D156][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * et muette de l'autre serait deux comportements pour un seul code.
      */
     val retrying: Boolean = false,
     /**
      * `true` quand le modèle a répondu et qu'il estime ce que le catalogue ne connaît pas.
      *
      * La même phrase que l'écran d'IA, pour la même raison que [retrying] : cette attente
-     * se faisait derrière l'écran de validation, noir le temps qu'elle revienne
-     * ([D176][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * se faisait derrière l'écran de validation, noir le temps qu'elle revienne.
      */
     val estimating: Boolean = false,
     /**
      * Qui fait attendre, passé dix secondes ; `null` sinon. La même note que l'écran
-     * d'IA, sous la ligne d'attente ([D177][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * d'IA, sous la ligne d'attente.
      */
     val slow: SlowAnalysis? = null,
     /** L'issue du dernier envoi, quand il a échoué. Effacée dès qu'on relance. */
@@ -74,25 +67,24 @@ data class QuickEntryUiState(
 /**
  * La phrase de la barre du bas, de la frappe au dépôt.
  *
- * **L'analyse part sans ouvrir d'écran** ([D131][decisions]), et c'est toute la raison
+ * **L'analyse part sans ouvrir d'écran**, et c'est toute la raison
  * de cette classe : le chemin « décrire son repas » coûtait quatre gestes — ouvrir
  * l'écran d'IA, taper, analyser, valider — dont le premier et le troisième ne
  * décidaient rien. Il en coûte deux : taper, valider.
  *
- * **Rien n'est demandé avant d'envoyer.** L'avertissement de [docs/05][ia] ne concerne
+ * **Rien n'est demandé avant d'envoyer.** L'avertissement de [docs/ia.md][ia] ne concerne
  * que la photo — celui qui écrit une phrase sait exactement ce qu'il envoie —, donc la
  * barre n'a ni consentement à recueillir ni boîte à afficher avant de partir.
  *
  * **Annuler coupe vraiment**, comme sur l'écran d'IA : une requête abandonnée qu'on
  * laisse courir se paie quand même.
  *
- * [ia]: docs/05-ia.md
- * [decisions]: docs/11-decisions.md
+ * [ia]: docs/ia.md
  */
 @HiltViewModel
 internal class QuickEntryViewModel @Inject constructor(
     private val analyseMeal: AnalyseMeal,
-    /** Le fournisseur, relu pour que la note des dix secondes le nomme (D177). */
+    /** Le fournisseur, relu pour que la note des dix secondes le nomme. */
     private val settings: AiSettings,
 ) : ViewModel() {
     private val state = MutableStateFlow(QuickEntryUiState())
@@ -101,7 +93,7 @@ internal class QuickEntryViewModel @Inject constructor(
     /** L'analyse en vol, gardée pour pouvoir la couper. */
     private var analysis: Job? = null
 
-    /** Ce que l'analyse dit d'elle-même, sur la ligne d'attente de la barre (D156, D176). */
+    /** Ce que l'analyse dit d'elle-même, sur la ligne d'attente de la barre. */
     private val progress = object : AnalysisProgress {
         override suspend fun retrying() = state.update { it.copy(retrying = true) }
 

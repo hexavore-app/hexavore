@@ -18,12 +18,12 @@ import java.time.LocalDate
  *
  * **Sa marge d'erreur intrinsèque est de ±10 %**, et c'est assumé : cette formule est
  * un point de départ, pas une vérité. C'est l'adaptation hebdomadaire qui corrige, en
- * comparant la tendance réelle du poids à celle qui était visée ([docs/03][calculs]).
+ * comparant la tendance réelle du poids à celle qui était visée ([docs/nutrition.md][calculs]).
  *
  * Un objet sans état plutôt qu'une fonction libre : il sera injecté le jour où une
  * seconde formule apparaîtra, et le nom dit ce qu'il calcule.
  *
- * [calculs]: docs/03-nutrition-calculs.md
+ * [calculs]: docs/nutrition.md
  */
 object EnergyExpenditureCalculator {
     /** Le métabolisme de base, en kcal par jour. */

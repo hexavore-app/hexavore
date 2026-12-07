@@ -41,7 +41,7 @@ import java.util.Locale
 /**
  * La sauvegarde locale : emporter ses données, les remettre, ou tout effacer.
  *
- * **C'est la garantie de réversibilité du projet** ([docs/09][donnees]) : un format
+ * **C'est la garantie de réversibilité du projet** ([docs/donnees.md][donnees]) : un format
  * ouvert et un export qui fonctionne valent mieux que toutes les promesses de
  * non-enfermement. L'écran ne parle pas encore de Google Drive — il attend que le local
  * soit complet, et ce qu'il propose ici n'a besoin d'aucun compte.
@@ -51,7 +51,7 @@ import java.util.Locale
  * demande d'écrire un mot. La proximité est voulue malgré tout : quelqu'un qui veut
  * partir doit voir l'export juste au-dessus du bouton qui détruit.
  *
- * [donnees]: docs/09-donnees-et-sauvegarde.md
+ * [donnees]: docs/donnees.md
  */
 @Composable
 internal fun BackupRoute(onClose: () -> Unit, viewModel: BackupViewModel = hiltViewModel()) {
@@ -149,11 +149,9 @@ private fun BackupScreen(
  * Les gestes, dans l'ordre où l'on veut les rencontrer : emporter, remettre, revenir en
  * arrière, effacer.
  *
- * **Le retour en arrière ne paraît qu'après une restauration** ([D162][decisions]) :
+ * **Le retour en arrière ne paraît qu'après une restauration** :
  * c'est elle qui laisse la copie, et un bouton qui n'aurait rien à remettre ne se
  * montre pas. Juste sous la restauration, parce que c'est elle qu'il défait.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 private fun BackupCards(

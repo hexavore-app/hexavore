@@ -44,10 +44,7 @@ data class ProgressPanel(
     /**
      * Le palier qui vient de tomber, ou `null` — ce qui est le cas normal.
      *
-     * Un seul à la fois : la file vit dans le modèle, et chacun a droit à son animation
-     * ([D133][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * Un seul à la fois : la file vit dans le modèle, et chacun a droit à son animation.
      */
     val celebrating: Badge? = null,
     val onCelebrated: () -> Unit = {},
@@ -81,9 +78,7 @@ internal fun quickEntryPanel(onProposal: () -> Unit): QuickEntry {
  *
  * L'accueil est l'écran qu'on ouvre : figer un palier depuis celui qu'on visite une
  * fois par semaine le figerait une fois par semaine, et la célébration arriverait sept
- * jours après le geste qui l'a méritée ([D133][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * jours après le geste qui l'a méritée.
  */
 @Composable
 internal fun progressPanel(onOpen: () -> Unit): ProgressPanel {
@@ -121,10 +116,8 @@ private fun ProposalHandoff(proposed: Boolean, onNavigated: () -> Unit, onPropos
  *
  * Un morceau de l'accueil qui vient d'ailleurs, comme la barre du bas et la
  * progression : sortie de [HomeScreen] quand ses seuils ont mordu, à l'arrivée des
- * annonces ([D157][decisions]). Trois rappels qui traduisent un bouton en réponse, là où
+ * annonces. Trois rappels qui traduisent un bouton en réponse, là où
  * l'écran assemble une page.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 internal fun SuggestionCard(
@@ -145,10 +138,8 @@ internal fun SuggestionCard(
  * Le calendrier que l'accueil pose sous son titre.
  *
  * Sorti de [HomeRoute] quand le seuil de longueur a mordu une nouvelle fois, à l'arrivée
- * des unités de la carte d'ajustement ([D162][decisions]). Le découpage est celui du tour
+ * des unités de la carte d'ajustement. Le découpage est celui du tour
  * guidé : l'accueil assemble des états, celle-ci compose un seul élément de la page.
- *
- * [decisions]: docs/11-decisions.md
  */
 internal fun calendarSlot(
     state: CalendarUiState,

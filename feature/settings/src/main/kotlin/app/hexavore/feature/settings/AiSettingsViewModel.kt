@@ -41,10 +41,7 @@ import javax.inject.Inject
  * C'étaient deux boutons — « Tester » et « Utiliser » —, et les deux se sont révélés
  * des pièges : tester sans enregistrer laissait quelqu'un sur un « clé valide » en
  * croyant avoir fini, et enregistrer sans tester laissait découvrir le refus devant une
- * assiette. Un seul geste, et rien n'est rangé que le fournisseur n'ait accepté
- * ([D156][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * assiette. Un seul geste, et rien n'est rangé que le fournisseur n'ait accepté.
  */
 /**
  * Les fournisseurs proposés, le gratuit d'abord.
@@ -52,13 +49,11 @@ import javax.inject.Inject
  * **Deux et non six.** Le code des six existe et passe ses tests ; ce qui manque aux
  * quatre autres est un appel réel avec une vraie clé, et leur statut le dit déjà. Les
  * afficher quand même, grisés, revenait à poser six questions à quelqu'un qui n'en
- * cherchait aucune — et à noyer le seul qui soit gratuit ([D138][decisions]).
+ * cherchait aucune — et à noyer le seul qui soit gratuit.
  *
  * L'ordre n'est pas celui de l'énumération : le gratuit passe devant, parce que c'est
  * la seule information qui décide vraiment — et parce que **c'est lui qu'on déplie à
- * l'arrivée** ([D156][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * l'arrivée**.
  */
 private val OFFERED = AiProvider.entries
     .filter { it.status != ProviderStatus.SUSPENDED }
@@ -82,14 +77,12 @@ class AiSettingsViewModel @Inject constructor(
      * qu'à sa première composition ([DraftTextField][app.hexavore.core.designsystem.component.DraftTextField],
      * et pour de bonnes raisons) ; or le fournisseur recommandé est désormais déplié
      * d'office, donc le champ se composerait avant la lecture du trousseau et garderait
-     * la clé vide d'une personne qui en a une ([D156][decisions]).
+     * la clé vide d'une personne qui en a une.
      *
      * **`Eagerly` et non `WhileSubscribed`.** Cet objet vit exactement le temps de
      * l ecran ; suspendre la collecte cinq secondes apres que la vue s en detache
      * n economise rien et rend `value` dependant de l existence d un abonne -- une
      * subtilite qui se paie au premier test comme au premier bug d affichage.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     private val setup: StateFlow<AiSetup?> =
         credentials.observe().stateIn(viewModelScope, SharingStarted.Eagerly, null)
@@ -115,7 +108,7 @@ class AiSettingsViewModel @Inject constructor(
 
             val form = edited.formFor(stored)
             AiSettingsUiState(
-                // **Les fournisseurs en reserve ne s'affichent plus** (D138). Les
+                // **Les fournisseurs en reserve ne s'affichent plus**. Les
                 // montrer griss avec « bientot » donnait six choix a faire a qui n'en
                 // cherchait pas un : il en reste deux, le gratuit d'abord.
                 rows = OFFERED.map {
@@ -168,15 +161,13 @@ class AiSettingsViewModel @Inject constructor(
      * éprouvée : les boutons d'analyse s'allumeraient, et le refus se découvrirait
      * devant une assiette. C'est le pire moment pour l'apprendre, et c'était la raison
      * d'être du bouton « Tester » — qu'on ne demande plus d'appuyer, puisque la
-     * validation le fait ([D156][decisions]).
+     * validation le fait.
      *
      * ### Ce qu'un refus laisse derrière lui
      *
      * **Rien.** Ni clé rangée, ni fournisseur activé : l'écran garde le formulaire tel
      * quel, affiche ce que le fournisseur a répondu, et on reste là. Une clé mal
      * recopiée se corrige à l'endroit où elle est fausse.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     fun onValidate() {
         // Les trois conditions en une : pas de fournisseur ouvert, pas de trousseau lu,
@@ -212,15 +203,12 @@ class AiSettingsViewModel @Inject constructor(
      *
      * **La nouvelle part avant que l'écran ne se referme**, et elle part ailleurs que
      * dans son état : cet écran ne survit pas à son propre succès. C'est l'écran sur
-     * lequel on revient — l'accueil le plus souvent, le hub parfois — qui la dira
-     * ([D157][decisions]).
+     * lequel on revient — l'accueil le plus souvent, le hub parfois — qui la dira.
      *
      * La pastille de refus est éteinte au passage : la clé qui avait été refusée n'est
      * plus celle-là, et la pastille n'a plus rien à désigner. Elle se rallumera d'elle-
      * même si la neuve est refusée en analyse — ce qui est une information, et non un
      * souvenir.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     private suspend fun keep(provider: AiProvider, form: ProviderForm, vision: Boolean) {
         credentials.save(provider, form.credentials())
@@ -252,11 +240,9 @@ class AiSettingsViewModel @Inject constructor(
  * réponde, puis l'aurait gardé vide — un formulaire qui efface la clé de quelqu'un
  * parce qu'il s'est ouvert trop vite.
  *
- * **[open] démarre sur le fournisseur qu'on met en avant** ([D156][decisions]) : c'est
+ * **[open] démarre sur le fournisseur qu'on met en avant** : c'est
  * lui qu'on vient configurer dans la quasi-totalité des cas, et le déplier d'office
  * retire un appui qu'il fallait deviner.
- *
- * [decisions]: docs/11-decisions.md
  */
 private data class Editor(
     val open: AiProvider? = OFFERED.firstOrNull(),

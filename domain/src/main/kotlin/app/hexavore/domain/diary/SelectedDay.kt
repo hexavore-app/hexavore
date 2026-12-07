@@ -17,14 +17,11 @@ import java.time.LocalDate
  * a la recherche, le scan, ou une modale d'IA. Le faire voyager demanderait de le
  * déclarer sur quatre routes, dont aucune ne s'en sert. C'est le choix qui avait déjà
  * été fait pour la proposition d'un modèle — elle attend dans un dépôt plutôt que de
- * traverser le graphe ([D80][decisions]).
+ * traverser le graphe.
  *
  * **Rien ne le persiste**, et c'est voulu : rouvrir l'application montre aujourd'hui.
  * Retrouver un jour d'octobre parce qu'on l'y avait laissé trois semaines plus tôt
  * ferait noter un repas au mauvais endroit sans qu'aucun écran n'ait menti.
- *
- * [decisions]: docs/11-decisions.md
- * @see docs/02-parcours-et-ecrans.md
  */
 interface SelectedDay {
     fun observe(): Flow<LocalDate?>

@@ -35,7 +35,7 @@ import app.hexavore.core.designsystem.R
  * chose brille par zone, le fond reste sombre et neutre, une couleur porte un sens
  * et un seul.
  *
- * @see docs/08-design-system.md
+ * @see docs/interface.md
  */
 @Composable
 fun NeonTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
@@ -75,13 +75,11 @@ object NeonTheme {
      * donnée : elle récompense. C'est ce qui la distingue de ce que la règle ci-dessous
      * interdit — une septième couleur qui dirait un septième nutriment ferait de la
      * teinte un canal ambigu, alors que celle-ci ne se pose jamais à côté des six pour
-     * être comparée à elles ([D146][decisions]).
+     * être comparée à elles.
      *
      * L'anneau fermé seul ne suffisait pas : il se distinguait d'un anneau brisé par un
      * détail de tracé, à vingt millimètres de diamètre, dans un bandeau de sept jours.
      * Ce qui se veut exceptionnel doit se voir sans être cherché.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     val gold: Color
         @Composable @ReadOnlyComposable
@@ -90,9 +88,9 @@ object NeonTheme {
 
 // Il n'y a volontairement pas de rôle de couleur au-delà de Material 3, des six
 // macros et de l'or. L'estimation IA, candidate sérieuse à une teinte de plus, se
-// signale par la forme — voir SourceBadge et D25 dans docs/11-decisions.md. L'or fait
+// signale par la forme — voir SourceBadge. L'or fait
 // exception parce qu'il ne dit aucune donnée : il récompense une journée tenue, ne se
-// compare jamais aux six, et D146 dit pourquoi la forme seule n'y suffisait pas.
+// compare jamais aux six, et la forme seule n'y suffisait pas.
 
 // --- Fonds et surfaces -------------------------------------------------------
 
@@ -150,7 +148,7 @@ private fun surfaces(dark: Boolean): Surfaces = if (dark) DarkSurfaces else Ligh
  * d'assombrir les teintes de 25 %, ce qui suffit à un trait mais pas à du texte — le
  * cyan des calories tombe alors à 2,8:1 sur du blanc, très en dessous du AA que la
  * charte exige. Sur ce voile, il en tient 6,7:1 quel que soit le thème, et le néon
- * reste l'élément clair de la paire comme docs/08-design-system.md le pose.
+ * reste l'élément clair de la paire comme docs/interface.md le pose.
  */
 internal val ScrimBackground: Color = DarkSurfaces.surface.copy(alpha = SCRIM_ALPHA)
 
@@ -256,7 +254,7 @@ private fun TextStyle.withInter(): TextStyle = copy(fontFamily = InterFontFamily
 
 private val MaterialDefaults = Typography()
 
-// Les six styles de docs/08-design-system.md sont posés sur les emplacements
+// Les six styles de docs/interface.md sont posés sur les emplacements
 // Material correspondants ; les autres héritent simplement d'Inter, pour qu'un
 // composant Material tiers ne fasse pas apparaître une seconde police.
 private val NeonTypography =

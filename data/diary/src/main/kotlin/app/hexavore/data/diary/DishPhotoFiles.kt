@@ -31,11 +31,11 @@ import javax.inject.Singleton
  * mêmes identifiants retrouve donc les mêmes photos, sans que rien n'ait à les apparier.
  *
  * **Un identifiant qui ne serait pas un nom de fichier n'a pas de photo.** Ceux du
- * projet sont des UUID, mais une sauvegarde se répare à la main ([docs/09][donnees]) et
+ * projet sont des UUID, mais une sauvegarde se répare à la main ([docs/donnees.md][donnees]) et
  * rien n'empêche d'y écrire autre chose. Refuser est la seule réponse qui ne puisse pas
  * écrire hors du dossier.
  *
- * [donnees]: docs/09-donnees-et-sauvegarde.md
+ * [donnees]: docs/donnees.md
  * @see app.hexavore.domain.diary.DishPhotos
  */
 @Singleton

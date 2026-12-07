@@ -35,9 +35,8 @@ import app.hexavore.domain.profile.UnitSystem
 /**
  * L'apparence de l'application.
  *
- * **La section que [docs/02][parcours] annonçait depuis la conception et qui « n'ouvrait
- * rien ».** Elle en ouvre quatre : la langue, le thème, les unités et le style
- * d'affichage. C'est la raison pour laquelle l'écran est une liste de cartes plutôt qu'un
+ * **La section Apparence.** Elle ouvre quatre réglages : la langue, le thème, les
+ * unités et le style d'affichage. C'est la raison pour laquelle l'écran est une liste de cartes plutôt qu'un
  * interrupteur solitaire.
  *
  * **Des choix exclusifs et non un interrupteur.** Un interrupteur « sombre » ne saurait
@@ -48,8 +47,6 @@ import app.hexavore.domain.profile.UnitSystem
  * **La langue est en tête**, parce que c'est elle qui décide comment les trois autres se
  * lisent — et parce que quelqu'un qui ouvre cet écran sans savoir lire ce qu'il porte
  * cherche cette ligne-là et aucune autre.
- *
- * [parcours]: docs/02-parcours-et-ecrans.md
  */
 @Composable
 internal fun AppearanceRoute(onClose: () -> Unit, viewModel: AppearanceViewModel = hiltViewModel()) {

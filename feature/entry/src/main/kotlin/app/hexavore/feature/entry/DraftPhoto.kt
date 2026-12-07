@@ -54,7 +54,7 @@ import app.hexavore.domain.diary.PhotoFile
  * apportée, et rien d'autre : ni la remplacer quand le modèle avait photographié de
  * travers, ni en mettre une sur un repas noté à la main ou scanné. Le plat était pourtant
  * déjà là, la photo aussi — il manquait les deux gestes qui en font un réglage et non une
- * fatalité ([D156][decisions]).
+ * fatalité.
  *
  * ### Un seul endroit à apprendre
  *
@@ -64,16 +64,14 @@ import app.hexavore.domain.diary.PhotoFile
  * et c'est exactement le reproche fait à l'écran de la clé d'API.
  *
  * **Sans image, un cadre en pointillés à la même place**, qui ouvre la même feuille
- * moins la ligne « Supprimer ». Le pointillé est la forme que le projet réserve depuis
- * [D25][decisions] à ce qui n'est pas renseigné, et il invite sans une phrase.
+ * moins la ligne « Supprimer ». Le pointillé est la forme que le projet réserve
+ * à ce qui n'est pas renseigné, et il invite sans une phrase.
  *
  * ### Rien n'est effacé avant l'enregistrement
  *
  * Ni la suppression, ni le remplacement : l'image choisie va au **dépôt**, et c'est
  * l'enregistrement qui la range avec le plat. Annuler la modification doit rendre le
  * plat tel qu'il était, photo comprise.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 internal fun DraftPhoto(

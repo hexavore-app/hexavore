@@ -42,7 +42,7 @@ import javax.inject.Inject
  * une journée chargée peut contenir quelques dizaines de lignes aujourd'hui, et
  * beaucoup plus le jour où l'écran Journée affichera un mois.
  *
- * @see docs/06-architecture.md
+ * @see docs/architecture.md
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -85,15 +85,13 @@ class HomeViewModel @Inject constructor(
      *
      * **Un booléen et rien d'autre** : l'accueil n'a pas à savoir quel fournisseur est
      * actif, ni sous quel modèle. Ce qu'il décide est l'état du bouton « Décrire »
-     * ([D73][decisions]) — visible et grisé sans clé, plutôt que caché —, et une
+     * — visible et grisé sans clé, plutôt que caché —, et une
      * question binaire mérite une réponse binaire.
      *
      * Hors de [uiState] parce que ça n'en est pas un état : le journal peut être
      * illisible pendant qu'une clé est parfaitement configurée, et l'inverse tout
      * autant. Les fondre en un seul objet ferait deux échecs indépendants dans une
      * même hiérarchie.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     val aiConfigured: StateFlow<Boolean?> = credentials
         .observe()
@@ -105,7 +103,7 @@ class HomeViewModel @Inject constructor(
             // `null` et non `false` : **on ne sait pas encore**. Lire le dépôt et
             // déchiffrer la clé prend une demi-seconde, et partir de `false` faisait
             // s'ouvrir la barre en rouge chez quelqu'un qui a une clé — une alerte
-            // qui se dément aussitôt apprend à ne plus lire les alertes ([D140][decisions]).
+            // qui se dément aussitôt apprend à ne plus lire les alertes.
             //
             // C'est l'idiome du dépôt : `StartDestination?` dit la même chose au
             // démarrage, et pour la même raison.
@@ -129,15 +127,14 @@ class HomeViewModel @Inject constructor(
      * **Hors de [uiState]**, comme [aiConfigured] et pour la même raison : le journal
      * peut être illisible pendant que la suggestion tient parfaitement, et l'inverse
      * autant. `null` est le cas normal — toutes les conditions doivent être réunies
-     * pour qu'une carte paraisse ([docs/03][calculs]).
+     * pour qu'une carte paraisse ([docs/nutrition.md][calculs]).
      *
      * Elle n'est montrée que sur la journée d'aujourd'hui : une carte qui parle de
      * trois semaines n'a rien à faire au-dessus d'un jour passé qu'on est venu relire.
      * L'écran Journée la taisait en n'étant pas l'accueil ; depuis qu'il a disparu,
-     * c'est l'écran qui la retient quand un autre jour est affiché ([D163][decisions]).
+     * c'est l'écran qui la retient quand un autre jour est affiché.
      *
-     * [calculs]: docs/03-nutrition-calculs.md
-     * [decisions]: docs/11-decisions.md
+     * [calculs]: docs/nutrition.md
      */
     val suggestion: StateFlow<AdjustmentSuggestion?> = adjustment.suggestion()
         // Une lecture qui echoue ne fabrique pas de conseil : le silence est deja
@@ -150,10 +147,7 @@ class HomeViewModel @Inject constructor(
         )
 
     /**
-     * Le système dans lequel la carte dit ses rythmes : celui des pesées
-     * ([D162][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * Le système dans lequel la carte dit ses rythmes : celui des pesées.
      */
     val units: StateFlow<UnitSystem> = adjustment.units()
         .stateIn(
@@ -312,18 +306,16 @@ class HomeViewModel @Inject constructor(
     /**
      * Recopie un plat sur un autre jour, **sans quitter celui qu'on regarde**.
      *
-     * Le même geste que sur l'écran de saisie ([D144][decisions]), et pour la même
+     * Le même geste que sur l'écran de saisie, et pour la même
      * raison : l'original reste, et c'est tout l'intérêt — un petit-déjeuner identique
      * se recopie, il ne se déménage pas. Rester sur le jour regardé permet de le
-     * recopier trois matins de suite sans revenir le chercher ([D157][decisions]).
+     * recopier trois matins de suite sans revenir le chercher.
      *
      * **La photo ne suit pas**, là non plus : elle montre une assiette précise, un jour
      * précis. On peut en ajouter une à la copie depuis l'écran de saisie.
      *
      * Seul un succès s'annonce : dire « copié au 3 octobre » après un échec d'écriture
      * serait le seul endroit de l'accueil où l'on mentirait.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     fun onCopyDish(dish: DishId, date: LocalDate) {
         viewModelScope.launch {

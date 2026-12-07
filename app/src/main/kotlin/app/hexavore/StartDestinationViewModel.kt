@@ -34,11 +34,9 @@ enum class StartDestination {
  * sans objectif donnerait un accueil sans référence, c'est-à-dire l'état qu'on cherche
  * précisément à ne plus faire traverser.
  *
- * Une lecture qui échoue ouvre sur l'accueil : celui-ci sait dire qu'il n'a pas pu lire
- * ([D39][decisions]), là où l'onboarding proposerait de refaire un profil qui existe
+ * Une lecture qui échoue ouvre sur l'accueil : celui-ci sait dire qu'il n'a pas pu lire,
+ * là où l'onboarding proposerait de refaire un profil qui existe
  * peut-être déjà — et l'écraserait.
- *
- * [decisions]: docs/11-decisions.md
  */
 @HiltViewModel
 class StartDestinationViewModel @Inject constructor(goals: Goals) : ViewModel() {

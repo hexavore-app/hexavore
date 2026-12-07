@@ -10,7 +10,7 @@ value class FavoriteDishId(val value: String)
 /**
  * Un plat enregistré pour être rejoué.
  *
- * **C'est le seul endroit du modèle où un nom est demandé** ([docs/07][modele]) : un
+ * **C'est le seul endroit du modèle où un nom est demandé** ([docs/donnees.md][modele]) : un
  * favori sans nom serait introuvable dans une liste, et c'est bien une liste qu'on
  * parcourt pour en choisir un. Le nom est proposé à partir des lignes — « Flocons,
  * Lait, Banane » — puis librement réécrit en « Petit-déj ».
@@ -20,7 +20,7 @@ value class FavoriteDishId(val value: String)
  * un pari. L'unicité est tenue par un index sur le nom normalisé, pas seulement par
  * une vérification avant écriture.
  *
- * [modele]: docs/07-modele-de-donnees.md
+ * [modele]: docs/donnees.md
  */
 data class FavoriteDish(
     val id: FavoriteDishId,
@@ -33,9 +33,9 @@ data class FavoriteDish(
 /**
  * Un composant de plat favori : de quoi reconstruire une ligne de brouillon.
  *
- * **Hybride, et c'est un arbitrage** ([D62][decisions]). [foodId] désigne une fiche
+ * **Hybride, et c'est un arbitrage**. [foodId] désigne une fiche
  * **vivante** quand la ligne en vient d'une : rejouer « mes flocons du matin » reflète
- * alors la fiche courante, ce que [docs/07][modele] demandait. Une ligne tapée à la
+ * alors la fiche courante, ce que [docs/donnees.md][modele] demandait. Une ligne tapée à la
  * main n'a pas de fiche derrière elle, et ses valeurs sont donc figées ici.
  *
  * [values] est enregistré **dans les deux cas**, et c'est ce qui rend le favori
@@ -43,8 +43,7 @@ data class FavoriteDish(
  * fiche citée a été supprimée. Sans lui, un favori pourrait se retrouver à rejouer une
  * ligne sans le moindre chiffre.
  *
- * [modele]: docs/07-modele-de-donnees.md
- * [decisions]: docs/11-decisions.md
+ * [modele]: docs/donnees.md
  */
 data class FavoriteComponent(
     /** La fiche d'où vient cette ligne, ou `null` si elle a été tapée à la main. */

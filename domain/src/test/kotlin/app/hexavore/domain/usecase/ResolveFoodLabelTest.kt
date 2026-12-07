@@ -16,12 +16,10 @@ import org.junit.jupiter.api.Test
 /**
  * L'ordre des deux requêtes, qui est toute la fonctionnalité.
  *
- * **Un bouchon et non `InMemoryFoodCatalog`**, et c'est la division de [D71][decisions] :
+ * **Un bouchon et non `InMemoryFoodCatalog`** :
  * ce qui se juge ici n'est pas ce que la recherche trouve — le contrat de `FoodSearch`
  * s'en charge sur les deux implémentations — mais **quelles requêtes partent**, ce
  * qu'aucune des deux ne peut dire. Un faux fidèle ne rendrait pas ce cas observable.
- *
- * [decisions]: docs/11-decisions.md
  */
 class ResolveFoodLabelTest {
     @Test

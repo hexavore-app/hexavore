@@ -25,9 +25,8 @@ import kotlinx.coroutines.delay
  * fournisseurs.
  *
  * L'application n'injecte que `FoodRecognizer`. Aucun écran, aucun cas d'usage et
- * aucun test n'a de raison de nommer un fournisseur — c'est le critère de fin de la
- * tranche, et [docs/12][plan] nomme le contraire comme le signal que l'abstraction a
- * fui.
+ * aucun test n'a de raison de nommer un fournisseur : le contraire serait le signal
+ * que l'abstraction fuit.
  *
  * **Un `when` exhaustif plutôt qu'une carte de liaisons Hilt.** La carte serait plus
  * savante et strictement moins sûre : oublier d'y inscrire un fournisseur donne un
@@ -39,8 +38,6 @@ import kotlinx.coroutines.delay
  * **La configuration est relue à chaque appel.** Une clé corrigée s'applique donc à
  * l'analyse suivante sans rien redémarrer, et une analyse déjà partie ne change pas
  * de fournisseur en vol.
- *
- * [plan]: docs/12-plan-de-developpement.md
  */
 internal class ConfiguredRecognizer(
     private val settings: AiSettings,
@@ -132,7 +129,7 @@ internal class ConfiguredRecognizer(
         // **Un fournisseur deborde ne dit rien de la cle**, et c'est pourtant ce que
         // l'ecran afficherait : quelqu'un qui colle sa premiere cle a l'heure du repas
         // lirait un echec pour un embouteillage. La relance est muette ici -- l'ecran
-        // est deja sur « Verification » -- la ou l'analyse l'annonce (D156).
+        // est deja sur « Verification » -- la ou l'analyse l'annonce.
         var outcome = recognizer.recognize(probe, configuration)
         if (outcome.busy()) {
             delay(BUSY_RETRY_DELAY_MILLIS)
@@ -210,10 +207,8 @@ private fun AiProvider.reachable() = ProbeOutcome.Reachable(vision = vision == V
  *
  * **Dans la langue en vigueur**, comme le prompt qui l'accompagne. Une phrase française
  * envoyée avec une consigne anglaise est exactement le cas que le bouton **Tester** est
- * censé écarter : il éprouve le chemin réel de la première photo ([D77][decisions]), et
+ * censé écarter : il éprouve le chemin réel de la première photo, et
  * un chemin qui mélange deux langues n'est pas le chemin réel.
- *
- * [decisions]: docs/11-decisions.md
  */
 private val ContentLanguage.probe: String
     get() = when (this) {
@@ -285,5 +280,5 @@ private val AiError.worthRetrying: Boolean
         this !is AiError.QuotaExceeded &&
         // Un fournisseur debordé l'est pour les deux chemins : repartir sans outils
         // tomberait dans le meme embouteillage. C'est `AnalyseMeal` qui attend, et lui
-        // seul -- deux relances empilees feraient quatre appels pour une assiette (D156).
+        // seul -- deux relances empilees feraient quatre appels pour une assiette.
         this !is AiError.ProviderBusy

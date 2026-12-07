@@ -36,16 +36,13 @@ import java.time.LocalDate
 /**
  * L'adaptation hebdomadaire, et **le silence comme cas normal**.
  *
- * Trois conditions doivent être réunies, et [docs/12][plan] en fait un critère de fin
- * de tranche : *« les conditions de déclenchement — adhérence, persistance, nombre de
- * pesées — sont testées »*. Chacune a donc son cas, et chacun le décor complet d'une
+ * Trois conditions doivent être réunies — adhérence, persistance, nombre de pesées.
+ * Chacune a donc son cas, et chacun le décor complet d'une
  * suggestion qui, sans elle, paraîtrait.
  *
  * Le décor : un objectif qui annonce **un demi-kilo par semaine** (dix kilos en vingt
  * semaines), et un journal où l'on n'en perd qu'**un cinquième** — soit 0,3 kg/semaine
  * d'écart, bien au-delà des 0,15 qui comptent.
- *
- * [plan]: docs/12-plan-de-developpement.md
  */
 class SuggestGoalAdjustmentTest {
     private val weights = InMemoryWeightLog()
@@ -89,7 +86,7 @@ class SuggestGoalAdjustmentTest {
     @Test
     fun `un garde-fou a le dernier mot sur la correction`() = runTest {
         // A 2 200 kcal, retirer 150 ferait passer l'objectif sous les 25 % d'ecart au
-        // TDEE que docs/03 autorise. La correction est alors reduite -- et c'est ce
+        // TDEE que docs/nutrition.md autorise. La correction est alors reduite -- et c'est ce
         // chiffre-la que la carte doit annoncer, puisque c'est celui qui sera ecrit.
         decor(kcal = SOUS_LE_GARDE_FOU)
 
@@ -115,7 +112,7 @@ class SuggestGoalAdjustmentTest {
         // plus basse, et la borne a monte depuis avec le poids du jour. On perd moins
         // que prevu -- il faudrait manger moins --, et le garde-fou ramenait l'objectif
         // sur sa borne : « augmenter l'objectif de 14 kcal ». Il peut annuler une
-        // correction, jamais l'inverser (D163).
+        // correction, jamais l'inverser.
         decor(kcal = SOUS_LA_BORNE_DU_JOUR)
 
         assertNull(suggest().first(), "proposer de manger plus a qui ne perd pas assez")

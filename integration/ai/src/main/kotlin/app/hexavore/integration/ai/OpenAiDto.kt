@@ -9,7 +9,7 @@ import kotlinx.serialization.json.JsonObject
  * partagent.
  *
  * **C'est le format de fait**, et c'est ce qui fait du dernier fournisseur
- * l'assurance-vie de [docs/05][ia] : OpenRouter, Groq, Ollama, LM Studio et ceux qui
+ * l'assurance-vie de [docs/ia.md][ia] : OpenRouter, Groq, Ollama, LM Studio et ceux qui
  * n'existent pas encore parlent tous celui-là. Écrire quatre classes de DTO
  * identiques pour quatre fournisseurs qui envoient le même JSON aurait fait quatre
  * endroits à corriger le jour où l'un d'eux ajoute un champ.
@@ -18,7 +18,7 @@ import kotlinx.serialization.json.JsonObject
  * Anthropic ou Gemini. C'est la troisième forme rencontrée pour la même idée, et la
  * dernière : les six fournisseurs sont couverts.
  *
- * [ia]: docs/05-ia.md
+ * [ia]: docs/ia.md
  */
 @Serializable
 internal data class OpenAiRequest(

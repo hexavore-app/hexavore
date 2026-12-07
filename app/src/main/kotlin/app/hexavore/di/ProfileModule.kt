@@ -18,7 +18,7 @@ import dagger.hilt.components.SingletonComponent
  * Même forme que [FoodModule], et pour la même raison : la séparation paie du côté
  * des **appelants**. L'accueil ne voit que [Goals] ; l'onboarding écrit les trois.
  *
- * @see docs/06-architecture.md
+ * @see docs/architecture.md
  */
 @Module
 @InstallIn(SingletonComponent::class)
@@ -45,7 +45,7 @@ object ProfileModule {
     @Provides
     fun chooseUnitSystem(profiles: Profiles): ChooseUnitSystem = ChooseUnitSystem(profiles)
 
-    /** La taille, sur laquelle le journal juge une pesee avant de l ecrire (D160). */
+    /** La taille, sur laquelle le journal juge une pesee avant de l ecrire. */
     @Provides
     fun observeHeight(profiles: Profiles): ObserveHeight = ObserveHeight(profiles)
 }

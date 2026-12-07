@@ -14,9 +14,7 @@ import java.time.LocalTime
  *
  * **Le souvenir de la demande vit à part des réglages**, comme dans le vrai : il ne fait
  * pas partie de [ReminderSetup] parce qu'il ne se règle pas, il se constate. Un test qui
- * vérifie qu'un écran a noté la question le lit dans [asked] ([D162][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * vérifie qu'un écran a noté la question le lit dans [asked].
  */
 class InMemoryReminderSettings(initial: ReminderSetup = ReminderSetup()) : ReminderSettings {
     private val state = MutableStateFlow(initial)

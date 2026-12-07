@@ -73,7 +73,7 @@ internal val Macro.axisDegrees: Float
  * ([axisDegrees]), deux fois à la main. L'anneau du calendrier, lui, ne l'écrivait pas
  * du tout et suivait l'ordre de déclaration de l'énumération — si bien qu'il montrait
  * les six mêmes couleurs dans un autre ordre que la figure juste au-dessus, ce qui
- * revient à retirer à la position toute valeur d'indice ([D145][decisions]).
+ * revient à retirer à la position toute valeur d'indice.
  *
  * Il se calcule donc à partir des axes, qui sont l'endroit où cet ordre existe
  * vraiment. Déplacer une macro sur l'hexagone déplace tout le reste avec elle.
@@ -82,8 +82,6 @@ internal val Macro.axisDegrees: Float
  *
  * Les axes se comptent en degrés **antihoraires depuis l'est** ; le cadran part du haut
  * et tourne dans l'autre sens. L'écart au sommet, ramené à un tour, est donc le rang.
- *
- * [decisions]: docs/11-decisions.md
  */
 val macroDialOrder: List<Macro> =
     Macro.entries.sortedBy { (Macro.CALORIES.axisDegrees - it.axisDegrees + FULL_TURN) % FULL_TURN }

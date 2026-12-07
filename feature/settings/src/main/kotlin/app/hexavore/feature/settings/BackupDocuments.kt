@@ -11,7 +11,7 @@ import java.time.LocalDate
  *
  * **Le Storage Access Framework, et aucune permission de stockage.** L'utilisateur
  * désigne lui-même un document — stockage local, Nextcloud, clé USB, peu importe — et
- * l'application n'obtient l'accès qu'à celui-là ([docs/09][donnees]). C'est aussi
+ * l'application n'obtient l'accès qu'à celui-là ([docs/donnees.md][donnees]). C'est aussi
  * pourquoi ce chemin n'est **pas** un `BackupTarget` : il n'y a rien à lister et rien à
  * faire tourner, seulement un document par geste.
  *
@@ -19,7 +19,7 @@ import java.time.LocalDate
  * traverse ensuite est un tableau d'octets, et rien ici ne mérite d'être un port du
  * domaine.
  *
- * [donnees]: docs/09-donnees-et-sauvegarde.md
+ * [donnees]: docs/donnees.md
  */
 internal fun readDocument(context: Context, uri: Uri): InputStream? =
     runCatching { context.contentResolver.openInputStream(uri) }.getOrNull()

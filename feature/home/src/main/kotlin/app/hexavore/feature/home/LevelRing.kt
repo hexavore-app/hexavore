@@ -33,11 +33,11 @@ import app.hexavore.domain.progress.Progress
  *
  * ### Ce qu'il remplace
  *
- * Un bandeau pleine largeur posé au-dessus de l'hexagone ([D133][decisions]). Il disait
+ * Un bandeau pleine largeur posé au-dessus de l'hexagone. Il disait
  * la même chose en dix fois plus de place, et il la disait **partout** — y compris en
  * remontant dans l'historique, où un niveau n'a aucun sens : la progression est une
  * chose du présent, et l'afficher au-dessus d'une journée d'il y a trois semaines
- * laissait croire qu'il en parlait ([D135][decisions]).
+ * laissait croire qu'il en parlait.
  *
  * Il ne paraît donc que sur aujourd'hui, et il tient dans la ligne du titre, à côté des
  * deux portes qui y étaient déjà.
@@ -52,8 +52,6 @@ import app.hexavore.domain.progress.Progress
  * **En `primary`, et non dans une teinte de macro.** Les six teintes désignent les six
  * compteurs et rien d'autre ; emprunter celle des calories pour un niveau ferait croire
  * à un septième compteur.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 internal fun LevelRing(progress: Progress, onOpen: () -> Unit, modifier: Modifier = Modifier) {

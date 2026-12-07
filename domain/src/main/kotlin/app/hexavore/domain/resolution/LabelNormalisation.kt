@@ -9,7 +9,7 @@ import app.hexavore.domain.language.ContentLanguage
  * Minuscules, accents et ponctuation sont le travail de [SearchText.normalise], et
  * il n'est pas refait ici : c'est **la même** normalisation que celle des deux index,
  * et une seconde règle divergerait de la première le jour où l'une apprend les
- * ligatures et l'autre non ([D49][decisions], [D73][decisions]).
+ * ligatures et l'autre non.
  *
  * **Ce que cette fonction ajoute est le retrait des articles de tête**, et c'est une
  * nécessité mécanique et non un embellissement. Les deux recherches sont
@@ -29,8 +29,7 @@ import app.hexavore.domain.language.ContentLanguage
  *   Elle arrive en paramètre parce que les articles d'une langue ne sont pas ceux d'une
  *   autre, et que le domaine ne devine pas dans quelle langue on lui parle.
  *
- * [decisions]: docs/11-decisions.md
- * @see docs/04-sources-de-donnees.md § Résolution, étape 1
+ * @see docs/aliments.md § Résolution, étape 1
  */
 fun normaliseLabel(raw: String, language: ContentLanguage): String {
     val articles = language.leadingArticles
@@ -50,7 +49,7 @@ fun normaliseLabel(raw: String, language: ContentLanguage): String {
  * du catalogue local compare une sous-chaîne entière. Dépluraliser systématiquement
  * ferait donc **perdre** « haricots verts », que la requête brute trouvait. On
  * interroge avec le libellé tel qu'il vient, et on ne retente au singulier que si la
- * première recherche n'a rien rendu ([D74][decisions]).
+ * première recherche n'a rien rendu.
  *
  * **C'est aussi ce qui rend la naïveté de la règle sans conséquence**, et c'est
  * l'argument le plus solide des deux. « Jus » ne devient pas « ju », « pois » devient
@@ -64,8 +63,7 @@ fun normaliseLabel(raw: String, language: ContentLanguage): String {
  * Un mot de trois lettres ou moins n'est pas touché : ce qu'il en resterait serait un
  * préfixe si court qu'il ramènerait n'importe quoi.
  *
- * [decisions]: docs/11-decisions.md
- * @see docs/04-sources-de-donnees.md § Résolution, étape 1
+ * @see docs/aliments.md § Résolution, étape 1
  */
 fun depluralise(normalisedLabel: String, language: ContentLanguage): String = normalisedLabel
     .split(' ')
@@ -97,10 +95,10 @@ private fun String.singular(language: ContentLanguage): String = when {
 }
 
 /**
- * Les trois règles de [docs/04][sources], appliquées dans l'ordre où elles se
+ * Les trois règles de [docs/aliments.md][sources], appliquées dans l'ordre où elles se
  * recouvrent : `-aux` avant `-x`, sans quoi « chevaux » deviendrait « chevau ».
  *
- * [sources]: docs/04-sources-de-donnees.md
+ * [sources]: docs/aliments.md
  */
 private fun String.frenchSingular(): String = when {
     endsWith(PLURAL_AUX) -> dropLast(PLURAL_AUX.length) + SINGULAR_AL

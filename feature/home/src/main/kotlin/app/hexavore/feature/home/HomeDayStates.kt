@@ -51,15 +51,13 @@ internal fun NoGoal(onSetUpGoal: () -> Unit) {
 }
 
 /**
- * Ce qu'on voit sur une journée antérieure au premier objectif ([D161][decisions]).
+ * Ce qu'on voit sur une journée antérieure au premier objectif.
  *
  * **Une explication, et aucun bouton.** Cette journée affichait l'invitation de
  * [NoGoal] — « Cinq questions suffisent… », puis « Définir mon objectif » — chez
  * quelqu'un qui venait d'y répondre et revenait rattraper le repas d'avant son
  * installation. Le bouton relançait alors l'onboarding entier. Ce qu'il faut dire ici
  * n'est pas qu'un objectif manque, mais qu'il n'en courait pas encore ce jour-là.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 internal fun BeforeFirstGoal() {
@@ -136,14 +134,12 @@ internal fun UnreadableDay(onRetry: () -> Unit) {
 /**
  * Une journée sans saisie.
  *
- * **Le passé ne se dit pas au présent** ([D162][decisions]). « Rien de noté aujourd'hui »
+ * **Le passé ne se dit pas au présent**. « Rien de noté aujourd'hui »
  * s'affichait sous le titre « Hier », et promettait des compteurs qui se rempliraient à
  * la première saisie — sur une journée d'avant le premier objectif, qui n'en a pas. Ce
  * qu'il faut dire d'un jour passé vide, c'est qu'on peut encore y noter l'oubli.
  *
  * @param past `true` pour une journée antérieure à aujourd'hui.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 internal fun EmptyDay(past: Boolean) {

@@ -38,14 +38,14 @@ import app.hexavore.core.designsystem.theme.Spacing
  * entre eux en OU, les qualités en ET par-dessus — et rien dans un texte ne le dit.
  * Une pastille [leading] est donc **ronde et porte une icône** ; une pastille de rayon
  * est un rectangle arrondi de texte seul. Deux canaux, comme partout ailleurs dans ce
- * projet : la teinte de sélection ne travaille jamais seule ([08][design]).
+ * projet : la teinte de sélection ne travaille jamais seule ([docs/interface.md][design]).
  *
  * Sélectionnée, elle prend la teinte primaire en fond translucide et un contour plein ;
  * au repos, un contour discret sur le fond de l'écran. Pas de lueur : un bandeau de
  * dix pastilles qui brillent toutes ne hiérarchise plus rien, et le néon est réservé
  * à ce qui porte un chiffre.
  *
- * [design]: docs/08-design-system.md
+ * [design]: docs/interface.md
  */
 @Composable
 fun NeonChip(

@@ -8,20 +8,18 @@ import app.hexavore.domain.food.FoodRanking
  *
  * Un enregistrement plat et non une hiérarchie scellée, alors que les trois issues
  * appellent bien trois gestes différents : `MatchVerdict` **est déjà** cette
- * énumération ([D74][decisions]). Un `sealed interface` à côté en ferait une seconde,
+ * énumération. Un `sealed interface` à côté en ferait une seconde,
  * et deux hiérarchies pour le même fait finissent par ne plus être d'accord — c'est
  * le raisonnement du score unique, appliqué au verdict.
- *
- * [decisions]: docs/11-decisions.md
  */
 data class LabelMatch(
     val verdict: MatchVerdict,
     /**
      * Le candidat retenu. **`null` exactement quand [verdict] vaut
-     * [MatchVerdict.NONE]** : en dessous de 0,40, [docs/04][sources] ne retient
+     * [MatchVerdict.NONE]** : en dessous de 0,40, [docs/aliments.md][sources] ne retient
      * personne et renvoie la ligne au repli IA.
      *
-     * [sources]: docs/04-sources-de-donnees.md
+     * [sources]: docs/aliments.md
      */
     val food: Food?,
     /**
@@ -35,12 +33,12 @@ data class LabelMatch(
     /**
      * Les alternatives, **en zone de relecture et nulle part ailleurs**.
      *
-     * [docs/04][sources] les attache à la zone 0,40 – 0,75 : une correspondance
+     * [docs/aliments.md][sources] les attache à la zone 0,40 – 0,75 : une correspondance
      * automatique n'a pas à proposer de solution de rechange, et une ligne non
      * résolue n'en a aucune à offrir. L'écran de validation reste le lieu où l'on
      * cherche autre chose à la main, dans les deux cas.
      *
-     * [sources]: docs/04-sources-de-donnees.md
+     * [sources]: docs/aliments.md
      */
     val alternatives: List<Food>,
 )
@@ -53,7 +51,7 @@ data class LabelMatch(
  * pas *cet* ordre-là, et que ses deux implémentations ne l'ont effectivement pas — la
  * vraie trie par `FoodRanking`, le faux par usage puis longueur du nom. S'appuyer sur
  * l'ordre reçu ferait donc du résolveur une règle qui change avec l'implémentation,
- * la forme exacte de défaut que [D53][decisions] proscrit. Le tri est stable, donc
+ * ce qu'on veut éviter. Le tri est stable, donc
  * l'ordre du port départage encore les ex æquo.
  *
  * **Les alternatives sont filtrées par le même seuil que la décision**, et non par un
@@ -67,8 +65,7 @@ data class LabelMatch(
  *   libellé d'origine. Peser un candidat contre autre chose que ce qui l'a ramené
  *   donnerait une confiance qui ne se rapporte à rien.
  *
- * [decisions]: docs/11-decisions.md
- * @see docs/04-sources-de-donnees.md § Résolution, étapes 2 et 3
+ * @see docs/aliments.md § Résolution, étapes 2 et 3
  */
 fun matchFor(candidates: List<Food>, normalisedQuery: String): LabelMatch {
     val ranked = candidates.sortedByDescending { FoodRanking.confidence(it, normalisedQuery) }
@@ -92,5 +89,5 @@ private fun List<Food>.alternativesTo(normalisedQuery: String): List<Food> = dro
 /** Une recherche sans résultat, dont la confiance est nulle faute de quoi que ce soit à peser. */
 private val NOTHING_FOUND = LabelMatch(MatchVerdict.NONE, food = null, confidence = 0.0, alternatives = emptyList())
 
-/** « jusqu'à 3 alternatives », dit docs/04. */
+/** « jusqu'à 3 alternatives », dit docs/aliments.md. */
 private const val MAX_ALTERNATIVES = 3

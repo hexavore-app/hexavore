@@ -10,8 +10,8 @@ import javax.inject.Singleton
 /**
  * Efface les rappels affichés.
  *
- * **Ouvrir l'application les rend caducs**, tous, quel que soit ce qu'on vient y faire
- * ([D136][decisions]). Un rappel dit *« il y a quelque chose à noter »* ; celui qui a
+ * **Ouvrir l'application les rend caducs**, tous, quel que soit ce qu'on vient y faire.
+ * Un rappel dit *« il y a quelque chose à noter »* ; celui qui a
  * ouvert l'écran où l'on note l'a entendu, et le laisser dans le tiroir revient à le
  * répéter jusqu'au lendemain.
  *
@@ -24,8 +24,6 @@ import javax.inject.Singleton
  * **Toutes et non celle du moment** : il n'y en a qu'une à la fois en pratique, et
  * choisir laquelle effacer demanderait de savoir laquelle a été vue — ce que personne
  * ne sait.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Singleton
 class NotificationTray @Inject constructor(@ApplicationContext private val context: Context) : PostedReminders {

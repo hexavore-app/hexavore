@@ -53,7 +53,7 @@ private fun String.toSex(): Sex = Sex.entries.firstOrNull { it.name == this } ?:
  * L'activité : un métier et des séances, ou la traduction d'un ancien niveau unique.
  *
  * **Les deux colonnes se lisent ensemble**, et non chacune de son côté. Quand le métier
- * n'en est pas un, la ligne vient d'avant [D137][decisions] : elle porte un niveau
+ * n'en est pas un, la ligne vient d'avant les séances : elle porte un niveau
  * unique, et sa colonne de séances vaut zéro parce que personne ne l'a jamais remplie.
  * Traduire le seul métier rendrait alors « debout, aucune séance » là où « modéré »
  * en valait trois — et le facteur perdrait un dixième au passage.
@@ -61,8 +61,6 @@ private fun String.toSex(): Sex = Sex.entries.firstOrNull { it.name == this } ?:
  * La migration a déjà réécrit les lignes existantes ; ce repli couvre ce qu'aucune
  * migration ne couvre — un fichier bricolé, ou une base venue d'une version plus
  * récente. Une lecture prudente vaut mieux qu'un profil refusé.
- *
- * [decisions]: docs/11-decisions.md
  */
 private fun activityOf(work: String, sessions: Int): Activity {
     val known = WorkActivity.entries.firstOrNull { it.name == work } ?: return Activity.ofLegacy(work)

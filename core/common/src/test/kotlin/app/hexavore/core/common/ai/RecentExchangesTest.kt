@@ -12,14 +12,11 @@ import java.time.Instant
  *
  * **La profondeur n'est pas zéro**, et c'est le cas qui comptait : le journal ne
  * retenait rien tant que le mode de mise au point restait éteint, si bien que le bouton
- * de signalement promettait d'envoyer l'échange et n'envoyait que le corps du courriel
- * ([D153][decisions]).
+ * de signalement promettait d'envoyer l'échange et n'envoyait que le corps du courriel.
  *
  * **Et elle n'est plus qu'une.** Il y en avait deux — vingt, mode de mise au point
- * allumé — et l'interrupteur est parti avec l'écran qu'il ouvrait ([D156][decisions]).
+ * allumé — et l'interrupteur est parti avec l'écran qu'il ouvrait.
  * Ce qui restait à éprouver est la borne, et qu'elle s'applique à chaque écriture.
- *
- * [decisions]: docs/11-decisions.md
  */
 class RecentExchangesTest {
     @Test

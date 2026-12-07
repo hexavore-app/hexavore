@@ -42,9 +42,7 @@ import app.hexavore.core.designsystem.theme.Spacing
  * comparer. Le paramètre est ici obligatoire.
  *
  * Une règle de disposition tenue à sept endroits est sept règles qui se ressemblent,
- * jusqu'au jour où l'une change ([D103][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * jusqu'au jour où l'une change.
  */
 @Composable
 fun ScreenTopBar(

@@ -3,14 +3,12 @@ package app.hexavore.domain.opening
 import java.time.Duration
 
 /**
- * Le rythme des messages à l'ouverture ([D179][decisions]).
+ * Le rythme des messages à l'ouverture.
  *
  * **Des constantes nommées et non un écran de réglages.** Ce sont des choix d'auteur,
  * qui se changent d'un mot le jour où l'usage les contredit — l'auteur a demandé un
  * champ des possibles large, et c'est ici qu'il s'élargit. Celui qu'un message agace a
  * déjà de quoi le faire taire : l'interrupteur des astuces, et « Ne plus demander ».
- *
- * [decisions]: docs/11-decisions.md
  */
 object OpeningRules {
     /**

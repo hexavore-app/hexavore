@@ -29,7 +29,7 @@ import app.hexavore.domain.opening.OpeningTip
 import app.hexavore.domain.opening.STORE_LISTING
 
 /**
- * Le message de cette ouverture, s'il y en a un ([D179][decisions]).
+ * Le message de cette ouverture, s'il y en a un.
  *
  * **Une boîte, et non une carte dans la journée** : c'est ce que l'auteur a choisi. Elle
  * se referme d'un geste — toucher à côté vaut « J'ai compris » pour une astuce, et
@@ -38,8 +38,6 @@ import app.hexavore.domain.opening.STORE_LISTING
  *
  * **L'accueil dit seulement quand il paraît et quand il s'efface**, au rythme de son
  * cycle de vie ; ce qui fait une ouverture se décide plus bas, dans le domaine.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 internal fun OpeningMessageHost(onConfigureAi: () -> Unit, viewModel: OpeningMessageViewModel = hiltViewModel()) {

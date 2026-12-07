@@ -47,15 +47,13 @@ import androidx.core.content.ContextCompat as AndroidPermissions
 /**
  * La modale de scan.
  *
- * **Quatre écrans en un**, et c'est [docs/02][parcours] qui les impose : on vise, on
+ * **Quatre écrans en un** : on vise, on
  * attend, on n'a rien trouvé, ou la caméra est refusée. Les trois derniers proposent
  * tous une porte de sortie utile — créer la fiche à la main, avec son code-barres.
  *
  * **Rien ici n'est vérifiable sans appareil.** L'aperçu, la permission, la lampe et
  * le retour haptique ne s'éprouvent pas sur la JVM ; ce qui pouvait l'être est dans
  * [ScanViewModel] et dans `SteadyBarcode`.
- *
- * [parcours]: docs/02-parcours-et-ecrans.md
  */
 @Composable
 internal fun ScanRoute(
@@ -167,14 +165,10 @@ private fun CloseButton(onClose: () -> Unit, modifier: Modifier = Modifier) {
 /**
  * Ce qui se pose par-dessus l'aperçu.
  *
- * En surimpression et jamais à la place : [docs/02][parcours] veut un chargement
- * inline, et un dialogue qui masquerait l'image ferait croire que la caméra a lâché.
+ * En surimpression et jamais à la place : un dialogue qui masquerait l'image ferait croire que la caméra a lâché.
  * Ce que la surimpression recouvre, dès la lecture confirmée, est la **trame figée**
  * sur laquelle le code a été lu — c'est `BarcodeCamera` qui la pose, et elle reste
- * là jusqu'à la reprise, y compris sous les deux issues d'échec ([D69][decisions]).
- *
- * [parcours]: docs/02-parcours-et-ecrans.md
- * [decisions]: docs/11-decisions.md
+ * là jusqu'à la reprise, y compris sous les deux issues d'échec.
  */
 @Composable
 private fun BoxScope.Viewfinder(
@@ -214,12 +208,10 @@ private fun BoxScope.Viewfinder(
 }
 
 /**
- * Les trois issues de [docs/02][parcours] quand le produit n'est pas là.
+ * Les trois issues quand le produit n'est pas là.
  *
  * « Créer cet aliment » d'abord, parce que c'est celle qui fait avancer : la fiche
  * gardera le code, et le produit cessera d'être un cas particulier au prochain scan.
- *
- * [parcours]: docs/02-parcours-et-ecrans.md
  */
 @Composable
 private fun BoxScope.Outcome(

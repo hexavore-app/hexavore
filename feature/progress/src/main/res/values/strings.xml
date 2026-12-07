@@ -17,7 +17,7 @@
     </plurals>
 
     <string name="progress_level">Level %1$d</string>
-    <!-- Plurals on the first number, for languages that need them (D162). -->
+    <!-- Plurals on the first number, for languages that need them. -->
     <plurals name="progress_level_points">
         <item quantity="one">%1$d of %2$d points towards the next level</item>
         <item quantity="other">%1$d of %2$d points towards the next level</item>
@@ -32,7 +32,7 @@
     <string name="progress_family_discovery">First times</string>
 
     <!-- Plurals, names and hints alike: the first golden milestone falls at one day, and
-         read "1 golden days in a row" (D162). -->
+         read "1 golden days in a row". -->
     <plurals name="progress_name_streak">
         <item quantity="one">%1$d day</item>
         <item quantity="other">%1$d days in a row</item>

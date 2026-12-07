@@ -15,12 +15,10 @@ import javax.inject.Inject
  *
  * **Un modèle à part** plutôt qu'un flux de plus sur celui des pastilles, que le hub
  * emprunte déjà : les pastilles décrivent un état qui dure, celui-ci porte une nouvelle
- * qu'on dit une fois. Les fondre aurait donné au même objet deux rythmes ([D157][decisions]).
+ * qu'on dit une fois. Les fondre aurait donné au même objet deux rythmes.
  *
  * L'accueil a le sien, identique : les deux modules d'écran ne se voient pas, et c'est
- * voulu ([D149][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * voulu.
  */
 @HiltViewModel
 internal class KeyAcceptanceViewModel @Inject constructor(private val acceptance: KeyAcceptance) : ViewModel() {

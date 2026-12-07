@@ -21,9 +21,9 @@ private const val KJ_PER_KCAL = 4.184
  * La fiche que ce produit décrit, ou `null` s'il n'en décrit aucune.
  *
  * **Le nom est le seul champ bloquant**, et il l'est parce qu'une fiche sans nom n'est
- * ni affichable ni retrouvable ([docs/04][sources]). Les cinq teneurs manquantes, en
+ * ni affichable ni retrouvable ([docs/aliments.md][sources]). Les cinq teneurs manquantes, en
  * revanche, ne bloquent rien : elles restent inconnues, l'écran les montre en creux,
- * et le total du jour se déclare minoré ([D29][decisions]). C'est la règle du projet,
+ * et le total du jour se déclare minoré. C'est la règle du projet,
  * et c'est ici qu'elle se trahirait le plus facilement — les fibres manquent très
  * souvent dans cette base, et les mettre à zéro ferait paraître complète une journée
  * qui ne l'est pas.
@@ -38,8 +38,7 @@ private const val KJ_PER_KCAL = 4.184
  * variante publiée par le service rendrait le cache muet au deuxième passage, et ça
  * ne se verrait qu'en mode avion.
  *
- * [sources]: docs/04-sources-de-donnees.md
- * [decisions]: docs/11-decisions.md
+ * [sources]: docs/aliments.md
  */
 internal fun ProductDto.toFood(barcode: Barcode, id: FoodId, fetchedAt: Instant, language: ContentLanguage): Food? =
     displayName(language)?.let { name ->

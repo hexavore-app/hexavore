@@ -62,12 +62,10 @@ data class CustomFoodDestination(
 /**
  * Les plats favoris, comme destination. Aucun argument.
  *
- * Elle vit dans ce module et non dans un `:feature:favorites` : [docs/02][parcours]
+ * Elle vit dans ce module et non dans un `:feature:favorites` : on
  * range les favoris — aliments **et** plats — dans la modale de sélection, et c'est
  * bien ce que fait cet écran. Un module de plus pour une liste et un champ aurait
  * ajouté un `build.gradle.kts` sans rien séparer.
- *
- * [parcours]: docs/02-parcours-et-ecrans.md
  */
 @Serializable
 data object FavoritesDestination

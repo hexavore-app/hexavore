@@ -13,7 +13,7 @@ import app.hexavore.domain.identity.IdGenerator
  * quantité sur une proposition de l'IA ne doit pas la faire passer pour une saisie
  * manuelle, sans quoi on perd la seule trace de ce qui a été deviné. Le cas d'usage
  * ne lit donc jamais `draft.source`, ce qui rend l'erreur impossible plutôt que
- * simplement déconseillée ([D32][decisions]).
+ * simplement déconseillée.
  *
  * L'heure suit le même raisonnement : elle dit quand le plat a été mangé, pas quand
  * il a été corrigé. La remettre à jour ferait sauter le plat en bas de la journée à
@@ -25,9 +25,7 @@ import app.hexavore.domain.identity.IdGenerator
  * qui n'a pas eu lieu. La faire tenir aux deux endroits évite qu'un même geste — retirer
  * les lignes une à une — réussisse par un chemin et se fasse refuser par l'autre.
  *
- * [decisions]: docs/11-decisions.md
- *
- * @see docs/06-architecture.md
+ * @see docs/architecture.md
  */
 class UpdateDish(private val diary: DiaryRepository, private val ids: IdGenerator) {
     /**

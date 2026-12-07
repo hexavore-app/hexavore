@@ -50,11 +50,9 @@ internal fun ContributionSettingsRoute(onClose: () -> Unit) {
  * Le compte sous lequel on contribue, et où l'on envoie.
  *
  * **Le compte de l'utilisateur, jamais un compte de l'application** : celui-ci aurait
- * son mot de passe dans un APK publié sous GPL ([D90][decisions]). Sans compte
+ * son mot de passe dans un APK publié sous GPL. Sans compte
  * renseigné ici, la proposition de contribuer n'apparaît simplement pas — comme les
  * modes d'IA sans clé.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 internal fun ContributionSettingsScreen(
@@ -96,9 +94,7 @@ private fun Header(onClose: () -> Unit) {
  * **Le mot de passe part vide à chaque composition** et n'est jamais relu : on ne
  * corrige pas un mot de passe, on le remplace. La clé de composition le fait renaître
  * quand le compte change, sans quoi le champ garderait le texte d'avant après un
- * oubli ([D45][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * oubli.
  */
 @Composable
 private fun AccountCard(state: ContributionUiState, onSave: (String, String) -> Unit, onForget: () -> Unit) {
@@ -140,7 +136,7 @@ private fun AccountCard(state: ContributionUiState, onSave: (String, String) -> 
                 onClick = { onSave(userId, password) },
                 modifier = Modifier.fillMaxWidth(),
                 // Inerte plutot qu'explicatif : ce qui manque est visible juste
-                // au-dessus, dans les deux champs vides (D28).
+                // au-dessus, dans les deux champs vides.
                 availability = when {
                     userId.isBlank() || password.isBlank() -> NeonButtonAvailability.DISABLED
                     else -> NeonButtonAvailability.AVAILABLE

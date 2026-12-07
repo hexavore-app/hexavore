@@ -11,8 +11,7 @@
   vingt-quatre points, puis affichees autour de dix-huit pixels par le systeme,
   ces fentes font moins d'un pixel : elles disparaissent ou crenellent, et les
   six triangles deviennent une tache. Ce qui reste reconnaissable a cette taille
-  est la silhouette, l'hexagone a pointes laterales, et c'est elle qu'on garde
-  (D152).
+  est la silhouette, l'hexagone a pointes laterales, et c'est elle qu'on garde.
 
   C'est pourquoi ce trace ne doit pas etre tenu identique aux deux autres :
   c'est une simplification deliberee, pas une copie qui aurait derive.

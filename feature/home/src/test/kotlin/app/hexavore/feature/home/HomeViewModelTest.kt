@@ -219,7 +219,7 @@ class HomeViewModelTest {
     }
 
     /**
-     * **Copier depuis l'appui long** : le geste qui manquait à l'accueil (D157).
+     * **Copier depuis l'appui long** : le geste qui manquait à l'accueil.
      *
      * L'original reste, et l'accueil aussi — on peut recopier le même plat trois matins
      * de suite sans revenir le chercher. Le jour atteint est annoncé, parce qu'une copie
@@ -272,7 +272,7 @@ class HomeViewModelTest {
     fun `tant qu on ne sait pas, le mode Decrire ne s annonce pas indisponible`() = runTest(dispatcher) {
         // La barre s'ouvrait en rouge chez quelqu'un qui a une cle : une demi-seconde
         // de lecture du depot, et l'alerte se demente. Une alerte qui se dement
-        // apprend a ne plus lire les alertes (D140).
+        // apprend a ne plus lire les alertes.
         val viewModel = viewModel(InMemoryDiaryRepository(), FixedClock.atNoon(jour))
 
         assertNull(viewModel.aiConfigured.value)
@@ -280,7 +280,7 @@ class HomeViewModelTest {
 
     @Test
     fun `sans cle, le mode Decrire s annonce indisponible`() = runTest(dispatcher) {
-        // D73 : visible et grise plutot que cache. L'accueil n'a besoin de rien de
+        // Visible et grise plutot que cache. L'accueil n'a besoin de rien de
         // plus que ce booleen -- ni du fournisseur, ni du modele.
         val viewModel = viewModel(InMemoryDiaryRepository(), FixedClock.atNoon(jour))
 

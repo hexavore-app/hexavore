@@ -7,24 +7,23 @@ import kotlinx.coroutines.flow.Flow
  *
  * Un port par capacité, plutôt qu'un `FoodRepository` fourre-tout : l'écran de
  * recherche ne dépend pas de la création ni de la suppression, et son test n'a donc
- * pas besoin d'un faux objet à quinze méthodes ([docs/06][archi]).
+ * pas besoin d'un faux objet à quinze méthodes ([docs/architecture.md][archi]).
  *
  * L'implémentation fusionne les provenances et les ordonne — ce qui suppose de lire
  * deux bases, la table de l'ANSES et le catalogue local, et c'est pour cela que le
  * classement lui appartient. Ce que le contrat garantit à l'appelant :
  *
- * - les aliments que l'utilisateur mange vraiment passent devant ([04][sources]) ;
+ * - les aliments que l'utilisateur mange vraiment passent devant ([docs/aliments.md][sources]) ;
  * - accents et casse sont sans effet, des deux côtés de la comparaison ;
  * - la liste est bornée par [limit], et l'appelant n'a rien à tronquer.
  *
  * **Le seuil de deux caractères et l'anti-rebond n'appartiennent pas ici.** Ce sont
- * des règles d'ergonomie de saisie ([D23][decisions]), et un port qui les porterait
+ * des règles d'ergonomie de saisie, et un port qui les porterait
  * les imposerait à un appelant qui n'a pas de clavier — le résolveur de la tranche 6,
  * qui interroge cette même recherche avec un mot déjà complet.
  *
- * [archi]: docs/06-architecture.md
- * [sources]: docs/04-sources-de-donnees.md
- * [decisions]: docs/11-decisions.md
+ * [archi]: docs/architecture.md
+ * [sources]: docs/aliments.md
  */
 interface FoodSearch {
     /**
@@ -37,7 +36,7 @@ interface FoodSearch {
      * `suspend fun` rend un instantané, et un instantané ne peut pas se démentir —
      * il fallait relancer la recherche pour voir l'étoile changer, alors que les
      * raccourcis, eux, se rafraîchissaient. C'est cette asymétrie qui a fait le
-     * défaut ([D53][decisions]).
+     * défaut.
      *
      * L'implémentation décide quand ré-émettre. Room le sait : il invalide sur
      * écriture, exactement comme pour [RecentFoods.observeRecent].

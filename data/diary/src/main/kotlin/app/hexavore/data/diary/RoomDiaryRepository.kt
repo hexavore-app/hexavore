@@ -30,8 +30,7 @@ import javax.inject.Inject
  * l'écriture, pas sur le repas. Elle reste injectée pour la même raison qu'ailleurs,
  * et parce qu'une règle detekt l'exige.
  *
- * @see docs/06-architecture.md
- * @see docs/11-decisions.md — D29
+ * @see docs/architecture.md
  */
 class RoomDiaryRepository @Inject constructor(
     private val dao: DiaryDao,

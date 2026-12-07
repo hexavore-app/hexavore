@@ -17,18 +17,17 @@ import java.time.LocalDate
 import kotlin.math.abs
 
 /**
- * L'exemple chiffré de [docs/03][calculs], au kcal près.
+ * L'exemple chiffré de [docs/nutrition.md][calculs], au kcal près.
  *
  * C'est le test de référence de la tranche : il ne vérifie pas qu'un calcul a lieu,
  * il vérifie **les chiffres publiés dans la conception**. Un écart d'un gramme sur les
  * lipides ne fait rien planter et ne se voit nulle part — sauf ici.
  *
  * Le contrôle de cohérence énergétique en fait partie, et ce n'est pas une précaution
- * de style : c'est lui qui a révélé les 70 kcal de fibres distribuées deux fois
- * ([D24][decisions]). Sans lui, la répartition aurait paru juste.
+ * de style : c'est lui qui a révélé les 70 kcal de fibres distribuées deux fois.
+ * Sans lui, la répartition aurait paru juste.
  *
- * [calculs]: docs/03-nutrition-calculs.md
- * [decisions]: docs/11-decisions.md
+ * [calculs]: docs/nutrition.md
  */
 class GoalCalculatorTest {
     private val clock = FixedClock.atNoon(AUJOURD_HUI)
@@ -94,7 +93,7 @@ class GoalCalculatorTest {
 
     @Test
     fun `les fibres sont deduites du solde et non ajoutees par-dessus`() {
-        // La forme directe de D24 : sans la deduction, les glucides vaudraient
+        // Sans la deduction, les glucides vaudraient
         // (2525 - 576 - 630) / 4 = 330 g, et la somme depasserait l'objectif de 70 kcal.
         val plan = calculate(HOMME, REFERENCE)
 
@@ -104,7 +103,7 @@ class GoalCalculatorTest {
 
     @Test
     fun `le rythme annonce est celui que l objectif produit vraiment`() {
-        // L'apercu de docs/02, derive du budget retenu **apres** garde-fous : c'est le
+        // L'apercu de rythme, derive du budget retenu **apres** garde-fous : c'est le
         // rythme reel qui interesse, pas celui qu'on esperait. -338 kcal/jour, soit
         // 2 370 kcal/semaine, soit 0,31 kg.
         val plan = calculate(HOMME, REFERENCE)
@@ -133,7 +132,7 @@ class GoalCalculatorTest {
     }
 
     /**
-     * **Le sens est celui de la stratégie** (D160).
+     * **Le sens est celui de la stratégie**.
      *
      * Perdre vers 95 kg depuis 88 calculait une prise de 0,3 kg par semaine sous
      * l'étiquette « perdre ». L'écran refuse ce poids et dit pourquoi ; le calcul, lui, ne
@@ -155,7 +154,7 @@ class GoalCalculatorTest {
     }
 
     /**
-     * **Une dépense sous le plancher ne fait pas d'une perte une prise** (D160).
+     * **Une dépense sous le plancher ne fait pas d'une perte une prise**.
      *
      * Femme de 80 ans, 145 cm, 45 kg, assise : 954 kcal de dépense, sous le plancher de
      * 1 200. Le plancher remontait l'objectif jusqu'à lui — 246 kcal de surplus sous
@@ -187,7 +186,7 @@ class GoalCalculatorTest {
     @Test
     fun `les sucres ne sont pas comptes en plus des glucides`() {
         // Ils y sont inclus. Les additionner ferait deborder le controle de 252 kcal
-        // sur cet exemple, et c'est exactement la forme de l'erreur que D24 decrit.
+        // sur cet exemple, et c'est exactement l'erreur a eviter.
         val plan = calculate(HOMME, REFERENCE)
 
         assertTrue(plan.goal.sugars < plan.goal.carbs, "les sucres sont une part des glucides")
@@ -217,7 +216,7 @@ class GoalCalculatorTest {
 
         const val TOLERANCE = 0.01
 
-        /** « Quelques kcal, jamais davantage » — docs/03 dit l'arrondi, pas plus. */
+        /** « Quelques kcal, jamais davantage » — docs/nutrition.md dit l'arrondi, pas plus. */
         const val ARRONDI_MAXIMAL = 4.0
 
         /** Le rythme s'affiche à deux décimales : il se vérifie à la même précision. */

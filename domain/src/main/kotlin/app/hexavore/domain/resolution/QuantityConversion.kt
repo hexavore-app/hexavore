@@ -9,15 +9,14 @@ import app.hexavore.domain.language.ContentLanguage
  * Des grammes, à partir de ce que le modèle a estimé.
  *
  * C'est la charnière entre [EstimatedUnit] — un vocabulaire d'estimation qui ne
- * porte aucun poids ([D72][decisions]) — et le journal, qui n'enregistre que des
+ * porte aucun poids — et le journal, qui n'enregistre que des
  * grammes.
  *
  * **La portion nommée de la fiche l'emporte toujours sur le forfait**, et c'est un
- * écart avec le tableau de [docs/04][sources], qui fixe `BOWL → 250 g` à plat. La
+ * écart avec le tableau de [docs/aliments.md][sources], qui fixe `BOWL → 250 g` à plat. La
  * table des portions contient déjà « 1 bol » à **40 g** pour un aliment et **50 g**
  * pour un autre : appliquer le forfait à un bol de céréales se tromperait d'un
- * facteur six. Le forfait n'est donc qu'un repli, et il se signale comme tel
- * ([D73][decisions]).
+ * facteur six. Le forfait n'est donc qu'un repli, et il se signale comme tel.
  *
  * **Le poids du modèle l'emporte sur tout forfait, jamais sur une mesure.** Quand la
  * fiche nomme la portion, c'est une donnée et elle gagne. Quand elle ne dit rien, notre
@@ -25,24 +24,22 @@ import app.hexavore.domain.language.ContentLanguage
  * ou pomme — là où le modèle a regardé l'assiette. Le forfait ne sert donc plus que
  * lorsque personne ne s'est prononcé.
  *
- * **Et `G` n'est ni l'un ni l'autre.** [D112][decisions] a écrit cette règle avec deux
+ * **Et `G` n'est ni l'un ni l'autre.** La règle ci-dessus a deux
  * cas en tête — ce qu'on a mesuré, ce qu'on a deviné — et il en existait un troisième :
  * l'unité qui **est déjà** celle du journal. Convertir un gramme en gramme ne demande de
  * savoir ni la fiche ni la densité ; c'est l'identité, et elle n'a donc aucune mesure à
  * faire valoir. Ce qu'elle protégeait n'était pas une donnée, c'était la `quantity` du
- * modèle — contre le `grams` du **même** modèle, qui dit le poids total de la ligne
- * ([D155][decisions]).
+ * modèle — contre le `grams` du **même** modèle, qui dit le poids total de la ligne.
  *
  * @param food la fiche visée, ou `null` quand la résolution n'a rien trouvé.
  * @param density en g/ml, quand on la connaît. **Elle ne vient pas de [food]**, et
  *   ce n'est pas un oubli : aucune source ne la publie aujourd'hui — CIQUAL ne la
- *   donne pas, Open Food Facts pas davantage — et [D64][decisions] veut qu'une
- *   colonne attende d'avoir quelqu'un pour l'écrire. Le paramètre existe pour que
+ *   donne pas, Open Food Facts pas davantage — et une
+ *   colonne attend d'avoir quelqu'un pour l'écrire. Le paramètre existe pour que
  *   la règle soit juste le jour où une source arrive ; il vaut `null` partout
  *   aujourd'hui, et un millilitre pèse donc un gramme, en le disant.
  *
- * [sources]: docs/04-sources-de-donnees.md
- * [decisions]: docs/11-decisions.md
+ * [sources]: docs/aliments.md
  */
 fun convertToGrams(
     quantity: Double,
@@ -118,13 +115,13 @@ private fun Food?.portionOr(label: String, fallbackGrams: Double): ConvertedQuan
     ?: guessed(fallbackGrams)
 
 /**
- * Ce que pèse « une pièce », dans l'ordre de [docs/04][sources].
+ * Ce que pèse « une pièce », dans l'ordre de [docs/aliments.md][sources].
  *
  * La portion par défaut de la fiche, sinon la première qu'elle porte, sinon la
  * quantité proposée à l'ouverture, sinon cent grammes. Les trois premières sont des
  * données ; la dernière est une supposition et se déclare comme telle.
  *
- * [sources]: docs/04-sources-de-donnees.md
+ * [sources]: docs/aliments.md
  */
 private fun Food?.pieceWeight(): ConvertedQuantity {
     val fromServings = (this?.defaultServing ?: this?.servings?.firstOrNull())?.grams
@@ -150,7 +147,7 @@ private const val ONE_GRAM = 1.0
 /** Un millilitre pèse un gramme, faute de mieux — et c'est toujours une supposition. */
 private const val DEFAULT_DENSITY = 1.0
 
-// Les forfaits de docs/04-sources-de-donnees.md. Aucun n'est une mesure : ce sont
+// Les forfaits de docs/aliments.md. Aucun n'est une mesure : ce sont
 // les valeurs qu'on applique quand la fiche ne dit rien, et chacune est signalee.
 private const val DEFAULT_PIECE_G = 100.0
 private const val DEFAULT_SLICE_G = 30.0

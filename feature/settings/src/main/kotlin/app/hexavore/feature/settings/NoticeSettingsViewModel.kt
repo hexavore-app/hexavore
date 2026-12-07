@@ -32,7 +32,7 @@ import javax.inject.Inject
 internal class NoticeSettingsViewModel @Inject constructor(
     private val settings: NoticeSettings,
     private val chooseReminder: ChooseReminder,
-    /** Les astuces de l'ouverture (D179) : elles se taisent d'ici, et s'y rallument. */
+    /** Les astuces de l'ouverture : elles se taisent d'ici, et s'y rallument. */
     private val tips: TipSettings,
     observeNotices: ObserveNotices,
     observeReminders: ObserveReminders,
@@ -86,6 +86,6 @@ internal data class NoticeUiState(
     val active: Set<Notice> = emptySet(),
     /** Les quatre rappels : lesquels sonnent, et a quelle heure. */
     val reminders: ReminderSetup = ReminderSetup(),
-    /** Les astuces de l'ouverture, allumees ou non (D179). Allumees tant qu'on n'a rien dit. */
+    /** Les astuces de l'ouverture, allumees ou non. Allumees tant qu'on n'a rien dit. */
     val tips: Boolean = true,
 )

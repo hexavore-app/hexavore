@@ -40,8 +40,6 @@ import javax.inject.Inject
  * **Rien n'est écrit avant la dernière étape.** L'onboarding s'abandonne : un profil à
  * moitié rempli, écrit au fil de l'eau, ferait croire à l'accueil qu'un objectif
  * existe.
- *
- * @see docs/02-parcours-et-ecrans.md
  */
 @HiltViewModel
 internal class OnboardingViewModel @Inject constructor(
@@ -55,9 +53,7 @@ internal class OnboardingViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle = SavedStateHandle(),
 ) : ViewModel() {
     /**
-     * Les réponses et l'étape, gardées à travers la mort du processus ([D166][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * Les réponses et l'étape, gardées à travers la mort du processus.
      */
     private val memory = FormMemory(savedStateHandle, MEMORY_KEY, OnboardingMemory.serializer())
 
@@ -116,14 +112,12 @@ internal class OnboardingViewModel @Inject constructor(
      * découle d'un profil et d'une pesée, et les écrire après lui laisserait un
      * instant pendant lequel l'accueil aurait un objectif sans savoir d'où il vient.
      *
-     * **La question des notifications est notée comme posée**, et d'abord
-     * ([D162][decisions]). C'est elle qui mène ici : l'écran ne demande à enregistrer
+     * **La question des notifications est notée comme posée**, et d'abord.
+     * C'est elle qui mène ici : l'écran ne demande à enregistrer
      * qu'une fois la boîte du système refermée. Personne ne l'écrivait, et l'accueil,
      * qui la pose aux installations d'avant les rappels, la reposait aussitôt — juste
      * après un « Ne pas autoriser ». Elle se note même si l'écriture échoue : la question
      * a été posée, qu'on réessaie d'enregistrer ou non.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     fun onFinish(onDone: () -> Unit) {
         val answers = state.value.answers
@@ -172,7 +166,7 @@ internal class OnboardingViewModel @Inject constructor(
 /**
  * Les valeurs des étapes sautées.
  *
- * [docs/02][parcours] les demande « raisonnables », et elles le sont dans un sens
+ * Elles sont « raisonnables » dans un sens
  * précis : chacune est le choix le **moins engageant**. Le niveau d'activité le plus
  * bas sous-estime la dépense plutôt que de la surestimer ; un sexe non précisé applique
  * la moyenne des deux formules. Elles ne sont jamais pré-remplies dans les champs — un
@@ -180,8 +174,6 @@ internal class OnboardingViewModel @Inject constructor(
  * quelqu'un d'autre.
  *
  * Hors de la classe : ce sont des conversions, pas des décisions de l'écran.
- *
- * [parcours]: docs/02-parcours-et-ecrans.md
  */
 internal fun OnboardingAnswers.toProfile(today: LocalDate) = UserProfile(
     birthDate = birthDate ?: today.minusYears(DEFAULT_AGE),

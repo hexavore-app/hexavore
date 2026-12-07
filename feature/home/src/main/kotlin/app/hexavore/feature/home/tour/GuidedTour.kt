@@ -62,7 +62,7 @@ import kotlin.math.roundToInt
  * ### Un voile percé, et non une suite d'écrans
  *
  * Ce que montre le tour est l'application elle-même : le voile assombrit tout **sauf**
- * ce dont la bulle parle ([D141][decisions]). Un diaporama d'images aurait expliqué une
+ * ce dont la bulle parle. Un diaporama d'images aurait expliqué une
  * application qui n'existe pas encore à l'écran, et aurait vieilli à la première
  * refonte.
  *
@@ -72,7 +72,7 @@ import kotlin.math.roundToInt
  * ### La bulle se pose contre sa cible
  *
  * Elle ne reste plus en haut de l'écran : elle se glisse **juste au-dessus ou juste en
- * dessous** de ce qu'elle désigne, du côté où il y a de la place ([D143][decisions]).
+ * dessous** de ce qu'elle désigne, du côté où il y a de la place.
  * Une bulle collée au plafond pendant qu'un bouton s'éclaire en bas laisse à l'œil le
  * soin de faire le lien — et cet œil-là découvre l'application.
  *
@@ -86,8 +86,6 @@ import kotlin.math.roundToInt
  * tous les appuis doit garder une porte que le mécanisme d'interception ne peut pas
  * fermer : celle-ci n'arrive pas par l'arbre de pointeurs mais par l'activité. Sans elle,
  * la moindre panne d'appui enferme pour de bon — ce qui est arrivé.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 internal fun GuidedTour(
@@ -120,7 +118,7 @@ internal fun GuidedTour(
     SuitLaCible(step, anchors, scroll, cible != null) { cible }
 
     // Le voile compte depuis sa propre place, et non depuis la racine : en paysage, le
-    // cadre des ecrans l'ecarte de l'encoche ou de la barre de navigation (D171).
+    // cadre des ecrans l'ecarte de l'encoche ou de la barre de navigation.
     var origine by remember { mutableStateOf(Offset.Zero) }
     val vue = cible?.seenFrom(origine)
 
@@ -153,7 +151,7 @@ internal fun GuidedTour(
  * Le tour désigne des éléments d'une page qui défile. Les six compteurs, la barre du
  * bas, les réglages : rien ne garantit qu'ils soient visibles au moment où la phrase les
  * concerne. Sans ce défilement, le voile s'ouvrait sur du vide et la bulle parlait d'un
- * élément resté deux écrans plus bas ([D147][decisions]).
+ * élément resté deux écrans plus bas.
  *
  * **La cible va au milieu**, et pas seulement « quelque part dans l'écran » : c'est la
  * seule position qui laisse de la place à la bulle des deux côtés, quelle que soit sa
@@ -164,8 +162,6 @@ internal fun GuidedTour(
  * Défiler déplace la cible, donc son rectangle, donc relancerait l'effet — qui
  * défilerait encore. La clé est l'**étape**, plus le seul fait qu'une position soit
  * connue ; le rectangle se lit au moment où l'on en a besoin.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 private fun SuitLaCible(
@@ -230,15 +226,13 @@ private fun Veil(target: Rect?) {
  * Elle se posait par alignement et décalage : collée en bas, puis remontée de la
  * distance qui la séparait du haut de sa cible. Sur une cible **haute** — l'hexagone,
  * le bloc de la journée — cette distance valait presque toute la hauteur de l'écran, et
- * la bulle montait d'autant : on n'en voyait que le bas ([D147][decisions]).
+ * la bulle montait d'autant : on n'en voyait que le bas.
  *
  * Elle calcule donc une position absolue, puis la **borne** entre les deux marges
  * système. Pour cela il faut sa hauteur, qui ne se connaît qu'une fois mesurée : elle
  * se place à zéro le temps d'une image, puis se repositionne. C'est le prix d'un
  * placement qui tient quelle que soit la longueur du texte, et il se paie une fois par
  * étape.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 private fun Bubble(
@@ -253,8 +247,8 @@ private fun Bubble(
     // faisait sortir la bulle par le bas : `onSizeChanged` ne rappelle que lorsque la
     // taille **change**, si bien que deux etapes de meme hauteur -- calories et
     // proteines, par exemple -- laissaient la mesure a zero. La bulle se placait alors
-    // comme si elle n'avait pas de hauteur, et tout ce qu'elle en avait depassait
-    // (D151). Garder la derniere mesure connue est a la fois plus juste et plus simple.
+    // comme si elle n'avait pas de hauteur, et tout ce qu'elle en avait depassait.
+    // Garder la derniere mesure connue est a la fois plus juste et plus simple.
     var mesure by remember { mutableIntStateOf(0) }
     val marges = WindowInsets.systemBars
     val densite = LocalDensity.current
@@ -269,7 +263,7 @@ private fun Bubble(
                 // Jamais plus haute que la place entre les deux marges, et ce qui
                 // depasse se fait defiler : une bulle plus grande que l'ecran n'a
                 // aucune position correcte, et la borner sans la rendre lisible
-                // reviendrait a en couper la fin (D150).
+                // reviendrait a en couper la fin.
                 .heightIn(max = plafond)
                 .onSizeChanged { mesure = it.height }
                 .offset { IntOffset(0, cadre.sommet(mesure, haut, bas).roundToInt()) },

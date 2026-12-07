@@ -16,15 +16,13 @@ import app.hexavore.domain.time.Clock
  *
  * **Les macros rendues sont celles qui ont été figées à l'enregistrement**, jamais
  * recalculées depuis une fiche d'aliment. Un fabricant qui reformule son produit ne
- * doit pas réécrire un journal vieux de six mois ([D05][decisions]) : rouvrir une
+ * doit pas réécrire un journal vieux de six mois : rouvrir une
  * ligne pour corriger une quantité ne doit pas non plus être l'occasion de la
  * réécrire en silence.
  *
  * Chaque ligne conserve son [EntryId][app.hexavore.domain.diary.EntryId] et reçoit
  * un identifiant de brouillon neuf. Les deux ne se confondent pas : le premier dit
  * quelle ligne du journal sera réécrite, le second sert à la désigner à l'écran.
- *
- * [decisions]: docs/11-decisions.md
  */
 class GetDishDraft(private val diary: DiaryRepository, private val ids: IdGenerator, private val clock: Clock) {
     /** @return `null` si le plat n'existe plus. */

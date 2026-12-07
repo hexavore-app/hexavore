@@ -12,14 +12,12 @@ import app.hexavore.domain.identity.IdGenerator
  *
  * **Modifier une fiche ne touche à aucune entrée de journal.** Les six macros y sont
  * figées à l'enregistrement, et ce cas d'usage n'a aucun moyen de les atteindre :
- * il n'écrit que dans le catalogue ([D05][decisions]). C'est cette tranche qui rend
+ * il n'écrit que dans le catalogue. C'est cette tranche qui rend
  * la règle éprouvable pour la première fois, puisqu'un aliment existe enfin pour
  * être modifié.
  *
  * L'identifiant vient d'[IdGenerator] et non de `UUID.randomUUID()` : sans le port,
  * un test ne pourrait affirmer que « une fiche a été écrite », pas « celle-là ».
- *
- * [decisions]: docs/11-decisions.md
  */
 class SaveCustomFood(private val store: FoodStore, private val ids: IdGenerator) {
     /**

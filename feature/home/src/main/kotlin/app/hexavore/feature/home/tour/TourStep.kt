@@ -12,12 +12,12 @@ import app.hexavore.feature.home.R
  * D'abord **ce qu'on obtient** — une journée remplie, l'hexagone qui se colore — parce
  * qu'un outil se présente par ce qu'il rend, pas par ses boutons. Puis les six
  * compteurs un par un : ce sont eux que l'application passe sa vie à montrer, et aucun
- * ne se devine depuis une lettre à la pointe d'un hexagone ([D143][decisions]).
+ * ne se devine depuis une lettre à la pointe d'un hexagone.
  *
  * **Les six suivent le sens du cadran** — calories en haut, puis le sens horaire — et
  * non l'ordre de l'énumération des macros. Le tour fait le tour de la figure, et
  * l'expliquer en sautant d'un triangle à son opposé demanderait de la chercher à chaque
- * phrase ([D147][decisions]).
+ * phrase.
  *
  * Viennent ensuite les gestes, du plus rapide au plus sûr : décrire, photographier, puis
  * tout le reste. L'IA arrive en avant-dernier et non en premier : proposée avant qu'on
@@ -28,8 +28,6 @@ import app.hexavore.feature.home.R
  * [DEGRADED] ne se montre qu'à qui a refusé la clé. C'est la contrepartie du refus :
  * l'application continue de marcher, et elle doit dire exactement ce qu'elle a perdu
  * plutôt que de le laisser découvrir devant une barre rouge sans explication.
- *
- * [decisions]: docs/11-decisions.md
  */
 enum class TourStep(
     @StringRes val title: Int,
@@ -39,7 +37,7 @@ enum class TourStep(
      * Le quartier que la figure met en avant pendant cette étape, s'il y en a un.
      *
      * Les six étapes de macros partagent **la même cible** — l'hexagone — et ne
-     * diffèrent que par là : c'est le triangle qui change, pas l'endroit (D147).
+     * diffèrent que par là : c'est le triangle qui change, pas l'endroit.
      */
     val macro: Macro? = null,
 ) {
@@ -88,13 +86,11 @@ enum class TourStep(
  * **Oui tant que le tour présente**, et c'est presque tout le tour. Il désigne le champ
  * et l'appareil photo pour dire à quoi ils servent ; les montrer en rouge au même moment
  * accusait une clé manquante à quelqu'un qui découvre l'application depuis trente
- * secondes, et contredisait la bulle posée juste au-dessus ([D158][decisions]). La barre
+ * secondes, et contredisait la bulle posée juste au-dessus. La barre
  * n'est de toute façon pas utilisable : le voile retient tous les gestes.
  *
  * **Non à la dernière étape sans clé**, qui dit justement que le champ et l'appareil
  * photo « restent en rouge » : c'est le moment où le rouge s'explique, et il apparaît
  * sous la phrase qui le décrit. Hors du tour, rien ne change.
- *
- * [decisions]: docs/11-decisions.md
  */
 internal fun TourStep?.hidesKeyWarning(): Boolean = this != null && this != TourStep.DEGRADED

@@ -52,13 +52,11 @@ internal class CustomFoodViewModel @Inject constructor(
         savedStateHandle.get<String>(CustomFoodDestination.BARCODE)?.let(Barcode::of)
 
     /**
-     * Le formulaire tel qu'Android l'avait quand il a tué l'application ([D166][decisions]).
+     * Le formulaire tel qu'Android l'avait quand il a tué l'application.
      *
      * Relu avant le nom que la route propose : ce qu'on a tapé depuis vaut mieux que ce
      * qu'on avait cherché. Le code-barres, lui, vient toujours de la route — il se lit et
      * ne se tape pas.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     private val memory = FormMemory(savedStateHandle, MEMORY_KEY, CustomFoodMemory.serializer())
 
@@ -173,11 +171,9 @@ internal class CustomFoodViewModel @Inject constructor(
 }
 
 /**
- * Le formulaire, sous une forme qu'Android range avec l'écran ([D166][decisions]).
+ * Le formulaire, sous une forme qu'Android range avec l'écran.
  *
  * Du texte, comme le formulaire : « 12, » revient « 12, ». Les compteurs par leur nom.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Serializable
 internal data class CustomFoodMemory(
@@ -244,9 +240,7 @@ internal sealed interface CustomFoodUiState {
      * L'écran ne se referme pas encore : il montre ce qui partirait, et attend. C'est
      * le seul moment où la question a un sens — la fiche vient d'être créée pour un
      * produit que le scan n'a pas trouvé, donc pour un produit qui manque à Open Food
-     * Facts ([D91][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * Facts.
      */
     data class Offering(
         val id: FoodId,

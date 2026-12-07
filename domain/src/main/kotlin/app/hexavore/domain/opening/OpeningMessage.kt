@@ -1,7 +1,7 @@
 package app.hexavore.domain.opening
 
 /**
- * Ce que l'accueil peut avoir à dire en s'ouvrant ([D179][decisions]) : une astuce, ou la
+ * Ce que l'accueil peut avoir à dire en s'ouvrant : une astuce, ou la
  * demande d'avis.
  *
  * ### Un message, et non une pastille
@@ -16,8 +16,6 @@ package app.hexavore.domain.opening
  * Deux sortes aujourd'hui. Une troisième — les nouveautés d'une version, par exemple —
  * s'ajoute ici sans toucher au rythme qui les espace : c'est le `when` exhaustif de
  * l'écran qui dira qu'il lui manque un texte.
- *
- * [decisions]: docs/11-decisions.md
  */
 sealed interface OpeningMessage {
     /** Une astuce du catalogue, montrée une fois. */

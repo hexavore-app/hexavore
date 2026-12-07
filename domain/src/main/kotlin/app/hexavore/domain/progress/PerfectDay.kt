@@ -39,13 +39,12 @@ import app.hexavore.domain.nutrition.MacroTotals
  *
  * ### Une journée sans objectif n'est jamais parfaite
  *
- * Elle n'a rien à quoi se comparer ([D04][decisions]), et « parfaite par défaut »
+ * Elle n'a rien à quoi se comparer, et « parfaite par défaut »
  * donnerait une série à qui n'a pas encore répondu aux cinq questions. Elle n'est pas
  * non plus ratée : elle **casse** la série parfaite sans compter comme un échec, parce
  * qu'une série est une suite ininterrompue et que celle-ci l'a été.
  *
- * [decisions]: docs/11-decisions.md
- * @see docs/03-nutrition-calculs.md
+ * @see docs/nutrition.md
  */
 object PerfectDay {
     /**

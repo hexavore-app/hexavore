@@ -20,15 +20,13 @@ import app.hexavore.core.designsystem.preview.PreviewSurface
  * Un code-barres, tracé.
  *
  * **`material-icons-core` n'en a pas.** Le jeu embarqué compte une trentaine
- * d'icônes, et aucune ne dit « scanner » — c'est le même manque que `StarBorder`
- * en [D62][decisions], et la même réponse : dessiner plutôt que d'ajouter la
+ * d'icônes, et aucune ne dit « scanner » — c'est le même manque que `StarBorder`,
+ * et la même réponse : dessiner plutôt que d'ajouter la
  * bibliothèque étendue pour un seul glyphe, ou d'en détourner un qui veut dire autre
  * chose.
  *
  * Des barres de largeurs inégales, parce que c'est ce qui rend un code-barres
  * reconnaissable : cinq traits réguliers se lisent comme un menu.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 fun BarcodeGlyph(contentDescription: String, modifier: Modifier = Modifier, size: Dp = GlyphSize) {

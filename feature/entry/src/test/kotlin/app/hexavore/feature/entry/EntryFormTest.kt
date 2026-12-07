@@ -84,7 +84,7 @@ class EntryFormTest {
 
     @Test
     fun `une valeur decimale garde sa decimale a la relecture, avec le separateur de la langue`() {
-        // « 12.5 » en francais etait un `toString()` (D173).
+        // « 12.5 » en francais etait un `toString()`.
         assertEquals("12,5", enLangue(Locale.FRENCH) { relue("12,5") })
         assertEquals("12.5", enLangue(Locale.ENGLISH) { relue("12,5") })
     }
@@ -158,7 +158,7 @@ class EntryFormTest {
     fun `choisir une alternative fait revivre toute la ligne`() {
         // Le defaut rapporte a l'usage : les pastilles disparaissaient, et le nom
         // restait celui d'avant. Un champ de saisie ne relit son texte initial qu'a la
-        // premiere composition (D45) ; c'est ce compteur qui lui dit qu'il en commence
+        // premiere composition ; c'est ce compteur qui lui dit qu'il en commence
         // une nouvelle -- et il doit porter **toute** la ligne, pas ses seules valeurs.
         val line = ligne(quantity = "180")
 
@@ -182,7 +182,7 @@ class EntryFormTest {
     @Test
     fun `choisir une alternative fait revivre les champs`() {
         // Sans ce compteur, le brouillon changerait sans que l'ecran bouge : un champ
-        // de saisie ne relit son texte initial qu'a la premiere composition (D45).
+        // de saisie ne relit son texte initial qu'a la premiere composition.
         val line = ligne(quantity = "180")
 
         assertEquals(line.revision + 1, line.apply(LineEdit.Substitute(RIZ_COMPLET)).revision)

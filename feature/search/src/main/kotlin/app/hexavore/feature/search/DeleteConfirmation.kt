@@ -10,12 +10,10 @@ import androidx.compose.ui.res.stringResource
 /**
  * La confirmation de suppression d'une fiche personnelle.
  *
- * Un dialogue et non une barre annulable : [docs/02][parcours] le réserve à ce qui
- * est destructif, et c'en est. La phrase change selon l'usage : une fiche jamais servie
+ * Un dialogue et non une barre annulable : le dialogue est réservé à ce
+ * qui est destructif, et c'en est. La phrase change selon l'usage : une fiche jamais servie
  * se supprime sans conséquence, une fiche citée par des entrées demande qu'on dise ce
  * qu'elles deviennent. Elles survivent, avec leurs valeurs figées.
- *
- * [parcours]: docs/02-parcours-et-ecrans.md
  */
 @Composable
 internal fun DeleteConfirmation(deletion: FoodDeletion, onConfirm: () -> Unit, onDismiss: () -> Unit) {

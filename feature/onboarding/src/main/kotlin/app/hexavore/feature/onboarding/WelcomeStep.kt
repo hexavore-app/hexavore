@@ -40,7 +40,7 @@ import app.hexavore.core.designsystem.R as DesignStrings
  * L'écran mêlait deux alignements : le titre et l'hexagone centrés, mais la phrase et
  * l'avertissement calés à gauche dès qu'ils passaient à la ligne, avec une case qui
  * pendait en haut d'un paragraphe de quatre lignes. Rien ne s'alignait sur rien, et
- * c'était le premier écran de l'application ([D158][decisions]).
+ * c'était le premier écran de l'application.
  *
  * Il se lit désormais de haut en bas sur **un seul axe** : la figure, le titre et la
  * phrase centrés, comme la couverture qu'ils sont ; puis l'avertissement dans une
@@ -50,8 +50,6 @@ import app.hexavore.core.designsystem.R as DesignStrings
  * l'application, elle existe déjà, et elle montre en une image ce qu'un texte
  * raconterait — six compteurs, pas seulement des calories. Les valeurs sont un
  * échantillon, et l'écran ne prétend pas le contraire.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 internal fun WelcomeStep(answers: OnboardingAnswers, onAnswers: (OnboardingAnswers) -> Unit) {
@@ -110,9 +108,7 @@ internal fun WelcomeStep(answers: OnboardingAnswers, onAnswers: (OnboardingAnswe
  *
  * Le contour passe à la couleur d'accent et s'épaissit : la case cochée le dit déjà, et
  * le contour le redit à la taille de la carte. Une forme et une couleur, jamais une
- * couleur seule ([D25][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * couleur seule.
  */
 @Composable
 private fun DisclaimerCard(accepted: Boolean, onAccepted: (Boolean) -> Unit) {

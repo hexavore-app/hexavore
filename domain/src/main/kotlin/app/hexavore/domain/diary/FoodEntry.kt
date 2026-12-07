@@ -20,8 +20,6 @@ value class EntryId(val value: String)
  *
  * Aucune source ici : elle appartient au plat ([Dish.source]). Une ligne n'entre
  * jamais dans le journal toute seule.
- *
- * @see docs/11-decisions.md — D05, D32
  */
 data class FoodEntry(
     val id: EntryId,

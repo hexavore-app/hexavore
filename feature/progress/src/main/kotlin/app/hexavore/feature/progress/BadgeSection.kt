@@ -71,7 +71,7 @@ private fun BadgeRow(badge: Badge, progress: Progress) {
     val discovery = badge.family == Badge.Family.DISCOVERY
     // Le nom se construit du seuil pour les trois familles chiffrees : dix-huit
     // libelles diraient dix-huit fois la meme phrase avec un nombre different, et la
-    // traduction les porterait tous. Des pluriels, parce qu'un seuil vaut un (D162).
+    // traduction les porterait tous. Des pluriels, parce qu'un seuil vaut un.
     val name = if (discovery) {
         stringResource(badge.discoveryName())
     } else {
@@ -116,10 +116,10 @@ private fun BadgeRow(badge: Badge, progress: Progress) {
  *
  * **Le seuil est écrit dedans**, et c'est le second canal : un disque allumé et un
  * disque éteint se distinguent par la teinte, ce qu'une règle du projet interdit de
- * laisser travailler seul ([08][design]). Le chiffre dit aussi ce que le palier vaut,
+ * laisser travailler seul ([docs/interface.md][design]). Le chiffre dit aussi ce que le palier vaut,
  * ce qu'aucune couleur ne dirait.
  *
- * [design]: docs/08-design-system.md
+ * [design]: docs/interface.md
  */
 @Composable
 private fun Medal(taken: Boolean, badge: Badge) {

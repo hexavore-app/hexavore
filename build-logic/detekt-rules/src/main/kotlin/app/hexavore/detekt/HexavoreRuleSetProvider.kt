@@ -5,7 +5,7 @@ import io.gitlab.arturbosch.detekt.api.RuleSet
 import io.gitlab.arturbosch.detekt.api.RuleSetProvider
 
 /**
- * Les quatre règles de docs/10-qualite-et-livraison.md.
+ * Les quatre règles de docs/developpement.md.
  *
  * Elles encodent des décisions de conception qui, autrement, ne tiendraient que
  * par la vigilance de la revue. Une règle écrite dans un document se contourne

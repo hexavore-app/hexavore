@@ -14,7 +14,7 @@ package app.hexavore.tooling.ciqual
  * les fibres du pain sont simplement absentes pour toujours. [Unrecognised] existe
  * pour que ce cas fasse **échouer l'import**.
  *
- * @see docs/04-sources-de-donnees.md
+ * @see docs/aliments.md
  */
 sealed interface CiqualValue {
     /** Une teneur exploitable, dans l'unité de sa colonne. */
@@ -42,7 +42,7 @@ sealed interface CiqualValue {
  * | `NC` | inconnu | Non communiqué |
  * | vide | inconnu | Idem |
  *
- * **Le seuil de `<` est quelconque.** [docs/04][sources] ne cite que `< 0,5`, mais
+ * **Le seuil de `<` est quelconque.** [docs/aliments.md][sources] ne cite que `< 0,5`, mais
  * l'édition 2025 en compte 250 valeurs distinctes, de `< 0,0001` à `< 700`. Un
  * parseur qui aurait reconnu la seule écriture citée aurait rejeté les 249 autres —
  * soit, selon ce qu'on en fait, 16 000 valeurs perdues ou 16 000 zéros inventés.
@@ -52,7 +52,7 @@ sealed interface CiqualValue {
  * le coût est de deux lignes, et l'alternative est qu'un jour une de ces écritures
  * arrive par un chemin auquel on n'avait pas pensé.
  *
- * [sources]: docs/04-sources-de-donnees.md
+ * [sources]: docs/aliments.md
  */
 object CiqualValueParser {
     /** Ce que l'ANSES écrit quand la valeur n'a pas été déterminée. */

@@ -22,7 +22,7 @@ import app.hexavore.domain.food.FoodCategory
  * infantiles n'entrent dans aucune des huit cases. Leur en forcer une ferait
  * apparaître de l'huile de tournesol sous « Snacks ».
  *
- * @see docs/04-sources-de-donnees.md
+ * @see docs/aliments.md
  */
 internal object CiqualCategories {
     /**
@@ -30,9 +30,7 @@ internal object CiqualCategories {
      *
      * Elle entre dans le nom du fichier produit : corriger un rayon ici change donc
      * l'édition livrée, et un appareil déjà installé recopie la base au lieu de
-     * garder l'ancienne ([D54][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * garder l'ancienne.
      */
     const val VERSION = 1
 

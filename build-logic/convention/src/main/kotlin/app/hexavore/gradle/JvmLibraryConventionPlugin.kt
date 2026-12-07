@@ -11,7 +11,7 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
  * L'absence du plugin Android n'est pas une economie, c'est ce qui rend la purete
  * du domaine structurelle : Gradle ne met tout simplement pas les classes
  * `android.*` sur le chemin de compilation, donc personne ne peut les importer par
- * distraction. Voir docs/06-architecture.md.
+ * distraction. Voir docs/architecture.md.
  */
 class JvmLibraryConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {

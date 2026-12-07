@@ -88,14 +88,12 @@ internal object AppearanceSettingsModule {
      *
      * Un cas d'usage et non deux lectures du port : l'accueil dessine ses plats,
      * les réglages cochent la case, et chacun aurait décidé pour son compte ce que
-     * vaut un fichier illisible ([D111][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * vaut un fichier illisible.
      */
     @Provides
     fun observeDishStyle(settings: AppearanceSettings): ObserveDishStyle = ObserveDishStyle(settings)
 
-    /** La case sous la courbe de poids, et ce qu'elle a retenu (D159). */
+    /** La case sous la courbe de poids, et ce qu'elle a retenu. */
     @Provides
     fun observeWeightTrendShown(settings: AppearanceSettings): ObserveWeightTrendShown =
         ObserveWeightTrendShown(settings)

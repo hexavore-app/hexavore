@@ -132,7 +132,7 @@ class CalendarUiStateTest {
     fun `une cellule de tablette ne prend pas la hauteur de l ecran`() {
         // L'anneau etait borne, la cellule et son disque non : couche, un telephone
         // montrait une semaine de 130 dp de haut, et il ne restait au journal qu'une
-        // bande de quelques pixels (D163).
+        // bande de quelques pixels.
         val place = cellFootprint(914.dp)
 
         assertEquals(MaxCellHeight, cellHeight(place))

@@ -10,7 +10,7 @@ import javax.xml.parsers.DocumentBuilderFactory
 
 /**
  * Les barres du système se règlent dans le thème de fenêtre, et l'encoche ne s'ouvre
- * jamais en `SHORT_EDGES` ([D170][decisions]).
+ * jamais en `SHORT_EDGES`.
  *
  * `enableEdgeToEdge()` les réglait par le code, avec trois appels qu'Android 15 rend
  * obsolètes et que le Play Store relève. Le thème dit la même chose sans un appel ; ce
@@ -19,8 +19,6 @@ import javax.xml.parsers.DocumentBuilderFactory
  * code n'y revienne pas.
  *
  * Il lit le dépôt, comme `LauncherIconTest` : ce qui est éprouvé est ce qui est écrit.
- *
- * [decisions]: docs/11-decisions.md
  */
 class SystemBarsThemeTest {
     @Test

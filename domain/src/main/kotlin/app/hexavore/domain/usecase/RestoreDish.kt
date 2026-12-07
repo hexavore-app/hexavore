@@ -15,8 +15,6 @@ import app.hexavore.domain.diary.Dish
  *
  * Le plat est restauré en entier parce que la suppression a pu emporter le plat
  * lui-même, quand la ligne était la dernière.
- *
- * @see docs/02-parcours-et-ecrans.md
  */
 class RestoreDish(private val diary: DiaryRepository) {
     suspend operator fun invoke(dish: Dish) {

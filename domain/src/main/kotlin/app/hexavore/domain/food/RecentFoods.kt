@@ -10,8 +10,6 @@ import kotlinx.coroutines.flow.Flow
  *
  * Un [Flow] parce que la liste change sans que cet écran ait rien demandé — un plat
  * enregistré ailleurs la réordonne.
- *
- * @see docs/02-parcours-et-ecrans.md
  */
 interface RecentFoods {
     /**

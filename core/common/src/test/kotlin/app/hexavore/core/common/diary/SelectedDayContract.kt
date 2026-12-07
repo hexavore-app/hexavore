@@ -16,16 +16,14 @@ import java.time.LocalDate
  * Le port a un vrai — [CurrentSelectedDay], qui normalise contre l'horloge — et un
  * faux, `InMemorySelectedDay`, qui normalise contre une date qu'on lui donne. Rien ne
  * les éprouvait ensemble, et le faux acceptait de ne pas normaliser du tout : sa date
- * du jour était facultative. C'est la configuration exacte que [D53][decisions]
- * décrit — un faux plus indulgent que le vrai, des tests écrits contre le faux — et
+ * du jour était facultative. C'est la configuration exacte que les contrats
+ * empêchent — un faux plus indulgent que le vrai, des tests écrits contre le faux — et
  * qui avait déjà coûté quatre défauts livrés.
  *
  * Ce jeu est écrit une fois et exécuté deux fois.
  *
  * **Ce qu'il ne prouve pas.** Que quoi que ce soit à l'écran suive ce flux, ni que le
  * bouton d'ajout écrive bien sur le jour rendu : c'est le rôle de `DraftDayTest`.
- *
- * [decisions]: docs/11-decisions.md
  */
 abstract class SelectedDayContract {
     protected abstract fun jour(): SelectedDay

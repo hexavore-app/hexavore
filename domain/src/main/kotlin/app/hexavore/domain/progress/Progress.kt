@@ -54,7 +54,7 @@ data class Progress(
  * erreur serait puni et plus personne ne corrigerait rien. La lecture prend donc
  * toujours le plus grand des deux — ce que le journal donne, et ce qui est rangé.
  *
- * @see docs/07-modele-de-donnees.md
+ * @see docs/donnees.md
  */
 interface ProgressStore {
     fun observe(): Flow<StoredProgress>

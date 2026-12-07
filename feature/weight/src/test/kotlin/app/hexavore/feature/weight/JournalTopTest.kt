@@ -6,13 +6,11 @@ import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
 /**
- * La tête de la liste des pesées ([D169][decisions]).
+ * La tête de la liste des pesées.
  *
  * **Ce qui se teste ici est la règle, pas la liste.** Le défilement d'une liste paresseuse
  * ne se compose pas dans ces tests ; la décision de remonter, elle, s'affirme — et c'est
  * là que vivait la faute : une pesée rendue par « Annuler » qui restait au-dessus du bord.
- *
- * [decisions]: docs/11-decisions.md
  */
 class JournalTopTest {
     @Test

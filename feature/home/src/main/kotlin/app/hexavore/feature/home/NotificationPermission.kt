@@ -24,10 +24,10 @@ import javax.inject.Inject
  *
  * ### Pourquoi l'accueil et pas seulement l'onboarding
  *
- * L'onboarding la demande déjà, au dernier geste des cinq questions ([D134][decisions]).
+ * L'onboarding la demande déjà, au dernier geste des cinq questions.
  * Mais il ne se rejoue pas : quelqu'un qui utilisait Hexavore **avant** que les rappels
  * existent ne le reverra jamais, et ses quatre rappels resteraient donc muets sans que
- * rien ne le dise ([D135][decisions]).
+ * rien ne le dise.
  *
  * L'accueil rattrape ce cas, et lui seul : une fois la demande faite — ici ou dans
  * l'onboarding — elle ne se repose plus.
@@ -42,8 +42,6 @@ import javax.inject.Inject
  * En dessous d'Android 13, il n'y a rien à demander — mais la demande est quand même
  * **notée comme faite**, pour qu'une mise à jour du téléphone ne la fasse pas surgir un
  * beau matin sur une application installée depuis deux ans.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 internal fun FirstRunNotificationRequest(viewModel: NotificationPermissionViewModel = hiltViewModel()) {

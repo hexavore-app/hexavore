@@ -6,8 +6,8 @@ import app.hexavore.domain.nutrition.NutrientValues
  * Le dernier recours : demander au modèle ce que pèsent en nutriments les aliments
  * qu'aucune base ne connaît.
  *
- * **C'est l'exception à la règle la plus structurante du projet.** [docs/05][ia] pose
- * que le modèle identifie et que les bases calculent ; l'étape 4 de [docs/04][sources]
+ * **C'est l'exception à la règle la plus structurante du projet.** [docs/ia.md][ia] pose
+ * que le modèle identifie et que les bases calculent ; l'étape 4 de [docs/aliments.md][sources]
  * ouvre une porte étroite pour les libellés que la résolution n'a pas rejoints — « tofu
  * fumé au sésame » n'est ni dans l'ANSES ni dans le cache d'Open Food Facts, et la
  * ligne arriverait sinon sans énergie, donc non enregistrable.
@@ -24,10 +24,10 @@ import app.hexavore.domain.nutrition.NutrientValues
  * **Un port distinct de [FoodRecognizer]**, malgré le même fournisseur derrière : ce
  * n'est pas la même question, pas le même prompt, pas le même schéma de réponse, et
  * surtout pas la même confiance à accorder au résultat. Les fondre en un seul port
- * ferait porter à « reconnaître » une responsabilité que [docs/05][ia] lui refuse.
+ * ferait porter à « reconnaître » une responsabilité que [docs/ia.md][ia] lui refuse.
  *
- * [ia]: docs/05-ia.md
- * [sources]: docs/04-sources-de-donnees.md
+ * [ia]: docs/ia.md
+ * [sources]: docs/aliments.md
  */
 fun interface NutritionEstimator {
     /**

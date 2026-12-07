@@ -22,7 +22,7 @@ import javax.inject.Singleton
  * décision, et le protéger coûterait une lecture de Keystore par ouverture de
  * l'accueil.
  *
- * @see docs/03-nutrition-calculs.md
+ * @see docs/nutrition.md
  */
 @Module
 @InstallIn(SingletonComponent::class)

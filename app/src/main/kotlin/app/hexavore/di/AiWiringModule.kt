@@ -18,7 +18,7 @@ import javax.inject.Singleton
 /**
  * Ce que l'IA attend de l'application, et qu'aucun module ne peut savoir seul.
  *
- * @see docs/05-ia.md
+ * @see docs/ia.md
  */
 @Module
 @InstallIn(SingletonComponent::class)
@@ -26,7 +26,7 @@ internal object AiWiringModule {
     /**
      * Le journal réseau, **et le fait qu'il n'existe qu'en `debug`**.
      *
-     * [docs/05][ia] veut que les journaux détaillés soient compilés dans la seule
+     * [docs/ia.md][ia] veut que les journaux détaillés soient compilés dans la seule
      * variante `debug`. La variante est une propriété de l'application, pas du module
      * d'intégration : c'est donc ici que le choix se fait, et
      * `NetworkLog.Silent` est ce que reçoit une release.
@@ -35,17 +35,14 @@ internal object AiWiringModule {
      * protège rien tant que rien ne journalise — mais le jour où quelqu'un branche un
      * journal ici, il n'a pas à se souvenir d'expurger quoi que ce soit.
      *
-     * [ia]: docs/05-ia.md
+     * [ia]: docs/ia.md
      */
     /**
      * Le dépôt d'une proposition, **en un seul exemplaire**.
      *
      * Deux instances seraient deux dépôts, et l'écran de validation en interrogerait
-     * un que personne ne remplit — la forme exacte du défaut de [D52][decisions], où
-     * deux `SavedStateHandle` distincts passaient pour le même. Le `@Singleton` est ce
+     * un que personne ne remplit. Le `@Singleton` est ce
      * qui fait tenir la remise.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     @Provides
     @Singleton
@@ -55,10 +52,8 @@ internal object AiWiringModule {
      * L'analyse, **partagee par les deux endroits qui la declenchent**.
      *
      * L'ecran d'IA et la barre du bas envoient la meme chose au meme port ; le cas
-     * d'usage est ce qui les empeche de diverger ([D131][decisions]). Il resout aussi ce
-     * que le modele propose, estimation comprise, avant de le deposer ([D176][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * d'usage est ce qui les empeche de diverger. Il resout aussi ce
+     * que le modele propose, estimation comprise, avant de le deposer.
      */
     @Provides
     fun analyseMeal(

@@ -19,7 +19,7 @@ import org.jetbrains.kotlin.psi.psiUtil.getStrictParentOfType
  * relève dans son code — bibliothèques comprises — comme le signe d'un affichage bord à
  * bord mal tenu. `enableEdgeToEdge` d'androidx les appelle tous les trois, pour les
  * versions d'avant. Les barres se règlent dans le thème de fenêtre `Theme.Hexavore`, et
- * leurs icônes par `WindowCompat` (D170).
+ * leurs icônes par `WindowCompat`.
  *
  * La règle lit des **noms**, pas des types : detekt tourne ici sans résolution de types,
  * et aucun de ces noms n'a d'autre sens dans une application Android. Les imports ne
@@ -60,6 +60,6 @@ class DeprecatedSystemBars(config: Config = Config.empty) : Rule(config) {
                 "de l'application, et il est sans effet pour qui vise l'API 35. Les couleurs des barres " +
                 "et le mode d'encoche sont dans le theme de fenetre Theme.Hexavore, leurs icones se " +
                 "reglent par WindowCompat.getInsetsController (edgeToEdgeFollowing). " +
-                "Voir docs/11-decisions.md, D170."
+                "Voir docs/interface.md."
     }
 }

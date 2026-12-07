@@ -22,13 +22,11 @@ import javax.inject.Inject
  * parti : signaler un plat proposé par un modèle joint déjà l'échange, donc un
  * interrupteur et un écran pour relire ces échanges à la main ne servaient plus
  * personne — et c'était, dans la version publiée, un réglage de plus devant quelqu'un
- * qui n'en cherchait aucun ([D156][decisions]).
+ * qui n'en cherchait aucun.
  *
  * Ce qui reste n'est d'ailleurs **pas un réglage** : l'écran ne fait que dire laquelle
- * des deux voies sera prise ([D142][decisions]). Le modèle survit à la disparition de
+ * des deux voies sera prise. Le modèle survit à la disparition de
  * l'interrupteur parce que cette lecture-là reste à faire.
- *
- * [decisions]: docs/11-decisions.md
  */
 @HiltViewModel
 internal class AnalysisModesViewModel @Inject constructor(credentials: AiCredentials) : ViewModel() {
@@ -41,10 +39,8 @@ internal class AnalysisModesViewModel @Inject constructor(credentials: AiCredent
 /**
  * Ce que la section d'analyse approfondie montre.
  *
- * [toolingAvailable] dit si le fournisseur actif sait appeler des outils. Ce n'est plus
- * un réglage depuis [D142][decisions] : l'analyse approfondie se fait dès qu'elle est
+ * [toolingAvailable] dit si le fournisseur actif sait appeler des outils. Ce n'est pas
+ * un réglage : l'analyse approfondie se fait dès qu'elle est
  * possible, et l'écran ne fait que dire laquelle des deux voies sera prise.
- *
- * [decisions]: docs/11-decisions.md
  */
 internal data class ModesUiState(val toolingAvailable: Boolean = false)

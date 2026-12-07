@@ -97,11 +97,11 @@ internal data class GeminiInlineData(@SerialName("mimeType") val mimeType: Strin
  * `responseMimeType` **et** `responseSchema` : le premier seul rendrait du JSON de
  * forme libre, que le parseur saurait lire mais dont rien ne garantirait les champs.
  *
- * Aucune `temperature` : [docs/05][ia] en prescrivait une, et l'omettre ici n'est pas
+ * Aucune `temperature` : [docs/ia.md][ia] en prescrivait une, et l'omettre ici n'est pas
  * une contrainte de l'API mais une cohérence — la régularité vient du schéma chez les
  * deux fournisseurs, et deux réglages pour la même intention finiraient par diverger.
  *
- * [ia]: docs/05-ia.md
+ * [ia]: docs/ia.md
  */
 @Serializable
 internal data class GeminiGenerationConfig(

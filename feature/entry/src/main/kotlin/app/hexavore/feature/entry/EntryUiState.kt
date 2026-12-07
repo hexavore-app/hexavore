@@ -9,7 +9,7 @@ import java.time.LocalDate
 /**
  * L'état de l'écran de validation.
  *
- * @see docs/06-architecture.md
+ * @see docs/architecture.md
  */
 internal sealed interface EntryUiState {
     /** Avant que le plat à modifier n'ait été relu. Immédiat pour une saisie neuve. */
@@ -71,9 +71,7 @@ internal sealed interface EntryUiState {
          *
          * Une copie n'a aucune trace visible : elle atterrit sur une journee qu'on ne
          * regarde pas, et sans ce mot l'appui sur « Copier » ne produirait rien de
-         * perceptible ([D144][decisions]).
-         *
-         * [decisions]: docs/11-decisions.md
+         * perceptible.
          */
         val copiedTo: LocalDate? = null,
         /**
@@ -89,10 +87,8 @@ internal sealed interface EntryUiState {
          * rejoué n'ont aucune image à montrer. `null` aussi dès que l'image a été
          * retirée, sans que rien n'ait encore été effacé sur le disque.
          *
-         * **L'écran en propose désormais une quand il n'y en a pas** ([D156][decisions]) :
+         * **L'écran en propose désormais une quand il n'y en a pas** :
          * `null` n'est plus une absence définitive, c'est un cadre à remplir.
-         *
-         * [decisions]: docs/11-decisions.md
          */
         val photo: PhotoFile? = null,
         /**
@@ -105,13 +101,11 @@ internal sealed interface EntryUiState {
          */
         val photoRevision: Int = 0,
         /**
-         * `true` quand quitter l'écran perdrait quelque chose ([D161][decisions]).
+         * `true` quand quitter l'écran perdrait quelque chose.
          *
          * C'est ce qui arme le retour du système : sur un brouillon qui ne perdrait rien,
          * il ferme sans rien demander, et une question sans objet apprendrait seulement
          * à ne plus lire la boîte.
-         *
-         * [decisions]: docs/11-decisions.md
          */
         val unsaved: Boolean = false,
     ) : EntryUiState {
@@ -145,17 +139,15 @@ internal sealed interface EntryUiState {
          *
          * **Seulement ce qu'un modèle vient de proposer, et pas encore enregistré.**
          *
-         * La première condition tient depuis [D138][decisions] : il n'y a rien à
+         * La première condition : il n'y a rien à
          * signaler d'une saisie qu'on a faite soi-même, ni d'un code-barres dont les
          * valeurs viennent d'Open Food Facts.
          *
          * La seconde est nouvelle. Le bouton survivait à l'enregistrement, et restait
          * sur un plat qu'on avait relu, corrigé, validé : ce qui partait n'était alors
          * plus ce que le modèle avait proposé, et le signalement rapportait une erreur
-         * que la correction avait déjà effacée ([D150][decisions]). Un plat déjà écrit
+         * que la correction avait déjà effacée. Un plat déjà écrit
          * porte un identifiant ; une proposition n'en a pas encore.
-         *
-         * [decisions]: docs/11-decisions.md
          */
         val reportable: Boolean
             get() = form.dishId == null && (form.source == EntrySource.PHOTO_AI || form.source == EntrySource.TEXT_AI)

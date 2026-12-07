@@ -41,7 +41,7 @@ import javax.inject.Singleton
  * seul morceau du contenu utilisateur rangé ailleurs, et l'oublier ferait réapparaître
  * une carte à laquelle on venait de répondre.
  *
- * @see docs/09-donnees-et-sauvegarde.md
+ * @see docs/donnees.md
  */
 @Singleton
 @Suppress("LongParameterList")
@@ -61,7 +61,7 @@ class RoomSnapshotStore @Inject constructor(
         Snapshot(
             exportedAt = clock.now(),
             // Pour la lecture humaine seulement : c'est SNAPSHOT_FORMAT_VERSION qui decide
-            // de la relecture. Lue dans le catalogue de versions (D162) -- tenue a la
+            // de la relecture. Lue dans le catalogue de versions -- tenue a la
             // main, elle annoncait la 0.4 jusqu'a la 0.7, puis la 0.7 dans la 0.9.
             appVersion = BuildConfig.VERSION_LABEL,
             profile = reads.profile()?.toDomain(),

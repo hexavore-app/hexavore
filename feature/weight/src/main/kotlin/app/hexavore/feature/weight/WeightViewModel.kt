@@ -26,8 +26,6 @@ import javax.inject.Inject
 
 /**
  * Le journal de poids.
- *
- * @see docs/02-parcours-et-ecrans.md
  */
 @HiltViewModel
 internal class WeightViewModel @Inject constructor(
@@ -101,13 +99,11 @@ internal class WeightViewModel @Inject constructor(
     val undoable: StateFlow<WeightEntry?> = retired.asStateFlow()
 
     /**
-     * Retire la pesée de ce jour ([D165][decisions]).
+     * Retire la pesée de ce jour.
      *
      * **Tout de suite**, et la barre qui suit la rend : une suppression différée
      * disparaîtrait avec un processus tué. Un échec n'offre rien à annuler, puisque rien
      * n'est parti.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     fun onDelete(point: TrendPoint) {
         val entry = WeightEntry(point.date, point.weightKg)
@@ -128,7 +124,7 @@ internal class WeightViewModel @Inject constructor(
     }
 
     /**
-     * La case sous la courbe. Le choix est retenu d'une visite à l'autre (D159).
+     * La case sous la courbe. Le choix est retenu d'une visite à l'autre.
      *
      * Un échec d'écriture laisse la case où elle était : la préférence relue la remet
      * d'accord avec le disque, et la courbe ne ment pas sur ce qu'elle trace.
@@ -159,11 +155,11 @@ internal sealed interface WeightUiState {
         val today: LocalDate,
         /** Le système d'unités : la courbe et la saisie le suivent, la base garde ses kilogrammes. */
         val units: UnitSystem,
-        /** La tendance est-elle tracée ? Allumée par défaut, et retenue ([D159][decisions]). */
+        /** La tendance est-elle tracée ? Allumée par défaut, et retenue. */
         val trendShown: Boolean = true,
         /**
-         * La taille du profil : c'est sur elle qu'une pesée se juge avant de s'écrire
-         * ([D160][decisions]). `null` sans profil, et la pesée se juge alors sur les
+         * La taille du profil : c'est sur elle qu'une pesée se juge avant de s'écrire.
+         * `null` sans profil, et la pesée se juge alors sur les
          * bornes de toutes les tailles.
          */
         val heightCm: Double? = null,
@@ -177,9 +173,7 @@ internal sealed interface WeightUiState {
          * L'écran le dit plutôt que de laisser chercher où est passé le graphique. C'était
          * « pas encore de tendance », sous trois pesées dans la même semaine ; la tendance
          * existe désormais dès la première pesée, et c'est la courbe entière qui attend la
-         * deuxième ([D159][decisions]).
-         *
-         * [decisions]: docs/11-decisions.md
+         * deuxième.
          */
         val curveMissing: Boolean get() = trend.points.size == 1
     }

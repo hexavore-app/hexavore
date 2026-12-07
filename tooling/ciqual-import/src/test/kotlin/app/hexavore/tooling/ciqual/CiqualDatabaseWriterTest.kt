@@ -277,7 +277,7 @@ class CiqualDatabaseWriterTest {
         }
     }
 
-    // --- Les noms courants (D164) ----------------------------------------------
+    // --- Les noms courants ----------------------------------------------
 
     @Test
     fun `les noms courants sont ecrits normalises dans leur colonne`() {

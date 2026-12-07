@@ -45,10 +45,7 @@ import app.hexavore.domain.ai.ProviderStatus
  *
  * **Une clé acceptée referme l'écran**, et la confirmation s'affiche sur celui où l'on
  * revient : l'écran qu'on quitte n'a pas le temps de dire quoi que ce soit, et une boîte
- * à fermer avant de partir aurait fait un appui de plus pour une bonne nouvelle
- * ([D156][decisions], [D157][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * à fermer avant de partir aurait fait un appui de plus pour une bonne nouvelle.
  */
 @Composable
 internal fun AiSettingsRoute(
@@ -93,12 +90,12 @@ internal fun AiSettingsRoute(
 /**
  * Une carte par fournisseur, une seule dépliée.
  *
- * **La phrase d'introduction n'est pas décorative.** [docs/05][ia] veut que
+ * **La phrase d'introduction n'est pas décorative.** [docs/ia.md][ia] veut que
  * l'application dise clairement où partent les données et qu'elle n'affirme rien à la
  * place du fournisseur. Elle est ici plutôt que dans un dialogue de première
  * utilisation parce que c'est ici qu'on décide de brancher quelque chose.
  *
- * [ia]: docs/05-ia.md
+ * [ia]: docs/ia.md
  */
 @Composable
 internal fun AiSettingsScreen(
@@ -160,7 +157,7 @@ internal fun AiSettingsScreen(
  *
  * Quelqu'un qui découvre l'écran des fournisseurs ne compare pas des modèles : il se
  * demande si la fonctionnalité va lui coûter de l'argent, et la réponse décide s'il
- * configure une clé ou s'il referme l'écran ([D138][decisions]). Cette réponse était
+ * configure une clé ou s'il referme l'écran. Cette réponse était
  * noyée dans une phrase d'introduction qui parlait d'abord de vie privée.
  *
  * Elle est donc **seule dans une carte**, en gras, et elle nomme le fournisseur
@@ -172,8 +169,6 @@ internal fun AiSettingsScreen(
  * Ni l'illimité, ni la pérennité. Le palier gratuit de Google a des quotas, et Google
  * peut le fermer : la carte dit ce qui est vrai aujourd'hui, et le jour où ce ne le
  * serait plus, `AiProvider.free` change d'un mot et la carte disparaît.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 private fun FreeTierBanner() {

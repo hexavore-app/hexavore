@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.Flow
 /**
  * La progression : ses trois planchers, et les paliers franchis.
  *
- * @see docs/07-modele-de-donnees.md
+ * @see docs/donnees.md
  */
 @Dao
 interface ProgressDao {

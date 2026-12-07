@@ -15,7 +15,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 
 /**
- * Ce que l'accueil dit en s'ouvrant (D179), construit une fois.
+ * Ce que l'accueil dit en s'ouvrant, construit une fois.
  *
  * Un module a part, comme celui des pastilles et pour la meme raison : le choix d'un
  * message lit quatre sources qui n'ont rien a voir entre elles -- une cle, le tour, un

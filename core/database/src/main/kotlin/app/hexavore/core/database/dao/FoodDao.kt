@@ -24,7 +24,7 @@ import kotlinx.coroutines.flow.Flow
  * l'écriture qui les alimente. Ce DAO-ci décrit le catalogue ; celui-là porte ce
  * qu'on y a inscrit à l'usage.
  *
- * @see docs/04-sources-de-donnees.md
+ * @see docs/aliments.md
  */
 @Dao
 interface FoodDao {
@@ -34,16 +34,14 @@ interface FoodDao {
      * Room ré-exécute cette requête à chaque écriture sur `food` : épingler,
      * supprimer, verser une fiche au catalogue. Une `suspend fun` rendait un
      * instantané, et l'écran restait sur des résultats démentis par le catalogue
-     * jusqu'à ce qu'on relance la recherche ([D53][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * jusqu'à ce qu'on relance la recherche.
      */
     /**
      * **Sans `LIMIT`, et c'est délibéré.** Le `LIKE` balaie déjà la table entière ;
      * tronquer par `use_count` avant le classement écarterait un nom qui correspond
      * mieux au profit d'un aliment simplement plus fréquent, et le filtre par rayon
      * s'applique lui aussi après. Le catalogue local est borné par construction — une
-     * ligne par aliment réellement ouvert ([D51][decisions]) — là où la table de
+     * ligne par aliment réellement ouvert — là où la table de
      * l'ANSES, elle, garde sa limite en SQL.
      *
      * Une requête vide rend tout le catalogue : c'est le mode parcours, où seule une

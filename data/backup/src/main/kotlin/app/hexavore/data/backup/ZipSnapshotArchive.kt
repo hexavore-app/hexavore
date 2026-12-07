@@ -27,7 +27,7 @@ import javax.inject.Singleton
  * [JsonSnapshotCodec] produit, sous son nom habituel : une archive ouverte avec
  * n'importe quel outil rend un `hexavore.json.gz` qu'on décompresse et répare à la
  * main, comme avant. Ce que le zip ajoute est un dossier de photos à côté, pas une
- * couche qui rendrait le journal opaque ([docs/09][donnees]).
+ * couche qui rendrait le journal opaque ([docs/donnees.md][donnees]).
  *
  * **Le journal est la première entrée**, et c'est ce qui permet de refuser un fichier
  * trop récent avant d'avoir écrit la moindre image.
@@ -36,7 +36,7 @@ import javax.inject.Singleton
  * est un gzip nu ; il se reconnaît à ses deux premiers octets, et se lit par le codec
  * comme il l'a toujours été.
  *
- * [donnees]: docs/09-donnees-et-sauvegarde.md
+ * [donnees]: docs/donnees.md
  */
 @Singleton
 class ZipSnapshotArchive @Inject constructor(

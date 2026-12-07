@@ -20,12 +20,10 @@ import app.hexavore.core.designsystem.R as DesignSystem
 /**
  * Les rappels : un port, un adaptateur, et les trois cas d'usage qui l'encadrent.
  *
- * **Choisir replanifie, et c'est le cas d'usage qui le tient** ([D134][decisions]).
+ * **Choisir replanifie, et c'est le cas d'usage qui le tient**.
  * Laisser l'écran écrire le réglage puis appeler le planificateur aurait donné deux
  * gestes à ne pas oublier ; le jour où un second écran règle un rappel, il en oublierait
  * un.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Module
 @InstallIn(SingletonComponent::class)
@@ -40,7 +38,7 @@ object ReminderModule {
      * Le signe et la teinte des notifications.
      *
      * Ils vivent dans le design system, dont `:integration:reminders` ne depend pas :
-     * c'est `:app` qui assemble les deux, comme pour le rejeu du tour (D152).
+     * c'est `:app` qui assemble les deux, comme pour le rejeu du tour.
      */
     @Provides
     fun notificationLook(): NotificationLook = NotificationLook(

@@ -12,8 +12,8 @@ package app.hexavore.domain.nutrition
  * Les calories, elles, ne sont jamais inconnues : une fiche sans énergie n'est pas
  * exploitable, et le parcours de saisie oblige à en fournir une.
  *
- * @see docs/04-sources-de-donnees.md
- * @see docs/07-modele-de-donnees.md
+ * @see docs/aliments.md
+ * @see docs/donnees.md
  */
 data class Macros(
     val kcal: Double,

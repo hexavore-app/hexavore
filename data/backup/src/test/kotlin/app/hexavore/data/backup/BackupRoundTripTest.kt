@@ -60,7 +60,7 @@ import java.util.zip.GZIPInputStream
 /**
  * **Export, effacement complet, import : l'état est identique.**
  *
- * C'est le critère de fin de la tranche 8, écrit tel quel dans [docs/12][plan], et ce
+ * C'est l'un des parcours qui ne doivent jamais casser, et ce
  * cas le joue littéralement — sur la vraie base, en écrivant par les **vrais** dépôts
  * et en relisant par eux.
  *
@@ -68,8 +68,6 @@ import java.util.zip.GZIPInputStream
  * modules qui les portent déjà, plutôt que d'en écrire un second jeu ; si l'emprunt
  * cessait un jour d'en être un, la sauvegarde écrirait des lignes que l'application
  * relirait de travers. Passer par les dépôts est ce qui rend cette divergence visible.
- *
- * [plan]: docs/12-plan-de-developpement.md
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [ROBOLECTRIC_SDK])
@@ -275,7 +273,7 @@ class BackupRoundTripTest {
         val SECTIONS_ATTENDUES = setOf(
             "formatVersion", "appVersion", "exportedAt", "attribution",
             "profile", "goals", "weights", "dishes", "entries", "foods", "favorites", "adjustment",
-            // La progression : ce qu'elle a fige, et rien de ce qui se derive (D132).
+            // La progression : ce qu'elle a fige, et rien de ce qui se derive.
             "progress",
         )
 
@@ -308,7 +306,7 @@ class BackupRoundTripTest {
             // le projet defend le plus, et qui disparaitraient au premier `?: 0.0`.
             per100g = NutrientValues(kcal = 539.0, protein = 6.3, carbs = 57.5, sugars = null, fat = 30.9),
             // Ni portions nommees ni teneurs completees : la table locale ne les
-            // stocke pas, ce sont des proprietes de la reference (D54). Les mettre
+            // stocke pas, ce sont des proprietes de la reference. Les mettre
             // dans le decor ferait echouer ce cas pour une raison qui n'est pas la
             // sienne -- et masquerait celles qui le concernent.
             defaultServingG = 15.0,
@@ -335,7 +333,7 @@ class BackupRoundTripTest {
                 ),
             ),
             // Le nom et le moment voyagent avec le reste : la sauvegarde porte ce que
-            // la base tient (D96), et le cas d'aller-retour compare le plat entier.
+            // la base tient, et le cas d'aller-retour compare le plat entier.
             title = "Poke bowl",
             moment = MealMoment.DINNER,
             // **Le plat cite un favori, et c'est le cas qui manquait.** `favorite_id`

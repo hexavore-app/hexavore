@@ -18,17 +18,14 @@ value class DishId(val value: String)
  *
  * C'est l'unité de saisie de l'application. Pas de case à choisir avant
  * d'enregistrer : la question qui compte est « qu'est-ce que j'ai mangé aujourd'hui »,
- * pas « à quel repas », et le classement chronologique y répond gratuitement
- * ([D31][decisions]).
+ * pas « à quel repas », et le classement chronologique y répond gratuitement.
  *
- * Un plat porte quand même un **nom** depuis [D118][decisions], et ce n'est pas la même
+ * Un plat porte quand même un **nom**, et ce n'est pas la même
  * chose : il se déduit de l'heure, ne coûte aucun geste, ne range le plat nulle part,
  * et sert à écrire une liste sans citer tous ses aliments. Voir [title] et [moment].
  *
  * Un plat porte **une** [source], celle par laquelle il est entré. Elle ne change
  * jamais, même après vingt corrections à la main.
- *
- * [decisions]: docs/11-decisions.md
  */
 data class Dish(
     val id: DishId,
@@ -43,13 +40,11 @@ data class Dish(
      *
      * C'est ce lien qui permet à l'étoile de se rallumer en rouvrant le plat, et il
      * **tombe dès que le contenu est modifié** : un plat corrigé n'est plus celui que
-     * le favori décrit ([D62][decisions]).
+     * le favori décrit.
      *
      * `null` aussi quand le favori a été supprimé depuis — la base le délie plutôt que
      * d'effacer le plat, parce qu'un journal est un registre d'événements et qu'un
      * modèle réutilisable disparu n'a pas à en amputer une journée.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     val favoriteId: FavoriteDishId? = null,
     /**

@@ -20,12 +20,11 @@ import kotlinx.coroutines.flow.Flow
  * il survit à un processus tué entre les deux écrans, comme le reste du brouillon.
  *
  * **Rien n'est effacé quand un plat est supprimé**, et c'est délibéré : la suppression
- * est rattrapable par une barre d'annulation ([docs/02][parcours]), et une photo
+ * est rattrapable par une barre d'annulation, et une photo
  * effacée dans l'intervalle ne reviendrait pas. Ce sont [sweep] et le démarrage qui
  * ramassent les orphelines.
  *
- * [parcours]: docs/02-parcours-et-ecrans.md
- * @see docs/09-donnees-et-sauvegarde.md
+ * @see docs/donnees.md
  */
 interface DishPhotos {
     /**
@@ -97,18 +96,16 @@ data class PhotoWeight(val count: Int, val bytes: Long) {
  * Garde-t-on les photos ?
  *
  * **Allumé par défaut**, et c'est ce qui a fait tomber la quatrième contrainte ferme de
- * [docs/01][perimetre] — « aucune photo n'est conservée ». Elle disait deux choses à la
+ * [docs/produit.md][perimetre] — « aucune photo n'est conservée ». Elle disait deux choses à la
  * fois : que rien ne part, et que rien ne reste. La première tient toujours et elle
  * était la seule qui protégeait quelqu'un ; la seconde effaçait, au nom de la
- * confidentialité, une image que l'utilisateur voulait garder sur son propre téléphone
- * ([D127][decisions]).
+ * confidentialité, une image que l'utilisateur voulait garder sur son propre téléphone.
  *
  * **Son propre réglage, et non une case de l'apparence** : ce qu'il décide n'est pas ce
  * qu'on voit mais ce qui s'écrit sur le disque, et l'écran qui le porte montre aussi ce
  * que les photos pèsent et permet de les effacer.
  *
- * [perimetre]: docs/01-perimetre.md
- * [decisions]: docs/11-decisions.md
+ * [perimetre]: docs/produit.md
  */
 interface PhotoSettings {
     fun observeKeeping(): Flow<Boolean>
@@ -126,7 +123,7 @@ interface PhotoSettings {
  *
  * [DishPhotos] range, retrouve et balaie des photos ; il les désigne par un chemin et
  * ne les lit jamais. Lire les octets est une autre chose — c'est ce que fait celui qui
- * doit les **faire sortir** de l'application ([D138][decisions]) — et le seuil de
+ * doit les **faire sortir** de l'application — et le seuil de
  * méthodes l'a rappelé au moment où la onzième arrivait.
  *
  * Le même adaptateur porte les deux, comme `RoomProfileStore` en porte trois : la
@@ -139,8 +136,6 @@ interface PhotoSettings {
  * L'affichage ne passe pas par ici : il reçoit un chemin et laisse le chargeur d'images
  * faire son travail, ce qui évite de tenir une image entière en mémoire pour la
  * dessiner.
- *
- * [decisions]: docs/11-decisions.md
  */
 fun interface PhotoBytes {
     /**

@@ -15,13 +15,13 @@ import kotlinx.coroutines.launch
 /**
  * Soumet un repas au modèle, résout ce qu'il propose, et dépose le brouillon.
  *
- * **Sorti de l'écran d'IA le jour où un second endroit a eu la même chose à faire**
- * ([D131][decisions]) : la barre du bas envoie une phrase sans ouvrir d'écran, et
+ * **Sorti de l'écran d'IA le jour où un second endroit a eu la même chose à faire**:
+ * la barre du bas envoie une phrase sans ouvrir d'écran, et
  * recopier ces quinze lignes aurait donné deux chemins d'analyse — donc deux sources
  * possibles, deux traitements de la photo, et un jour deux comportements.
  *
- * **La résolution est ici, et non plus à l'ouverture de l'écran de validation**
- * ([D176][decisions]). Elle peut demander un second appel au fournisseur — l'étape 4,
+ * **La résolution est ici, et non plus à l'ouverture de l'écran de validation**.
+ * Elle peut demander un second appel au fournisseur — l'étape 4,
  * qui estime ce que le catalogue ne connaît pas —, et cet appel se faisait derrière un
  * écran vide : jusqu'à une minute de noir, d'autant plus longue que le fournisseur était
  * lent, puisque c'était le même. Ici, il attend sous l'indicateur qui attendait déjà la
@@ -35,15 +35,12 @@ import kotlinx.coroutines.launch
  *
  * **La source se déduit de l'entrée**, elle ne se demande pas. Une photo donne
  * `PHOTO_AI`, une phrase `TEXT_AI` ; laisser l'appelant la nommer aurait permis à un
- * écran de se tromper, et [D32][decisions] veut que l'origine d'un plat soit un fait,
+ * écran de se tromper, et l'origine d'un plat est un fait,
  * pas une déclaration.
  *
  * **Rien n'est déposé quand l'analyse échoue.** L'appelant garde ce qu'il avait —
- * la phrase, la photo — et c'est ce que [docs/02][parcours] exige : une clé refusée ne
+ * la phrase, la photo — car une clé refusée ne
  * doit jamais obliger à retaper.
- *
- * [parcours]: docs/02-parcours-et-ecrans.md
- * [decisions]: docs/11-decisions.md
  */
 class AnalyseMeal(
     private val recognizer: FoodRecognizer,
@@ -53,8 +50,8 @@ class AnalyseMeal(
 ) {
     /**
      * @param progress ce que l'écran qui attend doit pouvoir dire : une seconde tentative
-     *   qui part ([D156][decisions]), une estimation qui commence ([D176][decisions]), une
-     *   attente qui dépasse [SLOW_ANALYSIS_MILLIS] ([D177][decisions]). Muet par défaut.
+     *   qui part, une estimation qui commence, une
+     *   attente qui dépasse [SLOW_ANALYSIS_MILLIS]. Muet par défaut.
      * @return l'issue telle que le port la rend. Le succès a déjà été résolu et déposé
      *   quand elle revient ; l'appelant n'a plus qu'à céder la place.
      */
@@ -64,7 +61,7 @@ class AnalyseMeal(
     ): RecognitionOutcome = coroutineScope {
         // L'attente se surveille a cote de l'analyse et s'arrete avec elle, quelle que
         // soit son issue : une annonce qui tomberait apres coup parlerait d'une attente
-        // deja finie (D177).
+        // deja finie.
         val watch = launch {
             delay(SLOW_ANALYSIS_MILLIS)
             progress.slow()
@@ -102,23 +99,21 @@ class AnalyseMeal(
  * un objet qui les nomme ne se trompe pas de rôle. Chaque étape est muette par défaut :
  * la barre du bas et les tests n'implémentent que ce qu'ils affichent.
  *
- * **Ce qui change est la raison d'attendre, pas le fait d'attendre** ([D156][decisions]) :
+ * **Ce qui change est la raison d'attendre, pas le fait d'attendre** :
  * l'écran garde son indicateur et change sa phrase.
- *
- * [decisions]: docs/11-decisions.md
  */
 interface AnalysisProgress {
-    /** Le fournisseur s'est annoncé débordé, et une seconde tentative part ([D156][decisions]). */
+    /** Le fournisseur s'est annoncé débordé, et une seconde tentative part. */
     suspend fun retrying() = Unit
 
     /**
      * Le modèle a répondu, et l'étape 4 part : il estime ce que le catalogue ne connaît
-     * pas ([D176][decisions]). Jamais appelé quand tout a été résolu — le cas courant.
+     * pas. Jamais appelé quand tout a été résolu — le cas courant.
      */
     suspend fun estimating() = Unit
 
     /**
-     * L'analyse dure depuis [SLOW_ANALYSIS_MILLIS], et elle continue ([D177][decisions]).
+     * L'analyse dure depuis [SLOW_ANALYSIS_MILLIS], et elle continue.
      *
      * **Une fois par analyse**, et jamais après elle : la surveillance s'arrête avec
      * l'issue, quelle qu'elle soit. L'écran y nomme qui fait attendre ; il n'arrête rien.
@@ -138,7 +133,7 @@ interface AnalysisProgress {
  * déclarent débordés aux heures de repas, c'est-à-dire exactement quand on photographie
  * une assiette. L'embouteillage dure quelques secondes. Afficher une erreur et attendre
  * un second appui demande à quelqu'un de refaire un geste que la machine peut refaire
- * seule, et lui laisse croire que l'application est en panne ([D156][decisions]).
+ * seule, et lui laisse croire que l'application est en panne.
  *
  * ### Une seule relance, et elle s'annonce
  *
@@ -149,7 +144,7 @@ interface AnalysisProgress {
  *
  * **Elle s'annonce** par [AnalysisProgress.retrying] : une attente qu'on n'explique pas
  * se lit comme une lenteur de l'application, alors que la cause est chez le fournisseur
- * et que la dire est la moitié de ce que [docs/05][ia] demande d'un message d'erreur.
+ * et que la dire est la moitié de ce que [docs/ia.md][ia] demande d'un message d'erreur.
  *
  * ### Ce que la relance ne coûte pas
  *
@@ -157,8 +152,7 @@ interface AnalysisProgress {
  * qui distingue ce cas de [AiError.QuotaExceeded], où repartir se paierait et échouerait
  * pareil.
  *
- * [ia]: docs/05-ia.md
- * [decisions]: docs/11-decisions.md
+ * [ia]: docs/ia.md
  */
 private suspend fun FoodRecognizer.recognizeRetryingWhenBusy(
     input: RecognitionInput,

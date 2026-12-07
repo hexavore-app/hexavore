@@ -18,7 +18,7 @@ import java.io.IOException
 /**
  * Open Food Facts, vu depuis le domaine.
  *
- * @see docs/04-sources-de-donnees.md
+ * @see docs/aliments.md
  */
 internal class OpenFoodFactsProducts(
     private val api: OpenFoodFactsApi,
@@ -107,14 +107,14 @@ internal class OpenFoodFactsProducts(
  * Le retrait exponentiel : trois tentatives, l'attente doublant après chaque refus.
  *
  * **Il vit ici et non dans un intercepteur**, contrairement à ce qu'annonçait
- * [docs/04][sources]. Un intercepteur attend avec `Thread.sleep`, c'est-à-dire en
+ * [docs/aliments.md][sources]. Un intercepteur attend avec `Thread.sleep`, c'est-à-dire en
  * immobilisant un fil du répartiteur d'OkHttp ; ici, `delay` suspend. Et c'est ce qui
  * rend les trois tentatives **éprouvables** : sous `runTest`, l'attente est du temps
  * virtuel, et le cas s'exécute en millisecondes au lieu d'une seconde et demie.
  *
  * On n'attend pas après la dernière tentative : il n'y a plus rien derrière.
  *
- * [sources]: docs/04-sources-de-donnees.md
+ * [sources]: docs/aliments.md
  */
 private suspend fun retrying(attempt: suspend () -> ProductLookup?): ProductLookup {
     var outcome: ProductLookup? = null

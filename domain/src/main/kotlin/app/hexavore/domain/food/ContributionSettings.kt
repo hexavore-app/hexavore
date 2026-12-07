@@ -8,9 +8,9 @@ import kotlinx.coroutines.flow.Flow
  * **Un port distinct de [FoodContributionTarget]**, parce que ce ne sont pas les mêmes
  * appelants : l'écran de réglages écrit ici et n'envoie jamais rien ; l'écran d'une
  * fiche envoie et n'écrit jamais de compte. Les fondre obligerait chacun à dépendre de
- * ce que l'autre fait ([docs/06][architecture] § I).
+ * ce que l'autre fait ([docs/architecture.md][architecture] § I).
  *
- * [architecture]: docs/06-architecture.md
+ * [architecture]: docs/architecture.md
  */
 interface ContributionSettings {
     /**
@@ -33,9 +33,7 @@ interface ContributionSettings {
      *
      * Un réglage et non une variante de compilation : c'est en le basculant qu'on
      * vérifie qu'un envoi aboutit vraiment, et une `buildConfigField` demanderait de
-     * réinstaller l'application pour ça ([D90][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * réinstaller l'application pour ça.
      */
     suspend fun useSandbox(sandbox: Boolean)
 }
@@ -52,10 +50,8 @@ data class ContributionSetup(val account: OffAccount? = null, val sandbox: Boole
      * `true` quand une contribution est possible.
      *
      * Sans compte, le bouton **n'apparaît pas** plutôt que de refuser : c'est la règle
-     * des modes d'IA sans clé ([docs/02][parcours]), et un bouton qui explique pourquoi
+     * des modes d'IA sans clé, et un bouton qui explique pourquoi
      * il ne marche pas encombre l'écran d'une fiche qu'on est venu lire.
-     *
-     * [parcours]: docs/02-parcours-et-ecrans.md
      */
     val open: Boolean get() = account?.usable == true
 }
@@ -63,7 +59,7 @@ data class ContributionSetup(val account: OffAccount? = null, val sandbox: Boole
 /**
  * La contribution à Open Food Facts est-elle proposée dans cette version ?
  *
- * **Non, et c'est une mise en réserve, pas une suppression** ([D158][decisions]). Le
+ * **Non, et c'est une mise en réserve, pas une suppression**. Le
  * code existe et passe ses tests — le client, la proposition, le compte chiffré —, mais
  * aucun envoi réel n'a encore atteint la vraie base, et c'est la seule écriture
  * **publique** de l'application : une fiche partie sous le compte de quelqu'un ne se
@@ -74,7 +70,5 @@ data class ContributionSetup(val account: OffAccount? = null, val sandbox: Boole
  * revient en changeant un mot — la section des réglages réapparaît, la proposition qui
  * suit la création d'une fiche aussi. D'ici là, un compte saisi par un testeur reste
  * rangé et chiffré, et « Tout effacer » l'emporte comme avant.
- *
- * [decisions]: docs/11-decisions.md
  */
 const val CONTRIBUTION_OFFERED: Boolean = false

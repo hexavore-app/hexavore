@@ -59,9 +59,7 @@ import java.time.format.FormatStyle
  *   la grille ne suffit pas à la dire : un âge se borne au jour, pas à l'année.
  * @param opening le mois sur lequel le calendrier s'ouvre **tant que rien n'est choisi**.
  *   Sans lui, il s'ouvre sur le mois en cours, ramené dans la grille — c'est-à-dire, pour
- *   une naissance, sur la dernière année permise ([D160][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ *   une naissance, sur la dernière année permise.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -141,7 +139,7 @@ private fun DatePicker(
     // **Seule une date choisissable se presente comme choisie**, et seul un mois de la
     // grille s'ouvre : Material refuse un etat initial hors de ses annees, et le refuse
     // en levant une exception. Une naissance enregistree avant que les bornes ne
-    // bougent (D160) ouvre donc le calendrier sur le mois d'ouverture, sans selection.
+    // bougent ouvre donc le calendrier sur le mois d'ouverture, sans selection.
     val selected = initial?.takeIf { it.year in yearRange && it in allowed }
     val shown = (selected ?: opening)?.takeIf { it.year in yearRange }
 
@@ -186,7 +184,7 @@ private fun DatePicker(
  * Rien n'étant choisi, il s'ouvrait sur le mois en cours, ramené dans sa grille d'années
  * — c'est-à-dire sur décembre de la dernière année permise : 2013, quand le plus jeune
  * âge accepté était treize ans. Il proposait ainsi, en premier, l'âge le moins probable
- * de tous ceux qu'il acceptait ([D160][decisions]).
+ * de tous ceux qu'il acceptait.
  *
  * Trente ans en arrière est un point de départ au milieu des âges adultes, d'où la grille
  * atteint vite tous les autres. **Ce n'est pas une valeur proposée** : le champ reste vide,
@@ -195,8 +193,6 @@ private fun DatePicker(
  * **Une seule règle pour l'onboarding et le profil.** Les deux bornaient la grille
  * chacun de leur côté, avec deux copies des mêmes constantes ; ce sont désormais celles
  * de [BodyBounds], au jour près.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 fun BirthDateField(

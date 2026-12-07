@@ -71,9 +71,7 @@ internal fun DayHeader(
      * répondait pas au doigt, parce qu'il montrait `Progress.NONE` et son `onOpen` vide.
      * Rien ne le signalait, ni le compilateur ni un test d'écran qui n'existe pas. Un
      * défaut sur un paramètre que tout appelant doit fournir ne protège de rien : il
-     * transforme un oubli en écran silencieusement faux ([D135][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * transforme un oubli en écran silencieusement faux.
      */
     progress: ProgressPanel,
     anchors: TourAnchors? = null,
@@ -90,14 +88,12 @@ internal fun DayHeader(
  * Le chemin visible du retour à aujourd'hui.
  *
  * Le bouton retour du système y ramène aussi, mais **un geste sans représentation
- * visible est introuvable pour qui ne le connaît pas** — c'est la règle que
- * [docs/02][parcours] applique déjà au balayage qui supprime une ligne. Il reste le
+ * visible est introuvable pour qui ne le connaît pas** — c'est la règle de
+ * tout balayage. Il reste le
  * raccourci de celui qui le connaît, jamais le seul chemin.
  *
  * La pastille d'aujourd'hui est un troisième chemin, mais elle sort du calendrier dès
  * qu'on remonte de plus d'une semaine.
- *
- * [parcours]: docs/02-parcours-et-ecrans.md
  */
 @Composable
 private fun TodayChip(onBackToToday: () -> Unit) {
@@ -145,7 +141,7 @@ private fun DayTitle(
         // de l'ecran, et le titre du jour doit rester ce qu'on lit en premier.
         Row(verticalAlignment = Alignment.CenterVertically) {
             // **Aujourd'hui seulement** : un niveau au-dessus d'une journee d'il y a
-            // trois semaines laisserait croire qu'il en parle (D135).
+            // trois semaines laisserait croire qu'il en parle.
             if (day == null || day == today) {
                 LevelRing(progress = progress.progress, onOpen = progress.onOpen)
             }

@@ -47,9 +47,7 @@ class CreateDraft(private val clock: Clock, private val ids: IdGenerator, privat
      * **`atZone(...).toLocalTime()` et non `LocalTime.ofInstant(...)`**, qui dit
      * pourtant la même chose en plus court. Cette seconde forme est arrivée avec Java 9,
      * et Android ne l'a reçue qu'à l'API 31 : sous Android 11, ouvrir une saisie levait
-     * un `NoSuchMethodError` et fermait l'application ([D139][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * un `NoSuchMethodError` et fermait l'application.
      */
     private fun moment(): MealMoment = MealMoment.at(clock.now().atZone(clock.zone()).toLocalTime())
 

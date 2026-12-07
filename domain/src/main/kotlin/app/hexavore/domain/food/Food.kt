@@ -31,9 +31,7 @@ enum class FoodSource {
  *
  * Elle appartient à une fiche, et c'est pour ça qu'elle n'existait pas avant cette
  * tranche : demander à l'utilisateur de définir lui-même ce que pèse une tranche
- * est exactement le travail qu'on veut lui épargner ([D42][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * est exactement le travail qu'on veut lui épargner.
  */
 data class FoodServing(val label: String, val grams: Double, val isDefault: Boolean = false)
 
@@ -41,14 +39,13 @@ data class FoodServing(val label: String, val grams: Double, val isDefault: Bool
  * Une fiche d'aliment : ce qu'on réutilise d'une saisie à l'autre.
  *
  * **Elle ne décide de rien dans le journal.** Une entrée fige ses macros à
- * l'enregistrement et ne relit jamais cette fiche ([D05][decisions]) : la modifier
+ * l'enregistrement et ne relit jamais cette fiche : la modifier
  * ne peut pas réécrire le passé, et la supprimer ne peut pas l'amputer. Le lien
  * `FoodEntry.foodId` sert à la provenance et au ré-ajout.
  *
  * [per100g] porte six valeurs dont l'énergie peut manquer — voir [NutrientValues].
  *
- * [decisions]: docs/11-decisions.md
- * @see docs/07-modele-de-donnees.md
+ * @see docs/donnees.md
  */
 data class Food(
     val id: FoodId,
@@ -82,13 +79,11 @@ data class Food(
      * plus court que le riz cuit, « Café, moulu » que le café qu'on boit. Une table relue
      * à la main donne « riz » au riz cuit et « café » au café prêt à boire, et
      * `FoodRanking` pèse ces noms **comme le libellé** : un nom courant est un nom, pas
-     * une règle à côté ([D164][decisions]).
+     * une règle à côté.
      *
      * Une propriété de la **référence**, relue par code comme [shortName] : vide pour un
      * aliment personnel ou un produit scanné, que personne d'autre n'a nommé. Jamais
      * affiché, et jamais figé dans une copie.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     val commonNames: Set<String> = emptySet(),
     val brand: String? = null,
@@ -111,8 +106,7 @@ data class Food(
      * teneurs sur six viennent d'un modèle n'est ni une fiche mesurée ni une
      * estimation, et un drapeau unique aurait menti dans les deux sens.
      *
-     * C'est [D83][decisions] poussé d'un cran : là, une estimation ne devenait jamais
-     * une fiche ; ici elle entre au catalogue. Et c'est le même vocabulaire que
+     * Une estimation entre ici au catalogue. C'est le même vocabulaire que
      * `DraftLine.edited`, qui dit déjà quelles valeurs d'une ligne n'ont pas été
      * calculées — un `Set<Macro>` plutôt que six booléens, parce que la question se
      * pose de la même façon pour les six.
@@ -121,8 +115,6 @@ data class Food(
      * rangent pas au même endroit : sans cela, un nouvel import de la table de
      * l'ANSES écraserait les complétions — ou pire, les prendrait pour des mesures.
      * [per100g] porte ce qui s'affiche, et ce champ dit d'où chaque valeur vient.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     val estimated: Set<Macro> = emptySet(),
     val servings: List<FoodServing> = emptyList(),
@@ -145,13 +137,13 @@ data class Food(
      * Quand la fiche a été récupérée d'Open Food Facts. `null` pour les deux autres
      * provenances, qui ne se périment pas.
      *
-     * Elle date le **cache**, et [docs/04][sources] en fait la condition du
+     * Elle date le **cache**, et [docs/aliments.md][sources] en fait la condition du
      * rafraîchissement proposé au-delà de quatre-vingt-dix jours. Ce rafraîchissement
      * n'existe pas encore ; la date, elle, est écrite dès maintenant, parce qu'un
      * instant qu'on n'a pas noté ne se retrouve pas — toutes les fiches mises en cache
      * d'ici là seraient sans âge, et donc indistinguables d'une fiche d'hier.
      *
-     * [sources]: docs/04-sources-de-donnees.md
+     * [sources]: docs/aliments.md
      */
     val fetchedAt: Instant? = null,
     /** `null` tant que l'aliment n'a jamais servi. C'est ce que « Récents » filtre. */
@@ -170,9 +162,7 @@ data class Food(
      * validation et le nom que prend une nouvelle ligne de journal posent la même
      * question, et six réponses divergeraient au premier oubli. C'est aussi ce nom
      * que `FoodEntry.displayName` fige à l'enregistrement — le journal garde donc ce
-     * qui était affiché le jour où on l'a écrit ([D05][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * qui était affiché le jour où on l'a écrit.
      */
     val displayName: String get() = shortName ?: name
 

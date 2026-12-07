@@ -60,7 +60,7 @@ abstract class CommonModule {
      *
      * Même raison que les échanges : un état d'application sans rangement. Il faut un
      * singleton pour qu'elle survive à l'écran qui l'écrit — il se referme au moment
-     * même où il l'annonce (D157).
+     * même où il l'annonce.
      */
     @Binds
     @Singleton

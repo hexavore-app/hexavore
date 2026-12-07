@@ -9,7 +9,7 @@ import zxingcpp.BarcodeReader
 /**
  * Le décodeur branché sur le flux de la caméra.
  *
- * **zxing-cpp, et non ML Kit** ([D123][decisions]). ML Kit envoyait à Google des
+ * **zxing-cpp, et non ML Kit**. ML Kit envoyait à Google des
  * diagnostics sur l'appareil, avec un identifiant d'installation, et rien ne permettait
  * de le couper. zxing-cpp est libre, lit sur l'appareil et ne parle à personne : le
  * scan tient la promesse « sans télémétrie » au lieu de la démentir.
@@ -17,9 +17,9 @@ import zxingcpp.BarcodeReader
  * **Trois formats déclarés, et pas un de plus.** Restreindre la liste n'est pas une
  * économie : le décodeur rendrait volontiers un QR code ou un code de rayonnage, et un
  * faux positif y ressemble à un scan réussi. Ce sont les symbologies des produits
- * alimentaires, et rien d'autre ([docs/02][parcours]).
+ * alimentaires, et rien d'autre.
  *
- * **UPC-E n'y figure pas**, et c'est la conséquence directe de [D63][decisions] : huit
+ * **UPC-E n'y figure pas** : huit
  * chiffres ne disent pas s'ils sont un EAN-8 ou un UPC-E compressé. Le déclarer ici
  * ferait remonter des codes que [Barcode] lirait comme des EAN-8, donc désignant un
  * autre produit. Refuser la symbologie à la source est plus honnête que de la
@@ -34,9 +34,6 @@ import zxingcpp.BarcodeReader
  * la trame, refermer — n'est vérifiable que sur un appareil. L'anti-rebond, lui, est
  * dans [SteadyBarcode] et s'éprouve sur la JVM ; la réduction de la trame aussi, dans
  * [frameScale].
- *
- * [parcours]: docs/02-parcours-et-ecrans.md
- * [decisions]: docs/11-decisions.md
  */
 internal class BarcodeAnalyzer(private val steady: SteadyBarcode, private val deliver: (Barcode, Bitmap?) -> Unit) :
     ImageAnalysis.Analyzer {

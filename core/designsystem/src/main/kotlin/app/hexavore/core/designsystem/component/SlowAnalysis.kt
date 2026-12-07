@@ -17,15 +17,13 @@ import app.hexavore.core.designsystem.theme.Spacing
 import app.hexavore.domain.ai.AiProvider
 
 /**
- * Qui fait attendre, tel que la note le nomme ([D177][decisions]).
+ * Qui fait attendre, tel que la note le nomme.
  *
  * @property provider le nom du fournisseur, « Google Gemini » ; vide quand la
  *   configuration n'a pas pu être relue, et la note dit alors « L'IA ».
  * @property free vrai pour un palier gratuit. C'est lui, et lui seul, dont les demandes
  *   passent après celles qu'on paie : dire « c'est le prix de la gratuité » à quelqu'un
  *   qui paie sa clé serait faux.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Immutable
 data class SlowAnalysis(val provider: String, val free: Boolean) {
@@ -37,7 +35,7 @@ data class SlowAnalysis(val provider: String, val free: Boolean) {
 }
 
 /**
- * La note qui paraît quand l'IA prend plus de dix secondes ([D177][decisions]).
+ * La note qui paraît quand l'IA prend plus de dix secondes.
  *
  * ### Ce qu'elle répond
  *
@@ -56,8 +54,6 @@ data class SlowAnalysis(val provider: String, val free: Boolean) {
  *
  * **Annoncée au lecteur d'écran** quand elle paraît, poliment : elle arrive sans qu'on ait
  * rien touché, et une phrase qui apparaît en silence n'existe pas pour qui ne la voit pas.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 fun SlowAnalysisNote(slow: SlowAnalysis, modifier: Modifier = Modifier) {

@@ -11,7 +11,7 @@ import kotlin.math.sqrt
  * **Rien d'inventé.** Chaque source de points correspond à un acte réel : un plat noté,
  * une journée qui s'est terminée en ayant été suivie, une journée restée dans sa
  * fourchette. Des points attribués pour avoir ouvert l'application auraient récompensé
- * l'ouverture, et c'est exactement la mécanique dont ce projet ne veut pas — [01][perimetre]
+ * l'ouverture, et c'est exactement la mécanique dont ce projet ne veut pas — [docs/produit.md][perimetre]
  * cherche à faire *noter* en cinq secondes, pas à faire revenir pour rien.
  *
  * **Le plat rapporte le moins, la journée parfaite le plus.** Dans cet ordre, parce que
@@ -26,7 +26,7 @@ import kotlin.math.sqrt
  * erreur de l'an dernier ne doit pas faire perdre un niveau : la correction serait
  * punie, et personne ne corrigerait plus rien.
  *
- * [perimetre]: docs/01-perimetre.md
+ * [perimetre]: docs/produit.md
  */
 object Points {
     /** Un plat noté, quel que soit le mode de saisie. */

@@ -12,15 +12,14 @@ import androidx.room.PrimaryKey
  * **`name_search` porte l'unicité, pas `name`.** Deux favoris nommés « Petit-déj » et
  * « petit dej » ne se distinguent pas dans une liste, et choisir devient un pari :
  * l'index unique porte donc sur le nom **normalisé** — sans accents, sans casse — par
- * la même fonction que la recherche d'aliments ([D49][decisions]). Le nom affiché, lui,
+ * la même fonction que la recherche d'aliments. Le nom affiché, lui,
  * reste tel qu'il a été tapé.
  *
  * L'unicité est doublée : le cas d'usage la vérifie pour pouvoir répondre une phrase,
  * l'index la garantit. Une règle tenue par la seule discipline d'écriture n'en est pas
- * une — c'est le raisonnement de `goal.active_key` ([D55][decisions]), appliqué ici.
+ * une — c'est le raisonnement de `goal.active_key`, appliqué ici.
  *
- * [decisions]: docs/11-decisions.md
- * @see docs/07-modele-de-donnees.md
+ * @see docs/donnees.md
  */
 @Entity(
     tableName = "favorite_dish",
@@ -56,9 +55,7 @@ data class FavoriteDishEntity(
  * `food_id` en `SET NULL` : supprimer un aliment personnel **délie** les favoris qui le
  * citaient au lieu de les amputer. Les six valeurs enregistrées ici prennent alors le
  * relais — c'est la raison pour laquelle elles sont écrites même quand une fiche est
- * citée ([D62][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * citée.
  */
 @Entity(
     tableName = "favorite_component",

@@ -4,15 +4,12 @@ import kotlinx.coroutines.flow.Flow
 import java.time.Instant
 
 /**
- * Ce que l'application retient de ses ouvertures, pour espacer ce qu'elle y dit
- * ([D179][decisions]).
+ * Ce que l'application retient de ses ouvertures, pour espacer ce qu'elle y dit.
  *
  * **Rien de personnel, et rien qui sorte.** Un compte, un instant, les astuces déjà
  * vues, et ce qu'on a répondu à la demande d'avis : de quoi ne pas répéter, ni insister.
  * Le fichier est celui des pastilles et du tour — l'état de ce que l'écran a déjà dit —,
  * et un effacement complet le vide avec le reste.
- *
- * [decisions]: docs/11-decisions.md
  */
 interface OpeningLedger {
     suspend fun read(): OpeningRecord

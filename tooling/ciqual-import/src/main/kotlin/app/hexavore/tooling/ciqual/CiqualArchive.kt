@@ -9,14 +9,14 @@ import java.util.zip.ZipFile
  *
  * 69 Mo de XML tiennent en 2 Mo compressés, parce que ce sont 257 816 fois la même
  * poignée de balises. C'est ce qui rend la source versionnable dans le dépôt, comme
- * [docs/04][sources] le demande, sans y déposer un fichier de 69 Mo que chaque clone
+ * [docs/aliments.md][sources] le demande, sans y déposer un fichier de 69 Mo que chaque clone
  * paierait.
  *
  * Les membres sont désignés par leur préfixe et non par leur nom complet : l'ANSES
  * date ses fichiers, donc `alim_2025_11_03.xml` devient `alim_2026_xx_xx.xml` à la
  * publication suivante. Le préfixe, lui, ne bouge pas depuis dix ans.
  *
- * [sources]: docs/04-sources-de-donnees.md
+ * [sources]: docs/aliments.md
  */
 internal class CiqualArchive(file: File) : AutoCloseable {
     private val zip = ZipFile(file)

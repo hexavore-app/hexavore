@@ -297,8 +297,8 @@ class EntryViewModelTest {
 
     @Test
     fun `modifier un favori enregistre, meme apres avoir touche une ligne`() = runTest(dispatcher) {
-        // **Le cas qui echouait a tous les coups** (D135). Le lien qu'un brouillon porte
-        // vers son favori tombe des qu'une ligne bouge (D62) -- ce qui est juste pour un
+        // **Le cas qui echouait a tous les coups**. Le lien qu'un brouillon porte
+        // vers son favori tombe des qu'une ligne bouge -- ce qui est juste pour un
         // plat rejoue, et faux ici : toucher une ligne *est* le geste qu'on vient faire.
         // L'ecran repondait « ecriture non aboutie » a quiconque modifiait quoi que ce
         // soit, c'est-a-dire a tout le monde.
@@ -358,7 +358,7 @@ class EntryViewModelTest {
 
     @Test
     fun `un nom deja pris laisse la boite ouverte et le dit`() = runTest(dispatcher) {
-        // D62 : un nom pris est une reponse, pas une panne. La boite reste ouverte
+        // Un nom pris est une reponse, pas une panne. La boite reste ouverte
         // avec le nom refuse dedans, ce qui permet de le corriger plutot que de tout
         // retaper.
         val premier = viewModel()
@@ -419,14 +419,12 @@ class EntryViewModelTest {
     }
 
     /**
-     * Une journée qui ne se lit pas encore ne retient pas l'écran ([D181][decisions]).
+     * Une journée qui ne se lit pas encore ne retient pas l'écran.
      *
      * Elle se lisait après le brouillon, et l'écran restait vide jusqu'à ce qu'elle
      * réponde : une demi-seconde de noir à chaque ouverture, avec ou sans IA. Le délai
      * est en temps virtuel : sans la correction, l'écran ne s'ouvre jamais, et le test
      * tombe au lieu d'attendre.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     @Test
     fun `le brouillon parait sans attendre la journee`() = runTest(dispatcher) {
@@ -529,7 +527,7 @@ class EntryViewModelTest {
      * **Choisir une image la montre tout de suite**, sans attendre l'enregistrement.
      *
      * C'est ce qui distingue le geste d'une promesse : le depot est ecrit, l'ecran le
-     * relit, et la vignette remplace le cadre en pointilles (D156).
+     * relit, et la vignette remplace le cadre en pointilles.
      */
     @Test
     fun `choisir une image la depose et l affiche`() = runTest(dispatcher) {
@@ -584,7 +582,7 @@ class EntryViewModelTest {
     }
 
     /**
-     * Une image rendue **pendant l'ouverture** reste (D163).
+     * Une image rendue **pendant l'ouverture** reste.
      *
      * Quand Android tue Hexavore pendant la prise de vue, la photo revient à un écran
      * recréé, dont le brouillon est encore en train de s'ouvrir — et ouvrir un
@@ -603,7 +601,7 @@ class EntryViewModelTest {
         assertNotNull(viewModel.content().photo, "la photo prise doit survivre a l ouverture du brouillon")
     }
 
-    // --- Ce que quitter perdrait (D161) ----------------------------------------
+    // --- Ce que quitter perdrait ----------------------------------------
 
     @Test
     fun `une saisie neuve intacte se quitte sans question`() = runTest(dispatcher) {
@@ -677,7 +675,7 @@ class EntryViewModelTest {
         assertTrue(editeur.content().unsaved, "corrige, il perdrait la correction")
     }
 
-    // --- La mort du processus (D166) ---------------------------------------------
+    // --- La mort du processus ---------------------------------------------
 
     @Test
     fun `une saisie en cours survit a la mort du processus`() = runTest(dispatcher) {
@@ -816,8 +814,8 @@ class EntryViewModelTest {
     fun `un produit scanne ouvre un plat marque code-barres`() = runTest {
         // L'argument de route est lu par le `ViewModel`, et c'est la moitie que le
         // domaine ne couvre pas : `ScannedFoodTest` eprouve la regle, celui-ci
-        // eprouve qu'elle est **atteinte**. C'est exactement la ou D52 avait fait
-        // perdre une saisie -- un argument que personne ne lisait.
+        // eprouve qu'elle est **atteinte**. C'est exactement la qu'une saisie
+        // s'etait perdue -- un argument que personne ne lisait.
         runBlocking { catalogue.save(RIZ) }
 
         val etat = viewModel(scannedFoodId = RIZ.id.value).content()
@@ -849,7 +847,7 @@ class EntryViewModelTest {
         depot: DishPhotos = photos,
         /**
          * Le `SavedStateHandle` de l'écran. Le passer à un second `ViewModel`, c'est ce
-         * qu'Android fait en recréant l'écran après avoir tué le processus (D166).
+         * qu'Android fait en recréant l'écran après avoir tué le processus.
          */
         handle: SavedStateHandle = route(dishId, favoriteId, scannedFoodId, proposal, editingFavorite),
         objectifs: Goals = goals,
@@ -902,7 +900,7 @@ class EntryViewModelTest {
         ).toMap(),
     )
 
-    /** Ce qu'un signalement aurait envoye : le vrai ouvrirait un courriel (D138). */
+    /** Ce qu'un signalement aurait envoye : le vrai ouvrirait un courriel. */
     private val rapports = RecordedReports()
     private val echanges = InMemoryAiExchanges()
 
@@ -919,12 +917,10 @@ class EntryViewModelTest {
     private val pending = InMemoryPendingProposal()
 
     /**
-     * Ce que l'analyse aurait déposé : la reconnaissance, **déjà résolue** ([D176][decisions]).
+     * Ce que l'analyse aurait déposé : la reconnaissance, **déjà résolue**.
      *
      * La résolution n'est plus l'affaire de cet écran ; la rejouer ici donne au décor le
      * brouillon que l'application lui remettrait, sans qu'il ait d'estimateur à appeler.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     private suspend fun deposer(vararg items: RecognizedItem) {
         val resolution = ResolveRecognition(
@@ -974,7 +970,7 @@ class EntryViewModelTest {
 }
 
 /**
- * Un dépôt dont le vidage attend qu'on le relâche (D163).
+ * Un dépôt dont le vidage attend qu'on le relâche.
  *
  * L'ouverture d'un brouillon neuf s'y arrête, comme sur un téléphone où l'image prise
  * revient pendant que l'écran recréé s'ouvre encore.

@@ -12,8 +12,8 @@ private const val TO_VERSION = 9
 /**
  * Version 8 → 9 : l'activité se dit en deux réponses.
  *
- * Une colonne — `leisure_sessions` — et une **traduction des lignes existantes**
- * ([D137][decisions]). `activity_level` garde son nom et change de sens : il portait un
+ * Une colonne — `leisure_sessions` — et une **traduction des lignes existantes**.
+ * `activity_level` garde son nom et change de sens : il portait un
  * niveau unique, il porte désormais un métier.
  *
  * ### Pourquoi la traduction se fait ici, et pas à la lecture
@@ -33,9 +33,7 @@ private const val TO_VERSION = 9
  *
  * Le **facteur**, à moins de deux centièmes près : l'objectif calculé ne bouge donc pas
  * de façon perceptible. Les objectifs déjà écrits, eux, ne bougent pas du tout — ils
- * sont versionnés et personne ne les recalcule ([D04][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * sont versionnés et personne ne les recalcule.
  */
 internal object Migration8To9 : Migration(FROM_VERSION, TO_VERSION) {
     override fun migrate(db: SupportSQLiteDatabase) {

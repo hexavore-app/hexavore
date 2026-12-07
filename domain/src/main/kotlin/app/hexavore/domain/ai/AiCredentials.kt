@@ -44,7 +44,7 @@ fun AiSetup.activeConfiguration(): AiConfiguration? {
             // l'analyse rend des lignes que le catalogue n'a pas rejointes et que
             // personne ne complete ; allumee, le modele choisit lui-meme la fiche.
             // Un interrupteur dont une position est toujours moins bonne n'est pas un
-            // choix, c'est un piege (D142).
+            // choix, c'est un piege.
             deepAnalysis = provider.tooling,
         )
     }
@@ -55,20 +55,19 @@ fun AiSetup.activeConfiguration(): AiConfiguration? {
  *
  * **Distinct d'[AiSettings], qui n'en lit qu'une facette.** Le résolveur n'a besoin
  * que de la configuration active et n'a aucune raison de pouvoir l'effacer ; c'est la
- * ségrégation d'interfaces de [docs/06][archi], appliquée comme pour le catalogue
+ * ségrégation d'interfaces de [docs/architecture.md][archi], appliquée comme pour le catalogue
  * d'aliments. Une seule classe implémente les deux.
  *
  * **Un flux et non une lecture unique** : l'écran affiche ce qu'il vient d'écrire, et
- * un instantané l'obligerait à relire après chaque geste — c'est le défaut que
- * [D53][decisions] a nommé sur la recherche.
+ * un instantané l'obligerait à relire après chaque geste — c'est le défaut qu'avait
+ * la recherche.
  *
- * **La clé se relit.** [docs/05][ia] veut un champ masqué avec révélation temporaire,
+ * **La clé se relit.** [docs/ia.md][ia] veut un champ masqué avec révélation temporaire,
  * pas un champ qu'on ne peut que réécrire : quelqu'un qui doute de sa clé doit pouvoir
  * la vérifier sans la recoller.
  *
- * [archi]: docs/06-architecture.md
- * [ia]: docs/05-ia.md
- * [decisions]: docs/11-decisions.md
+ * [archi]: docs/architecture.md
+ * [ia]: docs/ia.md
  */
 interface AiCredentials {
     fun observe(): Flow<AiSetup>

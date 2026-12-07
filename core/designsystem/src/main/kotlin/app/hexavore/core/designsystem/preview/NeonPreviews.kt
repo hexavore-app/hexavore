@@ -10,7 +10,7 @@ import androidx.compose.ui.tooling.preview.Preview
  * les libellés tronqués, et c'est aussi celui qu'on oublie de regarder si chaque
  * composant doit le déclarer lui-même.
  *
- * @see docs/08-design-system.md
+ * @see docs/interface.md
  */
 @Preview(name = "Sombre", uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Preview(name = "Clair", uiMode = Configuration.UI_MODE_NIGHT_NO)

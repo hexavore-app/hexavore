@@ -9,12 +9,10 @@ import app.hexavore.domain.report.ReportSender
 /**
  * Propose d'envoyer la trace du dernier plantage, s'il y en a eu un.
  *
- * **Et l'oublie dans tous les cas**, que le courriel parte ou non ([D138][decisions]).
+ * **Et l'oublie dans tous les cas**, que le courriel parte ou non.
  * Une proposition qu'on décline et qui revient à chaque lancement devient une punition
  * pour un plantage dont on n'est pas l'auteur — et l'on finirait par ne plus lire ce
  * qu'elle propose.
- *
- * [decisions]: docs/11-decisions.md
  */
 class ReportCrash(private val crashes: CrashReports, private val sender: ReportSender) {
     /** @return `true` si une trace attendait et qu'un courriel a pu s'ouvrir. */
@@ -40,7 +38,7 @@ class ReportCrash(private val crashes: CrashReports, private val sender: ReportS
  * ### Ce que le rapport porte
  *
  * **L'échange entier et la photo**, c'est-à-dire exactement ce qu'il faut pour
- * comprendre — et exactement ce que le mode debug montre déjà à l'écran ([D108][decisions]).
+ * comprendre — et exactement ce que le mode debug montre déjà à l'écran.
  * Sans la requête, on ne sait pas ce qui a été demandé ; sans la réponse, on ne sait pas
  * ce qui a été rendu ; sans la photo, on ne sait pas ce qu'il y avait dans l'assiette.
  *
@@ -48,11 +46,10 @@ class ReportCrash(private val crashes: CrashReports, private val sender: ReportS
  *
  * **La clé d'API n'y est pas** : l'intercepteur de rédaction l'a retirée de l'échange
  * avant qu'il soit noté, et c'est la même règle qui protège la sauvegarde
- * ([01][perimetre]). Le journal alimentaire n'y est pas non plus — un signalement parle
+ * ([docs/produit.md][perimetre]). Le journal alimentaire n'y est pas non plus — un signalement parle
  * d'un plat, pas de ce qu'on a mangé cette année.
  *
- * [perimetre]: docs/01-perimetre.md
- * [decisions]: docs/11-decisions.md
+ * [perimetre]: docs/produit.md
  */
 class ReportAnalysis(private val sender: ReportSender) {
     /**
@@ -80,11 +77,9 @@ class ReportAnalysis(private val sender: ReportSender) {
 /**
  * L'échange, mis à plat pour être lu.
  *
- * La même chose que le mode debug affiche à l'écran ([D108][decisions]), avec ses deux
+ * La même chose que le mode debug affiche à l'écran, avec ses deux
  * moitiés séparées : sans la requête on ne sait pas ce qui a été demandé, sans la
  * réponse on ne sait pas ce qui a été rendu.
- *
- * [decisions]: docs/11-decisions.md
  */
 private fun AiExchange.transcript(): ByteArray = buildString {
     appendLine(endpoint)

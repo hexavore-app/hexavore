@@ -24,14 +24,14 @@
 # Chaque fois que les quatre teneurs qui la determinent sont connues -- publiees
 # par l'ANSES ou completees ici --, l'energie vient du reglement UE 1169/2011 :
 # 4 kcal/g pour les proteines et les glucides, 9 pour les lipides, 2 pour les
-# fibres. C'est le calcul que l'application fait deja (D87), et il ne laisse
+# fibres. C'est le calcul que l'application fait deja, et il ne laisse
 # aucune place a une estimation.
 #
 # Les deux premieres lignes du fichier -- 11040 et 11055 -- ont ete ecrites a la
 # main avant que la passe ne tourne, par le meme calcul. Elles n'ont pas ete
 # regenerees : ce fichier ne reecrit jamais ce qu'il contient deja.
 #
-# --- Sauf l'alcool, que les quatre teneurs ne voient pas (D162) ---------------
+# --- Sauf l'alcool, que les quatre teneurs ne voient pas ---------------
 #
 # Le reglement compte aussi l'alcool, 7 kcal/g, et le calcul ci-dessus l'oublie.
 # Sur une eau-de-vie, il ne reste rien : l'energie de 1024 (calvados) valait 0, et

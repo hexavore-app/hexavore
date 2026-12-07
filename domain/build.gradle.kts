@@ -4,7 +4,7 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 plugins {
     // Module Kotlin/JVM, sans plugin Android. C'est structurel : personne ne peut
     // importer android.* par distraction, Gradle ne met tout simplement pas ces
-    // classes sur le classpath. Voir docs/06-architecture.md.
+    // classes sur le classpath. Voir docs/architecture.md.
     id("hexavore.jvm.library")
 }
 
@@ -85,7 +85,7 @@ abstract class VerifyDomainPurity : DefaultTask() {
                     appendLine("  dans :domain le port dont le metier a besoin (une interface), et")
                     appendLine("  l'implementer dans le module Android concerne.")
                     appendLine()
-                    append("Voir docs/06-architecture.md.")
+                    append("Voir docs/architecture.md.")
                 },
             )
         }

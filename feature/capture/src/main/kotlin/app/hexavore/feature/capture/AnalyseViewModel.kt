@@ -32,9 +32,9 @@ import javax.inject.Inject
  * références —, donc un état qui ne se compare plus correctement et une recomposition
  * à chaque image. L'identité est justement ce qu'on veut ici : deux photos sont la
  * même quand c'est le même tableau. C'est le raisonnement de `RecognitionInput.Photo`
- * ([docs/05][ia]), appliqué à l'écran qui la produit.
+ * ([docs/ia.md][ia]), appliqué à l'écran qui la produit.
  *
- * [ia]: docs/05-ia.md
+ * [ia]: docs/ia.md
  */
 @Stable
 internal class ReducedPhoto(val jpeg: ByteArray)
@@ -42,18 +42,14 @@ internal class ReducedPhoto(val jpeg: ByteArray)
 /**
  * Ce que l'écran d'IA montre.
  *
- * **Une photo, une phrase, ou les deux** ([D120][decisions]). Les deux modales
+ * **Une photo, une phrase, ou les deux**. Les deux modales
  * précédentes portaient deux états qui ne différaient que par ce qu'ils envoyaient ;
  * celui-ci porte les deux entrées, et c'est [analysable] qui dit quand il y a de quoi
  * analyser.
  *
- * **La photo et la phrase survivent à l'échec**, et c'est ce que [docs/02][parcours]
- * demande : une clé refusée ou un réseau absent ne doit jamais obliger à ressortir le
- * téléphone au-dessus d'une assiette qu'on est peut-être en train de manger, ni à
- * retaper une phrase.
- *
- * [parcours]: docs/02-parcours-et-ecrans.md
- * [decisions]: docs/11-decisions.md
+ * **La photo et la phrase survivent à l'échec** : une clé refusée ou un réseau absent ne
+ * doit jamais obliger à ressortir le téléphone au-dessus d'une assiette qu'on est
+ * peut-être en train de manger, ni à retaper une phrase.
  */
 @Immutable
 internal data class AnalyseUiState(
@@ -74,32 +70,26 @@ internal data class AnalyseUiState(
      *
      * **Il faut le dire.** Une attente qui s'allonge sans explication se lit comme une
      * application figée, et celui qui referme l'écran perd sa photo. La phrase nomme la
-     * cause — le service est saturé — et le fait qu'on s'en occupe ([D156][decisions]).
+     * cause — le service est saturé — et le fait qu'on s'en occupe.
      *
      * Distinct de [analysing], qui reste vrai pendant toute l'opération : celui-ci ne
      * dit pas *ça travaille* mais *ça a échoué une fois et ça repart*.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     val retrying: Boolean = false,
     /**
      * `true` quand le modèle a répondu et qu'il estime ce que le catalogue ne connaît pas.
      *
      * **Le second appel se voit désormais**, sur cet écran et non plus derrière celui de
-     * validation, qui restait noir le temps qu'il revienne ([D176][decisions]). La phrase
+     * validation, qui restait noir le temps qu'il revienne. La phrase
      * dit que l'on a avancé : l'assiette est lue, ce sont ses valeurs qu'on attend.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     val estimating: Boolean = false,
     /**
      * Qui fait attendre, quand l'analyse dure depuis plus de dix secondes ; `null` sinon.
      *
-     * **Une note, pas une étape** ([D177][decisions]) : elle s'ajoute sous l'indicateur
+     * **Une note, pas une étape** : elle s'ajoute sous l'indicateur
      * sans changer sa phrase, parce qu'elle ne dit pas ce qu'on attend mais que c'est
      * normal d'attendre. Elle retombe avec l'attente.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     val slow: SlowAnalysis? = null,
     /** L'issue du dernier essai, quand il a échoué. Effacée dès qu'on relance. */
@@ -137,7 +127,7 @@ internal data class AnalyseUiState(
 /**
  * L'écran d'IA : de la photo ou de la phrase au dépôt des propositions.
  *
- * **Un seul modèle pour les deux entrées** ([D120][decisions]). Les deux précédents —
+ * **Un seul modèle pour les deux entrées**. Les deux précédents —
  * photo et texte — faisaient la même chose à l'envoi près : même reconnaissance, même
  * dépôt, mêmes erreurs, même sortie. Ce qui les distinguait tenait en une ligne, et
  * cette ligne est ici.
@@ -145,14 +135,11 @@ internal data class AnalyseUiState(
  * **Il ne voit ni caméra, ni galerie, ni `Uri`.** L'écran lui remet un JPEG déjà
  * réduit ; d'où viennent ces octets ne le regarde pas, et c'est ce qui le garde
  * vérifiable sur la JVM alors que tout ce qui l'entoure demande un appareil. C'est la
- * division de [D66][decisions] pour le scan, appliquée telle quelle.
+ * même division que pour le scan.
  *
- * **Annuler coupe vraiment.** [docs/02][parcours] l'écrit noir sur blanc, et c'est une
+ * **Annuler coupe vraiment.** C'est une
  * question d'argent autant que de patience : une requête abandonnée qu'on laisse
  * courir se paie quand même.
- *
- * [parcours]: docs/02-parcours-et-ecrans.md
- * [decisions]: docs/11-decisions.md
  */
 @HiltViewModel
 internal class AnalyseViewModel @Inject constructor(
@@ -162,13 +149,11 @@ internal class AnalyseViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle = SavedStateHandle(),
 ) : ViewModel() {
     /**
-     * La phrase en cours, gardée à travers la mort du processus ([D166][decisions]).
+     * La phrase en cours, gardée à travers la mort du processus.
      *
      * **Pas la photo** : quelques centaines de kilo-octets dépasseraient ce qu'Android garde
      * pour un écran, et le perdre ferait tout perdre. Une photo **en cours de prise**
-     * survit déjà, par son adresse ([D163][decisions]) ; une photo déjà reçue se reprend.
-     *
-     * [decisions]: docs/11-decisions.md
+     * survit déjà, par son adresse ; une photo déjà reçue se reprend.
      */
     private val memory = FormMemory(savedStateHandle, MEMORY_KEY, String.serializer())
 
@@ -300,8 +285,8 @@ internal class AnalyseViewModel @Inject constructor(
         // un etat que l'utilisateur vient de quitter.
         //
         // Le rangement de la photo, la resolution et le depot sont dans le cas d'usage,
-        // depuis que la barre du bas envoie la meme chose sans ouvrir d'ecran (D131) ;
-        // ce qu'il annonce en route passe par `progress` (D156, D176).
+        // depuis que la barre du bas envoie la meme chose sans ouvrir d'ecran ;
+        // ce qu'il annonce en route passe par `progress`.
         val outcome = when (val photo = shown.photo) {
             null -> analyseMeal(RecognitionInput.Text(written), progress)
             else -> analyseMeal(RecognitionInput.Photo(photo.jpeg, written.ifBlank { null }), progress)

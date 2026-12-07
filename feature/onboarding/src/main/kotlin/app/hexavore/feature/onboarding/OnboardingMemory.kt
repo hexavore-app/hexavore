@@ -8,7 +8,7 @@ import kotlinx.serialization.Serializable
 import java.time.LocalDate
 
 /**
- * Les réponses et l'étape, sous une forme qu'Android range avec l'écran ([D166][decisions]).
+ * Les réponses et l'étape, sous une forme qu'Android range avec l'écran.
  *
  * L'onboarding est la première chose qu'on fait, souvent en allant chercher sa taille ou
  * son poids dans une autre application : c'est le moment où Android tue le plus volontiers
@@ -17,8 +17,6 @@ import java.time.LocalDate
  *
  * Les énumérations par leur nom, les dates en jours : un nom inconnu rend la mémoire
  * illisible, et l'onboarding repart alors du début, comme avant.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Serializable
 internal data class OnboardingMemory(

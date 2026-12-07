@@ -11,7 +11,7 @@ const val TREND_WINDOW_DAYS = 7
 /**
  * Le nombre de pesées qu'il faut dans une fenêtre pour qu'elle dise quelque chose.
  *
- * [docs/03][calculs] pose ce plancher pour la pente : « il faut au moins 3 pesées dans
+ * [docs/nutrition.md][calculs] pose ce plancher pour la pente : « il faut au moins 3 pesées dans
  * chaque fenêtre pour que la pente soit calculée. Sinon, pas de suggestion — un silence
  * vaut mieux qu'un conseil fondé sur une seule pesée. »
  *
@@ -21,7 +21,7 @@ const val TREND_WINDOW_DAYS = 7
  * lissage qui n'a pas eu lieu. Sous trois pesées, il n'y a pas de tendance — et l'écran
  * le dit plutôt que d'en dessiner une.
  *
- * [calculs]: docs/03-nutrition-calculs.md
+ * [calculs]: docs/nutrition.md
  */
 const val MIN_WEIGHINGS_PER_WINDOW = 3
 
@@ -46,9 +46,7 @@ fun List<WeightEntry>.movingAverageOn(day: LocalDate): Double? {
  * **La valeur de *The Hacker's Diet***, celle que reprennent les applications de pesée
  * qui l'ont suivie : assez lente pour effacer l'eau et le sel d'un jour à l'autre,
  * assez rapide pour qu'une vraie perte se voie en une semaine. Elle se lit en jours et
- * non en pesées, et c'est tout son intérêt avec des pesées espacées ([D159][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * non en pesées, et c'est tout son intérêt avec des pesées espacées.
  */
 const val TREND_DAILY_SMOOTHING = 0.10
 
@@ -60,7 +58,7 @@ const val TREND_DAILY_SMOOTHING = 0.10
  *
  * La moyenne mobile ne se calcule que là où la fenêtre porte trois pesées. Avec des
  * pesées espacées, elle n'existait que par fragments : un bout de trait isolé au milieu
- * de la courbe, « comme un cheveu sur la soupe », et rien ailleurs ([D159][decisions]).
+ * de la courbe, « comme un cheveu sur la soupe », et rien ailleurs.
  *
  * Celle-ci existe dès la première pesée, et ne s'interrompt jamais. Chaque pesée
  * rapproche la tendance d'elle-même d'une part qui grandit avec le temps écoulé depuis
@@ -78,8 +76,6 @@ const val TREND_DAILY_SMOOTHING = 0.10
  * taire quand les données sont maigres, là où une courbe doit montrer ce qu'il y a.
  *
  * @return une valeur par date de pesée. Une date pesée deux fois garde la dernière.
- *
- * [decisions]: docs/11-decisions.md
  */
 fun List<WeightEntry>.trendByDate(): Map<LocalDate, Double> {
     val trends = LinkedHashMap<LocalDate, Double>()
@@ -104,14 +100,14 @@ fun List<WeightEntry>.trendByDate(): Map<LocalDate, Double> {
  * La pente en kilogrammes par semaine, au jour dit.
  *
  * **Deux moyennes espacées de sept jours**, et non une régression sur la série : c'est
- * ce que [docs/03][calculs] prescrit, et c'est ce qui se raconte en une phrase à
+ * ce que [docs/nutrition.md][calculs] prescrit, et c'est ce qui se raconte en une phrase à
  * quelqu'un qui demande d'où sort le chiffre.
  *
  * `null` dès que l'une des deux fenêtres est trop pauvre. Les deux conditions comptent :
  * une pente calculée contre une moyenne d'il y a sept jours qu'on ne connaît pas serait
  * une pente contre rien.
  *
- * [calculs]: docs/03-nutrition-calculs.md
+ * [calculs]: docs/nutrition.md
  */
 fun List<WeightEntry>.weeklySlopeOn(day: LocalDate): Double? {
     val now = movingAverageOn(day)

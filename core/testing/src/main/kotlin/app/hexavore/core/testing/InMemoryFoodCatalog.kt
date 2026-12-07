@@ -32,7 +32,7 @@ import java.time.Instant
  * [reference] joue la table de l'ANSES, que la recherche propose sans l'avoir
  * copiée. C'est la distinction qui manquait : un faux qui ne rendait que des fiches
  * **déjà écrites** était plus indulgent que Room, qui en fabrique qui n'y sont pas
- * encore — et deux défauts livrés sont passés par ce trou ([D53][decisions]).
+ * encore — et deux défauts livrés sont passés par ce trou.
  *
  * [failure] reproduit une base illisible. Sans lui, la seule façon d'éprouver ce cas
  * serait de corrompre une vraie base.
@@ -40,10 +40,7 @@ import java.time.Instant
  * **Le compte des citations n'est plus ici.** Il y exposait une carte posée à la
  * main pendant que Room comptait de vraies lignes de journal, et c'était le dernier
  * endroit du dépôt où le faux s'autorisait à être plus indulgent que le vrai. Il est
- * devenu un port à part, adossé au journal des deux côtés — voir [FoodCitations] et
- * [D71][decisions].
- *
- * [decisions]: docs/11-decisions.md
+ * devenu un port à part, adossé au journal des deux côtés — voir [FoodCitations].
  */
 class InMemoryFoodCatalog(
     initial: List<Food> = emptyList(),

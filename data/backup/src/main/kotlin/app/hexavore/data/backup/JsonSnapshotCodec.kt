@@ -19,7 +19,7 @@ import javax.inject.Singleton
 /**
  * Du JSON, compressé en gzip.
  *
- * **Lisible, inspectable, réparable à la main** ([docs/09][donnees]) — pour un projet
+ * **Lisible, inspectable, réparable à la main** ([docs/donnees.md][donnees]) — pour un projet
  * libre qui héberge les données de santé de ses utilisateurs, cette propriété vaut les
  * quelques kilo-octets de plus face à un format binaire. Le gzip les reprend : un an de
  * journal descend sous les cent kilo-octets, et `gunzip` suffit à revenir au texte.
@@ -29,7 +29,7 @@ import javax.inject.Singleton
  * valeur. Une seule ligne de deux cent mille caractères ne se répare pas. La
  * compression efface le coût.
  *
- * [donnees]: docs/09-donnees-et-sauvegarde.md
+ * [donnees]: docs/donnees.md
  */
 @Singleton
 class JsonSnapshotCodec @Inject constructor(private val dispatchers: DispatcherProvider) : SnapshotCodec {
@@ -58,9 +58,9 @@ class JsonSnapshotCodec @Inject constructor(private val dispatchers: DispatcherP
      * Lire `formatVersion` avant de désérialiser est ce qui permet de **refuser** un
      * fichier trop récent au lieu d'en importer la moitié : `ignoreUnknownKeys` en
      * accepterait joyeusement les champs connus et laisserait tomber le reste en
-     * silence, ce que [docs/09][donnees] interdit nommément.
+     * silence, ce que [docs/donnees.md][donnees] interdit nommément.
      *
-     * [donnees]: docs/09-donnees-et-sauvegarde.md
+     * [donnees]: docs/donnees.md
      */
     private fun read(text: String): SnapshotRead {
         val version = (json.parseToJsonElement(text) as JsonObject)

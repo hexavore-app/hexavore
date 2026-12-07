@@ -26,7 +26,7 @@ import kotlinx.serialization.json.JsonObject
  * seul message — la règle est documentée, et la moindre erreur y apprend au modèle à
  * cesser d'appeler en parallèle. On s'épargne le problème.
  *
- * @see docs/04-sources-de-donnees.md
+ * @see docs/aliments.md
  */
 internal const val TOOL_SEARCH = "chercher_aliments"
 

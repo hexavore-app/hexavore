@@ -8,11 +8,8 @@ internal data class LongLabel(val code: String, val name: String)
  *
  * Le contrat est **strict sur le rattachement et lâche sur le reste** : les titres
  * rendus sont indexés par code, et un code qu'on n'a pas demandé est ignoré plutôt
- * que de faire échouer un lot de cinquante. C'est la règle de [D83][decisions]
- * appliquée ici — un modèle qui reformule ou qui invente une clé produit un résultat
+ * que de faire échouer un lot de cinquante. Un modèle qui reformule ou qui invente une clé produit un résultat
  * qu'on ne peut pas rattacher, et on l'écarte au lieu de le deviner.
- *
- * [decisions]: docs/11-decisions.md
  */
 internal fun interface ShortNamer {
     /** @return les titres rendus, par code. Les codes absents seront redemandés. */

@@ -21,7 +21,7 @@ import app.hexavore.domain.profile.UnitSystem
 import java.time.LocalDate
 
 /**
- * Ajouter une pesée : un poids, une date, et c'est tout ([docs/02][parcours]).
+ * Ajouter une pesée : un poids, une date, et c'est tout.
  *
  * **La date par défaut est aujourd'hui**, et le poids proposé est le dernier connu :
  * une pesée varie de quelques centaines de grammes d'une fois sur l'autre, et
@@ -31,18 +31,15 @@ import java.time.LocalDate
  * aujourd'hui plutôt que de refuser après coup : un choix impossible qu'on peut faire
  * quand même est un choix qu'il faut ensuite expliquer.
  *
- * **Un poids que ce corps ne peut pas peser se dit sous le champ** ([D160][decisions]),
+ * **Un poids que ce corps ne peut pas peser se dit sous le champ**,
  * jugé sur la taille du profil, avec la phrase de l'onboarding et du profil : c'est le
  * même champ. Le bouton s'éteint avec lui — et la phrase dit pourquoi, ce qu'un bouton
  * éteint seul ne fait pas.
  *
- * Le champ est **non contrôlé** ([D45][decisions]) : il garde sa propre valeur, et
+ * Le champ est **non contrôlé** : il garde sa propre valeur, et
  * l'écran n'y écrit rien pendant la frappe. Un champ décimal contrôlé par un `Double`
  * efface la virgule que l'on vient de taper, parce que « 82, » ne se relit pas en
  * nombre.
- *
- * [parcours]: docs/02-parcours-et-ecrans.md
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 internal fun RecordWeightDialog(
@@ -53,7 +50,7 @@ internal fun RecordWeightDialog(
     onConfirm: (LocalDate, Double) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    // Gardes avec l'ecran (D166) : Android peut tuer l'application pendant qu'on va
+    // Gardes avec l'ecran : Android peut tuer l'application pendant qu'on va
     // chercher son poids ailleurs. Le jour en nombre de jours, le poids en kilogrammes.
     var epochDay by rememberSaveable { mutableLongStateOf(today.toEpochDay()) }
     val date = LocalDate.ofEpochDay(epochDay)

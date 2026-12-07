@@ -37,8 +37,6 @@ value class DraftLineId(val value: String)
  * Aucune source ici. Elle appartient au plat, et c'est ce qui permet à cet écran
  * d'accepter indifféremment une ligne tapée à la main, un résultat de recherche, un
  * produit scanné ou une proposition de modèle.
- *
- * @see docs/02-parcours-et-ecrans.md
  */
 data class DraftLine(
     val id: DraftLineId,
@@ -81,25 +79,20 @@ data class DraftLine(
      * la fiche courante** : elle est capturée à la naissance de la ligne, et
      * reconstruite depuis les valeurs figées quand on rouvre un plat. Un fabricant
      * qui reformule son produit ne doit pas réécrire un journal vieux de six mois
-     * ([D05][decisions]) — corriger une quantité ne doit pas être l'occasion d'aller
+     * — corriger une quantité ne doit pas être l'occasion d'aller
      * relire une fiche qui a changé, ni d'en exiger une qui a pu être supprimée.
      *
      * `null` quand il n'y a rien à recalculer : une ligne vierge, ou une ligne dont
      * la quantité enregistrée était nulle et ne permet aucune règle de trois.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     val reference: NutrientValues? = null,
     /**
      * Les valeurs que l'utilisateur a écrites lui-même.
      *
-     * Elles ne sont **plus jamais recalculées** pour cette ligne, ce que
-     * [docs/02][parcours] demande depuis la conception. Corriger les calories d'une
-     * pomme parce que la sienne est petite, puis voir le chiffre revenir en changeant
-     * d'unité, serait incompréhensible — et la correction serait perdue sans que rien
+     * Elles ne sont **plus jamais recalculées** pour cette ligne, et c'est voulu.
+     * Corriger les calories d'une pomme parce que la sienne est petite, puis voir le
+     * chiffre revenir en changeant d'unité, serait incompréhensible — et la correction serait perdue sans que rien
      * ne prévienne.
-     *
-     * [parcours]: docs/02-parcours-et-ecrans.md
      */
     val edited: Set<Macro> = emptySet(),
     /**
@@ -117,11 +110,9 @@ data class DraftLine(
      * construction — voir [corrected].
      *
      * Distincte de `Suggestion.estimatedMacros`, qui dit que **la ligne entière** a
-     * été devinée par un modèle qu'on venait d'interroger ([D83][decisions]).
+     * été devinée par un modèle qu'on venait d'interroger.
      * Celle-ci dit qu'une fiche du catalogue avait un trou, et lequel. Les deux
      * peuvent coexister, et elles se trompent séparément.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     val estimated: Set<Macro> = emptySet(),
     /**
@@ -184,16 +175,13 @@ data class DraftLine(
      * La même ligne, pour une autre quantité.
      *
      * **Les valeurs suivent, sauf celles qu'on a corrigées à la main.** C'est le
-     * point où le recalcul demandé par [docs/02][parcours] a enfin une référence, et
+     * point où le recalcul a une référence, et
      * c'est aussi le point où il pouvait le plus facilement effacer le travail de
      * l'utilisateur.
      *
      * Sans [reference], rien ne bouge : une ligne dont on ne connaît pas les valeurs
      * pour 100 g n'a aucune règle de trois à appliquer, et en inventer une
-     * réécrirait des chiffres que personne n'a donnés ([D42][decisions]).
-     *
-     * [parcours]: docs/02-parcours-et-ecrans.md
-     * [decisions]: docs/11-decisions.md
+     * réécrirait des chiffres que personne n'a donnés.
      */
     fun measured(quantity: Double?, unit: QuantityUnit = this.unit): DraftLine {
         val moved = copy(quantity = quantity, unit = unit)
@@ -228,16 +216,13 @@ data class DraftLine(
         /**
          * Une ligne préremplie depuis une fiche d'aliment.
          *
-         * **C'est ici que le recalcul à la quantité a enfin une référence**, ce que
-         * [D42][decisions] attendait : les valeurs sont celles de la fiche pour
+         * **C'est ici que le recalcul à la quantité a une référence** : les valeurs sont celles de la fiche pour
          * 100 g, ramenées à la quantité choisie. Une valeur inconnue le reste — il
          * n'y a pas de multiplication d'un inconnu.
          *
          * La quantité proposée est celle de la fiche : sa portion par défaut si elle
          * en a une, sinon son poids de service, sinon 100 g. Personne ne pèse une
          * pomme.
-         *
-         * [decisions]: docs/11-decisions.md
          */
         fun of(id: DraftLineId, food: Food): DraftLine {
             val servings = food.servings.map { QuantityUnit.Serving(it.label, it.grams) }
@@ -271,9 +256,7 @@ data class DraftLine(
          * affichées à l'ouverture restent celles enregistrées ce jour-là, puisque la
          * quantité n'a pas bougé. C'est seulement en la changeant qu'elles suivent —
          * et elles suivent la ligne, pas la fiche, qui a pu être corrigée ou
-         * supprimée depuis ([D05][decisions]).
-         *
-         * [decisions]: docs/11-decisions.md
+         * supprimée depuis.
          */
         fun referenceOf(values: NutrientValues, grams: Double): NutrientValues? {
             // Une quantite nulle ne permet aucune regle de trois. La ligne se
@@ -292,15 +275,11 @@ data class DraftLine(
  * de ce type. Une recherche produit un brouillon d'une ligne, un scan aussi, une
  * photo en produit cinq ; l'écran ne fait pas la différence, parce qu'il n'a jamais
  * accès à autre chose que cet objet. Écrire cet écran « pour la saisie manuelle »
- * obligerait à le généraliser trois fois — c'est le piège central du projet, et il
- * est signalé dans [docs/12][plan] depuis la conception.
+ * obligerait à le généraliser trois fois — c'est le piège central du projet.
  *
  * [source] est portée par le brouillon et non par ses lignes : on ne photographie
  * pas une assiette aliment par aliment. Elle est **ignorée** lors d'une
- * modification, où l'origine du plat existant fait foi ([D32][decisions]).
- *
- * [plan]: docs/12-plan-de-developpement.md
- * [decisions]: docs/11-decisions.md
+ * modification, où l'origine du plat existant fait foi.
  */
 data class EntryDraft(
     /** `null` pour une nouvelle saisie ; renseigné quand on modifie un plat existant. */
@@ -313,9 +292,7 @@ data class EntryDraft(
      *
      * Posé en ouvrant un favori, et en rouvrant un plat qui en vient. Il **tombe dès
      * qu'une ligne est touchée** — ajoutée, modifiée, supprimée : le brouillon cesse
-     * alors d'être celui que le favori décrit ([D62][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * alors d'être celui que le favori décrit.
      */
     val favoriteId: FavoriteDishId? = null,
     /**

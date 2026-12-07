@@ -13,11 +13,8 @@ import org.junit.jupiter.api.Test
 /**
  * Ce qu'une fiche d'aliment devient quand on la choisit.
  *
- * C'est le point que [D42][decisions] avait reporté à cette tranche : le recalcul à
- * la quantité suppose une référence pour 100 g, et les portions nommées supposent
- * une fiche. Les deux existent enfin.
- *
- * [decisions]: docs/11-decisions.md
+ * Le recalcul à la quantité suppose une référence pour 100 g, et les portions
+ * nommées supposent une fiche.
  */
 class FoodDraftLineTest {
     @Test

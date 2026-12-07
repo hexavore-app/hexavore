@@ -50,8 +50,8 @@ class ResolveRecognitionTest {
 
     @Test
     fun `la portion nommee de la fiche l emporte sur le forfait`() = runTest {
-        // La regle de D73, vue depuis le chainage : la fiche dit qu'une tranche pese
-        // 33 g, et le forfait de docs/04 en dirait 30. Convertir avant de savoir
+        // La portion de la fiche, vue depuis le chainage : la fiche dit qu'une tranche pese
+        // 33 g, et le forfait de docs/aliments.md en dirait 30. Convertir avant de savoir
         // quelle fiche on vise appliquerait le forfait a tous les coups.
         val draft = resolve(item("pain de mie", 2.0, EstimatedUnit.SLICE))
 
@@ -72,7 +72,7 @@ class ResolveRecognitionTest {
 
     @Test
     fun `une ligne en grammes prend le poids du modele, pas sa part`() = runTest {
-        // Le signalement qui a ouvert D155 : « chou-fleur, 1 G, grams 30 » entrait au
+        // Le signalement d'origine : « chou-fleur, 1 G, grams 30 » entrait au
         // journal a un gramme et zero kilocalorie. Le modele avait compte une part la
         // ou le champ attendait un poids, et « un gramme vaut un gramme » multipliait
         // sa part par un.
@@ -84,7 +84,7 @@ class ResolveRecognitionTest {
 
     @Test
     fun `un aliment reellement a un gramme reste signale`() = runTest {
-        // Le garde-fou de D138 ne bouge pas : quand les deux champs s accordent sur un
+        // Le garde-fou d'echelle ne bouge pas : quand les deux champs s accordent sur un
         // gramme, c est bien un gramme qui entre -- et l oeil doit aller dessus.
         val draft = resolve(item("pomme", 1.0, EstimatedUnit.G, grams = 1.0))
 
@@ -104,7 +104,7 @@ class ResolveRecognitionTest {
     @Test
     fun `une conversion au forfait se signale`() = runTest {
         // « un bol » de riz : aucune portion nommee sur la fiche, donc le forfait --
-        // et docs/04 exige que la ligne le dise.
+        // et docs/aliments.md exige que la ligne le dise.
         val draft = resolve(item("riz", 1.0, EstimatedUnit.BOWL))
 
         assertTrue(draft.lines.single().suggestion!!.estimated)
@@ -171,7 +171,7 @@ class ResolveRecognitionTest {
     private var estimation: EstimationOutcome = EstimationOutcome.Estimated(emptyList())
     private val demandes = mutableListOf<List<String>>()
 
-    /** L'annonce et l'appel de l'etape 4, dans l'ordre ou ils ont eu lieu (D176). */
+    /** L'annonce et l'appel de l'etape 4, dans l'ordre ou ils ont eu lieu. */
     private val deroule = mutableListOf<String>()
 
     private suspend fun resolve(vararg items: RecognizedItem) = ResolveRecognition(
@@ -188,7 +188,7 @@ class ResolveRecognitionTest {
     @Test
     fun `l estimation s annonce avant de partir`() = runTest {
         // L'ecran qui attend dit ce qu'il attend, et il le dit avant de l'attendre : une
-        // annonce apres l'appel expliquerait une attente deja passee (D176).
+        // annonce apres l'appel expliquerait une attente deja passee.
         resolve(item("tofu fume au sesame", 100.0, EstimatedUnit.G))
 
         assertEquals(listOf("annonce", "appel"), deroule)
