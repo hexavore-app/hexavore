@@ -1,5 +1,7 @@
 package app.hexavore
 
+import app.hexavore.domain.ai.AiCredentials
+import app.hexavore.domain.diary.DiaryRepository
 import app.hexavore.domain.goal.Goals
 import app.hexavore.domain.identity.IdGenerator
 import app.hexavore.domain.profile.Profiles
@@ -23,6 +25,12 @@ internal interface JourneyGraph {
     fun ids(): IdGenerator
 
     fun clock(): Clock
+
+    /** Pour poser une clé d'IA sans passer par l'écran des clés, qui a son propre test. */
+    fun aiCredentials(): AiCredentials
+
+    /** Pour vérifier qu'un repas analysé a bien été **écrit**, et pas seulement affiché. */
+    fun diary(): DiaryRepository
 
     /**
      * Le souvenir du tour, pour prouver que « Passer » l'a écrit ([TourViewModel] se

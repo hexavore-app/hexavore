@@ -8,18 +8,7 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
-import app.hexavore.domain.goal.DailyGoal
-import app.hexavore.domain.goal.Goal
-import app.hexavore.domain.goal.GoalId
-import app.hexavore.domain.goal.GoalOrigin
-import app.hexavore.domain.goal.GoalStrategy
-import app.hexavore.domain.profile.Activity
-import app.hexavore.domain.profile.Sex
-import app.hexavore.domain.profile.UserProfile
-import app.hexavore.domain.profile.WeeklySessions
-import app.hexavore.domain.profile.WorkActivity
 import dagger.hilt.android.EntryPointAccessors
-import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Before
@@ -47,34 +36,7 @@ class AppJourneyTest {
         get() = EntryPointAccessors.fromApplication(context.applicationContext, JourneyGraph::class.java)
 
     @Before
-    fun unProfilExiste() = runBlocking {
-        val aujourdHui = graph.clock().today()
-        graph.profiles().save(
-            UserProfile(
-                birthDate = aujourdHui.minusYears(AGE),
-                sex = Sex.UNSPECIFIED,
-                heightCm = TAILLE_CM,
-                activity = Activity(WorkActivity.DESK, WeeklySessions(SEANCES)),
-            ),
-        )
-        // En dur : ce test ne juge pas la formule.
-        graph.goals().replace(
-            Goal(
-                id = GoalId(graph.ids().next()),
-                startedAt = aujourdHui,
-                origin = GoalOrigin.CALCULATED,
-                strategy = GoalStrategy.MAINTAIN,
-                daily = DailyGoal(
-                    kcal = KCAL,
-                    protein = PROTEINES,
-                    carbs = GLUCIDES,
-                    sugars = SUCRES,
-                    fat = LIPIDES,
-                    fiber = FIBRES,
-                ),
-            ),
-        )
-    }
+    fun unProfilExiste() = graph.ecritUnProfilEtUnObjectif()
 
     @Test
     fun l_accueil_s_ouvre() {
@@ -317,9 +279,6 @@ class AppJourneyTest {
     }
 
     private companion object {
-        const val AGE = 30L
-        const val TAILLE_CM = 175.0
-        const val SEANCES = 2
         const val ATTENTE_MS = 20_000L
         const val PAS_MS = 500L
 
@@ -334,13 +293,6 @@ class AppJourneyTest {
 
         /** Un glissé lent : une chiquenaude lance la liste sous le clic. */
         const val GLISSE_PAS = 60
-
-        const val KCAL = 2400.0
-        const val PROTEINES = 120.0
-        const val GLUCIDES = 280.0
-        const val SUCRES = 60.0
-        const val LIPIDES = 80.0
-        const val FIBRES = 30.0
 
         /** Deux lettres, le seuil de la recherche ; « to » pour tomate et tomato. */
         const val LETTRES = "to"

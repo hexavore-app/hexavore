@@ -9,6 +9,8 @@ signing.properties
 local.properties
 google-services.json
 secrets.properties
+# La cle Gemini des tests d'IA reelle (voir .env.example)
+.env
 *.pem
 *.p12
 
