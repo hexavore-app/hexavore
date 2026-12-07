@@ -15,26 +15,9 @@ import java.net.SocketTimeoutException
 import java.util.Base64
 
 /**
- * Une classe pour quatre fournisseurs — OpenAI, DeepSeek, Mistral, et tout ce qui
- * parle comme eux.
- *
- * **Ce n'est pas une économie de lignes, c'est un constat** : les quatre envoient le
- * même JSON à la même route et lisent la même réponse. Quatre classes auraient fait
- * quatre endroits à corriger pour un champ, et — plus grave — auraient laissé croire
- * que le quatrième est un fournisseur alors que c'est **une porte** : une URL de base
- * et un nom de modèle suffisent à y brancher OpenRouter, Groq, un Ollama du réseau
- * local ou un service qui n'existe pas encore ([docs/ia.md][ia] § Fournisseurs).
- *
- * **La seule variation est [strictSchema]**, et elle est un paramètre plutôt qu'un
- * `when` sur le fournisseur : la fabrique est le seul endroit du projet qui ait le
- * droit de savoir qui est qui, et un `when` ici l'aurait dupliquée.
- * OpenAI accepte un schéma complet ; les autres ne promettent que « du JSON », et
- * c'est le prompt qui porte alors la forme — il la décrit déjà, avec un exemple.
- *
- * **Ni température ni pénalités.** La régularité vient du schéma chez les six
- * fournisseurs ; deux réglages pour la même intention finiraient par diverger.
- *
- * [ia]: docs/ia.md
+ * OpenAI, DeepSeek, Mistral, et tout ce qui parle `chat/completions` (une URL et un modèle
+ * suffisent). La seule variation est [strictSchema], donnée par la fabrique : sans schéma
+ * strict, c'est le prompt qui porte la forme. Ni température ni pénalités.
  */
 internal class OpenAiCompatibleRecognizer(
     private val api: OpenAiApi,
@@ -98,14 +81,7 @@ private fun Response<OpenAiResponse>.toChatEstimation(): EstimationOutcome {
     }
 }
 
-/**
- * `…/v1/chat/completions`, quelle que soit la façon dont l'utilisateur a saisi sa base.
- *
- * **Le `/v1` n'est pas ajouté s'il est déjà là.** C'est le premier fournisseur dont
- * l'URL se saisit vraiment à la main — les relais s'annoncent tantôt
- * `https://relais/v1`, tantôt `https://relais` —, et coller un second `/v1` rendrait
- * un `404` que personne ne rapporterait à cette ligne.
- */
+/** `…/v1/chat/completions`, sans doubler un `/v1` déjà saisi. */
 private fun AiConfiguration.chatEndpoint(): String {
     val base = baseUrl.trimEnd('/')
     return if (base.endsWith(VERSION_PATH)) base + CHAT_PATH else base + VERSION_PATH + CHAT_PATH
@@ -122,12 +98,7 @@ private fun AiConfiguration.chatRequest(input: RecognitionInput, prompt: SystemP
         maxCompletionTokens = CHAT_MAX_TOKENS,
     )
 
-/**
- * Le schéma quand le fournisseur le prend, « du JSON » sinon.
- *
- * `strict` va avec le schéma et pas sans lui : demander la rigueur sur un format qui
- * ne décrit rien n'aurait aucun sens, et certains relais refusent le champ.
- */
+/** Le schéma quand le fournisseur le prend, « du JSON » sinon. `strict` va avec le schéma. */
 private fun responseFormat(strictSchema: Boolean, name: String, schema: () -> JsonObject): OpenAiResponseFormat = when {
     strictSchema -> OpenAiResponseFormat(
         type = JSON_SCHEMA_FORMAT,
@@ -137,13 +108,7 @@ private fun responseFormat(strictSchema: Boolean, name: String, schema: () -> Js
     else -> OpenAiResponseFormat(type = JSON_OBJECT_FORMAT)
 }
 
-/**
- * Une chaîne pour une description, un tableau dès qu'il y a une image.
- *
- * L'image d'abord et la consigne ensuite, comme chez les deux autres fournisseurs et
- * pour la même raison : un modèle qui lit la demande avant d'avoir vu l'image la
- * rapporte moins bien à ce qu'il regarde.
- */
+/** Une chaîne pour une description, un tableau avec une image (l'image d'abord). */
 private fun RecognitionInput.chatContent(): OpenAiContent = when (this) {
     is RecognitionInput.Photo -> OpenAiContent.Parts(
         listOf(
@@ -173,18 +138,13 @@ private fun Response<OpenAiResponse>.toChatOutcome(): RecognitionOutcome {
 private fun OpenAiUsage.toChatUsage() = TokenUsage(input = promptTokens, output = completionTokens)
 
 /**
- * Les codes, traduits comme partout ailleurs.
- *
- * `402` rejoint le quota, et le corps n'accompagne que le fourre-tout : c'est la même
- * règle que pour les deux premiers fournisseurs, et elle est **d'autant plus utile
- * ici** que l'URL de base est saisie à la main — un relais mal orthographié répond
- * n'importe quoi, et ce n'importe quoi est la seule chose qui puisse le dire.
+ * Les codes, traduits. Le corps n'accompagne que le fourre-tout : un relais mal configuré
+ * ne se dit que là.
  */
 private fun Response<OpenAiResponse>.chatError(): AiError = when (code()) {
     CHAT_UNAUTHORIZED, CHAT_FORBIDDEN -> AiError.InvalidKey
     CHAT_PAYMENT_REQUIRED, CHAT_TOO_MANY_REQUESTS -> AiError.QuotaExceeded
-    // Un relais devant un modele sature rend ce code tel quel : la traduction est la
-    // meme que chez les deux autres, et l'embouteillage se lit partout pareil.
+    // L'embouteillage se lit partout pareil.
     CHAT_UNAVAILABLE, CHAT_OVERLOADED -> AiError.ProviderBusy
     else -> AiError.Server(code(), chatDetail())
 }
@@ -193,12 +153,8 @@ private fun Response<OpenAiResponse>.chatDetail(): String? =
     runCatching { errorBody()?.string() }.getOrNull()?.trim()?.take(CHAT_DETAIL_LIMIT)?.takeIf { it.isNotEmpty() }
 
 /**
- * Une réponse tronquée ou refusée n'est pas une réponse illisible.
- *
- * `length` dit qu'il manque la fin du JSON — le parseur échouerait sur un texte
- * parfaitement bien formé jusqu'à sa coupure —, `content_filter` que le fournisseur a
- * décliné. Ni l'un ni l'autre n'invite à soupçonner un défaut technique, et les deux
- * appellent le même geste que le refus d'Anthropic.
+ * Une réponse tronquée (`length`) ou refusée (`content_filter`) n'est pas une réponse
+ * illisible.
  */
 private val INCOMPLETE_REASONS = setOf("length", "content_filter")
 

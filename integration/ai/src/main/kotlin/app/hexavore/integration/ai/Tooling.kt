@@ -4,40 +4,16 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 
 /**
- * Les deux outils, écrits une fois pour les deux fournisseurs.
- *
- * ### Pourquoi la réponse finale passe par un outil elle aussi
- *
- * Le chemin ordinaire force la sortie par un schéma — `output_config.format` chez
- * Anthropic, `responseSchema` chez Gemini. **Rien dans la documentation des deux ne dit
- * si ce forçage se combine avec un appel d'outil**, et le silence n'est pas une
- * confirmation. Bâtir dessus reviendrait à parier sur une combinaison non vérifiée,
- * dans les deux dialectes à la fois.
- *
- * En mode approfondi, il n'y a donc **aucun forçage de sortie** : le modèle rend son
- * repas en appelant [TOOL_SUBMIT], et le JSON arrive dans les arguments de l'appel.
- * C'est le même parseur qui le lit — on lui passe la chaîne, il ne sait pas d'où elle
- * vient.
- *
- * ### Un seul appel par tour
- *
- * Les deux fournisseurs savent brider les appels parallèles, et on le leur demande.
- * Un tour qui rendrait trois appels d'outil obligerait à répondre aux trois dans un
- * seul message — la règle est documentée, et la moindre erreur y apprend au modèle à
- * cesser d'appeler en parallèle. On s'épargne le problème.
- *
- * @see docs/aliments.md
+ * Les deux outils, communs aux fournisseurs. La réponse finale passe par [TOOL_SUBMIT] :
+ * rien ne dit qu'un schéma forcé se combine avec un appel d'outil. Un seul appel par tour.
  */
 internal const val TOOL_SEARCH = "chercher_aliments"
 
 internal const val TOOL_SUBMIT = "rendre_le_repas"
 
 /**
- * L'outil de recherche : des libellés en entrée, des candidats en sortie.
- *
- * La description compte autant que le schéma — c'est sur elle que le modèle décide
- * d'appeler. Elle dit **quand** appeler et **ce qu'on attend en retour**, pas seulement
- * ce que la fonction fait.
+ * L'outil de recherche. Sa description dit quand l'appeler et ce qu'il rend : le modèle
+ * décide sur elle.
  */
 internal fun searchToolSchema(strict: Boolean): JsonObject = Json.parseToJsonElement(
     """
@@ -56,12 +32,8 @@ internal fun searchToolSchema(strict: Boolean): JsonObject = Json.parseToJsonEle
 ) as JsonObject
 
 /**
- * L'outil de réponse : le repas, ligne par ligne, avec la référence choisie.
- *
- * `reference` est **facultative**, et c'est tout le mécanisme : la donner désigne une
- * fiche du catalogue, l'omettre laisse la ligne partir vers l'estimation. Le modèle n'a
- * donc jamais à inventer une référence pour remplir un champ obligatoire — ce qu'il
- * ferait, et ce qui donnerait une fiche qui n'existe pas.
+ * L'outil de réponse. `reference` est facultative : l'omettre envoie la ligne à
+ * l'estimation, sans référence inventée.
  */
 internal fun submitToolSchema(strict: Boolean): JsonObject = Json.parseToJsonElement(
     """
@@ -92,12 +64,6 @@ internal fun submitToolSchema(strict: Boolean): JsonObject = Json.parseToJsonEle
     """.trimIndent(),
 ) as JsonObject
 
-/**
- * Une référence, ou rien.
- *
- * Le même écart de dialecte que pour les six teneurs : Anthropic accepte une union de
- * types, Gemini veut `nullable`. Écrire l'un pour l'autre rend un `400` que
- * l'utilisateur lirait comme une clé refusée.
- */
+/** Une référence, ou rien, dans les deux dialectes. */
 private fun optionalString(strict: Boolean) =
     if (strict) """{ "type": ["string", "null"] }""" else """{ "type": "string", "nullable": true }"""

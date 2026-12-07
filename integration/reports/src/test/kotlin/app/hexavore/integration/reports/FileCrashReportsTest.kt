@@ -12,12 +12,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.io.File
 
-/**
- * Le dernier plantage, écrit au moment où il arrive et relu au lancement suivant.
- *
- * Une instance neuve relit le fichier : c'est ce que fait le lancement d'après, dans un
- * autre processus.
- */
+/** Le dernier plantage, écrit puis relu par une instance neuve (le lancement suivant). */
 @RunWith(RobolectricTestRunner::class)
 class FileCrashReportsTest {
     private val application = ApplicationProvider.getApplicationContext<Application>()

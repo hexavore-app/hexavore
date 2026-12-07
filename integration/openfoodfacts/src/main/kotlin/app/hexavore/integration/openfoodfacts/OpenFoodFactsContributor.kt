@@ -11,27 +11,12 @@ import retrofit2.Response
 import java.io.IOException
 
 /**
- * La contribution d'une fiche à Open Food Facts.
+ * La contribution d'une fiche. Pas de nouvel essai automatique : une écriture rejouée est
+ * une action sortante ; l'utilisateur rappuie s'il veut.
  *
- * **Aucun retrait exponentiel, contrairement à la lecture.** Ce n'est pas un oubli :
- * une lecture qu'on rejoue trois fois ne coûte que du temps, une écriture rejouée
- * sans que personne l'ait demandé est une action sortante de plus. Le service range
- * par code-barres, donc un second envoi ne créerait pas de doublon — mais c'est
- * précisément parce que réessayer est **sûr** que le geste peut rester à
- * l'utilisateur, qui voit l'échec et rappuie s'il le veut.
- *
- * @param sandbox `true` pour viser l'instance de test. Un réglage, pas une variante
- *   de compilation : c'est en le basculant qu'on vérifie qu'un envoi aboutit, et une
- *   `buildConfigField` demanderait de réinstaller l'application pour ça.
- *
- * @param liveUrl,sandboxUrl **les deux instances, injectées et non lues d'une
- *   constante.** Elles y étaient d'abord, et le premier test l'a montré de la pire
- *   façon : le contributeur visait `world.openfoodfacts.org` quel que soit le serveur
- *   local, donc le cas partait pour de vrai sur la base publique et attendait ensuite
- *   une requête qui n'arriverait jamais. Une URL en dur dans une classe qui écrit
- *   dehors n'est pas un détail de câblage — c'est ce qui décide si un test est un test.
- *
- * @see docs/aliments.md
+ * @param sandbox `true` pour viser l'instance de test : un réglage, sans réinstaller.
+ * @param liveUrl la vraie base, injectée : en dur, un test partirait sur la base publique.
+ * @param sandboxUrl le bac à sable, injecté pour la même raison.
  */
 internal class OpenFoodFactsContributor(
     private val api: ContributionApi,
@@ -51,12 +36,8 @@ internal class OpenFoodFactsContributor(
         }
 
     /**
-     * Ce que le service a répondu, traduit en conduite.
-     *
-     * **Le code HTTP d'abord, le corps ensuite.** Un `401` ou un `403` dit que le
-     * compte est refusé, et réessayer n'y changera rien ; tout le reste se lit dans
-     * `status`. Les confondre ferait proposer de réessayer à quelqu'un dont le mot de
-     * passe est faux.
+     * La réponse traduite. `401` ou `403` : le compte est refusé, inutile de réessayer. Le
+     * reste se lit dans `status`.
      */
     private fun Response<ContributionEnvelope>.toOutcome(): ContributionOutcome {
         val envelope = body()
@@ -70,18 +51,9 @@ internal class OpenFoodFactsContributor(
 }
 
 /**
- * La fiche, sous la forme de champs plats que le script attend.
- *
- * **Les noms viennent de la documentation d'Open Food Facts, pas de ma mémoire** :
- * `code`, `product_name`, `brands`, `serving_size`, `nutrition_data_per`, et
- * `nutriment_<id>` avec son `nutriment_<id>_unit`. Les six identifiants de teneur
- * sont ceux que le module lit déjà en sens inverse — `energy-kcal`, `proteins`,
- * `carbohydrates`, `sugars`, `fat`, `fiber` —, donc éprouvés contre un vrai serveur.
- * Les inventer aurait produit une fiche acceptée et vide.
- *
- * **Une valeur inconnue ne part pas.** Elle n'est pas envoyée à zéro : l'envoyer
- * écrirait dans une base publique une mesure que personne n'a faite, et c'est la
- * règle du projet appliquée là où elle sort de l'appareil.
+ * La fiche en champs plats, nommés d'après la documentation d'Open Food Facts (les six
+ * teneurs sont celles lues en sens inverse). Une valeur inconnue ne part pas : pas de zéro
+ * inventé dans une base publique.
  */
 private fun FoodContribution.asFields(account: OffAccount): Map<String, String> = buildMap {
     put("user_id", account.userId)
@@ -102,11 +74,8 @@ private fun FoodContribution.asFields(account: OffAccount): Map<String, String> 
 }
 
 /**
- * Le nom de la teneur chez Open Food Facts.
- *
- * Un `when` exhaustif : ajouter un septième compteur cesserait de compiler ici plutôt
- * que de partir sous un nom que le service ignore — et un champ inconnu est accepté
- * en silence par ce script, donc perdu sans que rien ne le dise.
+ * Le nom de la teneur chez Open Food Facts. Exhaustif : un champ inconnu serait accepté
+ * puis perdu en silence.
  */
 private val Macro.offId: String
     get() = when (this) {
@@ -122,12 +91,8 @@ private val Macro.offId: String
 private val Macro.offUnit: String get() = if (this == Macro.CALORIES) "kcal" else "g"
 
 /**
- * Un nombre tel qu'un formulaire l'attend : un point décimal, et pas de notation
- * scientifique.
- *
- * `toString()` sur un `Double` rend « 1.0E-4 » sur une petite valeur, que le script
- * lirait comme 1. Et la virgule d'une locale française ferait la même chose en pire :
- * « 2,4 » deviendrait 2.
+ * Un nombre de formulaire : point décimal, sans notation scientifique (« 1.0E-4 » se lirait
+ * 1).
  */
 private fun Double.asPlainNumber(): String = when {
     this == toLong().toDouble() -> toLong().toString()

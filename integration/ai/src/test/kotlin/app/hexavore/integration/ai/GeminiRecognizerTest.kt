@@ -26,15 +26,8 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
 /**
- * Gemini devant un vrai serveur, sur la boucle locale.
- *
- * Les cas visent **ce qui diffère d'Anthropic**, parce que c'est là que le second
- * fournisseur peut casser sans que rien d'existant ne bouge : le modèle dans l'URL, la
- * clé dans un autre en-tête, la consigne système dans un champ à part, et un schéma
- * dont `additionalProperties` doit être **absent**.
- *
- * Ce qu'ils ne revérifient pas : le parseur et le prompt, éprouvés ailleurs et
- * partagés. Les recopier ici ferait deux jeux de cas à corriger pour une seule règle.
+ * Gemini devant un vrai serveur local : ce qui diffère d'Anthropic (modèle dans l'URL,
+ * en-tête de clé, consigne à part, pas d'`additionalProperties`).
  */
 class GeminiRecognizerTest {
     private val server = MockWebServer()
@@ -72,9 +65,7 @@ class GeminiRecognizerTest {
 
     @Test
     fun `le schema part sans additionalProperties`() = runTest {
-        // Le sous-ensemble de schema de Gemini ne connait pas ce mot-cle et refuse la
-        // requete s'il le trouve. C'est la seule difference entre les deux schemas, et
-        // celle qui se paierait par un 400 incomprehensible.
+        // Pas d'`additionalProperties` : Gemini refuserait la requete.
         server.enqueue(ok(ONE_ITEM))
 
         recognize(RecognitionInput.Text("une pomme"))
@@ -92,9 +83,7 @@ class GeminiRecognizerTest {
 
         val corps = Json.parseToJsonElement(server.takeRequest().body.readUtf8()).jsonObject
 
-        // Ou se trouve la consigne, et non ou elle apparait dans le texte : l'ordre
-        // des champs d'un JSON ne veut rien dire, et l'affirmer aurait fige la
-        // declaration des champs plutot que la regle.
+        // La consigne est dans `systemInstruction`.
         assertTrue(corps.getValue("systemInstruction").toString().contains(PROMPT))
         assertFalse(corps.getValue("contents").toString().contains(PROMPT), "la consigne n est pas un message")
     }
@@ -110,8 +99,7 @@ class GeminiRecognizerTest {
             .getValue("contents").jsonArray.first().jsonObject
             .getValue("parts").jsonArray
 
-        // L'ordre d'un tableau, lui, veut dire quelque chose : c'est celui dans lequel
-        // le modele lit. L'image d'abord, la consigne ensuite.
+        // L'image d'abord.
         assertTrue(parts.first().jsonObject.containsKey("inlineData"), body)
         assertTrue(parts.last().jsonObject.containsKey("text"), body)
         assertTrue(body.contains(""""mimeType":"image/jpeg""""), body)
@@ -130,9 +118,7 @@ class GeminiRecognizerTest {
 
     @Test
     fun `un arret qui n est pas STOP n est pas une reponse illisible`() = runTest {
-        // SAFETY, RECITATION, MAX_TOKENS : la reponse est parfaitement lisible et ne
-        // contient rien d'exploitable. Le meme raisonnement que le refus d'Anthropic,
-        // sur un champ qui porte un autre nom.
+        // Un arret autre que `STOP` n'est pas illisible.
         server.enqueue(
             MockResponse().setResponseCode(200).setBody("""{"candidates":[{"finishReason":"SAFETY"}]}"""),
         )
@@ -149,13 +135,7 @@ class GeminiRecognizerTest {
         assertEquals(BAD_REQUEST, (failure(BAD_REQUEST) as AiError.Server).status)
     }
 
-    /**
-     * Le code que les modeles gratuits les plus demandes rendent aux heures de repas.
-     *
-     * **Il n'a rien a voir avec la cle**, et c'etait pourtant ce que l'ecran laissait
-     * croire : « le service est indisponible » affiche pendant qu'on vient de coller sa
-     * premiere cle se lit comme un refus de cette cle.
-     */
+    /** Un modèle saturé (`503`) est un embouteillage, pas une clé refusée. */
     @Test
     fun `un modele sature est un embouteillage, pas une panne`() = runTest {
         assertEquals(AiError.ProviderBusy, failure(UNAVAILABLE))
@@ -178,9 +158,7 @@ class GeminiRecognizerTest {
 
     @Test
     fun `l estimation part avec son propre prompt et son propre schema`() = runTest {
-        // L'etape 4 emprunte la meme route et la meme cle, et rien d'autre : deux
-        // questions differentes ne se posent pas avec la meme consigne, et un schema
-        // de reconnaissance ferait rendre des unites la ou on attend des macros.
+        // L'estimation : meme route et meme cle, autre consigne et autre schema.
         server.enqueue(ok(ESTIMATION))
 
         val foods = estimate(listOf("tofu fume au sesame", "sauce maison"))

@@ -20,15 +20,7 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
-/**
- * La fabrique, sans réseau : ce qu'elle décide n'a rien à voir avec ce qu'un
- * fournisseur répond.
- *
- * Deux règles seulement, et la première est celle qui rend les boutons IA utilisables
- * sans clé : **une absence de configuration ne doit atteindre aucun fournisseur.**
- * Appeler quand même rendrait une erreur d'authentification là où il n'y a
- * simplement rien de configuré — et enverrait une requête payante dans le vide.
- */
+/** La fabrique, sans réseau. Sans configuration, aucun fournisseur n'est atteint. */
 class ConfiguredRecognizerTest {
     @Test
     fun `sans configuration, aucun fournisseur n est appele`() = runTest {
@@ -53,9 +45,7 @@ class ConfiguredRecognizerTest {
 
     @Test
     fun `le sondage marche sans rien d enregistre`() = runTest {
-        // C'est tout l'interet du bouton : on eprouve ce qui est dans le formulaire,
-        // avant d'ecrire. Lire les reglages ici obligerait a enregistrer une cle
-        // fausse pour decouvrir qu'elle est fausse.
+        // Le sondage eprouve le formulaire, pas les reglages.
         val recognizer = factory(anthropic = record { })
 
         assertEquals(ProbeOutcome.Reachable(vision = true), recognizer.probe(CONFIGURATION))
@@ -63,8 +53,7 @@ class ConfiguredRecognizerTest {
 
     @Test
     fun `une reponse illisible reste une configuration valide`() = runTest {
-        // Le fournisseur a repondu : la cle est bonne et le modele existe. Echouer ici
-        // enverrait quelqu'un corriger une cle qui n'a rien.
+        // Une reponse illisible prouve la cle.
         val recognizer = factory(anthropic = recognizing { RecognitionOutcome.Failed(AiError.Unparseable) })
 
         assertEquals(ProbeOutcome.Reachable(vision = true), recognizer.probe(CONFIGURATION))
@@ -79,8 +68,7 @@ class ConfiguredRecognizerTest {
 
     @Test
     fun `le sondage emprunte le chemin d une vraie analyse`() = runTest {
-        // Un appel special, plus leger, aurait pu reussir la ou l'analyse echoue. Un
-        // bouton « Tester » qui dit oui a tort est pire que pas de bouton.
+        // Le sondage prend le chemin de l'analyse.
         var input: RecognitionInput? = null
         val recognizer = factory(
             anthropic = recognizing { received ->
@@ -96,9 +84,7 @@ class ConfiguredRecognizerTest {
 
     @Test
     fun `chaque entree atteint l implementation qui lui revient`() = runTest {
-        // La regle que le `when` de la fabrique porte, et la seule chose qu'il decide.
-        // Router vers la mauvaise donnerait une cle refusee sur une cle parfaitement
-        // valide -- et, entre les quatre derniers, un schema envoye a qui le refuse.
+        // Chaque fournisseur vers son implementation.
         val attendu = mapOf(
             AiProvider.ANTHROPIC to "anthropic",
             AiProvider.GEMINI to "gemini",
@@ -108,9 +94,7 @@ class ConfiguredRecognizerTest {
             AiProvider.COMPATIBLE to "compatible",
         )
 
-        // Toutes les entrees, et non celles qu'on a pensees : une entree ajoutee sans
-        // branche ne compile pas, mais une entree ajoutee **avec** la mauvaise branche
-        // compile tres bien.
+        // Toutes les entrees : une mauvaise branche compile.
         assertEquals(AiProvider.entries.toSet(), attendu.keys, "un fournisseur sans attente")
 
         attendu.forEach { (provider, implementation) ->
@@ -130,8 +114,7 @@ class ConfiguredRecognizerTest {
 
     @Test
     fun `une liste vide n atteint aucun fournisseur`() = runTest {
-        // Le cas courant : toutes les lignes ont ete resolues. Un appel qui partirait
-        // quand meme ne rendrait rien et se paierait.
+        // Aucun libelle, aucun appel.
         val recognizer = factory(settings = { CONFIGURATION })
 
         assertEquals(EstimationOutcome.Estimated(emptyList()), recognizer.estimate(emptyList()))
@@ -139,8 +122,7 @@ class ConfiguredRecognizerTest {
 
     @Test
     fun `sans configuration, aucune estimation ne part`() = runTest {
-        // Le repli ne doit pas devenir la raison pour laquelle une cle manquante se
-        // voit : la ligne reste a completer a la main, comme avant l'appel.
+        // Sans configuration, pas d'estimation.
         val recognizer = factory(settings = { null })
 
         assertEquals(
@@ -151,8 +133,7 @@ class ConfiguredRecognizerTest {
 
     @Test
     fun `l estimation emprunte le meme routage que l analyse`() = runTest {
-        // Sinon une cle valide chez l'un partirait chez l'autre, et le 401 accuserait
-        // la cle.
+        // La configuration voyage avec l'appel.
         var atteint: String? = null
         val recognizer = factory(
             settings = { CONFIGURATION.copy(provider = AiProvider.MISTRAL) },
@@ -196,8 +177,7 @@ class ConfiguredRecognizerTest {
 
     @Test
     fun `une reponse illisible est comptee, sans ses jetons`() = runTest {
-        // Elle a ete produite, donc payee. Annoncer zero jeton serait pire que de n'en
-        // annoncer aucun.
+        // Une reponse illisible est comptee, sans jetons.
         val recognizer = factory(
             settings = { CONFIGURATION },
             anthropic = recognizing { RecognitionOutcome.Failed(AiError.Unparseable) },
@@ -211,8 +191,7 @@ class ConfiguredRecognizerTest {
 
     @Test
     fun `une cle refusee n est pas comptee`() = runTest {
-        // Rien n'a ete produit chez le fournisseur : compter gonflerait un chiffre dont
-        // tout l'interet est d'etre comparable a une facture.
+        // Un echec avant le modele n'est pas compte.
         val recognizer = factory(
             settings = { CONFIGURATION },
             anthropic = recognizing { RecognitionOutcome.Failed(AiError.InvalidKey) },
@@ -248,13 +227,7 @@ class ConfiguredRecognizerTest {
         RecognitionOutcome.Recognized(Recognition(items = emptyList()))
     }
 
-    /**
-     * Un fournisseur qui ne sait que reconnaitre.
-     *
-     * `ProviderRecognizer` porte deux methodes depuis l'etape 4, et ces cas ne parlent
-     * que de la premiere. L'estimation echoue donc bruyamment : un cas de routage qui
-     * l'atteindrait sans le vouloir doit s'en apercevoir.
-     */
+    /** Un fournisseur qui ne sait que reconnaître ; l'estimation échoue bruyamment. */
     private fun recognizing(onRecognize: suspend (RecognitionInput) -> RecognitionOutcome) =
         object : ProviderRecognizer {
             override suspend fun recognize(input: RecognitionInput, configuration: AiConfiguration) = onRecognize(input)
@@ -285,9 +258,7 @@ class ConfiguredRecognizerTest {
 
     @Test
     fun `une boucle qui echoue retombe sur l analyse ordinaire`() = runTest {
-        // **La moitie qui compte.** Une boucle a plus de facons d'echouer qu'un
-        // aller-retour, et aucune ne justifie de rendre l'utilisateur bredouille alors
-        // que le chemin ordinaire, lui, marche.
+        // L'echec de la boucle retombe sur l'analyse ordinaire.
         val chemins = mutableListOf<String>()
 
         factory(
@@ -300,8 +271,7 @@ class ConfiguredRecognizerTest {
 
     @Test
     fun `un reseau absent ne se retente pas`() = runTest {
-        // Il le restera : reessayer couterait une minute pour echouer deux fois de la
-        // meme facon.
+        // Pas de repli sur un reseau absent.
         val chemins = mutableListOf<String>()
 
         factory(
@@ -368,10 +338,8 @@ class ConfiguredRecognizerTest {
     )
 
     /**
-     * La fabrique, avec des fournisseurs qui echouent bruyamment par defaut.
-     *
-     * Chaque cas ne nomme que ceux qu'il attend ; les autres crient s'ils sont
-     * atteints, plutot que de rendre une reponse plausible sur la mauvaise branche.
+     * La fabrique, avec des fournisseurs qui échouent bruyamment s'ils ne sont pas
+     * attendus.
      */
     private fun factory(
         settings: AiSettings = AiSettings { null },
@@ -391,13 +359,7 @@ class ConfiguredRecognizerTest {
     /** Le compteur, inspecte par les cas qui parlent de ce qui est facture. */
     private val usage = InMemoryAiUsage()
 
-    /**
-     * Un fournisseur que ces cas ne doivent jamais atteindre.
-     *
-     * Il echoue bruyamment plutot que de rendre une reponse plausible : la fabrique
-     * qui se tromperait de branche donnerait sinon un test vert sur le mauvais
-     * fournisseur.
-     */
+    /** Un fournisseur à ne jamais atteindre. */
     private fun unused() = object : ProviderRecognizer {
         override suspend fun recognize(input: RecognitionInput, configuration: AiConfiguration): RecognitionOutcome =
             error("la fabrique s est trompee de fournisseur")

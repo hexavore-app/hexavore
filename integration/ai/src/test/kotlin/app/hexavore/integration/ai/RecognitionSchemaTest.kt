@@ -10,23 +10,14 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 /**
- * Ce que le schéma de reconnaissance **exige** de chaque ligne.
- *
- * **Le poids y est exigé, et il a le droit de valoir inconnu.** C'est la même leçon que
- * le schéma d'estimation avait apprise à ses dépens : le décodage contraint de Gemini lit
- * « pas dans `required` » comme « facultatif » et se tait **par défaut**. Un poids
- * facultatif serait donc un poids jamais donné, et le forfait de cent grammes par pièce
- * continuerait de faire cinq cents grammes de cinq cacahuètes.
- *
- * Un schéma ne se vérifie pas à la lecture : il part sur le réseau et c'est le
- * fournisseur qui l'applique. Ces cas affirment sa **forme**, dans les deux dialectes et
- * pour les deux schémas — celui du chemin ordinaire et celui de l'outil de réponse.
+ * Ce que le schéma de reconnaissance exige de chaque ligne, dans les deux dialectes et les
+ * deux schémas (ordinaire, outil de réponse). Le poids est requis et nullable : Gemini tait
+ * ce qui n'est pas requis.
  */
 class RecognitionSchemaTest {
     @Test
     fun `le poids est exige au meme titre que la quantite`() {
-        // Exiger la cle est ce qui interdit le silence par omission, et c'est ce cas
-        // qui tombe si on la sort de `required` pour la rendre gentille.
+        // Le poids est requis.
         listOf(true, false).forEach { strict ->
             assertTrue("grams" in requises(ordinaire(strict)), "chemin ordinaire, strict = $strict")
             assertTrue("grams" in requises(outil(strict)), "outil de reponse, strict = $strict")
@@ -35,8 +26,7 @@ class RecognitionSchemaTest {
 
     @Test
     fun `le poids a le droit de valoir inconnu`() {
-        // Exiger sans autoriser `null` ferait inventer un chiffre pour satisfaire un
-        // schema, ce que ce projet refuse partout ailleurs.
+        // Et nullable.
         listOf(true, false).forEach { strict ->
             assertTrue(nullable(ordinaire(strict), "grams"), "chemin ordinaire, strict = $strict")
             assertTrue(nullable(outil(strict), "grams"), "outil de reponse, strict = $strict")
@@ -45,8 +35,7 @@ class RecognitionSchemaTest {
 
     @Test
     fun `Anthropic recoit une union de types, Gemini un drapeau`() {
-        // Deux dialectes : JSON Schema connait l'union, le sous-ensemble d'OpenAPI 3.0
-        // de Gemini ne connait que `nullable`.
+        // Union pour JSON Schema, `nullable` pour Gemini.
         assertEquals(
             listOf("number", "null"),
             champ(ordinaire(strict = true), "grams")["type"]!!.jsonArray.map { it.jsonPrimitive.content },
@@ -57,8 +46,7 @@ class RecognitionSchemaTest {
 
     @Test
     fun `la quantite et l unite restent obligatoires et non nullables`() {
-        // Le poids s'ajoute, il ne remplace rien : une ligne sans quantite est ecartee
-        // au parsing, et l'unite dit encore comment l'utilisateur l'a comptee.
+        // Le poids s'ajoute a la quantite et a l'unite.
         val ligne = ordinaire(strict = true)
         assertTrue(setOf("label", "quantity", "unit", "confidence").all { it in requises(ligne) })
         assertTrue(!nullable(ligne, "quantity"))
@@ -67,8 +55,7 @@ class RecognitionSchemaTest {
 
     @Test
     fun `la reference reste facultative, elle`() {
-        // L'ecart est voulu : omettre la reference **est** la reponse quand aucune fiche
-        // ne convient, alors que se taire sur le poids n'en est jamais une.
+        // La reference, elle, reste facultative : l'omettre est une reponse.
         assertTrue("reference" !in requises(outil(strict = true)))
         assertTrue(nullable(outil(strict = true), "reference"))
     }

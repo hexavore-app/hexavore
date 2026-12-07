@@ -15,11 +15,7 @@ import kotlinx.coroutines.withContext
 import retrofit2.Response
 import java.io.IOException
 
-/**
- * Open Food Facts, vu depuis le domaine.
- *
- * @see docs/aliments.md
- */
+/** Open Food Facts, vu depuis le domaine. */
 internal class OpenFoodFactsProducts(
     private val api: OpenFoodFactsApi,
     private val languages: ContentLanguages,
@@ -33,14 +29,8 @@ internal class OpenFoodFactsProducts(
     }
 
     /**
-     * La recherche par nom.
-     *
-     * **Aucun retrait exponentiel ici**, contrairement au code-barres : celle-ci part
-     * d'un tap délibéré et l'écran montre déjà le résultat. Faire attendre une seconde
-     * et demie avant de dire « pas de connexion » ne gagnerait rien — l'utilisateur
-     * peut simplement retoucher la ligne.
-     *
-     * Une liste vide **est** une réponse : le service ne connaît rien de ce nom.
+     * La recherche par nom, sans nouvel essai : elle part d'un tap, et l'on peut retoucher.
+     * Une liste vide est une réponse.
      */
     override suspend fun byName(query: String, limit: Int): ProductResults = withContext(dispatchers.io) {
         try {
@@ -60,16 +50,8 @@ internal class OpenFoodFactsProducts(
     }
 
     /**
-     * Une tentative. `null` veut dire « recommence », et rien d'autre.
-     *
-     * Trois issues du service, trois conduites : `404` — ou `200` avec un état à
-     * zéro — est une réponse et n'est pas à réessayer ; `429` et `5xx` disent
-     * « plus tard » ; une `IOException` dit qu'on n'a pas pu demander.
-     *
-     * **Une panne réseau n'est pas réessayée.** Le retrait sert à laisser passer une
-     * surcharge du service ; hors ligne, il ne ferait que retarder d'une seconde et
-     * demie une phrase qu'on peut dire tout de suite, et l'utilisateur est debout
-     * devant un rayon avec son téléphone à la main.
+     * Une tentative ; `null` veut dire « recommence ». `404` (ou état à zéro) est une
+     * réponse ; `429` et `5xx` disent « plus tard ». Une panne réseau n'est pas réessayée.
      */
     private suspend fun attemptOnce(code: Barcode): ProductLookup? = try {
         api.product(code.value, PRODUCT_FIELDS).let { response ->
@@ -80,13 +62,8 @@ internal class OpenFoodFactsProducts(
     }
 
     /**
-     * Une fiche, ou rien.
-     *
-     * **Rien couvre trois cas qui n'en font qu'un pour l'utilisateur** : le service
-     * répond `404`, il répond `200` avec un état à zéro — l'ancienne convention de la
-     * base, encore possible — ou il rend un produit **sans nom**, donc inutilisable.
-     * Tous trois ouvrent le même écran : le code lu, et la proposition de créer la
-     * fiche à la main.
+     * Une fiche, ou rien : `404`, état à zéro, ou produit sans nom mènent au même écran de
+     * création.
      */
     private fun Response<ProductEnvelope>.toLookup(code: Barcode): ProductLookup {
         val food = body()
@@ -104,17 +81,8 @@ internal class OpenFoodFactsProducts(
 }
 
 /**
- * Le retrait exponentiel : trois tentatives, l'attente doublant après chaque refus.
- *
- * **Il vit ici et non dans un intercepteur**, contrairement à ce qu'annonçait
- * [docs/aliments.md][sources]. Un intercepteur attend avec `Thread.sleep`, c'est-à-dire en
- * immobilisant un fil du répartiteur d'OkHttp ; ici, `delay` suspend. Et c'est ce qui
- * rend les trois tentatives **éprouvables** : sous `runTest`, l'attente est du temps
- * virtuel, et le cas s'exécute en millisecondes au lieu d'une seconde et demie.
- *
- * On n'attend pas après la dernière tentative : il n'y a plus rien derrière.
- *
- * [sources]: docs/aliments.md
+ * Le retrait exponentiel : trois tentatives, l'attente doublant. Ici plutôt que dans un
+ * intercepteur : `delay` suspend (pas de `Thread.sleep`) et se teste en temps virtuel.
  */
 private suspend fun retrying(attempt: suspend () -> ProductLookup?): ProductLookup {
     var outcome: ProductLookup? = null
@@ -126,16 +94,13 @@ private suspend fun retrying(attempt: suspend () -> ProductLookup?): ProductLook
         if (outcome == null && made < MAX_ATTEMPTS) delay(FIRST_BACKOFF_MILLIS shl (made - 1))
     }
 
-    // Trois refus d'affilee ne disent rien de plus qu'un seul : le service ne repond
-    // pas maintenant, et c'est exactement ce que « injoignable » veut dire.
+    // Trois refus : injoignable.
     return outcome ?: ProductLookup.Unreachable
 }
 
 /**
- * Hors ligne, DNS muet, connexion coupée en plein transfert : l'écran dit la même
- * chose des trois, et ce projet n'a aucun journal où en écrire le détail — c'est la
- * contrepartie assumée de « aucune télémétrie ». La fonction existe pour que la
- * réduction soit **écrite** plutôt que faite en silence dans un `catch` vide.
+ * Hors ligne, DNS muet, coupure : l'écran dit la même chose. La réduction est écrite, pas
+ * un `catch` vide.
  */
 private fun IOException.toUnreachable(): ProductLookup = ProductLookup.Unreachable
 

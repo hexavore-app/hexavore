@@ -28,16 +28,9 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
 /**
- * La même boucle, dans l'autre dialecte.
- *
- * **Le même jeu de cas que pour Anthropic, et c'est délibéré.** Ce qui change entre les
- * deux fournisseurs est la forme du fil ; ce qui ne doit pas changer est le
- * comportement. Deux jeux différents auraient laissé l'un des deux dériver sans que rien
- * ne le dise — c'est le raisonnement des contrats partagés, appliqué à un protocole.
- *
- * Trois écarts s'éprouvent en plus, parce qu'ils sont propres à Gemini : l'appel arrive
- * dans une *part*, la réponse d'outil repart comme un **objet** et non une chaîne, et
- * les déclarations sont enveloppées.
+ * La même boucle que pour Anthropic, avec les mêmes cas : le comportement ne doit pas
+ * dériver. En plus : l'appel dans une part, la réponse en objet, les déclarations
+ * enveloppées.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class GeminiToolingTest {
@@ -87,9 +80,7 @@ class GeminiToolingTest {
 
     @Test
     fun `la reponse d outil repart comme un objet`() = runTest {
-        // L'ecart le plus facile a manquer : Gemini attend un objet la ou Anthropic
-        // attend une chaine. Envoyer du texte echouerait a la validation du schema, et
-        // l'erreur ressemblerait a une cle refusee.
+        // La reponse d'outil est un objet.
         server.enqueue(appelDeRecherche("abricot"))
         server.enqueue(reponseFinale("abricot" to "13039"))
 
@@ -117,9 +108,7 @@ class GeminiToolingTest {
 
     @Test
     fun `les candidats partent avec leurs valeurs pour cent grammes`() = runTest {
-        // C'est ce qui permet au modele d'ecarter un jus sans deviner : sans les
-        // teneurs, il choisirait sur le seul libelle, donc sur la meme information que
-        // le score qu'on remplace.
+        // Les teneurs partent avec les candidats.
         server.enqueue(appelDeRecherche("abricot"))
         server.enqueue(reponseFinale("abricot" to "13039"))
 
@@ -133,8 +122,7 @@ class GeminiToolingTest {
 
     @Test
     fun `aucun schema de sortie ne part`() = runTest {
-        // La combinaison avec l'outillage n'est documentee nulle part : la boucle s'en
-        // passe, et la reponse arrive de toute facon par un appel d'outil.
+        // Pas de schema de sortie en mode outils.
         server.enqueue(reponseFinale("abricot" to null))
 
         analyser()
@@ -144,9 +132,7 @@ class GeminiToolingTest {
 
     @Test
     fun `chaque reference rejoint sa propre ligne`() = runTest {
-        // Une assiette a plusieurs aliments est le cas ordinaire, et c'est le libelle qui
-        // relie une reference a sa ligne : le parseur commun ecarte les lignes sans
-        // quantite, donc les positions ne correspondent deja plus.
+        // Plusieurs aliments, relies par libelle.
         server.enqueue(appelDeRecherche("abricot", "amande"))
         server.enqueue(reponseFinale("abricot" to "13039", "amande" to "15004"))
 
@@ -158,8 +144,7 @@ class GeminiToolingTest {
 
     @Test
     fun `les jetons de tous les tours s additionnent`() = runTest {
-        // Chaque tour renvoie toute la conversation et se paie : ne compter que le
-        // dernier annoncerait une fraction de la facture.
+        // Chaque tour se paie.
         server.enqueue(appelDeRecherche("abricot", jetons = 100 to 20))
         server.enqueue(reponseFinale("abricot" to "13039", jetons = 300 to 40))
 
@@ -168,8 +153,7 @@ class GeminiToolingTest {
 
     @Test
     fun `un tour muet rend le total inconnu`() = runTest {
-        // Une somme partielle presentee comme le total serait un chiffre faux : inconnu
-        // se dit, et l'appel sera compte sans ses jetons.
+        // Un tour sans jetons rend le total inconnu.
         server.enqueue(appelDeRecherche("abricot"))
         server.enqueue(reponseFinale("abricot" to "13039", jetons = 300 to 40))
 
@@ -178,9 +162,7 @@ class GeminiToolingTest {
 
     @Test
     fun `le tour du modele repart tel quel, signature comprise`() = runTest {
-        // La signature de pensee vit sur la *part*, dans un champ qu aucun de nos
-        // types ne nomme -- et c'est ce qui a casse l'analyse approfondie au premier
-        // vrai appel. **Ce cas ne le nomme pas non plus** : il affirme la regle.
+        // La part repart intacte, signature de pensee comprise.
         server.enqueue(appelDeRecherche("abricot", inconnus = true))
         server.enqueue(reponseFinale("abricot" to "13039"))
 
@@ -193,8 +175,7 @@ class GeminiToolingTest {
 
     @Test
     fun `le tour rejoue porte le role du modele`() = runTest {
-        // Gemini le renvoie normalement ; sans lui, le tour serait attribue au hasard
-        // des positions. On l ajoute quand il manque -- ajouter ne perd rien.
+        // Le role est ajoute s'il manque.
         server.enqueue(appelDeRecherche("abricot"))
         server.enqueue(reponseFinale("abricot" to "13039"))
 
@@ -296,12 +277,7 @@ class GeminiToolingTest {
             per100g = NutrientValues(kcal = 632.0, protein = 22.6, carbs = 6.4, sugars = 4.3, fat = 53.4, fiber = 12.0),
         )
 
-        /**
-         * Ce que le catalogue propose, chaque libelle ayant sa fiche.
-         *
-         * Une seule fiche pour tous les libelles laisserait passer une reference reliee
-         * a la mauvaise ligne, puisque toutes les lignes tomberaient sur la meme.
-         */
+        /** Une fiche par libellé, pour voir une référence reliée à la mauvaise ligne. */
         val CATALOGUE = mapOf(
             "abricot" to FoodCandidate("13039", ABRICOT),
             "amande" to FoodCandidate("15004", AMANDE),

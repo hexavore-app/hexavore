@@ -16,37 +16,10 @@ import java.net.SocketTimeoutException
 import java.util.Base64
 
 /**
- * Anthropic, et les trois arbitrages que son API impose à [docs/ia.md][ia].
- *
- * ### Le raisonnement reste actif, et l'économie passe par l'effort
- *
- * [docs/ia.md][ia] écrit « pas de raisonnement demandé — il coûterait des jetons sans
- * améliorer une tâche de perception ». L'intention est juste ; le moyen ne l'est
- * plus. Sur les modèles actuels le raisonnement est **actif par défaut**, et le
- * levier recommandé pour dépenser moins est de baisser l'effort, pas de le couper :
- * couper coûte plus cher en pratique et traîne deux modes d'échec documentés sur
- * cette famille de modèles — un appel structuré rendu en texte brut, et des balises
- * de raisonnement qui fuient dans la réponse visible.
- *
- * **Aucun des deux ne nous mordrait forcément** : on ne déclare pas d'outil, et le
- * schéma contraint la sortie. Mais on n'a rien à y gagner : [EFFORT] rend l'économie
- * cherchée sans toucher au mécanisme. Prendre un risque documenté pour zéro bénéfice
- * n'est pas un arbitrage, c'est une distraction.
- *
- * ### Ni température, ni jetons comptés au plus juste
- *
- * `temperature` est retirée de l'API et rend un `400` ; [MAX_TOKENS] est large parce
- * que le plafond couvre le raisonnement **et** la réponse — les 1 024 jetons de
- * [docs/ia.md][ia] tronqueraient le JSON en silence.
- *
- * ### Un refus n'est pas une réponse illisible
- *
- * Les classificateurs peuvent décliner une requête : la réponse est alors un `200`
- * parfaitement lisible, sans contenu. La ranger dans `Unparseable` annoncerait un
- * défaut technique là où il n'y en a pas, et inviterait à réessayer à l'identique ce
- * qui vient d'être refusé. C'est [AiError.NothingRecognized].
- *
- * [ia]: docs/ia.md
+ * Anthropic. Le raisonnement reste actif ([EFFORT] l'économise : le couper est déconseillé
+ * sur ces modèles). Pas de `temperature` (`400`) ; [MAX_TOKENS] couvre raisonnement et
+ * réponse. Un refus des classificateurs est un `200` sans contenu :
+ * [AiError.NothingRecognized], pas `Unparseable`.
  */
 internal class AnthropicRecognizer(
     private val api: AnthropicApi,
@@ -64,8 +37,7 @@ internal class AnthropicRecognizer(
                     )
                     .toOutcome()
             } catch (timeout: SocketTimeoutException) {
-                // Avant IOException, dont elle herite : « le service n'a pas repondu »
-                // et « on n'a pas pu demander » n'invitent pas au meme geste.
+                // Avant `IOException`, dont elle herite.
                 timeout.reducedTo(AiError.Timeout)
             } catch (offline: IOException) {
                 offline.reducedTo(AiError.NoNetwork)
@@ -104,12 +76,7 @@ internal class AnthropicRecognizer(
         }
 }
 
-/**
- * La demande d'estimation : les libellés en clair, un par ligne.
- *
- * Une liste et non une phrase : le modèle doit rendre une entrée par libellé demandé,
- * et une énumération le dit mieux qu'une tournure.
- */
+/** Les libellés, un par ligne. */
 private fun AiConfiguration.estimateRequest(labels: List<String>, prompt: SystemPrompt) = AnthropicRequest(
     model = model,
     maxTokens = MAX_TOKENS,
@@ -127,12 +94,7 @@ private fun Response<AnthropicResponse>.toEstimation(): EstimationOutcome {
     }
 }
 
-/**
- * L'adresse complète, quelle que soit la façon dont l'utilisateur a saisi la sienne.
- *
- * Une base sans barre oblique finale collerait le chemin au dernier segment, et
- * l'échec ressemblerait à une clé refusée.
- */
+/** L'adresse complète, que la base finisse par une barre oblique ou non. */
 internal fun AiConfiguration.endpoint(): String = baseUrl.trimEnd('/') + "/v1/messages"
 
 private fun AiConfiguration.request(input: RecognitionInput, prompt: SystemPrompt) = AnthropicRequest(
@@ -143,14 +105,7 @@ private fun AiConfiguration.request(input: RecognitionInput, prompt: SystemPromp
     messages = listOf(AnthropicMessage(role = "user", content = input.blocks().map { it.asJson() })),
 )
 
-/**
- * L'image d'abord, la consigne ensuite.
- *
- * L'ordre compte : un modèle qui lit la consigne avant d'avoir vu l'image la rapporte
- * moins bien à ce qu'il regarde. La note de l'utilisateur est jointe au même bloc —
- * c'est le levier de précision le moins coûteux qui existe, et il n'a de sens qu'à
- * côté de la demande.
- */
+/** L'image d'abord, puis la consigne et la note de l'utilisateur. */
 internal fun RecognitionInput.blocks(): List<ContentBlock> = when (this) {
     is RecognitionInput.Photo -> listOf(
         ImageBlock(ImageSource(data = Base64.getEncoder().encodeToString(jpeg))),
@@ -170,13 +125,7 @@ private fun Response<AnthropicResponse>.toOutcome(): RecognitionOutcome {
     }
 }
 
-/**
- * Le texte de la réponse, tous blocs confondus.
- *
- * Concaténés plutôt que « le premier » : un bloc de raisonnement précède le texte et
- * porte une chaîne vide, et prendre le premier rendrait donc du vide. Les recoller
- * évite de dépendre d'un ordre que rien ne nous promet.
- */
+/** Tous les blocs de texte recollés : un bloc de raisonnement vide précède le texte. */
 private fun AnthropicResponse.text(): String = content
     .mapNotNull { it.asResponseBlock() }
     .filter { it.type == TEXT_BLOCK }
@@ -186,36 +135,18 @@ private fun AnthropicResponse.text(): String = content
 internal fun AnthropicUsage.toDomain() = TokenUsage(input = inputTokens, output = outputTokens)
 
 /**
- * Le code HTTP, traduit une fois — et qui ne remonte jamais tel quel à un écran
- * d'analyse.
- *
- * `402` rejoint le quota : « crédits épuisés » et « trop de requêtes » se corrigent du
- * même côté et n'ont qu'un message pour l'utilisateur.
- *
- * **Le corps de l'erreur est joint aux cas non traduits**, et lui seul. Les autres ont
- * déjà un message précis — « votre clé a été refusée » ne gagne rien à être suivi de
- * la phrase anglaise du fournisseur. `Server` n'en a aucun : c'est le fourre-tout, et
- * sans ce que le fournisseur en dit, personne ne peut le diagnostiquer. Un `400` qui
- * refuse un champ et un `400` qui annonce un compte sans crédits sont deux problèmes
- * différents que le seul chiffre confond.
+ * Le code HTTP traduit. `402` rejoint le quota. Seul `Server`, le fourre-tout, joint le
+ * corps de l'erreur, pour diagnostiquer.
  */
 internal fun Response<AnthropicResponse>.toAiError(): AiError = when (code()) {
     UNAUTHORIZED, FORBIDDEN -> AiError.InvalidKey
     PAYMENT_REQUIRED, TOO_MANY_REQUESTS -> AiError.QuotaExceeded
-    // **Deux codes pour un seul etat.** Anthropic a le sien -- `529`, `overloaded_error`
-    // -- en plus du `503` que tout le monde rend. Les traduire ensemble evite que le
-    // meme embouteillage se lise de deux facons selon le fournisseur.
+    // Le `529` d'Anthropic et le `503` : le meme embouteillage.
     SERVICE_UNAVAILABLE, OVERLOADED -> AiError.ProviderBusy
     else -> AiError.Server(code(), detail())
 }
 
-/**
- * Ce que le fournisseur a écrit, borné.
- *
- * `errorBody()` ne se lit **qu'une fois** et peut jeter ; le `runCatching` couvre les
- * deux. La borne évite qu'une page HTML d'un relais mal configuré remplisse l'écran —
- * et ce qui compte tient toujours dans les premières lignes.
- */
+/** Ce que le fournisseur a écrit, borné. `errorBody()` ne se lit qu'une fois et peut jeter. */
 private fun Response<AnthropicResponse>.detail(): String? =
     runCatching { errorBody()?.string() }.getOrNull()?.trim()?.take(DETAIL_LIMIT)?.takeIf { it.isNotEmpty() }
 

@@ -22,16 +22,8 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
 /**
- * Le client devant un vrai serveur, sur la boucle locale.
- *
- * **Pas un faux `OpenFoodFactsApi`.** Ce qu'on veut éprouver vit précisément
- * *sous* cette interface : l'en-tête `User-Agent` obligatoire, le
- * décodage tolérant, la distinction entre « inconnu » et « injoignable », et le
- * retrait exponentiel. Un faux à ce niveau aurait rendu vert un client sans
- * `User-Agent`.
- *
- * L'attente du retrait est du **temps virtuel** : les trois tentatives s'exécutent
- * en millisecondes, et le cas reste lisible.
+ * Le client devant un vrai serveur local : `User-Agent`, décodage tolérant, inconnu contre
+ * injoignable, retrait exponentiel en temps virtuel.
  */
 class OpenFoodFactsProductsTest {
     private val server = MockWebServer()
@@ -77,8 +69,7 @@ class OpenFoodFactsProductsTest {
 
     @Test
     fun `sans portion ecrite, on ne sait pas si le produit est liquide`() = runTest {
-        // `null` et non `false` : la fiche ne le dit pas, et l'affirmer serait
-        // inventer. Rien ne le rattrapera ensuite -- le cache ne redemande pas.
+        // Liquide inconnu : `null`, pas `false`.
         server.enqueue(ok("""{"product_name":"Quelque chose","serving_quantity":30}"""))
 
         val food = (products().byBarcode(nutella) as ProductLookup.Found).food
@@ -93,22 +84,15 @@ class OpenFoodFactsProductsTest {
 
         val food = (products().byBarcode(nutella) as ProductLookup.Found).food
 
-        // Les fibres manquent tres souvent dans cette base. A zero, elles feraient
-        // passer pour complete une journee qui ne l'est pas -- la regle la plus
-        // couteuse du projet, et celle qui se trahit le plus discretement.
-        //
-        // Les proteines sont affirmees a cote : c'est la paire qui rend la confusion
-        // visible. Un mappeur qui remplacerait l'inconnu par zero passerait un test
-        // qui ne regarderait que le champ absent.
+        // Les fibres absentes restent inconnues ; les proteines a cote montrent la
+        // difference.
         assertNull(food.per100g.fiber)
         assertEquals(6.3, food.per100g.protein)
     }
 
     @Test
     fun `la reference enregistree est le code demande`() = runTest {
-        // La reponse annonce le code sur douze chiffres ; le catalogue local sera
-        // interroge avec les treize. Retenir celui de la reponse rendrait le cache
-        // muet au deuxieme scan, et ca ne se verrait qu'en mode avion.
+        // La reference est le code demande.
         server.enqueue(ok("""{"code":"012345678905","product_name":"Conserve"}"""))
 
         val food = (products().byBarcode(upcA) as ProductLookup.Found).food
@@ -122,8 +106,7 @@ class OpenFoodFactsProductsTest {
 
         products().byBarcode(nutella)
 
-        // Sans lui, Open Food Facts refuse, et le symptome ressemble a une panne
-        // reseau : on cherche alors un defaut la ou il n'est pas.
+        // L'en-tete `User-Agent`.
         assertEquals(USER_AGENT, server.takeRequest().getHeader("User-Agent"))
     }
 
@@ -148,9 +131,7 @@ class OpenFoodFactsProductsTest {
 
     @Test
     fun `un etat a zero rend Unknown, meme avec un code 200 et un produit`() = runTest {
-        // L'enveloppe fait foi. Le produit est fourni **exprès** : un corps vide
-        // ferait passer ce cas meme si l'etat n'etait plus lu, et on croirait tenir
-        // une regle qu'on n'a pas.
+        // L'etat de l'enveloppe fait foi, produit present ou non.
         server.enqueue(ok("""{"code":"3017620422003","product_name":"Nutella"}""", status = 0))
 
         assertEquals(ProductLookup.Unknown, products().byBarcode(nutella))
@@ -165,9 +146,7 @@ class OpenFoodFactsProductsTest {
 
     @Test
     fun `un produit sans nom rend Unknown`() = runTest {
-        // Le nom est le seul champ bloquant : une fiche qu'on ne peut ni afficher ni
-        // retrouver n'en est pas une, et l'annoncer trouvee remplacerait le
-        // formulaire de creation par un ecran vide.
+        // Sans nom, pas de fiche.
         server.enqueue(ok("""{"code":"3017620422003","brands":"Ferrero","product_name":"  "}"""))
 
         assertEquals(ProductLookup.Unknown, products().byBarcode(nutella))
@@ -184,8 +163,7 @@ class OpenFoodFactsProductsTest {
 
     @Test
     fun `des kilocalories presentes ne sont jamais reconverties`() = runTest {
-        // Le defaut serait invisible : diviser 190 kcal par 4,184 donne 45, un chiffre
-        // parfaitement plausible pour un jus.
+        // `energy-kcal_100g` fait foi.
         server.enqueue(ok("""{"product_name":"Jus","nutriments":{"energy-kcal_100g":45,"energy_100g":190}}"""))
 
         val food = (products().byBarcode(nutella) as ProductLookup.Found).food
@@ -223,9 +201,7 @@ class OpenFoodFactsProductsTest {
 
     @Test
     fun `hors ligne, on ne reessaye pas`() = runTest {
-        // Le retrait sert a laisser passer une surcharge du service. Sans reseau, il
-        // ne ferait que retarder d'une seconde et demie une phrase qu'on peut dire
-        // tout de suite, a quelqu'un debout devant un rayon.
+        // Pas de nouvel essai sans reseau.
         server.shutdown()
 
         assertEquals(ProductLookup.Unreachable, products().byBarcode(nutella))
@@ -233,9 +209,7 @@ class OpenFoodFactsProductsTest {
 
     @Test
     fun `la fiche recuperee porte sa date`() = runTest {
-        // Posee par ce module et non par un cas d'usage : lui seul sait quand il a
-        // interroge le service. C'est le second chemin de recuperation -- la recherche
-        // par nom -- qui a montre que la laisser a l'appelant s'oublie.
+        // La date de recuperation est posee par ce module.
         server.enqueue(ok(NUTELLA))
 
         val food = (products().byBarcode(nutella) as ProductLookup.Found).food
@@ -258,8 +232,7 @@ class OpenFoodFactsProductsTest {
 
     @Test
     fun `un produit dont le code n est pas lisible est ecarte`() = runTest {
-        // Sans code canonique, la fiche ne peut ni etre mise en cache sans doublon ni
-        // etre retrouvee par un scan : elle reviendrait du reseau a chaque recherche.
+        // Sans code canonique, pas de fiche.
         server.enqueue(
             searchOk(
                 """[{"code":"pas-un-code","product_name":"Bizarre"},
@@ -274,8 +247,7 @@ class OpenFoodFactsProductsTest {
 
     @Test
     fun `un nom que le service ne connait pas rend une liste vide`() = runTest {
-        // Une liste vide **est** une reponse. Lui donner un cas a part ferait dire a
-        // l'ecran deux fois la meme chose.
+        // Une liste vide est une reponse.
         server.enqueue(searchOk("[]"))
 
         assertEquals(emptyList<Any>(), (products().byName("zzz", LIMIT) as ProductResults.Found).products)
@@ -290,8 +262,7 @@ class OpenFoodFactsProductsTest {
 
     @Test
     fun `la recherche ne reessaye pas`() = runTest {
-        // Contrairement au code-barres : elle part d'un tap delibere, et l'ecran montre
-        // deja le resultat. Faire attendre une seconde et demie ne gagnerait rien.
+        // La recherche par nom ne reessaie pas.
         server.enqueue(MockResponse().setResponseCode(SERVER_ERROR))
 
         assertEquals(ProductResults.Unreachable, products().byName("nutella", LIMIT))
@@ -332,12 +303,7 @@ private const val SERVER_ERROR = 503
 private const val ATTEMPTS = 3
 private const val LIMIT = 20
 
-/**
- * Une réponse relevée sur la base, allégée mais **pas nettoyée** : `nutrition_grades`
- * et `_id` n'ont rien à faire dans le modèle, et c'est exactement pour ça qu'ils sont
- * là. Sans `ignoreUnknownKeys`, une clé de trop ferait échouer le décodage de toutes
- * les fiches d'un coup, pour un champ que personne ne lit.
- */
+/** Une vraie réponse, allégée mais pas nettoyée : des clés inconnues doivent passer. */
 private val NUTELLA = """
     {
       "_id": "3017620422003",

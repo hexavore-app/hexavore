@@ -8,11 +8,8 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
 /**
- * Les cas que `docs/developpement.md` déclare obligatoires : JSON entouré de texte, tronqué, unité
- * inconnue, confiance hors bornes, tableau vide.
- *
- * C'est la seule règle de ce module qui s'éprouve sans réseau — tout le reste est
- * un appel HTTP, et il a son propre montage.
+ * Le parseur de reconnaissance : JSON entouré de texte, tronqué, unité inconnue, confiance
+ * hors bornes, tableau vide.
  */
 class RecognitionParserTest {
     @Test
@@ -28,9 +25,7 @@ class RecognitionParserTest {
 
     @Test
     fun `des accolades avant le tableau ne detournent pas la lecture`() {
-        // Le premier bloc equilibre n'est pas forcement du JSON. La regle est « le
-        // premier bloc qui se decode », sans quoi cette reponse serait declaree
-        // illisible alors qu'elle est juste.
+        // Le premier bloc qui se decode, pas le premier equilibre.
         val brut = """
             Analyse au format {label, quantity} :
             [{"label": "pomme", "quantity": 1, "unit": "PIECE", "confidence": 0.9}]
@@ -48,8 +43,7 @@ class RecognitionParserTest {
 
     @Test
     fun `un objet qui enveloppe le tableau se lit aussi`() {
-        // Tous les fournisseurs n'acceptent pas un tableau a la racine : certains
-        // schemas imposent un objet.
+        // Un objet a la racine se lit aussi.
         val brut = """{"items": [{"label": "oeuf", "quantity": 2, "unit": "PIECE", "confidence": 0.7}]}"""
 
         assertEquals(listOf("oeuf"), brut.lignes().map { it.label })
@@ -57,10 +51,7 @@ class RecognitionParserTest {
 
     @Test
     fun `un crochet non appaire dans un libelle ne referme pas le tableau`() {
-        // Un crochet **equilibre** dans un libelle ne prouverait rien : il s'ouvre et
-        // se referme, donc le compte revient au meme qu'on regarde les chaines ou
-        // non. C'est le crochet solitaire qui coupe le tableau au milieu et fait
-        // declarer illisible une reponse qui ne l'est pas.
+        // Un crochet solitaire dans un libelle ne coupe pas le tableau.
         val brut = """[{"label": "riz [basmati", "quantity": 150, "unit": "G", "confidence": 0.5}]"""
 
         assertEquals(listOf("riz [basmati"), brut.lignes().map { it.label })
@@ -83,8 +74,7 @@ class RecognitionParserTest {
 
     @Test
     fun `un tableau vide n est pas un succes silencieux`() {
-        // La promesse de docs/ia.md : jamais de liste vide. Sans ce cas, l'ecran de
-        // validation s'ouvrirait sans aucune ligne et sans rien dire.
+        // Jamais de liste vide.
         assertEquals(RecognitionOutcome.Failed(AiError.NothingRecognized), parseRecognition("[]"))
     }
 
@@ -135,8 +125,7 @@ class RecognitionParserTest {
 
     @Test
     fun `une ligne illisible n emporte pas les autres`() {
-        // Une assiette de six aliments dont un mal forme vaut mieux qu'un echec
-        // complet : c'est l'utilisateur qui corrigera la ligne manquante.
+        // Une ligne mal formee n'emporte pas les autres.
         val brut = """
             [{"label": "riz", "quantity": 150, "unit": "G", "confidence": 0.8},
              "poulet",
@@ -172,8 +161,7 @@ class RecognitionParserTest {
 
     @Test
     fun `un poids absent ou nul vaut inconnu, jamais zero`() {
-        // Zero n est pas un poids : c est une absence deguisee, et la laisser passer
-        // ferait une ligne de zero gramme dans le journal.
+        // Un poids nul est une absence.
         val brut = """
             [{"label": "riz", "quantity": 150, "unit": "G", "confidence": 0.8},
              {"label": "huile", "quantity": 5, "unit": "ML", "confidence": 0.8, "grams": 0},

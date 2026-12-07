@@ -19,12 +19,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.time.LocalDate
 
-/**
- * Planifier : un travail unique par rappel allumé, aucun pour un rappel éteint.
- *
- * Unique et remplacé : replanifier dix fois laisse un seul travail par rappel, sans
- * quoi chaque réglage touché ajouterait une sonnerie.
- */
+/** Un travail unique par rappel allumé, aucun pour un éteint, même replanifié dix fois. */
 @RunWith(RobolectricTestRunner::class)
 class WorkManagerRemindersTest {
     private val application = ApplicationProvider.getApplicationContext<Application>()

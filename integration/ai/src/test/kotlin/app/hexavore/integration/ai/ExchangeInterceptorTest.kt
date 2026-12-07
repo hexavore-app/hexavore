@@ -20,18 +20,8 @@ import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
 /**
- * Ce que le journal de mise au point retient, et surtout ce qu'il ne retient pas.
- *
- * **Quatre promesses, et chacune se casserait en silence.** Une clé qui se retrouverait
- * dans le journal n'y serait vue par personne avant qu'une capture d'écran circule ;
- * une image non élidée ferait grossir la mémoire jusqu'à ce que l'application meure
- * sans dire pourquoi ; un corps de réponse consommé par la lecture rendrait vide ce que
- * l'appelant reçoit — un journal qui casse ce qu'il observe.
- *
- * Et la quatrième est celle qui a été prise en défaut : **un corps coupé trop tôt**.
- * Elle ne casse rien, elle rend un fichier qui a l'air entier — et c'est ce qui la rend
- * pire que les trois autres, puisqu'on ne la découvre qu'en cherchant longtemps dans ce
- * qu'il ne contient pas.
+ * Ce que le journal des échanges retient : aucune clé, pas d'image, un corps de réponse
+ * intact pour l'appelant, et une coupe qui se dit.
  */
 class ExchangeInterceptorTest {
     private val server = MockWebServer()
@@ -43,13 +33,7 @@ class ExchangeInterceptorTest {
     @AfterEach
     fun fermer() = server.shutdown()
 
-    /**
-     * Il note **toujours**, quel que soit le reglage de mise au point.
-     *
-     * Il sortait a sa premiere ligne quand celui-ci etait eteint, et un signalement ne
-     * joignait alors jamais l'echange qu'il promet de porter. La profondeur gardee est
-     * l'affaire du journal, pas de l'intercepteur : voir RecentExchangesTest.
-     */
+    /** Il note toujours ; ce qui est gardé est l'affaire du journal (`RecentExchangesTest`). */
     @Test
     fun `l echange est note sans condition`() {
         server.enqueue(MockResponse().setBody("{}"))
@@ -73,8 +57,7 @@ class ExchangeInterceptorTest {
 
     @Test
     fun `aucun en-tete n est retenu, donc aucune cle`() {
-        // Les en-tetes ne sont pas masques : ils sont absents. C'est plus sur qu'une
-        // liste de noms secrets a tenir a jour, que le septieme fournisseur oublierait.
+        // Les en-tetes sont absents.
         server.enqueue(MockResponse().setBody("{}"))
 
         appeler(corps = "{}", cle = "sk-ant-tres-secrete")
@@ -86,9 +69,7 @@ class ExchangeInterceptorTest {
 
     @Test
     fun `la chaine de requete est retiree de l adresse`() {
-        // Certains fournisseurs acceptent la cle en parametre d'URL. Aucun de ceux
-        // qu'on appelle ne l'exige, et c'est precisement pourquoi personne ne
-        // verifierait ce point le jour ou l'un d'eux s'y met.
+        // La chaine de requete aussi.
         server.enqueue(MockResponse().setBody("{}"))
 
         appeler(corps = "{}", suffixe = "?key=sk-dans-l-url")
@@ -98,8 +79,7 @@ class ExchangeInterceptorTest {
 
     @Test
     fun `une image est elidee`() {
-        // Une photo voyage en base64 : quelques centaines de milliers de caracteres
-        // qui rempliraient la memoire et noieraient le JSON qu'on cherche a lire.
+        // Le base64 est elide.
         server.enqueue(MockResponse().setBody("{}"))
         val image = "A".repeat(5_000)
 
@@ -112,9 +92,7 @@ class ExchangeInterceptorTest {
 
     @Test
     fun `un tour d analyse approfondie tient en entier`() {
-        // La borne valait huit mille caracteres, soit moins qu'un seul tour : une
-        // analyse approfondie renvoie la conversation complete a chaque fois, et le
-        // signalement partait avec une consigne coupee en son milieu.
+        // Un tour d'analyse approfondie tient entier.
         server.enqueue(MockResponse().setBody("{}"))
         val tour = List(1_000) { """{"reference":"$it","kcal":${it * 2}}""" }.joinToString(",")
 
@@ -128,10 +106,7 @@ class ExchangeInterceptorTest {
 
     @Test
     fun `un corps immense est borne, et la coupe se nomme`() {
-        // L'elision ne mord que sur le base64 ; un JSON pathologique doit quand meme
-        // s'arreter quelque part -- mais en disant combien il emporte, et en gardant
-        // les deux bouts : la fin d'une requete porte les outils declares, celle d'une
-        // reponse sa raison d'arret.
+        // Au-dela de la borne, on garde les deux bouts et on dit ce qui manque.
         server.enqueue(MockResponse().setBody("{}"))
         val long = List(20_000) { """{"n":$it}""" }.joinToString(",")
 
@@ -146,8 +121,7 @@ class ExchangeInterceptorTest {
 
     @Test
     fun `la coupe dit combien de caracteres elle emporte`() {
-        // Le compte doit boucler : ce qui est retenu plus ce qui est annonce vaut le
-        // corps entier. Sans cela, « tronque » ne distingue pas trois lignes de moitie.
+        // Retenu plus annonce vaut le corps entier.
         server.enqueue(MockResponse().setBody("{}"))
         val corps = """{"items":[${List(20_000) { """{"n":$it}""" }.joinToString(",")}]}"""
 
@@ -165,9 +139,8 @@ class ExchangeInterceptorTest {
 
     @Test
     fun `une reponse accentuee n est pas coupee en silence`() {
-        // `peekBody` compte en **octets** et coupe sans rien dire. Soixante mille
-        // caracteres accentues tiennent sous la borne du journal, et pesaient pourtant
-        // deux fois l'ancienne copie : la reponse arrivait amputee, sans aucune marque.
+        // `peekBody` compte en octets : des caracteres accentues ne sont pas coupes en
+        // silence.
         val reponse = """{"debut":"ici","texte":"${"é".repeat(60_000)}","fin":"la"}"""
         server.enqueue(MockResponse().setBody(reponse))
 
@@ -180,8 +153,7 @@ class ExchangeInterceptorTest {
 
     @Test
     fun `la reponse reste lisible par l appelant`() {
-        // `peekBody` en prend une copie sans consommer le flux : le lire autrement le
-        // viderait, et l'appelant recevrait une reponse vide.
+        // L'appelant recoit la reponse intacte.
         server.enqueue(MockResponse().setBody("""{"reponse":"intacte"}"""))
 
         val recu = appeler(corps = "{}")

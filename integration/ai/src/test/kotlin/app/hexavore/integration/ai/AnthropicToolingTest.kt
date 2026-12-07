@@ -28,16 +28,8 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
 /**
- * La boucle d'outillage, éprouvée contre un vrai serveur qui récite.
- *
- * **Ce qui se vérifie ici est la conversation**, pas la qualité d'un choix : combien de
- * tours partent, ce que l'outil reçoit, ce que le modèle voit revenir, et ce que la
- * boucle fait de sa réponse. Le choix lui-même appartient au modèle, et aucun test ne
- * peut l'affirmer.
- *
- * **La règle la plus fragile est la dernière** : une référence que le modèle invente ne
- * doit rejoindre aucune fiche. C'est elle qui empêche de remplir une ligne avec une
- * fiche qu'on n'a pas.
+ * La boucle d'outillage contre un serveur qui récite : les tours, ce que l'outil reçoit, ce
+ * que la boucle fait de la réponse. Une référence inventée ne rejoint aucune fiche.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class AnthropicToolingTest {
@@ -64,8 +56,7 @@ class AnthropicToolingTest {
 
     @Test
     fun `une reference inventee ne rejoint aucune fiche`() = runTest {
-        // La regle qui empeche de remplir une ligne avec une fiche qu'on n'a pas : la
-        // ligne repart alors vers l'estimation, ce qui est le bon comportement.
+        // Une reference inventee repart vers l'estimation.
         server.enqueue(appelDeRecherche("abricot"))
         server.enqueue(reponseFinale("abricot" to "99999"))
 
@@ -84,8 +75,7 @@ class AnthropicToolingTest {
 
     @Test
     fun `le modele peut rendre le repas sans chercher`() = runTest {
-        // Un seul aliment qu'il connait deja, ou une assiette ou rien ne vaut la
-        // peine : la boucle ne l'oblige a rien.
+        // Le modele peut conclure sans chercher.
         server.enqueue(reponseFinale("abricot" to null))
 
         assertTrue(analyser() is RecognitionOutcome.Recognized)
@@ -94,9 +84,7 @@ class AnthropicToolingTest {
 
     @Test
     fun `les candidats partent avec leurs valeurs pour cent grammes`() = runTest {
-        // C'est ce qui permet au modele d'ecarter un jus sans deviner : sans les
-        // teneurs, il choisirait sur le seul libelle, donc sur la meme information que
-        // le score qu'on remplace.
+        // Les teneurs partent avec les candidats.
         server.enqueue(appelDeRecherche("abricot"))
         server.enqueue(reponseFinale("abricot" to "13039"))
 
@@ -110,9 +98,7 @@ class AnthropicToolingTest {
 
     @Test
     fun `chaque reference rejoint sa propre ligne`() = runTest {
-        // Une assiette a plusieurs aliments est le cas ordinaire, et c'est le libelle qui
-        // relie une reference a sa ligne : le parseur commun ecarte les lignes sans
-        // quantite, donc les positions ne correspondent deja plus.
+        // Plusieurs aliments, relies par libelle.
         server.enqueue(appelDeRecherche("abricot", "amande"))
         server.enqueue(reponseFinale("abricot" to "13039", "amande" to "15004"))
 
@@ -124,9 +110,7 @@ class AnthropicToolingTest {
 
     @Test
     fun `aucun schema de sortie ne part`() = runTest {
-        // La combinaison du forcage de sortie avec l'outillage n'est documentee nulle
-        // part : la boucle s'en passe, et la reponse arrive de toute facon par un appel
-        // d'outil.
+        // Pas de forcage de sortie en mode outils.
         server.enqueue(reponseFinale("abricot" to null))
 
         analyser()
@@ -136,8 +120,7 @@ class AnthropicToolingTest {
 
     @Test
     fun `les jetons de tous les tours s additionnent`() = runTest {
-        // Chaque tour renvoie toute la conversation et se paie : ne compter que le
-        // dernier annoncerait une fraction de la facture.
+        // Chaque tour se paie.
         server.enqueue(appelDeRecherche("abricot", jetons = 100 to 20))
         server.enqueue(reponseFinale("abricot" to "13039", jetons = 300 to 40))
 
@@ -146,8 +129,7 @@ class AnthropicToolingTest {
 
     @Test
     fun `un tour muet rend le total inconnu`() = runTest {
-        // Une somme partielle presentee comme le total serait un chiffre faux : inconnu
-        // se dit, et l'appel sera compte sans ses jetons.
+        // Un tour sans jetons rend le total inconnu.
         server.enqueue(appelDeRecherche("abricot"))
         server.enqueue(reponseFinale("abricot" to "13039", jetons = 300 to 40))
 
@@ -156,10 +138,7 @@ class AnthropicToolingTest {
 
     @Test
     fun `le tour du modele repart tel quel, blocs inconnus compris`() = runTest {
-        // Un bloc de raisonnement porte une signature que l'API exige de revoir, et
-        // aucun de nos types ne la nomme. **Ce cas ne la nomme pas non plus** : il
-        // affirme la regle -- ce que le modele a envoye repart intact -- et vaudra
-        // donc pour le prochain champ que le fournisseur ajoutera sans prevenir.
+        // Ce que le modele envoie repart intact, champs inconnus compris.
         server.enqueue(appelDeRecherche("abricot", inconnus = true))
         server.enqueue(reponseFinale("abricot" to "13039"))
 
@@ -173,8 +152,7 @@ class AnthropicToolingTest {
 
     @Test
     fun `une reponse en texte est un echec`() = runTest {
-        // Il a repondu au lieu d'appeler l'outil de reponse : on ne devine pas ce qu'il
-        // voulait dire, et l'appelant retombera sur l'analyse ordinaire.
+        // Une reponse en texte est un echec.
         server.enqueue(MockResponse().setBody("""{"content":[{"type":"text","text":"Je vois un abricot."}]}"""))
 
         val outcome = analyser()
@@ -184,8 +162,7 @@ class AnthropicToolingTest {
 
     @Test
     fun `des recherches sans fin s arretent`() = runTest {
-        // Quatre appels partent au maximum -- trois recherches, plus le tour qui sert a
-        // conclure. Sans cette borne, un modele qui tourne en rond coute sans limite.
+        // Quatre appels au plus : trois recherches et le tour qui conclut.
         repeat(6) { server.enqueue(appelDeRecherche("abricot")) }
 
         assertTrue(analyser() is RecognitionOutcome.Failed)
@@ -268,12 +245,7 @@ class AnthropicToolingTest {
             per100g = NutrientValues(kcal = 632.0, protein = 22.6, carbs = 6.4, sugars = 4.3, fat = 53.4, fiber = 12.0),
         )
 
-        /**
-         * Ce que le catalogue propose, chaque libelle ayant sa fiche.
-         *
-         * Une seule fiche pour tous les libelles laisserait passer une reference reliee
-         * a la mauvaise ligne, puisque toutes les lignes tomberaient sur la meme.
-         */
+        /** Une fiche par libellé, pour voir une référence reliée à la mauvaise ligne. */
         val CATALOGUE = mapOf(
             "abricot" to FoodCandidate("13039", ABRICOT),
             "amande" to FoodCandidate("15004", AMANDE),

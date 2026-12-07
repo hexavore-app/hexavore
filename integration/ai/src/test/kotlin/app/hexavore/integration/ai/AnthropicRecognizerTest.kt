@@ -23,15 +23,8 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
 /**
- * Le fournisseur devant un vrai serveur, sur la boucle locale.
- *
- * **Pas un faux `AnthropicApi`.** Ce qui compte vit sous cette interface : le corps
- * réellement sérialisé — dont les champs à valeur par défaut, que
- * `kotlinx.serialization` omet volontiers —, les en-têtes, et la traduction des codes
- * HTTP. Un faux à ce niveau rendrait vert un client dont le corps manque de la moitié
- * de ses champs.
- *
- * Le serveur ne juge rien : c'est le test qui relit ce qu'il a reçu.
+ * Anthropic devant un vrai serveur local, pas un faux `AnthropicApi` : on relit le corps
+ * sérialisé, les en-têtes et la traduction des codes.
  */
 class AnthropicRecognizerTest {
     private val server = MockWebServer()
@@ -57,9 +50,7 @@ class AnthropicRecognizerTest {
 
     @Test
     fun `les champs a valeur par defaut sont bien envoyes`() = runTest {
-        // Le piege d'encodeDefaults : sans lui, "base64" et "json_schema"
-        // disparaissent du corps et le fournisseur rend un 400 qui parle d'un champ
-        // manquant qu'on croit pourtant ecrit.
+        // `encodeDefaults` : sans lui, "base64" et "json_schema" disparaissent du corps.
         server.enqueue(ok(ONE_ITEM))
 
         recognize(RecognitionInput.Photo(byteArrayOf(1, 2, 3), note = null))
@@ -71,9 +62,7 @@ class AnthropicRecognizerTest {
 
     @Test
     fun `le corps ne porte aucun parametre d echantillonnage`() = runTest {
-        // docs/ia.md prescrivait temperature = 0,2. Les modeles actuels rendent un 400
-        // des qu'elle est presente : ce cas est la pour qu'une relecture de docs/ia.md
-        // ne la reintroduise pas.
+        // Pas de temperature : les modeles actuels rendent un 400.
         server.enqueue(ok(ONE_ITEM))
 
         recognize(RecognitionInput.Text("une pomme"))
@@ -85,8 +74,7 @@ class AnthropicRecognizerTest {
 
     @Test
     fun `un modele sans effort ne le recoit pas`() = runTest {
-        // Claude Haiku 4.5 n'a pas ce parametre et refuse le corps d'un 400 : la liste
-        // le proposait, et chaque analyse echouait. Le schema, lui, part toujours.
+        // Pas d'effort pour Haiku 4.5 (400) ; le schema part toujours.
         server.enqueue(ok(ONE_ITEM))
 
         recognize(RecognitionInput.Text("une pomme"), model = "claude-haiku-4-5")
@@ -126,9 +114,7 @@ class AnthropicRecognizerTest {
 
     @Test
     fun `le schema part avec additionalProperties`() = runTest {
-        // Le pendant exact du cas de Gemini, et la raison d'etre du parametre `strict` :
-        // depuis que les deux fournisseurs partagent le meme schema, l'inverser ne coute
-        // qu'un mot. Anthropic **exige** la cloture ; Gemini la refuse.
+        // Anthropic exige la cloture, Gemini la refuse.
         server.enqueue(ok(ONE_ITEM))
 
         recognize(RecognitionInput.Text("une pomme"))
@@ -168,8 +154,7 @@ class AnthropicRecognizerTest {
 
     @Test
     fun `le texte se recolle, et un bloc de raisonnement vide ne le masque pas`() = runTest {
-        // Un bloc de raisonnement precede le texte et porte une chaine vide : prendre
-        // le premier bloc rendrait du vide, donc Unparseable sur une reponse valide.
+        // Un bloc de raisonnement vide precede le texte.
         server.enqueue(ok(ONE_ITEM))
 
         val outcome = recognize(RecognitionInput.Text("un jus"))
@@ -197,13 +182,7 @@ class AnthropicRecognizerTest {
         assertEquals(SERVER_ERROR, (failure(SERVER_ERROR) as AiError.Server).status)
     }
 
-    /**
-     * **Deux codes pour un seul etat**, et c'est le piege de ce fournisseur.
-     *
-     * Anthropic a le sien -- `529`, `overloaded_error` -- en plus du `503` que tout le
-     * monde rend. Les traduire ensemble evite que le meme embouteillage se lise de deux
-     * facons selon le fournisseur.
-     */
+    /** `529` et `503` : le même embouteillage. */
     @Test
     fun `les deux codes de surcharge disent la meme chose`() = runTest {
         assertEquals(AiError.ProviderBusy, failure(SERVICE_UNAVAILABLE))
@@ -212,9 +191,7 @@ class AnthropicRecognizerTest {
 
     @Test
     fun `ce que le fournisseur reproche est conserve`() = runTest {
-        // Sans lui, un 400 qui refuse un champ et un 400 qui annonce un compte sans
-        // credits se disent tous les deux « le service est indisponible » -- un
-        // message qui n'aide ni celui qui configure ni celui qui doit corriger.
+        // Le 400 fourre-tout joint l'explication du fournisseur.
         val explication = """{"error":{"message":"credit balance is too low"}}"""
         server.enqueue(MockResponse().setResponseCode(BAD_REQUEST).setBody(explication))
 
@@ -225,8 +202,7 @@ class AnthropicRecognizerTest {
 
     @Test
     fun `une issue deja precise ne traine pas la phrase du fournisseur`() = runTest {
-        // « Votre cle a ete refusee. Verifiez-la » dit deja quoi faire ; y accoler
-        // l'anglais du fournisseur n'ajoute qu'un bruit.
+        // Une cle refusee a deja son message.
         server.enqueue(MockResponse().setResponseCode(UNAUTHORIZED).setBody("""{"error":{"message":"bad key"}}"""))
 
         val error = (recognize(RecognitionInput.Text("un jus")) as RecognitionOutcome.Failed).error
@@ -241,9 +217,7 @@ class AnthropicRecognizerTest {
 
     @Test
     fun `l estimation part avec son propre prompt et son propre schema`() = runTest {
-        // L'etape 4 emprunte la meme route et la meme cle, et rien d'autre : deux
-        // questions differentes ne se posent pas avec la meme consigne, et un schema
-        // de reconnaissance ferait rendre des unites la ou on attend des macros.
+        // L'estimation : meme route et meme cle, autre consigne et autre schema.
         server.enqueue(ok(ESTIMATION))
 
         val foods = estimate(listOf("tofu fume au sesame", "sauce maison"))
@@ -290,10 +264,7 @@ class AnthropicRecognizerTest {
         )
     }
 
-    /**
-     * Une réponse telle qu'Anthropic la rend : un bloc de raisonnement au texte vide,
-     * puis le JSON contraint par le schéma.
-     */
+    /** Une réponse d'Anthropic : un bloc de raisonnement vide, puis le JSON. */
     private fun ok(items: String) = MockResponse().setResponseCode(200).setBody(
         """
         {

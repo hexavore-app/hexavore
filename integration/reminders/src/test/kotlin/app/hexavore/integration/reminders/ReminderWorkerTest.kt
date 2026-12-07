@@ -28,12 +28,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.time.LocalDate
 
-/**
- * Le travail qui sonne : il replanifie toujours, et ne notifie que s'il a à dire.
- *
- * Replanifier d'abord : un rappel qui se tait aujourd'hui doit sonner demain, et c'est
- * ce même travail qui pose le suivant.
- */
+/** Le travail replanifie toujours, et ne notifie que s'il a à dire. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class ReminderWorkerTest {
@@ -80,8 +75,7 @@ class ReminderWorkerTest {
 
     @Test
     fun `un travail sans rappel connu ne fait rien et reussit`() = runTest {
-        // Un nom d'une ancienne version, reste dans la file : il ne doit ni planter ni
-        // reessayer sans fin.
+        // Un nom d'une ancienne version : ni chute ni nouvel essai sans fin.
         assertEquals(ListenableWorker.Result.success(), run(name = "GOUTER"))
 
         assertEquals(0, planned.size)

@@ -23,10 +23,8 @@ import org.robolectric.Shadows.shadowOf
 import java.io.File
 
 /**
- * Un rapport devient un courriel prérempli, et rien ne part sans l'utilisateur.
- *
- * Ce qui se juge est l'intention remise au système : l'adresse, ce que l'on joint, et
- * le droit de lecture donné à la messagerie, sans lequel elle recevrait un lien mort.
+ * Un rapport devient un courriel prérempli : l'adresse, les pièces jointes, et le droit de
+ * lecture donné à la messagerie.
  */
 @RunWith(RobolectricTestRunner::class)
 class MailReportsTest {
@@ -34,10 +32,8 @@ class MailReportsTest {
     private val reports = MailReports(application, TestDispatchers(UnconfinedTestDispatcher()))
 
     /**
-     * `FileProvider` garde ses racines dans un cache statique, calcule au premier appel.
-     * Robolectric donne a chaque cas un dossier de cache neuf, dans la meme JVM : sans
-     * ce vidage, le deuxieme cas a joindre un fichier le verrait refuse, hors racine.
-     * Un telephone n'a qu'un dossier de cache, et ne connait pas ce probleme.
+     * `FileProvider` cache ses racines en statique ; Robolectric change de dossier de cache
+     * à chaque cas.
      */
     @Before
     fun oublierLesRacines() {

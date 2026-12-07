@@ -20,13 +20,8 @@ import org.junit.jupiter.api.Test
 import java.net.URLDecoder
 
 /**
- * L'écriture devant un vrai serveur, sur la boucle locale.
- *
- * **Le corps envoyé est ce qui compte ici**, plus encore qu'en lecture. Un champ mal
- * nommé n'est pas refusé par ce script : il est **accepté et ignoré**, donc la fiche
- * part et arrive vide, et rien dans la réponse ne le dit. C'est le défaut que ces cas
- * existent pour attraper, et qu'aucun faux au niveau de l'interface Retrofit n'aurait
- * pu voir — il aurait éprouvé mes propres noms contre eux-mêmes.
+ * L'écriture devant un vrai serveur local : le corps envoyé compte, car un champ mal nommé
+ * est accepté et ignoré.
  */
 class OpenFoodFactsContributorTest {
     private val server = MockWebServer()
@@ -57,8 +52,7 @@ class OpenFoodFactsContributorTest {
 
     @Test
     fun `le corps porte les noms de champs que le service attend`() = runTest {
-        // **Un champ mal nomme est accepte et ignore.** La fiche partirait, le service
-        // repondrait « fields saved », et elle arriverait vide.
+        // Les noms de champs du script.
         server.enqueue(saved())
 
         contributor().contribute(CAPRES, COMPTE)
@@ -88,8 +82,7 @@ class OpenFoodFactsContributorTest {
 
     @Test
     fun `une teneur inconnue ne part pas, et surtout pas a zero`() = runTest {
-        // L'envoyer a zero ecrirait dans une base publique une mesure que personne n'a
-        // faite. C'est la regle du projet, appliquee la ou elle sort de l'appareil.
+        // Une valeur inconnue ne part pas.
         server.enqueue(saved())
 
         contributor().contribute(CAPRES.copy(per100g = CAPRES.per100g.copy(sugars = null)), COMPTE)
@@ -130,8 +123,7 @@ class OpenFoodFactsContributorTest {
 
     @Test
     fun `un refus muet se dit quand meme`() = runTest {
-        // Se taire laisserait devant un echec sans cause ; inventer une raison
-        // ferait chercher la mauvaise.
+        // Un refus sans raison se dit tel quel.
         server.enqueue(json("""{"status":0}"""))
 
         assertTrue(contributor().contribute(CAPRES, COMPTE) is ContributionOutcome.Refused)
@@ -146,8 +138,7 @@ class OpenFoodFactsContributorTest {
 
     @Test
     fun `hors ligne, rien ne part et rien ne plante`() = runTest {
-        // Aucune exception ne franchit la frontiere du port : une panne reseau est une
-        // reponse possible, pas un accident.
+        // Une panne reseau est une reponse.
         server.shutdown()
         autre.shutdown()
 
@@ -156,8 +147,7 @@ class OpenFoodFactsContributorTest {
 
     @Test
     fun `une ecriture ne se rejoue jamais toute seule`() = runTest {
-        // Contrairement a la lecture, qui a son retrait exponentiel. Une ecriture
-        // rejouee sans que personne l'ait demandee est une action sortante de plus.
+        // Pas de nouvel essai automatique.
         server.enqueue(MockResponse().setResponseCode(500))
 
         contributor().contribute(CAPRES, COMPTE)
@@ -167,9 +157,7 @@ class OpenFoodFactsContributorTest {
 
     @Test
     fun `l en-tete d identification part aussi sur une ecriture`() = runTest {
-        // Open Food Facts bloque les clients anonymes, et un refus ne ressemble pas a
-        // un refus. L'intercepteur vaut pour toutes les requetes, celle-ci
-        // comprise -- c'est justement pour ca qu'il est un intercepteur.
+        // L'en-tete d'identification part aussi.
         server.enqueue(saved())
 
         contributor().contribute(CAPRES, COMPTE)
@@ -179,8 +167,7 @@ class OpenFoodFactsContributorTest {
 
     @Test
     fun `le bac a sable vise l autre instance, et la vraie base ne recoit rien`() = runTest {
-        // La bascule doit prendre effet **sans redemarrer**, sinon la verification
-        // qu'elle sert a faire demanderait justement ce qu'on veut eviter.
+        // La bascule prend effet sans redemarrer.
         autre.enqueue(saved())
 
         assertEquals(ContributionOutcome.Sent, contributor(sandbox = true).contribute(CAPRES, COMPTE))
@@ -206,20 +193,12 @@ class OpenFoodFactsContributorTest {
         assertEquals("/$CONTRIBUTION_PATH", server.takeRequest().path)
     }
 
-    /**
-     * **Le repartiteur vient du `runTest` courant**, et c'est une extension de
-     * [TestScope] pour cette seule raison. Un `TestScope()` neuf porterait un
-     * ordonnanceur que personne n'avance : le `withContext` du contributeur ne
-     * rendrait jamais la main, et le cas ne finirait pas -- il pendrait.
-     */
+    /** Le répartiteur du `runTest` courant : un `TestScope()` neuf ferait pendre le cas. */
     private fun TestScope.contributor(sandbox: Boolean = false) = OpenFoodFactsContributor(
         api = contributionApi(baseUrl, openFoodFactsClient(IDENTITE)),
         dispatchers = TestDispatchers(UnconfinedTestDispatcher(testScheduler)),
         sandbox = { sandbox },
-        // **Les deux instances pointent sur le serveur local**, et c'est ce qui rend
-        // ces cas honnetes. Avec les constantes, le contributeur visait la vraie base
-        // d'Open Food Facts : les cas partaient pour de vrai, et attendaient ensuite
-        // une requete locale qui n'arrivait jamais.
+        // Les deux instances visent le serveur local.
         liveUrl = baseUrl,
         sandboxUrl = autre.url("/").toString(),
     )
