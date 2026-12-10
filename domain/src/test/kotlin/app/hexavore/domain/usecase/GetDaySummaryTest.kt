@@ -43,8 +43,7 @@ class GetDaySummaryTest {
             summaryOf(
                 plat(
                     macros(kcal = 320.0, fiber = 4.0),
-                    // Produit sans valeur de fibres : le cas courant chez
-                    // Open Food Facts, et la porte d'entree du bug.
+                    // Sans fibres : le cas courant chez Open Food Facts.
                     macros(kcal = 210.0, fiber = null),
                 ),
             )
@@ -90,9 +89,7 @@ class GetDaySummaryTest {
 
     @Test
     fun `une entree de 23h59 appartient au jour local et non au jour UTC`() = runBlocking {
-        // 22 h 59 UTC le 15 mars, soit 23 h 59 a Paris le meme jour. Une horloge
-        // qui raisonnerait en UTC donnerait deja le 15, mais le meme calcul une
-        // heure plus tard basculerait au 16 alors qu'il est 00 h 59 a Paris.
+        // 23 h 59 a Paris : le fuseau tranche, pas l'UTC.
         val minuitMoinsUne = Instant.parse("2026-03-15T22:59:00Z")
         val diary = InMemoryDiaryRepository(listOf(plat(macros(kcal = 150.0))))
 

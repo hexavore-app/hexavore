@@ -9,19 +9,8 @@ import app.hexavore.domain.usecase.ResolveRecognition
 import java.time.LocalDate
 
 /**
- * La résolution d'une proposition, pour les écrans qui analysent.
- *
- * L'analyse résout ce que le modèle propose avant de le
- * déposer : l'écran d'IA et la barre du bas ont donc besoin d'une résolution pour
- * construire leur cas d'usage.
- *
- * **Sans repli par défaut.** Ce que ces écrans éprouvent — l'attente, l'annulation,
- * l'échec, ce qui part — ne parle pas de l'étape 4, et un estimateur qui répondrait
- * remplirait des lignes qu'aucun de leurs cas ne regarde. Celui qui veut voir l'attente
- * de l'estimation passe le sien.
- *
- * Le catalogue est vide par défaut : un libellé n'y rejoint rien, donc **toute ligne part
- * à l'étape 4**, et la ligne garde son nom et sa quantité.
+ * La résolution pour les écrans qui analysent, sans estimateur par défaut et sur un
+ * catalogue vide : toute ligne part à l'étape 4 et garde son nom et sa quantité.
  */
 fun resolutionForTests(
     catalogue: FoodSearch = InMemoryFoodCatalog(),

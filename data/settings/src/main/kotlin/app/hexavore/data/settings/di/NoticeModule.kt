@@ -21,12 +21,8 @@ import javax.inject.Named
 import javax.inject.Singleton
 
 /**
- * Les pastilles : lesquelles sont allumées, et le souvenir d'une clé refusée.
- *
- * **Deux fichiers différents, et la frontière a une raison.** Les réglages de pastilles
- * survivent à un effacement des clés — ce sont des préférences d'affichage, pas des
- * secrets — tandis que le souvenir d'un refus porte sur une clé précise et doit partir
- * avec elle. Il vit donc dans le fichier des réglages d'IA.
+ * Les pastilles dans leur fichier, qui survit à l'effacement des clés ; le souvenir d'un
+ * refus, lui, dans celui des réglages d'IA.
  */
 @Module
 @InstallIn(SingletonComponent::class)
@@ -47,12 +43,7 @@ internal object NoticeModule {
     @Provides
     fun notices(stored: StoredNoticeSettings): NoticeSettings = stored
 
-    /**
-     * Le souvenir du tour guidé, dans le même fichier que les pastilles.
-     *
-     * Ce sont deux choses de même nature : l'état de ce que l'écran a déjà dit. Ni
-     * l'un ni l'autre ne doit partir avec une clé d'IA.
-     */
+    /** Le souvenir du tour, dans le fichier des pastilles. */
     @Provides
     @Singleton
     fun tourStore(
@@ -64,11 +55,8 @@ internal object NoticeModule {
     fun tour(stored: StoredTourSettings): TourSettings = stored
 
     /**
-     * Le registre des ouvertures et l'interrupteur des astuces, dans le même fichier
-     * que le tour : l'état de ce que l'écran a déjà dit, qui ne part pas avec une clé.
-     *
-     * **Une seule instance pour les deux ports** : l'interrupteur qu'une astuce éteint doit
-     * se voir éteint sur l'écran des notifications, sans attendre un redémarrage.
+     * Le registre des ouvertures et l'interrupteur des astuces, dans le même fichier. Une
+     * seule instance pour les deux ports, pour qu'un interrupteur éteint se voie partout.
      */
     @Provides
     @Singleton
@@ -93,11 +81,5 @@ internal object NoticeModule {
 
 private const val NOTICE_PREFERENCES_FILE = "notice_settings"
 
-/**
- * Le qualifiant du fichier des pastilles.
- *
- * `internal` comme ses trois voisins : `ErasureModule` a besoin de le vider avec les
- * autres, et lui passer un nom plutôt qu'une instance ferait un second endroit à tenir
- * d'accord.
- */
+/** `internal` pour `ErasureModule`, qui vide ce fichier. */
 internal const val NOTICE_PREFERENCES = "notice"

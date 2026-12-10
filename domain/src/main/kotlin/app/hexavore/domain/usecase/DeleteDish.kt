@@ -4,17 +4,8 @@ import app.hexavore.domain.diary.DiaryRepository
 import app.hexavore.domain.diary.DishId
 
 /**
- * Retire un plat entier du journal, ses lignes avec lui.
- *
- * Distinct de `DeleteEntry`, qui retire **une** ligne et ne supprime le plat que
- * lorsqu'il n'en reste plus. Ici l'intention est directe : ce plat n'a pas eu lieu.
- *
- * Un cas d'usage pour un seul appel de port, et c'est délibéré : un `:feature` ne voit
- * que des cas d'usage, jamais un dépôt concret ([docs/architecture.md][archi]). Laisser l'accueil
- * appeler `DiaryRepository` pour cette action-là et un cas d'usage pour les trois
- * autres aurait ouvert la porte par laquelle la règle se perd.
- *
- * [archi]: docs/architecture.md
+ * Retire un plat entier et ses lignes. Un `:feature` ne voit que des cas d'usage, même pour
+ * un seul appel de port.
  */
 class DeleteDish(private val diary: DiaryRepository) {
     suspend operator fun invoke(id: DishId) = diary.deleteDish(id)

@@ -28,12 +28,8 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 
 /**
- * La progression, du journal à ce qui s'affiche — et ce qui en est figé.
- *
- * Ce qui s'éprouve ici est la chose la plus facile à casser de cette mécanique : **ce
- * qui se dérive et ce qui se range ne sont pas la même chose**, et la lecture doit
- * garder le plus grand des deux. Un plancher qui redescendrait ne se verrait qu'un
- * jour, chez quelqu'un qui vient de corriger un vieux plat et qui a perdu un niveau.
+ * La progression, du journal à l'affichage. Ce qui se dérive et ce qui se range diffèrent :
+ * la lecture garde le plus grand des deux.
  */
 internal class ProgressTest {
     private val clock = FixedClock.atNoon(TODAY)
@@ -51,8 +47,7 @@ internal class ProgressTest {
 
     @Test
     fun `une journee close ajoute ce qu'une journee en cours n'ajoute pas`() = runTest {
-        // Payer d'avance ferait monter puis redescendre le total si le dernier repas
-        // n'etait finalement pas note.
+        // Le jour en cours ne paie pas sa journee.
         val progress = observe(dishesOn(TODAY.minusDays(1), count = 1))
 
         assertEquals(Points.PER_DISH + Points.PER_LOGGED_DAY.toLong(), progress.points)
@@ -71,8 +66,7 @@ internal class ProgressTest {
 
     @Test
     fun `les modes essayes se lisent dans les plats eux-memes`() = runTest {
-        // L'origine d'un plat est un fait qui ne se reecrit jamais : rien a
-        // ranger pour savoir qu'on a deja scanne.
+        // La decouverte se lit dans les plats.
         val progress = observe(dishesOn(TODAY, count = 1, source = EntrySource.BARCODE))
 
         assertTrue(Badge.FIRST_SCAN in progress.tally.discovered)
@@ -83,8 +77,7 @@ internal class ProgressTest {
 
     @Test
     fun `un plancher range l'emporte sur un journal qui a maigri`() = runTest {
-        // Corriger une erreur de l'an dernier ne doit pas couter un niveau, sans quoi
-        // la correction serait punie.
+        // Le plancher range tient face a un journal corrige.
         val store = InMemoryProgressStore(StoredProgress(points = 5_000, bestStreak = 120))
         val progress = ObserveProgress(
             InMemoryDiaryRepository(dishesOn(TODAY, count = 1)),
@@ -97,14 +90,7 @@ internal class ProgressTest {
         assertEquals(120, progress.tally.bestStreak)
     }
 
-    /**
-     * **Les plats d'exemple du tour ne comptent pas**.
-     *
-     * Ils passent par le vrai journal le temps du tour, et la progression décernait
-     * « Première photo » et « Première description » au premier lancement — puis les
-     * figeait, puisqu'un palier pris ne se reprend pas. Le cas regarde jusqu'au bout de
-     * la chaîne : rien ne doit tomber, donc rien ne se range.
-     */
+    /** Les plats du tour ne rapportent ni points ni paliers, jusqu'au bout de la chaîne. */
     @Test
     fun `les plats du tour ne rapportent ni points ni paliers`() = runTest {
         val diary = InMemoryDiaryRepository()
@@ -136,8 +122,7 @@ internal class ProgressTest {
 
     @Test
     fun `un releve qui n'apporte rien n'ecrit rien`() = runTest {
-        // C'est ce qui ferme la boucle : ecrire reemet le depot, qui relance le calcul,
-        // qui ferait avancer de nouveau.
+        // Ecrire ne relance pas d'avancee.
         val observe = ObserveProgress(
             InMemoryDiaryRepository(dishesOn(TODAY, count = 1)),
             InMemoryGoals(listOf(GOAL)),
@@ -155,8 +140,7 @@ internal class ProgressTest {
 
     @Test
     fun `un palier deja pris garde sa date`() = runTest {
-        // Sans quoi l'ecran annoncerait que la serie de cent jours a ete obtenue ce
-        // matin.
+        // Un palier pris garde sa date.
         val advance = AdvanceProgress(store, clock)
         val observe = ObserveProgress(
             InMemoryDiaryRepository(dishesOn(TODAY, count = 10)),
@@ -199,9 +183,8 @@ internal class ProgressTest {
                     quantity = 100.0,
                     unit = "g",
                     grams = 100.0,
-                    // Les macros de la journee sont portees par le premier plat : les
-                    // suivants n'ajoutent rien, pour que le compte de plats et le
-                    // verdict de justesse se reglent separement.
+                    // Le premier plat porte les macros : compte et justesse se reglent
+                    // separement.
                     macros = if (index == 0) {
                         Macros(kcal, protein, 200.0, 40.0, 60.0, 30.0)
                     } else {

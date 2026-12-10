@@ -4,31 +4,12 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 /**
- * Version 1 → 2 : le catalogue d'aliments arrive.
+ * Version 1 → 2 : le catalogue d'aliments.
  *
- * La première migration réelle du projet. Elle porte la forme que [docs/donnees.md][modele]
- * privilégie — **une colonne nullable plutôt qu'une table nouvelle, une table
- * nouvelle plutôt qu'un renommage** — et elle est de la meilleure espèce : rien
- * d'existant ne change de sens, rien n'est réécrit, et une base d'avant la
- * migration reste lisible après.
- *
- * `food_entry.food_id` arrive à `NULL` pour toutes les lignes déjà écrites, et
- * c'est exact : elles ont été tapées à la main, elles ne viennent d'aucune fiche.
- * Une valeur par défaut leur aurait inventé une provenance.
- *
- * **`SET NULL` et surtout pas `CASCADE`** sur le lien vers `food`. Supprimer un
- * aliment personnel ne doit pas amputer l'historique : la ligne de journal survit
- * avec ses macros figées et son nom d'affichage, et c'est le lien de provenance qui
- * se défait.
- *
- * L'ajout de colonne se fait par recopie de table plutôt que par `ALTER TABLE ADD
- * COLUMN ... REFERENCES`. SQLite accepte la seconde forme quand la valeur par
- * défaut est nulle, mais la contrainte de clé étrangère qu'elle enregistre dépend
- * de l'état de `PRAGMA foreign_keys` au moment de l'exécution. La recopie ne dépend
- * de rien : c'est la forme que Room génère lui-même, et celle que le test compare
- * au schéma versionné.
- *
- * [modele]: docs/donnees.md
+ * `food_entry.food_id` arrive à `NULL` (lignes tapées à la main). `SET NULL` et non
+ * `CASCADE` : supprimer un aliment ne doit pas amputer l'historique. La table est recopiée
+ * plutôt qu'altérée par `ADD COLUMN ... REFERENCES`, dont la contrainte dépend de `PRAGMA
+ * foreign_keys` au moment de l'exécution.
  */
 internal object Migration1To2 : Migration(1, 2) {
     override fun migrate(db: SupportSQLiteDatabase) {

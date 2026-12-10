@@ -12,46 +12,30 @@ import kotlinx.coroutines.flow.combine
 import java.time.LocalDate
 
 /**
- * Le résumé d'une journée : ses plats, ce que chacun a apporté, et l'objectif du jour.
- *
- * L'horloge est injectée, et c'est tout l'intérêt : la journée par défaut est celle
- * de [Clock], jamais `LocalDate.now()`. Sans cela, la règle « une entrée de 23 h 59
- * appartient au bon jour » ne se testerait qu'en attendant minuit.
- *
- * **L'objectif est celui qui valait ce jour-là**, et non celui d'aujourd'hui.
- * C'est la raison d'être des objectifs versionnés : sans elle, le
- * jour où l'on passe de 2 500 à 2 200 kcal, tout le mois écoulé se repeindrait en
- * dépassement. Il vaut `null` pour une journée antérieure au premier objectif — une
- * journée notée avant qu'un objectif existe n'a rien à quoi se comparer.
- *
- * @see docs/architecture.md
+ * Le résumé d'une journée : ses plats, leurs apports, et l'objectif **qui valait ce
+ * jour-là** (`null` avant le premier). Le jour par défaut vient de [Clock].
  */
 class GetDaySummary(private val diary: DiaryRepository, private val goals: Goals, private val clock: Clock) {
     /**
-     * @param date journée demandée. Par défaut celle de l'horloge, évaluée à chaque
-     *   appel : un écran resté ouvert pendant la nuit ne doit pas continuer
-     *   d'afficher la veille.
+     * @param date la journée, par défaut celle de l'horloge à chaque appel : un écran
+     *   ouvert la nuit passe au lendemain.
      */
     operator fun invoke(date: LocalDate = clock.today()): Flow<DaySummary> = combine(
         diary.observeDay(date),
         goals.observeGoalOn(date),
-        // L'objectif courant, pour une seule question : y en a-t-il un ? C'est ce qui
-        // separe une journee anterieure au premier objectif d'une installation qui n'en
-        // a jamais pose.
+        // L'objectif courant, pour savoir s'il en existe un : distingue une journee
+        // anterieure au premier objectif d'une installation sans objectif.
         goals.observeCurrent(),
     ) { dishes, goal, current ->
         val zone = clock.zone()
-        // Les titres se calculent ici parce qu'ils se calculent **ensemble** : le
-        // rang d'un deuxieme dejeuner est une propriete de la journee, pas du plat.
+        // Les titres se calculent ensemble : le rang est une propriete de la journee.
         val titres = dishes.titles(zone)
 
         DaySummary(
             date = date,
             zone = zone,
             goal = goal?.daily,
-            // Recalculé depuis les lignes et non par somme des sous-totaux :
-            // additionner des totaux ferait perdre la trace des valeurs
-            // inconnues, qui est justement ce qu'on cherche à conserver.
+            // Depuis les lignes, pour garder la trace des valeurs inconnues.
             totals = MacroTotals.of(dishes.flatMap { it.entries }.map { it.macros }),
             dishes =
             dishes.mapIndexed { index, dish ->

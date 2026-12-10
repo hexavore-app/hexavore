@@ -15,14 +15,8 @@ internal val Macro.labelRes: Int
     }
 
 /**
- * Une quantité en grammes, telle qu'on l'écrit en français.
- *
- * Séparateur décimal de la locale, et une décimale au plus : « 1,4 g » et non
- * « 1.4000000000000001 g ». Les valeurs entières perdent leur décimale, parce
- * qu'elles sont la majorité et que « 52,0 g » n'apporte rien.
- *
- * Restera ici tant qu'un seul écran en a besoin. `MacroFormatter` de
- * docs/architecture.md naîtra quand un deuxième le réclamera.
+ * Une quantité en grammes, au séparateur de la langue, une décimale au plus, aucune si
+ * entière.
  */
 internal fun formatGrams(value: Double): String =
     NumberFormat.getNumberInstance().apply { maximumFractionDigits = 1 }.format(value)

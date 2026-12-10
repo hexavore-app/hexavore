@@ -29,15 +29,9 @@ import app.hexavore.domain.opening.OpeningTip
 import app.hexavore.domain.opening.STORE_LISTING
 
 /**
- * Le message de cette ouverture, s'il y en a un.
- *
- * **Une boîte, et non une carte dans la journée** : c'est ce que l'auteur a choisi. Elle
- * se referme d'un geste — toucher à côté vaut « J'ai compris » pour une astuce, et
- * « Plus tard » pour la demande d'avis : se débarrasser d'une boîte n'est jamais un refus
- * définitif.
- *
- * **L'accueil dit seulement quand il paraît et quand il s'efface**, au rythme de son
- * cycle de vie ; ce qui fait une ouverture se décide plus bas, dans le domaine.
+ * Le message de cette ouverture, dans une boîte. Toucher à côté vaut « J'ai compris » ou
+ * « Plus tard », jamais un refus définitif. L'accueil dit quand il paraît ; le domaine
+ * décide.
  */
 @Composable
 internal fun OpeningMessageHost(onConfigureAi: () -> Unit, viewModel: OpeningMessageViewModel = hiltViewModel()) {
@@ -63,8 +57,7 @@ internal fun OpeningMessageHost(onConfigureAi: () -> Unit, viewModel: OpeningMes
         OpeningMessage.Rating -> RatingDialog(
             onStar = {
                 viewModel.onAnswer(OpeningAnswer.RATED)
-                // Un telephone sans navigateur ni Play Store n'a rien a ouvrir : la boite
-                // se referme quand meme, et la demande ne reviendra pas pour autant.
+                // Sans navigateur ni Play Store, la boite se referme quand meme.
                 runCatching { uriHandler.openUri(STORE_LISTING) }
             },
             onAnswer = viewModel::onAnswer,
@@ -73,15 +66,8 @@ internal fun OpeningMessageHost(onConfigureAi: () -> Unit, viewModel: OpeningMes
 }
 
 /**
- * Une astuce : un titre, une phrase, et deux issues.
- *
- * **« Ne plus afficher d'astuces » éteint, il ne supprime pas** : l'interrupteur se
- * retrouve dans l'écran des notifications. L'astuce de la clé gratuite fait exception :
- * son bouton mène au guide de la clé, et l'autre la remet à plus tard.
- *
- * **Les deux issues d'une astuce sont empilées**, comme celles de la demande d'avis : côte
- * à côte, elles ne tiennent pas sur une ligne, et la boîte les séparait alors d'un grand
- * vide, la plus définitive en bas, isolée.
+ * Une astuce et ses deux issues, empilées. « Ne plus afficher d'astuces » éteint un
+ * interrupteur de l'écran des notifications. L'astuce de la clé gratuite mène au guide.
  */
 @Composable
 private fun TipDialog(tip: OpeningTip, onAnswer: (OpeningAnswer) -> Unit, onGetKey: () -> Unit) {
@@ -116,15 +102,9 @@ private fun TipDialog(tip: OpeningTip, onAnswer: (OpeningAnswer) -> Unit, onGetK
 }
 
 /**
- * La demande d'avis : **cinq étoiles, et la même fiche derrière chacune**.
- *
- * Une étoile touchée ouvre la fiche du Play Store, où la note se laisse vraiment ; celle
- * qu'on a touchée ici n'est pas transmise — rien ne sort de l'application. Trier selon
- * l'étoile, les bonnes vers la fiche et les mauvaises vers un courriel, est courant et
- * contraire aux consignes de Google sur les avis.
- *
- * Les trois autres réponses sont empilées, du plus doux au plus définitif : « Plus tard »
- * reviendra, « J'ai déjà noté » et « Ne plus demander » non.
+ * La demande d'avis : chaque étoile ouvre la même fiche du Play Store (trier les avis selon
+ * l'étoile est contraire aux consignes de Google). Les autres réponses, empilées : « Plus
+ * tard » reviendra, les deux autres non.
  */
 @Composable
 private fun RatingDialog(onStar: () -> Unit, onAnswer: (OpeningAnswer) -> Unit) {
@@ -178,10 +158,8 @@ private fun Stars(onStar: () -> Unit) {
 private const val STAR_COUNT = 5
 
 /**
- * Le titre et la phrase de chaque astuce.
- *
- * Deux tables sans branche `else`, comme les pastilles : une astuce ajoutée au domaine
- * **ne compile pas** tant que ses deux textes n'existent pas.
+ * Le titre et la phrase de chaque astuce, sans `else` : une nouvelle astuce ne compile pas
+ * sans ses textes.
  */
 private val OpeningTip.titleRes: Int
     get() = when (this) {

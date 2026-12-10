@@ -2,15 +2,7 @@ package app.hexavore.domain.appearance
 
 import kotlinx.coroutines.flow.Flow
 
-/**
- * Le thème que l'utilisateur a choisi.
- *
- * **[SYSTEM] est un choix, pas une absence de choix.** C'est l'écart avec le jour
- * regardé, où `null` veut dire aujourd'hui : là, la valeur nulle protégeait d'un écran
- * qui resterait sur la veille après minuit. Ici, « suivre le système » est une intention
- * durable, et la ranger comme un vide obligerait chaque lecteur à savoir ce que le vide
- * signifie.
- */
+/** Le thème choisi. [SYSTEM] est un choix durable, pas une absence de choix. */
 enum class ThemeMode {
     LIGHT,
     DARK,
@@ -19,13 +11,7 @@ enum class ThemeMode {
     SYSTEM,
     ;
 
-    /**
-     * Faut-il peindre sombre ?
-     *
-     * **Une fonction pure plutôt qu'un `when` dans la composition.** Le réglage
-     * d'Android arrive en paramètre : la règle s'éprouve alors sans écran, et il n'y a
-     * qu'un endroit qui sache ce que « suivre le système » veut dire.
-     */
+    /** Faut-il peindre sombre ? Fonction pure, pour éprouver la règle sans écran. */
     fun isDark(systemIsDark: Boolean): Boolean = when (this) {
         LIGHT -> false
         DARK -> true
@@ -34,15 +20,8 @@ enum class ThemeMode {
 }
 
 /**
- * Ce que l'utilisateur a réglé sur l'apparence de l'application.
- *
- * **Une préférence d'appareil, et elle ne voyage pas.** La
- * sauvegarde ne porte que ce que la base tient ; un thème vit dans les préférences, et
- * restaurer un export sur un autre téléphone n'a aucune raison d'y imposer le thème du
- * premier. Le système d'unités, lui, est une propriété du profil et voyage avec lui.
- *
- * **Son propre fichier de préférences.** Effacer ses clés d'IA remet à zéro les réglages
- * d'IA ; l'apparence n'a rien à voir avec elles et n'a pas à disparaître avec.
+ * Les réglages d'apparence. Préférences d'appareil : ils ne voyagent pas dans la
+ * sauvegarde, et ne s'effacent pas avec les clés d'IA.
  */
 interface AppearanceSettings {
     fun observeTheme(): Flow<ThemeMode>
@@ -54,15 +33,8 @@ interface AppearanceSettings {
     suspend fun setDishStyle(style: DishDisplayStyle)
 
     /**
-     * La tendance est-elle tracée sur la courbe de poids ?
-     *
-     * **Allumée par défaut** : c'est elle qui porte l'information de la courbe. La case
-     * qui l'éteint vit sous le graphique, à côté de la légende qui dit ce qu'elle est —
-     * et le choix est retenu, parce qu'une courbe qu'on rallume à chaque visite n'est pas
-     * un réglage mais une corvée.
-     *
-     * Une préférence d'affichage comme le style des plats : elle ne dit rien de ce qui a
-     * été pesé, et ne voyage pas dans la sauvegarde.
+     * La tendance est-elle tracée sur la courbe de poids ? Allumée par défaut, réglée sous
+     * le graphique.
      */
     fun observeWeightTrend(): Flow<Boolean>
 
@@ -70,24 +42,11 @@ interface AppearanceSettings {
 }
 
 /**
- * La façon dont l'accueil montre un plat.
- *
- * **Deux styles et non un réglage de densité.** Ce qui distingue les deux n'est pas une
- * hauteur de ligne : c'est ce qu'on lit. Le simplifié répond à « qu'est-ce que j'ai
- * mangé et combien ça pèse » ; le détaillé répond à « de quoi était-ce fait ». Une
- * échelle de densité aurait fait croire qu'il existe un entre-deux.
- *
- * **Une préférence d'appareil, comme le thème** : elle ne voyage pas
- * dans la sauvegarde, parce qu'elle ne dit rien de ce qui a été mangé.
+ * Comment l'accueil montre un plat : simplifié (« où j'en suis ») ou détaillé (« de quoi
+ * c'était fait »).
  */
 enum class DishDisplayStyle {
-    /**
-     * Le titre, l'heure, les calories, les cinq apports. Pas la liste des aliments.
-     *
-     * **Le défaut** : l'affichage détaillé cite chaque aliment de chaque plat, ce qui
-     * fait beaucoup de texte dès qu'une journée est chargée — et la question qu'on se
-     * pose dix fois par jour n'est pas « quels aliments », c'est « où j'en suis ».
-     */
+    /** Titre, heure, calories et les cinq apports, sans la liste des aliments. Le défaut. */
     SIMPLE,
 
     /** Le simplifié, plus chaque ligne d'aliment : son nom, sa quantité, ses calories. */

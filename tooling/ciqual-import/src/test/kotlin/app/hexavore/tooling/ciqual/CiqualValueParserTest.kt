@@ -8,14 +8,8 @@ import org.junit.jupiter.params.provider.CsvSource
 import org.junit.jupiter.params.provider.ValueSource
 
 /**
- * Chaque convention d'écriture de CIQUAL a son cas, y compris celles que le XML
- * 2025 ne contient pas.
- *
- * Le piège de cette tranche est écrit depuis la conception : traiter une valeur
- * inconnue comme un zéro. Ces tests sont ce qui le rend impossible à commettre par
- * distraction — mais c'est le dernier bloc, celui des écritures inconnues, qui
- * porte la vraie garantie. Sans lui, ajouter une convention à l'ANSES suffirait à
- * remplir la base de trous ou de zéros, sans qu'aucun test ne rougisse.
+ * Chaque écriture CIQUAL a son cas. Le dernier bloc, les écritures inconnues, porte la
+ * garantie.
  */
 class CiqualValueParserTest {
     @ParameterizedTest
@@ -26,17 +20,14 @@ class CiqualValueParserTest {
 
     @Test
     fun `des traces valent zero, parce que c est une mesure`() {
-        // « traces » n'est pas une lacune : quelqu'un a cherche et n'a presque rien
-        // trouve. C'est la seule ecriture de CIQUAL qui donne legitimement zero.
+        // « traces » vaut zero.
         assertEquals(0.0, known("traces"))
     }
 
     @ParameterizedTest
     @CsvSource("< 0,5|0.25", "< 0,01|0.005", "< 20|10.0", "< 700|350.0", "<0,1|0.05", delimiter = '|')
     fun `une majoration vaut le milieu de son intervalle`(raw: String, expected: Double) {
-        // docs/aliments.md ne cite que « < 0,5 ». L'edition 2025 compte 250 seuils distincts,
-        // de « < 0,0001 » a « < 700 » : reconnaitre la seule ecriture citee aurait
-        // rejete 16 000 valeurs.
+        // Tout seuil de `<`.
         assertEquals(expected, known(raw))
     }
 
@@ -54,9 +45,7 @@ class CiqualValueParserTest {
     @ParameterizedTest
     @ValueSource(strings = ["environ 12", "12 g", "1 140", "> 5", "12,5,3", "n/a", "~3"])
     fun `une ecriture inconnue n est ni zero ni inconnue`(raw: String) {
-        // Le troisieme cas est la raison d'etre de ce parseur. Range avec les
-        // inconnus, il effacerait en silence une colonne entiere le jour ou l'ANSES
-        // change de convention ; range avec les zeros, il en inventerait une.
+        // Inconnue n'est ni zero ni absente : elle arrete l'import.
         val value = CiqualValueParser.parse(raw)
 
         assertInstanceOf(CiqualValue.Unrecognised::class.java, value)
@@ -70,8 +59,7 @@ class CiqualValueParserTest {
 
     @Test
     fun `les espaces autour d une valeur sont ceux du XML`() {
-        // Le XML de l'ANSES ecrit « <teneur> 1140 </teneur> » : l'espace est sa mise
-        // en forme, pas une donnee.
+        // Les espaces autour d'une valeur sont de la mise en forme.
         assertEquals(1140.0, known(" 1140 "))
     }
 

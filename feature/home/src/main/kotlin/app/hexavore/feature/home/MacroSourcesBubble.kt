@@ -22,17 +22,8 @@ import app.hexavore.domain.nutrition.MacroTotal
 import kotlin.math.roundToInt
 
 /**
- * Ce qui a donné une macro, dans une bulle posée contre son quartier.
- *
- * **Elle répond à une question qu'aucun chiffre ne posait.** L'hexagone dit *comment va
- * ma journée*, les barres disent *où j'en suis* ; ni l'un ni l'autre ne dit **d'où ça
- * vient**, et c'est pourtant la seule des trois sur laquelle on puisse agir au repas
- * suivant.
- *
- * **Cinq aliments, puis le reste en une ligne.** Une bulle qui défilerait au-dessus
- * d'une page qui défile mettrait deux gestes sous le même doigt, et une bulle haute de
- * quinze lignes serait exactement ce qu'« envahissante » veut dire. Le reste est compté
- * plutôt que tu : sans cette ligne, la somme de ce qu'on lit passerait pour le total.
+ * Ce qui a donné une macro, dans une bulle contre son quartier : cinq aliments, puis le
+ * reste compté en une ligne (sinon la somme lue passerait pour le total).
  */
 @Composable
 internal fun MacroSourcesBubble(sources: MacroSources, total: MacroTotal, goal: DailyGoal?) {
@@ -79,13 +70,7 @@ private fun BubbleHeader(macro: Macro, total: MacroTotal, goal: DailyGoal?) {
     }
 }
 
-/**
- * Un aliment, ce qu'il a donné, et la part que cela prend sur la journée.
- *
- * **La barre est celle des plats, à la lettre** : même hauteur, même teinte, même
- * référence — l'objectif du jour. Une deuxième règle de lecture pour un trait qui
- * ressemble au premier serait pire que pas de trait du tout.
- */
+/** Un aliment, ce qu'il a donné, et sa part, avec la barre des plats. */
 @Composable
 private fun SourceRow(macro: Macro, name: String, value: Double, goal: DailyGoal?, faded: Boolean = false) {
     Row(
@@ -116,12 +101,8 @@ private fun SourceRow(macro: Macro, name: String, value: Double, goal: DailyGoal
 }
 
 /**
- * Ce qu'on ne sait pas, nommé.
- *
- * Sans barre et sans chiffre, parce qu'il n'y en a pas : un aliment dont la valeur
- * n'est pas renseignée n'a pas apporté zéro gramme, on ignore combien. C'est la seule
- * ligne de l'accueil qui dise encore qu'un total est minoré — et la seule qui dise par
- * **quoi**, donc quoi aller corriger.
+ * Les aliments dont la valeur est inconnue, nommés, sans chiffre : le total est minoré, et
+ * l'on sait quoi corriger.
  */
 @Composable
 private fun UnknownNote(names: List<String>) {
@@ -132,12 +113,7 @@ private fun UnknownNote(names: List<String>) {
     )
 }
 
-/**
- * La quantité d'une macro, dans son unité.
- *
- * Les calories se comptent en kilocalories et s'écrivent entières — personne ne lit
- * « 195,4 kcal » —, les cinq autres en grammes avec une décimale au plus.
- */
+/** Les calories entières, les grammes à une décimale au plus. */
 @Composable
 private fun Macro.amount(value: Double): String = when (this) {
     Macro.CALORIES -> stringResource(R.string.home_dish_kcal, value.roundToInt())
@@ -145,10 +121,8 @@ private fun Macro.amount(value: Double): String = when (this) {
 }
 
 /**
- * La part d'une valeur sur l'objectif du jour, plafonnée à 1.
- *
- * `null` sans objectif, et `null` aussi sur un objectif nul — une part de quelque chose
- * qui vaut zéro n'existe pas, et le rapport serait infini.
+ * La part d'une valeur sur l'objectif du jour, plafonnée à 1. `null` sans objectif ou sur
+ * un objectif nul.
  */
 internal fun shareOf(value: Double, macro: Macro, goal: DailyGoal?): Float? {
     val target = goal?.get(macro)?.takeIf { it > 0.0 } ?: return null

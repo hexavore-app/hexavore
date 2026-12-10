@@ -25,19 +25,16 @@ import java.time.Duration
 import java.time.LocalDate
 
 /**
- * L'accueil et le message de son ouverture.
- *
- * Le rythme se juge dans le domaine ; ce qui se juge ici est ce que l'écran en fait : il
- * montre ce qu'on lui rend, le garde à travers une rotation — qui fait repasser l'accueil
- * au premier plan sans être une ouverture —, et le referme à la première réponse.
+ * Le message d'ouverture à l'écran : montré, gardé à travers une rotation (qui n'est pas
+ * une ouverture), refermé à la réponse.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class OpeningMessageViewModelTest {
     private val clock = FixedClock.atNoon(LocalDate.of(2026, 10, 25))
 
     /**
-     * Deux ouvertures déjà comptées, la dernière il y a deux heures : la suivante peut parler.
-     * La demande d'avis est close, pour que ce soit une astuce.
+     * Deux ouvertures comptées, la dernière il y a deux heures, la demande d'avis close :
+     * la suivante donne une astuce.
      */
     private val ledger = InMemoryOpeningLedger(
         OpeningRecord(openings = 2, lastSeenAt = clock.now().minus(Duration.ofHours(2)), ratingClosed = true),

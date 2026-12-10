@@ -14,14 +14,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 
-/**
- * Ce que l'accueil dit en s'ouvrant, construit une fois.
- *
- * Un module a part, comme celui des pastilles et pour la meme raison : le choix d'un
- * message lit quatre sources qui n'ont rien a voir entre elles -- une cle, le tour, un
- * plantage, la progression -- et les poser ailleurs aurait fait dependre un module de
- * sujets qui ne le concernent pas.
- */
+/** Le message d'ouverture de l'accueil, qui lit des sources sans rapport entre elles. */
 @Module
 @InstallIn(SingletonComponent::class)
 object OpeningModule {

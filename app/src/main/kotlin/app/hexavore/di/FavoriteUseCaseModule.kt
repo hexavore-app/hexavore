@@ -19,15 +19,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 
-/**
- * Construction des cas d'usage des **plats favoris**.
- *
- * Un troisième module de cas d'usage, pour la même raison que [GoalUseCaseModule] :
- * le seuil de fonctions de detekt se franchit vite, et la réponse du projet est de
- * découper selon ce que les choses sont plutôt que de relever le seuil. L'ouverture d'un
- * brouillon, qui vivait ici, a rejoint [DraftUseCaseModule] quand les favoris ont gagné
- * leur lecture nommée.
- */
+/** Les cas d'usage des plats favoris. */
 @Module
 @InstallIn(SingletonComponent::class)
 object FavoriteUseCaseModule {
@@ -39,10 +31,7 @@ object FavoriteUseCaseModule {
     @Provides
     fun proposeFavoriteName(favorites: FavoriteDishes): ProposeFavoriteName = ProposeFavoriteName(favorites)
 
-    /**
-     * La modification d'un favori, qui touche aux deux : le modèle et la provenance
-     * des plats qui le citaient.
-     */
+    /** Modifier un favori touche le modèle et la provenance des plats qui le citaient. */
     @Provides
     fun updateFavoriteDish(favorites: FavoriteDishes, diary: DiaryRepository): UpdateFavoriteDish =
         UpdateFavoriteDish(favorites, diary)

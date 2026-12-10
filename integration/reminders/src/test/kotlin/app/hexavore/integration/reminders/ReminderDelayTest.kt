@@ -8,12 +8,7 @@ import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
 
-/**
- * Le délai avant la prochaine sonnerie, calculé par le fuseau.
- *
- * Deux fois par an, un jour fait vingt-trois ou vingt-cinq heures : une arithmétique
- * d'heures décalerait le rappel d'une heure, sans que personne ne fasse le lien.
- */
+/** Le délai avant la prochaine sonnerie, par le fuseau (jours de 23 ou 25 heures). */
 class ReminderDelayTest {
     @Test
     fun `avant l'heure, le rappel sonne aujourd'hui`() {

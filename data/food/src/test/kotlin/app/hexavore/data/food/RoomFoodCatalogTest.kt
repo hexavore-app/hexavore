@@ -28,17 +28,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.time.Instant
 
-/**
- * Le contrat du catalogue, joué sur Room et sur la table de l'ANSES **livrée**.
- *
- * C'est le côté qui manquait. Les tests de la tranche 3 ne connaissaient que le faux,
- * qui rendait des fiches déjà écrites ; celui-ci fabrique des fiches qui ne sont pas
- * encore au catalogue, avec des identifiants provisoires — et c'est exactement là que
- * deux défauts sont passés.
- *
- * Sous Robolectric, donc sans appareil : un test qu'il faut brancher un téléphone
- * pour exécuter est un test qu'on n'exécute pas.
- */
+/** Le contrat joué sur Room et sur la table de l'ANSES **livrée**, sous Robolectric. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [ROBOLECTRIC_SDK])
 class RoomFoodCatalogTest : FoodCatalogContract() {
@@ -61,8 +51,7 @@ class RoomFoodCatalogTest : FoodCatalogContract() {
             dao = base.foodDao(),
             marks = base.foodMarksDao(),
             ciqual = ciqual,
-            // Le francais : les fiches de reference de ce fichier portent les libelles
-            // de l'ANSES en francais, et c'est sur eux que le contrat compare.
+            // En francais, comme les libelles des fiches de reference.
             languages = FixedLanguage(),
             ids = SequentialIdGenerator("provisoire"),
             clock = FixedClock(MAINTENANT),
@@ -73,12 +62,8 @@ class RoomFoodCatalogTest : FoodCatalogContract() {
     }
 
     /**
-     * La table de l'ANSES n'est pas garnissable : elle est livrée telle quelle.
-     *
-     * Ce contrôle est ce qui empêche le contrat de ne rien éprouver de ce côté. Sans
-     * lui, une fiche de référence absente de la base rendrait simplement zéro
-     * résultat, et la moitié des cas passeraient en ne mesurant rien — le genre de
-     * vert qui a déjà coûté deux corrections.
+     * Vérifie que la fiche de référence existe dans la table livrée : sinon les cas
+     * passeraient sur un décor vide.
      */
     private fun CiqualDatabase.verifier(attendu: Food) {
         val code = checkNotNull(attendu.sourceRef) { "une fiche de reference porte un code CIQUAL" }
@@ -91,21 +76,12 @@ class RoomFoodCatalogTest : FoodCatalogContract() {
 
     @Test
     fun `la table livree contient bien ce que le contrat lui demande`() {
-        // Une sonde, pas un doublon : elle nomme la seule facon dont ce fichier peut
-        // devenir un decor vide, et elle echoue avec le code fautif.
         catalogue(reference = listOf(POMME_DE_REFERENCE, POIRE_DE_REFERENCE, CREME_BRULEE))
     }
 
     /**
-     * Le titre court, depuis le CSV versionné jusqu'au modèle de domaine.
-     *
-     * **La couture entière**, et c'est là qu'elle se romprait sans qu'un test de
-     * module ne le voie : `short-names.csv` est lu par une tâche Gradle, écrit dans
-     * une colonne de `ciqual.db`, relu par `CiqualDatabase`, puis porté par `Food`.
-     * Chaque morceau a son test ; celui-ci est le seul qui parte du fichier livré.
-     *
-     * Le code choisi est l'une des six lignes écrites à la main, donc il survit à la
-     * génération — qui ne redemande que les codes absents du fichier.
+     * Le titre court, du CSV versionné au modèle : la couture entière. Le code est l'une
+     * des lignes écrites à la main.
      */
     @Test
     fun `un titre court du fichier livre remonte jusqu au modele`() {
@@ -116,12 +92,7 @@ class RoomFoodCatalogTest : FoodCatalogContract() {
         assertEquals("le libelle d'origine ne bouge pas", "Poulet, cuisse, viande rôtie/cuite au four", ligne.name)
     }
 
-    /**
-     * Un libellé déjà lisible n'a pas de titre court, et ce n'est pas un trou.
-     *
-     * Sans ce cas, une lecture qui rendrait toujours la même chaîne — le libellé, par
-     * exemple — passerait le test précédent sans rien mesurer.
-     */
+    /** Un libellé lisible n'a pas de titre court. */
     @Test
     fun `une fiche sans titre court en rend aucun`() {
         val ligne = livree(CODE_SANS_TITRE)
@@ -131,14 +102,8 @@ class RoomFoodCatalogTest : FoodCatalogContract() {
     }
 
     /**
-     * Une teneur complétée, depuis le CSV versionné jusqu'au modèle de domaine.
-     *
-     * **La couture entière de la seconde passe.** `completions.csv` est lu par une
-     * tâche Gradle, écrit dans une colonne **distincte** de `ciqual.db`, relu, puis
-     * fondu par le mapper — qui préfère l'originale et retient laquelle a servi.
-     *
-     * Le code choisi est l'une des deux lignes écrites à la main : les câpres au
-     * vinaigre, dont l'ANSES ne détermine pas l'énergie.
+     * Une teneur complétée, du `completions.csv` au modèle, marquée. Les câpres, sans
+     * énergie publiée.
      */
     @Test
     fun `une teneur completee du fichier livre remonte marquee`() {
@@ -153,13 +118,7 @@ class RoomFoodCatalogTest : FoodCatalogContract() {
         assertEquals("et la fiche dit d ou elle vient", setOf(Macro.CALORIES), food.estimated)
     }
 
-    /**
-     * Une eau-de-vie complétée porte l'énergie de son alcool.
-     *
-     * Le calcul sur quatre teneurs ne voit pas l'alcool, 7 kcal par gramme : le calvados
-     * valait 0 kcal, et le pastis allongé 2. L'ANSES ne chiffrant pas leur alcool, leur
-     * énergie vient de leur parent mesuré.
-     */
+    /** L'énergie d'une eau-de-vie complétée compte son alcool, pris d'un parent mesuré. */
     @Test
     fun `une eau-de-vie completee porte l energie de son alcool`() {
         val calvados = checkNotNull(livree(CODE_CALVADOS)) { "le code $CODE_CALVADOS n'est plus dans la table livree" }
@@ -170,12 +129,7 @@ class RoomFoodCatalogTest : FoodCatalogContract() {
         assertEquals("celle du pastis, divisee par six", 46.0, pastis.estimated.kcal100)
     }
 
-    /**
-     * Ce que l'ANSES publie n'est jamais marqué, et jamais remplacé.
-     *
-     * Sans ce cas, un mapper qui marquerait tout, ou qui préférerait la complétion,
-     * passerait le test précédent sans rien mesurer.
-     */
+    /** Ce que l'ANSES publie n'est ni marqué ni remplacé. */
     @Test
     fun `une teneur mesuree n est ni marquee ni remplacee`() {
         val ligne = livree(CODE_COMPLETE)!!
@@ -186,26 +140,13 @@ class RoomFoodCatalogTest : FoodCatalogContract() {
         assertEquals("et rien d autre que l energie n est marque", setOf(Macro.CALORIES), food.estimated)
     }
 
-    /**
-     * La table livrée, interrogée en français.
-     *
-     * Une fonction plutôt que la ligne écrite six fois : elle nomme ce que ces cas ont en
-     * commun — la base de l'APK, et la langue dans laquelle les fixtures sont écrites.
-     */
+    /** La table livrée, en français. */
     private fun livree(code: String, language: ContentLanguage = ContentLanguage.FRENCH) =
         CiqualDatabase(ApplicationProvider.getApplicationContext()).byCode(code, language.tag)
 
     /**
-     * La même fiche, dans les deux langues, depuis la base livrée dans l'APK.
-     *
-     * **La couture que rien d'autre n'éprouve.** `alim_nom_eng` est lu par une tâche
-     * Gradle, écrit dans une seconde ligne de `ciqual_name`, et relu ici par le code qui
-     * tourne sur le téléphone. Sans ce cas, une colonne oubliée à l'import rendrait
-     * simplement zéro résultat en anglais — et personne ne le verrait avant d'installer
-     * l'application dans cette langue.
-     *
-     * Les deux libellés sont affirmés en dur : c'est ce qui fait échouer ce cas le jour où
-     * l'ANSES republie en renommant l'un des deux, plutôt que de le laisser passer.
+     * La même fiche dans les deux langues, mêmes teneurs. Libellés en dur : une
+     * republication qui les renomme fait échouer le cas.
      */
     @Test
     fun `une fiche livree se lit dans les deux langues, avec les memes teneurs`() {
@@ -220,24 +161,14 @@ class RoomFoodCatalogTest : FoodCatalogContract() {
         assertEquals("ni le rayon", francais.category, anglais.category)
     }
 
-    /**
-     * Le rayon de l'ANSES est traduit, et c'est ce qui départage deux homonymes.
-     *
-     * Il s'affiche sous le nom dans la liste de résultats : le laisser en français sous un
-     * libellé anglais aurait été le détail qui trahit une traduction à moitié faite.
-     */
+    /** Le rayon suit la langue. */
     @Test
     fun `le rayon d une fiche livree suit la langue`() {
         assertEquals("légumes", livree(CODE_SANS_TITRE)?.groupName)
         assertEquals("vegetables", livree(CODE_SANS_TITRE, ContentLanguage.ENGLISH)?.groupName)
     }
 
-    /**
-     * Les portions nommées suivent la langue, et gardent leur poids.
-     *
-     * Le poids est écrit une fois dans `servings.csv` : c'est ce qui rend impossible que
-     * « 1 pomme moyenne » et « 1 medium apple » finissent par ne plus peser la même chose.
-     */
+    /** Les portions suivent la langue et gardent leur poids. */
     @Test
     fun `une portion livree se lit dans les deux langues, pour un meme poids`() {
         val ciqual = CiqualDatabase(ApplicationProvider.getApplicationContext())
@@ -249,15 +180,7 @@ class RoomFoodCatalogTest : FoodCatalogContract() {
         assertEquals(francaises.single().grams, anglaises.single().grams, 0.0)
     }
 
-    /**
-     * Un mot courant garde la fiche que tout le monde cherche.
-     *
-     * La table livrée, interrogée avec les bornes de ceux qui l'interrogent : vingt pour
-     * le résolveur de l'IA, trente pour l'écran. « pain » compte 81 correspondances,
-     * « bread » 84, « lait » 188 ; la recherche gardait les premières **dans l'ordre de
-     * l'index** avant de les classer, et la fiche générique n'y était jamais — c'est
-     * ainsi qu'« une tranche de pain » est devenue un sandwich panini aux trois fromages.
-     */
+    /** La fiche générique (« pain ») reste dans la borne de l'IA (20) et de l'écran (30). */
     @Test
     fun `un mot courant garde sa fiche generique dans la borne`() {
         assertTrue("pain", cherche("pain", borne = RESOLVEUR).any { it.sourceRef == CODE_PAIN })
@@ -275,12 +198,8 @@ class RoomFoodCatalogTest : FoodCatalogContract() {
     }
 
     /**
-     * La borne coupe **après** le classement, jamais avant.
-     *
-     * Le cas précédent nomme quatre mots ; celui-ci énonce la règle elle-même, sur les
-     * pires cas — un préfixe de deux lettres en rend plus de mille. Les premières lignes
-     * d'une recherche bornée doivent être exactement celles de la recherche complète :
-     * une borne remise dans la requête SQL, sans tri, ferait diverger les deux listes.
+     * Les premières lignes d'une recherche bornée sont celles de la recherche complète,
+     * même sur un préfixe de deux lettres.
      */
     @Test
     fun `la borne coupe apres le classement`() {
@@ -296,14 +215,7 @@ class RoomFoodCatalogTest : FoodCatalogContract() {
 
     // --- Les noms courants ----------------------------------------------
 
-    /**
-     * La forme qu'on mange, en premier, sur la table livrée.
-     *
-     * Le défaut d'origine, mot pour mot : « riz » rendait le riz cru, « café » le café
-     * moulu, « avocat » l'huile d'avocat, « lait » le lait de coco ; « chicken » la
-     * graisse de poulet, « salmon » l'huile de saumon. La couture entière est en jeu :
-     * le CSV, la colonne, l'index, la lecture, le mapper et le classement.
-     */
+    /** Un nom courant rend en premier la forme qu'on mange (riz cuit, café prêt à boire…). */
     @Test
     fun `un nom courant rend la forme qu on mange en premier`() {
         FORMES_QU_ON_MANGE.forEach { (requete, langue, code) ->
@@ -311,13 +223,7 @@ class RoomFoodCatalogTest : FoodCatalogContract() {
         }
     }
 
-    /**
-     * Le résolveur de l'IA, sur les mêmes mots : il remplit la ligne sans rien demander.
-     *
-     * C'est la raison d'être de la table. Le modèle écrit « riz », et le score qui
-     * classe est celui qui décide : sans nom courant, ces six mots
-     * n'arrivaient qu'en relecture, et sur la mauvaise fiche.
-     */
+    /** Le résolveur remplit ces lignes sans relecture. */
     @Test
     fun `le resolveur remplit la forme qu on mange`() {
         FORMES_QU_ON_MANGE.forEach { (requete, langue, code) ->
@@ -328,13 +234,7 @@ class RoomFoodCatalogTest : FoodCatalogContract() {
         }
     }
 
-    /**
-     * Un nom courant trouve sa fiche même quand le libellé ne contient pas ses mots.
-     *
-     * « Café, non instantané, sans sucres ajoutés, prêt à boire » ne dit pas « noir ».
-     * Le classement ne pèse que ce que la recherche a rendu ; c'est donc l'**index** qui
-     * doit connaître les noms courants, et non le seul score.
-     */
+    /** L'index connaît les noms courants, même absents du libellé. */
     @Test
     fun `un nom courant trouve une fiche dont le libelle ne le dit pas`() {
         val francais = cherche("café noir", borne = ECRAN)
@@ -344,14 +244,7 @@ class RoomFoodCatalogTest : FoodCatalogContract() {
         assertEquals(CODE_CAFE, anglais.first().sourceRef)
     }
 
-    /**
-     * Une fiche déjà copiée garde ses noms courants.
-     *
-     * Elle ne passe pas par la même lecture : le catalogue la trouve par son nom, puis
-     * relit dans la table de l'ANSES ce qui n'appartient pas à la copie. Si les noms
-     * courants s'y perdaient, le riz cuit qu'on a déjà mangé une fois — sans compter
-     * d'usage — passerait derrière le riz cru qu'on n'a jamais vu.
-     */
+    /** Une fiche copiée garde ses noms courants. */
     @Test
     fun `une fiche deja copiee garde ses noms courants`() {
         val copie = checkNotNull(livree(CODE_RIZ_CUIT)).toDomain(FoodId("copie"), emptyList())
@@ -372,12 +265,7 @@ class RoomFoodCatalogTest : FoodCatalogContract() {
 
     private fun resolveur(langue: ContentLanguage) = ResolveFoodLabel(catalogueLivre(langue), FixedLanguage(langue))
 
-    /**
-     * La recherche telle que l'écran et l'IA la font, sur la table livrée.
-     *
-     * Un catalogue local vide : c'est la première recherche d'une installation neuve, celle
-     * où la table de l'ANSES est seule à répondre.
-     */
+    /** La recherche sur la table livrée, catalogue local vide. */
     private fun cherche(
         requete: String,
         borne: Int,
@@ -457,12 +345,7 @@ class RoomFoodCatalogTest : FoodCatalogContract() {
         /** « Café, non instantané, sans sucres ajoutés, prêt à boire » : « café », « café noir ». */
         const val CODE_CAFE = "18004"
 
-        /**
-         * Les mots simples, et la fiche que chacun doit rendre en premier.
-         *
-         * Ce qu'ils rendaient avant la table : le riz cru, le café moulu, le lait de coco,
-         * l'huile d'avocat, la graisse de poulet, l'huile de saumon.
-         */
+        /** Les mots simples et la fiche que chacun doit rendre en premier. */
         val FORMES_QU_ON_MANGE = listOf(
             Triple("riz", ContentLanguage.FRENCH, CODE_RIZ_CUIT),
             Triple("café", ContentLanguage.FRENCH, CODE_CAFE),
@@ -474,11 +357,5 @@ class RoomFoodCatalogTest : FoodCatalogContract() {
     }
 }
 
-/**
- * Version d'Android simulée par Robolectric.
- *
- * Choisie parmi celles que la version de Robolectric embarque, et non alignée sur
- * `compileSdk` : ces tests portent sur SQLite et sur des flux, pas sur une API dont
- * la version importerait.
- */
+/** Une version embarquée par Robolectric : ces tests portent sur SQLite, pas sur une API. */
 internal const val ROBOLECTRIC_SDK = 33

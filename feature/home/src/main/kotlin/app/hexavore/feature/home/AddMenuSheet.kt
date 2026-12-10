@@ -29,20 +29,8 @@ import app.hexavore.core.designsystem.component.BarcodeGlyph
 import app.hexavore.core.designsystem.theme.Spacing
 
 /**
- * Les trois autres façons d'ajouter, sous le « + ».
- *
- * **Une feuille et non un arc de boutons**. L'ancienne colonne
- * montrait ses quatre modes en permanence, chacun réduit à un glyphe : le code-barres
- * et l'étoile se reconnaissaient, mais rien ne disait ce qu'ils ouvraient avant d'y
- * être. Ici chaque mode porte son nom et une ligne qui dit ce qu'il fait — c'est le
- * coût d'un geste de plus, payé une fois par les trois gestes les moins fréquents.
- *
- * **Scanner vient en premier** parce que c'est le plus rapide des trois quand il
- * s'applique, et « à la main » en dernier des deux premiers parce que c'est celui qui
- * marche toujours : le repli se cherche moins souvent qu'on ne l'utilise.
- *
- * **Chaque entrée referme la feuille avant de naviguer.** Une feuille qui survit à la
- * navigation revient par-dessus l'écran ouvert quand on fait « retour ».
+ * Les trois autres façons d'ajouter, sous le « + », chacune avec son nom et ce qu'elle
+ * fait. Chaque entrée referme la feuille avant de naviguer : sinon elle revient au retour.
  */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
@@ -87,17 +75,7 @@ internal fun AddMenu(actions: HomeActions, onDismiss: () -> Unit) {
     }
 }
 
-/**
- * Une entrée : une icône, un nom, et ce qu'elle ouvre.
- *
- * La ligne entière est la cible, icône et sous-titre compris — la règle que l'accueil
- * applique déjà à ses plats, et qui vaut partout où un bloc entier désigne une seule
- * action.
- *
- * **Le lecteur d'écran n'entend qu'une phrase.** Un nom, un sous-titre et une icône
- * font trois arrêts pour une seule action ; l'entrée les réunit et l'icône se tait,
- * puisqu'elle ne dit rien que le nom ne dise déjà.
- */
+/** Une entrée : la ligne entière est la cible, et le lecteur d'écran n'entend qu'une phrase. */
 @Composable
 private fun MenuEntry(title: String, subtitle: String, onClick: () -> Unit, icon: @Composable () -> Unit) {
     Row(
@@ -124,18 +102,7 @@ private fun MenuEntry(title: String, subtitle: String, onClick: () -> Unit, icon
     }
 }
 
-/**
- * Ce qu'on dit quand il n'y a pas de clé, et **où aller**.
- *
- * Une explication sans chemin obligerait à chercher soi-même la bonne section des
- * réglages ; le bouton l'ouvre — la section d'IA directement, et non le hub, parce que
- * quelqu'un qui vient d'appuyer sur l'appareil photo cherche l'endroit où mettre une
- * clé, pas la liste des réglages. L'explication reste courte :
- * ce qui manque, ce que ça coûte, et rien de plus.
- *
- * Venue de la colonne de boutons flottants, qui la portait avant la barre du bas : la
- * question qu'elle répond n'a pas changé de nature en changeant de bouton.
- */
+/** Pas de clé : ce qui manque, et un bouton vers la section d'IA des réglages. */
 @Composable
 internal fun AiUnavailableDialog(onConfigure: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(

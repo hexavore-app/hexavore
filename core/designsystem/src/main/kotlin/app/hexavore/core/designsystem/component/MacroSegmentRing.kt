@@ -23,30 +23,11 @@ import app.hexavore.core.designsystem.theme.NeonTheme
 import app.hexavore.domain.nutrition.Macro
 
 /**
- * Les six macros sur un seul anneau, un quartier chacune.
+ * Les six macros sur un anneau, un arc chacune : l'hexagone réduit à ce qui reste lisible à
+ * 44 dp. Ordre de [macroDialOrder].
  *
- * **C'est l'hexagone réduit à ce qui survit à 44 dp**, pour la pastille du bandeau et la
- * case du mois : à cette taille, les six quartiers d'un hexagone ne se distinguent plus,
- * alors que six arcs de cercle restent lisibles. L'ordre angulaire est celui de
- * l'hexagone et des barres de l'accueil — la position sert de second canal en cas de
- * daltonisme, et elle ne renseigne que si elle est la même partout ([docs/interface.md][design]). Il se
- * lit dans [macroDialOrder], qui le **déduit** de la géométrie : ce composant suivait
- * l'ordre de déclaration de l'énumération, et montrait donc les six mêmes couleurs dans
- * un autre ordre que la figure juste au-dessus.
- *
- * **Une journée tenue de bout en bout ne se dit pas ici non plus.** L'or qui la
- * récompense se pose **autour** de cet anneau, dans la cellule du calendrier : les six
- * couleurs restent ce qu'elles étaient, et la récompense se lit par-dessus sans rien
- * leur retirer. Remplacer les segments par un cercle d'or effaçait
- * ce que la journée disait, et la rendait difficile à distinguer d'un jour vide.
- *
- * **Une journée sans saisie ne s'appelle pas ici.** Ce composant dessine des
- * progressions ; l'absence de journée est l'affaire de l'écran, qui ne le compose
- * simplement pas. Lui passer six zéros dessinerait un anneau vide **identique** à
- * celui d'un jour de jeûne, et c'est exactement la confusion que la tranche 7 existe
- * pour éviter.
- *
- * [design]: docs/interface.md
+ * L'or d'une journée parfaite se pose autour, dans la cellule du calendrier. Une journée
+ * sans saisie ne l'appelle pas : six zéros ressembleraient à un jour de jeûne.
  */
 @Composable
 fun MacroSegmentRing(
@@ -63,10 +44,7 @@ fun MacroSegmentRing(
     Box(
         modifier = modifier
             .size(diameter)
-            // Un anneau est rond, ou ce n'est pas un anneau. Quand le parent
-            // refuse la largeur demandee, la hauteur suit au lieu de rester
-            // entiere -- sans quoi une erreur de calcul de marges se voit comme
-            // un ovale, et se cherche dans le dessin plutot que dans le calcul.
+            // Toujours rond : un ovale trahirait une erreur de marges.
             .aspectRatio(1f)
             .let { base ->
                 contentDescription
@@ -77,9 +55,7 @@ fun MacroSegmentRing(
     ) {
         Canvas(Modifier.matchParentSize()) {
             val stroke = strokeWidth.toPx()
-            // L'ordre du cadran, et non celui de l'enumeration : six couleurs posees
-            // dans un autre ordre que l'hexagone juste au-dessus retirent a la
-            // position toute valeur d'indice.
+            // L'ordre du cadran, comme l'hexagone.
             macroDialOrder.forEachIndexed { index, macro ->
                 val start = START_ANGLE + index * SEGMENT_SWEEP
                 drawSegment(trackColor, start, SEGMENT_SWEEP - SEGMENT_GAP, stroke)
@@ -93,12 +69,7 @@ fun MacroSegmentRing(
     }
 }
 
-/**
- * Un arc, sur la même géométrie que [MacroRing].
- *
- * Le décalage d'un demi-trait évite que le tracé déborde du nœud et se fasse rogner :
- * un arc est centré sur son chemin, donc la moitié de son épaisseur sort du cercle.
- */
+/** Un arc, sur la géométrie de [MacroRing], décalé d'un demi-trait pour ne pas être rogné. */
 private fun DrawScope.drawSegment(color: Color, startAngle: Float, sweep: Float, strokeWidth: Float) {
     drawArc(
         color = color,

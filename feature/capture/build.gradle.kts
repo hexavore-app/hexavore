@@ -7,7 +7,6 @@ android {
 }
 
 dependencies {
-    // L'appareil photo du systeme, la galerie et la reduction JPEG : partages avec
-    // l'ecran de validation depuis qu'il sait remplacer l'image d'un plat.
+    // L'appareil photo, la galerie et la reduction JPEG, partages avec la validation.
     implementation(projects.core.media)
 }

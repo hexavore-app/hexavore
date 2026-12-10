@@ -46,43 +46,20 @@ import app.hexavore.core.designsystem.theme.Spacing
 import app.hexavore.domain.diary.PhotoFile
 
 /**
- * L'image du plat : on la regarde, on la remplace, on la retire, on en ajoute une.
+ * L'image du plat : la regarder, la remplacer, la retirer, en ajouter une.
  *
- * ### Ce qui a changé, et pourquoi
- *
- * Il n'y avait qu'une croix. On pouvait donc **supprimer** l'image qu'une analyse avait
- * apportée, et rien d'autre : ni la remplacer quand le modèle avait photographié de
- * travers, ni en mettre une sur un repas noté à la main ou scanné. Le plat était pourtant
- * déjà là, la photo aussi — il manquait les deux gestes qui en font un réglage et non une
- * fatalité.
- *
- * ### Un seul endroit à apprendre
- *
- * **Appuyer sur l'image ouvre les choix.** Pas deux icônes en coin d'une vignette de
- * 132 dp — deux cibles de 48 dp y tiennent mal, et il faudrait quand même une feuille
- * derrière celle qui remplace. Pas un appui long non plus : rien ne dit qu'il existe,
- * et c'est exactement le reproche fait à l'écran de la clé d'API.
- *
- * **Sans image, un cadre en pointillés à la même place**, qui ouvre la même feuille
- * moins la ligne « Supprimer ». Le pointillé est la forme que le projet réserve
- * à ce qui n'est pas renseigné, et il invite sans une phrase.
- *
- * ### Rien n'est effacé avant l'enregistrement
- *
- * Ni la suppression, ni le remplacement : l'image choisie va au **dépôt**, et c'est
- * l'enregistrement qui la range avec le plat. Annuler la modification doit rendre le
- * plat tel qu'il était, photo comprise.
+ * Appuyer sur l'image ouvre une feuille de choix (pas d'icônes dans une vignette de 132 dp,
+ * pas d'appui long invisible). Sans image, un cadre en pointillés ouvre la même feuille
+ * sans « Supprimer ». Rien n'est effacé avant l'enregistrement : annuler rend le plat avec
+ * sa photo.
  */
 @Composable
 internal fun DraftPhoto(
     photo: PhotoFile?,
     /**
-     * Combien de fois l'image a été choisie à la main depuis l'ouverture de l'écran.
-     *
-     * **Le dépôt n'a qu'un emplacement**, donc remplacer une image n'en change pas le
-     * chemin, et [DishPhoto] mémorise son décodage par chemin — à juste titre, sans quoi
-     * une vignette se redécoderait à chaque recomposition. Sans ce compteur, choisir une
-     * nouvelle photo laissait la précédente à l'écran jusqu'à ce qu'on quitte l'écran.
+     * Combien de fois l'image a été choisie depuis l'ouverture. Le dépôt n'a qu'un
+     * emplacement et [DishPhoto] mémorise le décodage par chemin : sans ce compteur, la
+     * nouvelle photo ne s'afficherait pas.
      */
     revision: Int,
     onShoot: () -> Unit,
@@ -109,21 +86,14 @@ internal fun DraftPhoto(
     }
 }
 
-/**
- * La photo, **petite et carrée**.
- *
- * Ce qu'on vient faire ici est corriger des quantités ; la photo est un repère — « c'est
- * bien ce repas-là » — et non un objet à examiner. Elle occupe donc un coin plutôt que la
- * largeur, et le formulaire reste le sujet de l'écran.
- */
+/** La photo, petite et carrée : un repère, le formulaire reste le sujet. */
 @Composable
 private fun Thumbnail(photo: PhotoFile, revision: Int, modifier: Modifier, onClick: () -> Unit) {
     Box(
         modifier = modifier
             .size(PhotoSize)
             .clip(RoundedCornerShape(Radius.card))
-            // Le role est annonce : un lecteur d'ecran dirait « image » d'un element
-            // qu'on peut activer, et l'action resterait invisible.
+            // Le role est annonce a TalkBack.
             .clickable(role = Role.Button, onClick = onClick),
     ) {
         DishPhoto(
@@ -161,14 +131,8 @@ private fun AddFrame(modifier: Modifier, onClick: () -> Unit) {
 }
 
 /**
- * Les trois gestes, dans une feuille du bas.
- *
- * **« Supprimer » n'est proposé que s'il y a quelque chose à supprimer.** Une ligne
- * grisée sur un cadre vide demanderait de comprendre pourquoi elle est là.
- *
- * Chaque choix referme la feuille avant d'agir : l'appareil photo du système ouvre une
- * activité par-dessus, et revenir sur une feuille encore posée donnerait l'impression
- * que rien n'a eu lieu.
+ * Les gestes dans une feuille du bas. « Supprimer » seulement s'il y a une image. Chaque
+ * choix referme la feuille avant d'agir.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -224,8 +188,7 @@ private fun Choice(
     glyph: (@Composable () -> Unit)? = null,
     destructive: Boolean = false,
 ) {
-    // Le rouge de la suppression accompagne un mot qui dit deja ce qu'il fait : la
-    // couleur ne travaille jamais seule dans ce projet.
+    // Le rouge accompagne un mot : la couleur ne travaille jamais seule.
     val ink = if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
 
     Row(
@@ -245,14 +208,7 @@ private fun Choice(
     }
 }
 
-/**
- * Le contour en pointillés du cadre vide.
- *
- * Le même tracé que le cadre de l'écran d'analyse, et pour la même raison : c'est la
- * forme que le projet réserve à ce qui n'est pas renseigné. Il est redessiné ici plutôt
- * que partagé — quatre lignes de `drawBehind` contre un composant de plus dans le design
- * system, dont la seule variation serait le rayon.
- */
+/** Le pointillé du cadre vide, redessiné ici plutôt que partagé. */
 private fun Modifier.dashedFrame(color: Color): Modifier = drawBehind {
     val stroke = DashedStroke.toPx()
     val inset = stroke / 2f

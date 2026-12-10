@@ -26,20 +26,9 @@ enum class AdjustmentResponse {
 }
 
 /**
- * Répondre à une suggestion.
- *
- * **Un seul cas d'usage pour les trois issues**, et c'est ce qui rend l'invariant
- * visible : *accepter* est le seul chemin qui écrit un objectif, les deux autres ne
- * touchent qu'aux réglages. Trois classes auraient rangé cette propriété nulle part, et
- * le critère de fin de tranche — *aucune suggestion n'est appliquée sans accord
- * explicite* — n'aurait eu aucun endroit où se tester.
- *
- * Accepter **ouvre une version**, il n'en modifie aucune : le port
- * n'offre d'ailleurs que [Goals.replace]. Le cap reste le même — stratégie, poids visé,
- * échéance — seuls les six chiffres bougent, et [GoalOrigin.ADJUSTMENT] dit d'où ils
- * viennent.
- *
- * @see docs/nutrition.md
+ * Répondre à une suggestion : accepter, ignorer ou arrêter. Seul *accepter* écrit un
+ * objectif, et il ouvre une version ([Goals.replace]) : même cap, six chiffres nouveaux,
+ * origine [GoalOrigin.ADJUSTMENT].
  */
 class RespondToAdjustment(
     private val goals: Goals,
@@ -58,10 +47,8 @@ class RespondToAdjustment(
     }
 
     /**
-     * L'objectif d'abord, le réglage ensuite.
-     *
-     * Dans l'autre ordre, une écriture qui échoue laisserait l'adaptation muette pour
-     * deux semaines sans avoir rien corrigé — le pire des deux états.
+     * L'objectif d'abord, le réglage ensuite : un échec n'impose pas deux semaines de
+     * silence pour rien.
      */
     private suspend fun accept(suggestion: AdjustmentSuggestion, today: LocalDate) {
         val current = goals.observeCurrent().first() ?: return

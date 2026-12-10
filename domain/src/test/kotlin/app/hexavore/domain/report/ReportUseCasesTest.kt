@@ -13,11 +13,8 @@ import org.junit.jupiter.api.Test
 import java.time.Instant
 
 /**
- * Ce qui part, ce qui ne part pas, et ce qui ne revient pas.
- *
- * Les trois choses que les rapports tiennent et qu'une relecture du code ne montre
- * pas : la trace est **oubliée dans les deux cas**, un échange absent n'empêche pas le
- * signalement, et la clé d'API n'a rien à faire dans un rapport.
+ * Ce que les rapports tiennent : la trace oubliée dans tous les cas, un échange absent qui
+ * n'empêche rien, aucune clé d'API.
  */
 class ReportUseCasesTest {
     private val rapports = RecordedReports()
@@ -31,8 +28,7 @@ class ReportUseCasesTest {
         val corps = rapports.last?.body.orEmpty()
         assertTrue(corps.startsWith("Voici la trace."))
         assertTrue(corps.contains("IllegalStateException"))
-        // Dans le corps et non en piece jointe : une piece jointe se transmet sans
-        // avoir ete ouverte, et ce qu'on lit est ce qu'on accepte d'envoyer.
+        // Dans le corps : on lit ce qu'on envoie.
         assertEquals(emptyList<Attachment>(), rapports.last?.attachments)
     }
 
@@ -52,8 +48,6 @@ class ReportUseCasesTest {
         val muet = RecordedReports(accepts = false)
 
         assertFalse(ReportCrash(traces, muet)(subject = "Plantage", intro = "Voici."))
-        // Oubliee quoi qu'il arrive : reproposer la meme trace au lancement suivant
-        // serait une punition pour un plantage dont on n'est pas l'auteur.
         assertNull(traces.pending())
     }
 
@@ -81,8 +75,7 @@ class ReportUseCasesTest {
         val transcription = pieces.first().bytes.decodeToString()
         assertTrue(transcription.contains("brochette de poulet"))
         assertTrue(transcription.contains("HTTP 200"))
-        // Ce que l'ecran montrait reste dans le corps : les pieces jointes portent ce
-        // que le modele a rendu, pas ce que la resolution en a fait.
+        // Ce que l'ecran montrait reste dans le corps.
         assertTrue(rapports.last?.body.orEmpty().contains("Saule"))
     }
 

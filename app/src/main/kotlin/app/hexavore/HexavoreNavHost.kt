@@ -44,23 +44,14 @@ import app.hexavore.feature.weight.navigateToWeight
 import app.hexavore.feature.weight.weightScreen
 
 /**
- * Le graphe de navigation.
- *
- * Il vit dans `:app` parce que c'est le seul module qui a le droit de connaître
- * tous les autres. Chaque `:feature` déclare sa destination et ses sorties ; aucun
- * ne sait vers quoi il envoie, ce qui les laisse indépendants les uns des autres.
- *
- * Routes typées : une destination est une `data class` sérialisable, et un argument
- * oublié devient une erreur de compilation plutôt qu'un `null` à l'exécution.
- *
- * @see docs/architecture.md
+ * Le graphe de navigation, dans `:app`, le seul module qui connaît tous les autres. Routes
+ * typées : un argument oublié ne compile pas.
  */
 @Composable
 fun HexavoreNavHost(modifier: Modifier = Modifier, viewModel: StartDestinationViewModel = hiltViewModel()) {
     val start by viewModel.destination.collectAsStateWithLifecycle()
 
-    // Rien tant qu'on ne sait pas. Poser l'accueil puis sauter vers l'onboarding
-    // ferait clignoter un journal vide a chaque lancement.
+    // Rien tant qu'on ne sait pas : pas d'accueil qui saute vers l'onboarding.
     val destination = start ?: return
 
     HexavoreNavHost(
@@ -70,12 +61,8 @@ fun HexavoreNavHost(modifier: Modifier = Modifier, viewModel: StartDestinationVi
 }
 
 /**
- * Le graphe proprement dit, avec sa destination de départ posée.
- *
- * Séparé pour que le `NavHost` soit construit **une seule fois**, avec un départ déjà
- * connu : changer `startDestination` après coup ne fait rien — Compose Navigation ne le
- * relit pas — et la seule façon d'en tenir compte serait de recréer le contrôleur, donc
- * de perdre la pile.
+ * Le `NavHost`, construit une fois avec son départ : `startDestination` n'est pas relu
+ * ensuite.
  */
 @Composable
 private fun HexavoreNavHost(startDestination: Any, modifier: Modifier = Modifier) {
@@ -85,32 +72,24 @@ private fun HexavoreNavHost(startDestination: Any, modifier: Modifier = Modifier
         navController = navController,
         startDestination = startDestination,
         modifier = modifier,
-        // Le fondu par defaut du NavHost, sauf vers la validation : l'ecran qu'on quitte
-        // y reste peint dessous, au lieu d'un aplat sombre le temps qu'elle se compose.
+        // Vers la validation, l'ecran quitte reste peint dessous.
         exitTransition = { keptUnderEntry(otherwise = fadeOut(tween(NAV_FADE_MILLIS))) },
     ) {
         homeScreen(
             routes = HomeRoutes(
-                // Un seul bouton, et il ouvre la recherche : la saisie manuelle y est
-                // une branche, puisqu'un aliment tape a la main devient une fiche.
+                // Le bouton ouvre la recherche, qui porte la saisie manuelle.
                 onAddDish = { navController.navigateToSearch() },
                 onScan = { navController.navigateToScan() },
-                // Les deux modes d'IA, et les premiers gestes qui coutent de l'argent :
-                // l'accueil les grise tant qu'aucune cle n'est configuree.
+                // Les modes d'IA, grises sans cle.
                 onAnalyse = { navController.navigateToAnalyse() },
-                // La meme destination, mais l'appareil photo s'y ouvre tout seul :
-                // appuyer sur l'appareil photo de la barre du bas *est* la demande de
-                // photographier, et un cadre vide la ferait refaire.
+                // La meme destination, appareil photo ouvert.
                 onShoot = { navController.navigateToAnalyse(shoot = true) },
-                // L'accueil est desormais un ecran de capture : ce que la barre du bas
-                // a obtenu attend dans le depot, et la validation va l'y chercher. Rien
-                // a depiler ici -- on n'a jamais quitte l'accueil.
+                // La proposition attend dans le depot ; on n'a pas quitte l'accueil.
                 onProposal = { navController.navigateToEntryForProposal() },
                 onEditDish = { dishId -> navController.navigateToEntry(dishId) },
                 onSetUpGoal = { navController.navigate(OnboardingDestination) },
                 onOpenSettings = { navController.navigateToSettings() },
-                // Le guide de la cle gratuite, pose sur les reglages d'IA : c'est la qu'on
-                // revient la coller.
+                // Le guide de la cle, pose sur les reglages d'IA.
                 onConfigureAi = { navController.navigateToKeyGuide() },
                 onOpenFavorites = { navController.navigateToFavorites() },
                 onOpenWeight = { navController.navigateToWeight() },
@@ -118,11 +97,7 @@ private fun HexavoreNavHost(startDestination: Any, modifier: Modifier = Modifier
             ),
         )
         onboardingScreen(
-            // L'onboarding s'efface derriere l'accueil : y revenir par le bouton
-            // « retour » du systeme reposerait cinq questions auxquelles on vient de
-            // repondre. `popUpTo(0)` vide la pile entiere, y compris quand
-            // l'onboarding **etait** la destination de depart -- cas de la premiere
-            // ouverture, ou il n'y a rien derriere lui vers quoi revenir.
+            // L'onboarding s'efface : `popUpTo(0)` vide la pile, meme s'il etait le depart.
             onDone = {
                 navController.navigate(HomeDestination) {
                     popUpTo(0) { inclusive = true }
@@ -130,8 +105,7 @@ private fun HexavoreNavHost(startDestination: Any, modifier: Modifier = Modifier
                 }
             },
         )
-        // Corriger un favori ouvre l'ecran de saisie sur le favori lui-meme : c'est
-        // ici que les deux modules se rencontrent, et nulle part ailleurs.
+        // Corriger un favori ouvre l'ecran de saisie sur lui.
         settingsScreens(navController, onEditFavorite = navController::navigateToFavoriteEditor)
         weightScreen(onClose = { navController.popBackStack() })
         progressScreen(onClose = { navController.popBackStack() })
@@ -140,18 +114,8 @@ private fun HexavoreNavHost(startDestination: Any, modifier: Modifier = Modifier
 }
 
 /**
- * Les quatre modes de saisie, et l'écran où ils se rejoignent.
- *
- * Ensemble parce qu'ils partagent une règle et une seule : **ils s'effacent derrière
- * la validation**. Revenir en arrière depuis un plat en cours doit rendre l'accueil,
- * jamais l'aperçu caméra ou la liste de résultats qu'on vient de quitter. Écrits au
- * milieu des autres destinations, les trois `popBackStack` se lisaient comme trois
- * précautions séparées.
- *
- * Les quatre modes de saisie convergent sur un seul écran. L'IA vient de s'y ajouter sans
- * que rien du reste ne bouge — sa modale se déclare comme les autres, et sa sortie
- * emprunte le même `popBackStack`. Ce qui a changé est ailleurs : elle ne transporte
- * rien, parce qu'une route ne porte pas cinq lignes.
+ * Les modes de saisie et la validation où ils se rejoignent. Ils s'effacent derrière elle :
+ * un retour rend l'accueil.
  */
 private fun NavGraphBuilder.captureScreens(navController: NavHostController) {
     entryScreen(
@@ -159,15 +123,12 @@ private fun NavGraphBuilder.captureScreens(navController: NavHostController) {
         onClose = { navController.popBackStack() },
     )
     analyseScreen(
-        // L'ecran s'efface derriere la validation, comme le scan et la recherche.
-        // Rien ne voyage avec : ce que le modele a propose attend dans le depot, et
-        // c'est `OpenDraft` qui ira l'y chercher.
+        // Ce que le modele a propose attend dans le depot (`OpenDraft`).
         onProposal = {
             navController.popBackStack(HomeDestination, inclusive = false)
             navController.navigateToEntryForProposal()
         },
-        // La porte de sortie : un fournisseur en panne ne doit pas
-        // empecher de noter son repas. La recherche porte aussi la saisie manuelle.
+        // La saisie manuelle, si le fournisseur est en panne.
         onManual = {
             navController.popBackStack(HomeDestination, inclusive = false)
             navController.navigateToSearch()
@@ -175,16 +136,12 @@ private fun NavGraphBuilder.captureScreens(navController: NavHostController) {
         onClose = { navController.popBackStack() },
     )
     scanScreen(
-        // La modale s'efface derriere la validation, comme la recherche : revenir
-        // en arriere depuis un plat en cours doit rendre l'accueil, pas un
-        // apercu camera qu'on a deja quitte.
+        // La modale s'efface derriere la validation.
         onProduct = { foodId ->
             navController.popBackStack(HomeDestination, inclusive = false)
             navController.navigateToEntryForScan(foodId)
         },
-        // Le code lu voyage avec : c'est ce qui fait que l'aliment cree sera
-        // reconnu au prochain scan, et que le produit cesse d'etre un cas
-        // particulier apres une seule saisie.
+        // Le code lu voyage : l'aliment cree sera reconnu au prochain scan.
         onCreateFood = { barcode ->
             navController.popBackStack(HomeDestination, inclusive = false)
             navController.navigateToManualEntryFor(barcode)
@@ -198,43 +155,29 @@ private fun NavGraphBuilder.captureScreens(navController: NavHostController) {
     searchScreens(navController)
 }
 
-/**
- * La recherche, les favoris, et l'aliment personnel.
- *
- * Sortis de [captureScreens] quand le seuil de longueur a mordu, et le découpage suit
- * ce que les choses sont : ces trois destinations partagent un point d'entrée et une
- * règle — elles s'effacent derrière la validation.
- */
+/** La recherche, les favoris et l'aliment personnel, qui s'effacent derrière la validation. */
 private fun NavGraphBuilder.searchScreens(navController: NavHostController) {
     searchScreens(
         onPick = { foodId, addToDraft ->
             if (addToDraft) {
-                // Le choix revient a l'ecran qui l'a demande, par le canal que
-                // la navigation prevoit pour un resultat. Ouvrir une seconde
-                // validation aurait perdu le plat en cours.
+                // Le choix revient a l'ecran qui l'a demande.
                 navController.previousBackStackEntry
                     ?.savedStateHandle
                     ?.set(EntryDestination.PICKED_FOOD, foodId.value)
                 navController.popBackStack()
             } else {
-                // La recherche s'efface derriere la validation : revenir en
-                // arriere depuis un plat en cours doit rendre l'accueil, pas une
-                // liste de resultats qu'on a deja quittee.
+                // La recherche s'efface derriere la validation.
                 navController.popBackStack(HomeDestination, inclusive = false)
                 navController.navigateToEntryFor(foodId)
             }
         },
         onManualEntry = { name, addToDraft -> navController.navigateToManualEntry(name, addToDraft) },
-        // Choisir un favori ouvre la validation, prerempli et modifiable : un
-        // favori est un modele, pas un raccourci d'ecriture. La liste s'efface
-        // derriere, comme la recherche.
+        // Un favori ouvre la validation preremplie.
         onPickFavorite = { favoriteId ->
             navController.popBackStack(HomeDestination, inclusive = false)
             navController.navigateToEntryForFavorite(favoriteId)
         },
-        // Modifier le favori lui-meme : meme ecran, mais enregistrer y reecrit le
-        // modele au lieu de noter un repas. La liste s'efface derriere, comme pour un
-        // rejeu -- revenir en arriere doit rendre l'accueil.
+        // Modifier le favori lui-meme : enregistrer y reecrit le modele.
         onEditFavorite = { favoriteId ->
             navController.popBackStack(HomeDestination, inclusive = false)
             navController.navigateToFavoriteEditor(favoriteId)

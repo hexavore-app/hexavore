@@ -63,9 +63,7 @@ class TimeOutsideClockTest {
         val config = TestConfig("allowedFileNames" to listOf("SystemClock.kt"))
         val code = "val maintenant = System.currentTimeMillis()"
 
-        // Les trois formes que peut prendre KtFile.name selon la facon dont detekt
-        // a charge le fichier. La regression corrigee ici : seule la premiere
-        // fonctionnait, donc l'implementation de Clock se signalait elle-meme.
+        // Les trois formes de `KtFile.name` selon le chargement.
         val nomNu = compileContentForTest(code, "SystemClock.kt")
         val cheminWindows = compileContentForTest(code, "C:\\projet\\app\\SystemClock.kt")
         val cheminPosix = compileContentForTest(code, "/home/projet/app/SystemClock.kt")

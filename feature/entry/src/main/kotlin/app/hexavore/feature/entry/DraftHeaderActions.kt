@@ -10,20 +10,8 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 
 /**
- * Les trois gestes de l'en-tête, et ce qu'ils font à l'écran.
- *
- * ### Un porteur, comme le nommage d'un favori
- *
- * Ils vivaient dans le `ViewModel`, qui a fini par dépasser le seuil de fonctions —
- * lequel dit précisément qu'une classe fait trop de choses à la fois. Le découpage suit
- * ce que les choses sont : copier, supprimer et signaler portent tous sur **le plat
- * entier**, là où le reste du `ViewModel` modifie des lignes.
- *
- * ### Les trois referment l'écran, ou s'en vont
- *
- * Copier écrit ailleurs, supprimer efface, signaler ouvre un courriel. Aucun des trois
- * ne laisse l'écran dans un état qu'on voudrait continuer de modifier — et c'est
- * pourquoi les deux premiers le ferment.
+ * Les trois gestes de l'en-tête, qui portent sur le plat entier : copier, supprimer,
+ * signaler.
  */
 internal class DraftHeaderActions(
     private val filing: DraftFiling,
@@ -34,10 +22,8 @@ internal class DraftHeaderActions(
     private val status: MutableStateFlow<EntryViewModel.Status>,
 ) {
     /**
-     * Le jour vers lequel la dernière copie est partie, tant que l'écran ne l'a pas dit.
-     *
-     * Il revient à `null` dès que le message est passé : c'est une nouvelle, pas un
-     * état, et la laisser traîner la ferait reparaître au prochain retour sur l'écran.
+     * Le jour de la dernière copie, jusqu'à ce que l'écran l'ait annoncé : une nouvelle,
+     * pas un état.
      */
     private val copie = MutableStateFlow<LocalDate?>(null)
 
@@ -49,38 +35,21 @@ internal class DraftHeaderActions(
     }
 
     /**
-     * Recopie ce plat sur un autre jour, **sans quitter l'écran**.
-     *
-     * **L'original reste**, et c'est tout l'intérêt : un petit-déjeuner identique se
-     * recopie, il ne se déménage pas.
-     *
-     * L'écran se refermait, par symétrie avec la suppression. C'était une erreur de
-     * raisonnement : la suppression ferme parce qu'il n'y a plus rien à montrer, alors
-     * qu'une copie **ne touche pas** le plat ouvert. Rester permet d'ailleurs ce que le
-     * geste sert à faire — recopier le même petit-déjeuner sur trois matins — là où
-     * fermer obligeait à rouvrir le plat entre chaque jour.
-     *
-     * Le jour atteint est annoncé, parce qu'une copie ne se voit nulle part : elle
-     * atterrit sur un écran qu'on ne regarde pas.
+     * Recopie le plat sur un autre jour sans quitter l'écran : l'original reste, et l'on
+     * peut recopier sur plusieurs matins. Le jour atteint est annoncé, car la copie ne se
+     * voit pas.
      */
     fun copyTo(date: LocalDate) {
         val source = dishId ?: return
         scope.launch {
-            // Seul un succes s'annonce : dire « copie au 3 octobre » apres un echec
-            // d'ecriture serait le seul endroit de l'application ou l'on mentirait.
+            // Seul un succes s'annonce.
             runCatching { filing.copyTo(source, date) }
                 .getOrNull()
                 ?.let { copie.value = date }
         }
     }
 
-    /**
-     * Supprime ce plat.
-     *
-     * Le même geste que vider ses lignes une à une, en un bouton :
-     * c'était le seul chemin, et il demandait de comprendre qu'un plat vide se
-     * supprime.
-     */
+    /** Supprime le plat, comme vider ses lignes une à une. */
     fun delete() {
         val source = dishId ?: return
         scope.launch {
@@ -90,20 +59,9 @@ internal class DraftHeaderActions(
     }
 
     /**
-     * Signale la proposition affichée.
-     *
-     * **Ce qui part est ce que le mode debug montre déjà** : l'échange entier et la
-     * photo. Rien ne part sans un geste — l'application ouvre un
-     * courriel prérempli, et c'est l'utilisateur qui appuie sur « envoyer ».
-     *
-     * **Les libellés viennent de l'écran** : ce porteur ne connaît pas de ressources.
-     *
-     * **L'échec se dit.** Il était silencieux, au motif qu'un message d'erreur sur un
-     * bouton d'entraide serait un reproche de plus à quelqu'un qui rendait service. Sauf
-     * que sans application de messagerie, le système ne dit rien non plus : l'appui ne
-     * produisait alors **rien du tout**, et un bouton qui ne fait rien se signale bien
-     * plus mal qu'une ligne de texte. La barre nomme le manque, elle
-     * ne reproche rien.
+     * Signale la proposition affichée : l'échange entier et la photo partent dans un
+     * courriel prérempli que l'utilisateur envoie lui-même. Les libellés viennent de
+     * l'écran. Sans application de courriel, l'échec se dit.
      */
     fun report(subject: String, body: String) {
         val current = form.value ?: return
@@ -116,10 +74,8 @@ internal class DraftHeaderActions(
     }
 
     /**
-     * Le signalement n'a trouvé personne à qui parler, tant que l'écran ne l'a pas dit.
-     *
-     * Même forme que [copied] : une nouvelle, pas un état. Elle revient à `null` dès que
-     * le message est passé.
+     * Le signalement n'a trouvé personne, jusqu'à ce que l'écran l'ait dit. Même forme que
+     * [copied].
      */
     private val echec = MutableStateFlow(false)
 

@@ -6,13 +6,8 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 /**
- * L'once est une **unité de saisie**, pas une conversion d'affichage.
- *
- * C'est tout le choix de conception : une ligne garde ce qui a été tapé et le poids
- * d'une unité voyage avec elle, exactement comme « 1 tranche = 33 g ». Ce que
- * l'utilisateur a écrit est ce qui est enregistré, et relire un plat de l'an dernier ne
- * fait dériver aucun chiffre — là où convertir à l'affichage aurait décalé la valeur
- * d'une fraction de gramme à chaque aller-retour.
+ * L'once est une **unité de saisie**, pas une conversion d'affichage : ce qui est tapé est
+ * enregistré et ne dérive pas.
  */
 class ImperialUnitsTest {
     @Test
@@ -22,8 +17,7 @@ class ImperialUnitsTest {
 
     @Test
     fun `une once liquide est celle des Etats-Unis`() {
-        // Celle du Royaume-Uni vaut 28,4 ml : prendre l une pour l autre se tromperait
-        // de 4 % sur chaque verre, en silence.
+        // L'once liquide americaine, pas celle du Royaume-Uni (28,4 ml).
         assertEquals(29.5735295625, QuantityUnit.FluidOunce.gramsPerUnit, TOLERANCE)
     }
 
@@ -35,17 +29,14 @@ class ImperialUnitsTest {
 
     @Test
     fun `une once enregistree se relit comme une once`() {
-        // Sans cette reconnaissance, « oz » redeviendrait une portion nommee dont le
-        // poids serait redivise depuis les grammes : le compte serait juste, mais la
-        // ligne aurait change de nature sans raison.
+        // « oz » reste l'once, pas une portion nommee.
         assertEquals(QuantityUnit.Ounce, QuantityUnit.of("oz", grams = 56.7, quantity = 2.0))
         assertEquals(QuantityUnit.FluidOunce, QuantityUnit.of("fl oz", grams = 59.15, quantity = 2.0))
     }
 
     @Test
     fun `un plat note en grammes garde ses grammes apres la bascule`() {
-        // La regle qui rend le reglage sans danger : la paire imperiale ne propose plus
-        // le gramme, mais la ligne apporte son unite avec elle.
+        // En imperial, une ligne en grammes garde son unite.
         val ligne = DraftLine.blank(DraftLineId("l1")).measured(150.0, QuantityUnit.Gram)
 
         val proposees = ligne.units(UnitSystem.IMPERIAL).map { it.code }
@@ -56,8 +47,7 @@ class ImperialUnitsTest {
 
     @Test
     fun `les portions de la fiche restent proposees dans les deux systemes`() {
-        // Une tranche est une tranche : elle ne depend d aucun systeme, et la retirer
-        // en imperial ferait perdre ce que la fiche mesure.
+        // Une portion ne depend d'aucun systeme.
         val ligne = DraftLine.blank(DraftLineId("l1")).copy(servings = listOf(QuantityUnit.Serving("1 tranche", 33.0)))
 
         assertTrue("1 tranche" in ligne.units(UnitSystem.METRIC).map { it.code })

@@ -5,20 +5,8 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
 
 /**
- * Le corps d'un appel à `/v1/chat/completions` — celui que quatre fournisseurs
- * partagent.
- *
- * **C'est le format de fait**, et c'est ce qui fait du dernier fournisseur
- * l'assurance-vie de [docs/ia.md][ia] : OpenRouter, Groq, Ollama, LM Studio et ceux qui
- * n'existent pas encore parlent tous celui-là. Écrire quatre classes de DTO
- * identiques pour quatre fournisseurs qui envoient le même JSON aurait fait quatre
- * endroits à corriger le jour où l'un d'eux ajoute un champ.
- *
- * **La consigne système est un message**, ici, et non un champ à part comme chez
- * Anthropic ou Gemini. C'est la troisième forme rencontrée pour la même idée, et la
- * dernière : les six fournisseurs sont couverts.
- *
- * [ia]: docs/ia.md
+ * Le corps d'un appel à `/v1/chat/completions`, le format partagé par quatre fournisseurs
+ * et les relais. La consigne système est un message.
  */
 @Serializable
 internal data class OpenAiRequest(
@@ -29,12 +17,8 @@ internal data class OpenAiRequest(
 )
 
 /**
- * Un message, dont le contenu a **deux formes**.
- *
- * Du texte simple pour la consigne système et pour une description ; une liste de
- * parties dès qu'une image s'y joint. Les deux sont légales et le champ est le même,
- * d'où [OpenAiContent] plutôt qu'un type par cas — un `String?` et une `List?` côte à
- * côte auraient laissé exprimer « les deux à la fois », qui n'existe pas.
+ * Un message : du texte, ou une liste de parties dès qu'une image s'y joint
+ * ([OpenAiContent]).
  */
 @Serializable
 internal data class OpenAiMessage(val role: String, val content: OpenAiContent)
@@ -49,12 +33,7 @@ internal sealed interface OpenAiContent {
     value class Parts(val value: List<OpenAiPart>) : OpenAiContent
 }
 
-/**
- * Une partie de message : du texte, ou une image.
- *
- * `type` porte le discriminant — la troisième convention rencontrée, après le type
- * scellé d'Anthropic et le champ présent de Gemini.
- */
+/** Du texte ou une image ; `type` porte le discriminant. */
 @Serializable
 internal data class OpenAiPart(
     val type: String,
@@ -62,23 +41,13 @@ internal data class OpenAiPart(
     @SerialName("image_url") val imageUrl: OpenAiImageUrl? = null,
 )
 
-/**
- * L'image, en `data:` URI.
- *
- * Le champ s'appelle `url` et accepte les deux : une adresse, ou les octets encodés en
- * base64 dans une URI de données. La seconde forme est la seule utilisable ici — la
- * photo n'est publiée nulle part, et elle ne doit surtout pas l'être.
- */
+/** L'image en URI `data:` : la photo n'est publiée nulle part. */
 @Serializable
 internal data class OpenAiImageUrl(val url: String)
 
 /**
- * Ce qui contraint la sortie, et **la seule différence entre les quatre**.
- *
- * OpenAI accepte un schéma complet ; les trois autres ne promettent que
- * `json_object`, qui exige du JSON sans dire lequel. C'est le prompt qui porte la
- * forme dans ce second cas — il la décrit déjà, en toutes lettres et avec un exemple,
- * précisément pour que le parseur reste le même pour les six fournisseurs.
+ * La seule différence entre les quatre : OpenAI accepte un schéma, les autres `json_object`
+ * (le prompt porte alors la forme).
  */
 @Serializable
 internal data class OpenAiResponseFormat(
@@ -93,12 +62,8 @@ internal data class OpenAiJsonSchema(val name: String, val schema: JsonObject, v
 internal data class OpenAiResponse(val choices: List<OpenAiChoice> = emptyList(), val usage: OpenAiUsage? = null)
 
 /**
- * Un choix, et pourquoi [finishReason] compte.
- *
- * `length` dit que la réponse est **tronquée** : le JSON qu'elle contient est
- * incomplet, et le parseur échouerait sur un texte qui n'a rien d'illisible — il
- * manque juste la fin. `content_filter` dit que le fournisseur a refusé. Les deux
- * appellent le même geste que le refus d'Anthropic.
+ * Un choix. [finishReason] `length` (tronqué) ou `content_filter` (refusé) n'est pas une
+ * réponse illisible.
  */
 @Serializable
 internal data class OpenAiChoice(

@@ -10,20 +10,11 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
-/**
- * L'échelle du graphique.
- *
- * **Ce qui se teste ici est ce qu'un `Canvas` ne montre pas.** Le dessin ne se vérifie
- * qu'à l'œil ; les fractions, elles, s'affirment — et c'est là que vivent les fautes
- * qui font une courbe fausse plutôt qu'une courbe laide : deux mesures au même poids
- * placées à deux hauteurs, une trajectoire lue avec une autre règle que les points, ou
- * trois cents grammes d'écart étalés sur toute la hauteur.
- */
+/** L'échelle du graphique : ce qu'un `Canvas` ne montre pas. */
 class ChartScaleTest {
     @Test
     fun `une seule pesee ne fait pas d echelle`() {
-        // L'axe horizontal serait de largeur nulle, et chaque date tomberait sur une
-        // division par zero.
+        // Un seul jour : pas d'axe horizontal.
         assertNull(ChartScale.of(courbe(LUNDI to 80.0)))
     }
 
@@ -71,8 +62,7 @@ class ChartScaleTest {
 
     @Test
     fun `trois cents grammes d ecart ne remplissent pas la hauteur`() {
-        // Sinon une variation d'hydratation se lirait comme un effondrement --
-        // exactement ce que la moyenne mobile sert a ne pas montrer.
+        // L'amplitude minimale.
         val echelle = echelle(LUNDI to 80.0, LUNDI.plusDays(6) to 80.3)
 
         val amplitude = echelle.bounds.endInclusive - echelle.bounds.start
@@ -89,8 +79,7 @@ class ChartScaleTest {
 
     @Test
     fun `la moyenne mobile entre dans l echelle`() {
-        // Un lissage hors des bornes sortirait du cadre au dessin, sans que rien ne
-        // le dise : la courbe la plus en evidence serait la seule tronquee.
+        // La tendance tient dans le cadre.
         val trend = WeightTrend(
             points = listOf(
                 TrendPoint(LUNDI, weightKg = 80.0, trendKg = 92.0),
@@ -107,8 +96,7 @@ class ChartScaleTest {
 
     @Test
     fun `la trajectoire est lue avec la meme regle que les points`() {
-        // Deux echelles verticales feraient se croiser les traces la ou ils ne se
-        // croisent pas, et la courbe mentirait sur l'avance ou le retard.
+        // La trajectoire suit la meme echelle que les points.
         val cap = WeightAim(from = LUNDI, fromKg = 80.0, to = LUNDI.plusDays(70), toKg = 75.0)
         val trend = WeightTrend(
             points = listOf(point(LUNDI, 80.0), point(LUNDI.plusDays(7), 79.5)),
@@ -123,8 +111,7 @@ class ChartScaleTest {
 
     @Test
     fun `la trajectoire se prolonge de part et d autre de ses bornes`() {
-        // Elle est une droite : c'est ce qui permet de la lire sur la fenetre des
-        // mesures, avant le debut de l'objectif comme apres son echeance.
+        // La trajectoire se prolonge.
         val cap = WeightAim(from = LUNDI, fromKg = 80.0, to = LUNDI.plusDays(70), toKg = 75.0)
 
         assertEquals(80.5, cap.weightAt(LUNDI.minusDays(7)), TOLERANCE_KG)
@@ -133,8 +120,7 @@ class ChartScaleTest {
 
     @Test
     fun `une trajectoire hors des mesures elargit l echelle`() {
-        // Sans quoi le pointille sortirait du cadre, et le retard qu'il montre
-        // disparaitrait justement le jour ou il devient interessant.
+        // La trajectoire tient dans le cadre.
         val cap = WeightAim(from = LUNDI, fromKg = 70.0, to = LUNDI.plusDays(70), toKg = 65.0)
         val trend = WeightTrend(points = listOf(point(LUNDI, 90.0), point(LUNDI.plusDays(7), 89.0)), aim = cap)
 

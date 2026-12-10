@@ -16,22 +16,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * Le point qui dit « il y a quelque chose à faire ici ».
+ * Le point qui dit « il y a quelque chose à faire ici ». Sans chiffre : une pastille
+ * désigne une situation, pas une file. Sa position au coin de l'icône double la couleur, et
+ * [label] le dit au lecteur d'écran.
  *
- * **Il n'a pas de chiffre.** Un compteur inviterait à vider une file, alors qu'une
- * pastille du projet désigne une **situation** et non des messages empilés : « aucune
- * clé » n'arrive pas trois fois. Le chiffre aurait en outre demandé de décider ce qu'on
- * compte, et il n'y a rien à compter.
- *
- * **La couleur ne suffit pas à le porter, et c'est pour cela qu'il a une place.** Un
- * point posé au coin supérieur droit d'une icône est reconnaissable par sa position
- * autant que par sa teinte ; qui ne distingue pas cette couleur voit quand même qu'un
- * élément s'est ajouté là où il n'y avait rien. La description d'accessibilité fait le
- * reste — sans elle, le point n'existe pas pour un lecteur d'écran.
- *
- * @param label ce que le lecteur d'écran annonce. Il dit **ce qu'il y a à faire**,
- *   jamais « notification » : « aucune intelligence artificielle configurée » se
- *   comprend, « 1 notification » demande d'aller voir.
+ * @param label ce qu'il y a à faire (« aucune intelligence artificielle configurée »),
+ *   jamais « notification ».
  */
 @Composable
 fun NoticeDot(label: String, modifier: Modifier = Modifier) {
@@ -44,12 +34,7 @@ fun NoticeDot(label: String, modifier: Modifier = Modifier) {
     )
 }
 
-/**
- * Une icône, et son point s'il y a lieu.
- *
- * Le point **déborde** volontairement du coin : posé à l'intérieur, il rognerait le
- * glyphe et se confondrait avec lui sur les icônes chargées.
- */
+/** Une icône et son point, qui déborde du coin pour ne pas rogner le glyphe. */
 @Composable
 fun WithNoticeDot(visible: Boolean, label: String, content: @Composable () -> Unit) {
     Box(contentAlignment = Alignment.TopEnd) {

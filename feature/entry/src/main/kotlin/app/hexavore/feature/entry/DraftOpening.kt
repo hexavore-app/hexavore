@@ -14,25 +14,9 @@ import androidx.compose.ui.Modifier
 import kotlinx.coroutines.delay
 
 /**
- * L'ouverture d'un brouillon, **quand elle se fait attendre**.
- *
- * ### Ce qui se voyait
- *
- * Un fond vide. L'écran de validation n'affichait rien tant que le brouillon n'était pas
- * ouvert, et une proposition d'IA s'y ouvrait en appelant une seconde fois le
- * fournisseur : jusqu'à une minute de noir, sans rien pour dire qu'il se passait quelque
- * chose. Cet appel se fait désormais pendant l'analyse ; ouvrir est
- * redevenu une lecture.
- *
- * ### Pourquoi un indicateur quand même, et pourquoi après un délai
- *
- * **Pour la lenteur qu'on n'a pas prévue** : un téléphone chargé, une base qu'on recopie.
- * Un fond vide qui dure se lit comme une application figée, et c'est le seul défaut que
- * cet écran ne doit plus jamais montrer.
- *
- * **Après un délai de grâce**, parce que l'ouverture se compte d'ordinaire en
- * millisecondes : un indicateur qui paraîtrait une image à chaque ouverture serait un
- * clignotement, pire que le vide qu'il remplace.
+ * L'ouverture d'un brouillon quand elle tarde : un indicateur après un délai de grâce. Sans
+ * délai, il clignoterait à chaque ouverture ; sans indicateur, un fond vide se lit comme
+ * une application figée.
  */
 @Composable
 internal fun DraftOpening() {

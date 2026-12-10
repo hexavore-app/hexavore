@@ -6,12 +6,7 @@ import app.hexavore.domain.notice.NoticeSettings
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 
-/**
- * Les pastilles allumees, en memoire.
- *
- * **Toutes par defaut**, comme le vrai : un faux qui partirait de l'ensemble vide
- * ferait passer des cas ou aucune pastille n'apparait, pour la mauvaise raison.
- */
+/** Les pastilles allumees en memoire, toutes par defaut comme le vrai. */
 class InMemoryNoticeSettings(initial: Set<Notice> = Notice.entries.toSet()) : NoticeSettings {
     private val enabled = MutableStateFlow(initial)
 

@@ -4,20 +4,8 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * La forme du fichier, **distincte des types du domaine**.
- *
- * Un `@Serializable` posé sur `Dish` ou sur `Food` aurait lié le format de fichier aux
- * noms de champs du code : renommer une propriété pour la clarté aurait rendu illisible
- * toute sauvegarde antérieure, sans que rien ne le signale. Ici, un renommage dans le
- * domaine se voit à la compilation du mappeur, et le fichier ne bouge pas.
- *
- * C'est la même séparation qu'entre le domaine et Room, et qu'entre le domaine et les
- * réponses d'Open Food Facts. Elle coûte un mappeur ; elle achète que le format soit
- * une décision, et non une conséquence.
- *
- * Les noms suivent [docs/donnees.md][donnees], qui montre le JSON attendu.
- *
- * [donnees]: docs/donnees.md
+ * La forme du fichier, distincte des types du domaine : renommer une propriété ne rend pas
+ * les anciennes sauvegardes illisibles. Les noms suivent le JSON de `docs/donnees.md`.
  */
 @Serializable
 internal data class SnapshotDto(
@@ -43,11 +31,8 @@ internal data class ProfileDto(
     val heightCm: Double,
     val activityLevel: String,
     /**
-     * Les séances de sport par semaine.
-     *
-     * Absente d'un fichier antérieur aux séances, et c'est exactement pourquoi
-     * elle a un défaut : `activityLevel` y porte alors un ancien niveau unique, que la
-     * relecture traduit en couple. Le format ne change donc pas de version.
+     * Les séances par semaine, absentes d'un fichier plus ancien : `activityLevel` y porte
+     * l'ancien niveau, que la relecture traduit.
      */
     val leisureSessions: Int? = null,
     val unitSystem: String,
@@ -81,26 +66,14 @@ internal data class DishDto(
     val loggedAt: String,
     val favoriteId: String? = null,
     /**
-     * Le nom écrit à la main, et le moment retenu à la saisie.
-     *
-     * **Facultatifs, donc le format ne change pas de version** : un fichier écrit
-     * avant eux se relit sans eux, et ses plats retrouvent le nom que
-     * leur heure leur donne. C'est exactement ce que fait la base pour ses propres
-     * lignes d'avant.
+     * Titre et moment, facultatifs : un fichier plus ancien se relit sans eux, sans changer
+     * de version.
      */
     val title: String? = null,
     val moment: String? = null,
 )
 
-/**
- * Une ligne de journal.
- *
- * **À plat, et non imbriquée dans son plat**, comme [docs/donnees.md][donnees] la montre : un
- * fichier qu'on veut « lisible, inspectable, réparable à la main » se relit mieux en
- * tables parallèles, et `dishId` suffit à rattacher.
- *
- * [donnees]: docs/donnees.md
- */
+/** Une ligne de journal, à plat ; `dishId` la rattache. */
 @Serializable
 internal data class EntryDto(
     val id: String,
@@ -132,16 +105,8 @@ internal data class FoodDto(
     val fat: Double? = null,
     val fiber: Double? = null,
     /**
-     * Ni les portions nommées, ni les teneurs complétées, ni le rayon, ni le titre
-     * court.
-     *
-     * **Ce sont des propriétés de la référence, pas de la copie** :
-     * une fiche de l'ANSES les relit dans la base embarquée par son code, et la table
-     * locale ne les stocke pas. Les écrire dans le fichier reviendrait à y mettre des
-     * listes toujours vides — ou pire, à figer la correspondance du jour de l'export.
-     *
-     * Le poids proposé par défaut, lui, appartient bien à la copie : c'est ce que la
-     * fiche a annoncé quand on l'a récupérée.
+     * Ni portions, ni teneurs complétées, ni rayon, ni titre court : propriétés de la
+     * référence, relues par code.
      */
     val defaultServingG: Double? = null,
     val isLiquid: Boolean? = null,
@@ -174,13 +139,7 @@ internal data class ComponentDto(
     val fiber: Double? = null,
 )
 
-/**
- * La progression, telle que le fichier la porte.
- *
- * Tous les champs ont un défaut : un fichier écrit avant que la progression existe se
- * relit sans lui, et c'est ce qui permet d'ajouter ce bloc **sans incrémenter la
- * version du format** — la règle que `SNAPSHOT_FORMAT_VERSION` énonce.
- */
+/** La progression ; tout a un défaut, pour l'ajouter sans changer de version. */
 @Serializable
 internal data class ProgressDto(
     val points: Long = 0,
@@ -197,13 +156,7 @@ internal data class AdjustmentDto(
     val lastIgnoredOn: String? = null,
 )
 
-/**
- * Les licences des deux sources, écrites dans chaque fichier.
- *
- * Elles ne servent à rien au code, et c'est le but : un fichier qui transporte des
- * données d'Open Food Facts et de l'ANSES doit dire d'où elles viennent, y compris
- * quand il finit sur une clé USB dix ans plus tard.
- */
+/** Les licences des deux sources, écrites dans chaque fichier. */
 internal val ATTRIBUTION = mapOf(
     "openFoodFacts" to "Contient des données d'Open Food Facts, sous licence ODbL 1.0",
     "ciqual" to "Table CIQUAL 2025 — ANSES, Licence Ouverte Etalab 2.0",

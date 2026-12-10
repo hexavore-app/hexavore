@@ -1,32 +1,12 @@
 package app.hexavore.domain.progress
 
 /**
- * Ce qui se débloque, une fois, et ne se reprend jamais.
+ * Ce qui se débloque une fois et ne se reprend jamais.
  *
- * ### Ce qu'un palier récompense
- *
- * **Trois familles, et elles ne disent pas la même chose.** La régularité ([Family.STREAK])
- * récompense le fait de revenir ; le volume ([Family.VOLUME]) récompense ce qu'on a
- * accumulé et ne peut jamais reculer ; la justesse ([Family.PERFECT]) récompense les
- * journées tenues dans leur fourchette. Quelqu'un qui note tous les jours sans jamais
- * tenir un objectif progresse quand même — c'est l'habitude qu'on cherche à installer
- * d'abord ([docs/produit.md][perimetre]).
- *
- * ### Pourquoi un palier obtenu ne se reprend pas
- *
- * Il est **daté à son déblocage** et rangé tel quel. Un palier recalculé depuis le
- * journal disparaîtrait en corrigeant un vieux plat : supprimer une saisie de l'an
- * dernier retirerait un trophée obtenu, ce qui transformerait la correction d'une
- * erreur en punition. Le journal dit ce qu'on a mangé ; la progression dit ce qu'on a
- * traversé, et ces deux vérités n'ont pas à être la même.
- *
- * ### Les premiers gestes
- *
- * Quatre paliers se débloquent **en essayant une fois** un mode de saisie. Ce ne sont
- * pas des récompenses de performance : ce sont les seules qui font découvrir ce que
- * l'application sait faire, et elles remplacent le tour guidé qu'on ne fera pas.
- *
- * [perimetre]: docs/produit.md
+ * Trois familles : la régularité ([Family.STREAK]), le volume ([Family.VOLUME]) et la
+ * justesse ([Family.PERFECT]). Un palier est daté à son déblocage et rangé : corriger un
+ * vieux plat ne doit pas retirer un trophée. Quatre paliers de découverte s'obtiennent en
+ * essayant un mode de saisie.
  */
 enum class Badge(val family: Family, val threshold: Int) {
     /** Trois jours d'affilée : le premier seuil, et celui qui décide du reste. */
@@ -62,13 +42,7 @@ enum class Badge(val family: Family, val threshold: Int) {
     FIRST_FAVORITE(Family.DISCOVERY, threshold = 1),
     ;
 
-    /**
-     * Ce que franchir ce palier rapporte.
-     *
-     * **Proportionnel au seuil pour les trois premières familles**, et forfaitaire pour
-     * la découverte : essayer l'appareil photo une fois n'est pas un effort, c'est une
-     * curiosité, et la payer comme trente jours de série dévaluerait les trente jours.
-     */
+    /** Ce que rapporte ce palier : proportionnel au seuil, forfaitaire pour la découverte. */
     val reward: Int
         get() = when (family) {
             Family.DISCOVERY -> DISCOVERY_REWARD
@@ -89,19 +63,15 @@ enum class Badge(val family: Family, val threshold: Int) {
 }
 
 /**
- * Ce qu'on a fait, et que les paliers regardent.
- *
- * Un seul objet pour les quatre familles : chaque palier sait lire ce qui le concerne,
- * ce qui évite un `when` de dix-huit branches à chaque nouveau palier.
+ * Ce qu'on a fait, et que les paliers regardent. Chaque palier sait y lire ce qui le
+ * concerne.
  */
 data class Tally(
     val bestStreak: Int = 0,
     val dishes: Int = 0,
     /**
-     * La plus longue suite de journées parfaites, jamais leur total.
-     *
-     * Trente journées parfaites éparpillées sur un an ne valent pas trente d'affilée :
-     * c'est la suite qui est difficile, et c'est elle que le palier nomme.
+     * La plus longue suite de journées parfaites, pas leur total : c'est la suite qui est
+     * difficile.
      */
     val bestPerfectStreak: Int = 0,
     /** Les modes déjà essayés au moins une fois. */

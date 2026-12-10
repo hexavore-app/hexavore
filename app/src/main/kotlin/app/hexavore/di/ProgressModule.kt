@@ -13,12 +13,8 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 
 /**
- * La progression : un port, un adaptateur, et les deux cas d'usage qui l'encadrent.
- *
- * **Lire et faire avancer sont séparés**, et le graphe le montre : [ObserveProgress]
- * ne voit jamais d'écriture, [AdvanceProgress] ne voit jamais le journal. Un seul cas
- * d'usage qui ferait les deux se déclencherait lui-même — l'écriture réémet le dépôt,
- * qui relance le calcul, qui réécrit.
+ * La progression. Lire et faire avancer sont séparés : un cas d'usage qui ferait les deux
+ * se relancerait lui-même.
  */
 @Module
 @InstallIn(SingletonComponent::class)

@@ -12,16 +12,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 
 /**
- * Les durées d'animation du projet, en millisecondes.
- *
- * Le néon invite à trop animer, d'où un cadre étroit et une seule façon d'en
- * sortir : ajouter une entrée ici, en revue. Une durée écrite dans un composant
- * est un défaut au même titre qu'une couleur écrite en dur.
- *
- * Les instances ne sont pas lues directement : elles passent par `NeonTheme.motion`,
- * qui rend zéro quand l'utilisateur a demandé moins d'animations.
- *
- * @see docs/interface.md
+ * Les durées d'animation, en millisecondes. Une durée écrite dans un composant est un
+ * défaut. Lues par `NeonTheme.motion`, qui rend zéro quand l'appareil demande moins de
+ * mouvement.
  */
 @Immutable
 data class Motion(
@@ -50,13 +43,7 @@ data class Motion(
                 daySwipeMillis = 200,
             )
 
-        /**
-         * Toutes les durées à zéro.
-         *
-         * Ce n'est pas une préférence esthétique : le réglage d'accessibilité
-         * correspondant existe le plus souvent pour des raisons vestibulaires.
-         * Une animation « juste un peu plus courte » ne répond pas au besoin.
-         */
+        /** Toutes les durées à zéro : le réglage existe pour des raisons vestibulaires. */
         val None =
             Motion(
                 gaugeValueMillis = 0,
@@ -79,39 +66,21 @@ data class Motion(
 }
 
 /**
- * Les délais qui ne sont pas des animations.
- *
- * Séparés de [Motion] pour une raison précise : `Motion.None` ramène toutes ses
- * durées à zéro quand l'appareil demande moins de mouvement. Une fenêtre
- * d'annulation à zéro seconde ne serait pas une animation plus sobre, ce serait une
- * suppression définitive sans recours. Ces délais-là ne dépendent d'aucun réglage.
+ * Les délais qui ne sont pas des animations, et ne tombent pas à zéro avec [Motion.None] :
+ * une fenêtre d'annulation nulle serait une suppression sans recours.
  */
 object Timing {
     /**
-     * Le temps laissé pour annuler une suppression.
-     *
-     * Cinq secondes : assez pour lire le message et revenir sur un geste involontaire,
-     * trop peu pour que la barre gêne la suite. `SnackbarDuration.Short` en vaut
-     * quatre et `Long` dix ; ni l'un ni l'autre ne convient.
+     * Cinq secondes pour annuler une suppression (`SnackbarDuration.Short` en vaut quatre,
+     * `Long` dix).
      */
     const val UNDO_WINDOW_MILLIS: Long = 5_000L
 
-    /**
-     * Le temps qu'une célébration reste à l'écran quand l'appareil coupe les animations.
-     *
-     * Elle n'est plus alors qu'un titre et une ligne, sans gerbe pour la porter, et
-     * c'est le temps de les lire. À zéro, comme `Motion.None` l'aurait voulue, elle ne
-     * durait qu'une image : le palier passait sans que personne l'ait vu.
-     */
+    /** Le temps de lire une célébration quand les animations sont coupées. */
     const val CELEBRATION_READING_MILLIS: Long = 2_500L
 }
 
-/**
- * Le jeu de durées à appliquer, compte tenu des réglages de l'appareil.
- *
- * Lit `ANIMATOR_DURATION_SCALE` : c'est le réglage système que l'utilisateur met à
- * zéro quand le mouvement le gêne. Le respecter n'est pas optionnel.
- */
+/** Le jeu de durées selon `ANIMATOR_DURATION_SCALE`. */
 @Composable
 internal fun rememberMotion(): Motion {
     if (LocalInspectionMode.current) return Motion.Standard

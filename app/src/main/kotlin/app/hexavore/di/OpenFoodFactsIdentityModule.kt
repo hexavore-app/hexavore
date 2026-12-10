@@ -9,17 +9,8 @@ import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
 /**
- * La seule chose que `:app` a à dire au client d'Open Food Facts : qui l'appelle.
- *
- * **C'est ici et non dans le module d'intégration**, parce que le numéro que le
- * `User-Agent` exige est celui du **binaire** — `versionName`, suffixe de variante
- * compris. Un module de bibliothèque qui le relirait dans le catalogue de versions
- * donnerait un second endroit à tenir d'accord, et se tromperait d'un cran le jour
- * où une variante en aura un autre.
- *
- * L'adresse est celle de l'organisation GitHub et non d'un compte personnel : elle
- * survit à un changement de propriétaire, à un passage en association et à un départ
- * de son auteur.
+ * Qui appelle Open Food Facts : le `versionName` du binaire, que seul `:app` connaît, et
+ * l'adresse de l'organisation GitHub.
  */
 @Module
 @InstallIn(SingletonComponent::class)

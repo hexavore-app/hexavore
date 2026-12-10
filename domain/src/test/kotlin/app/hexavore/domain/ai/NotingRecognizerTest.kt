@@ -8,11 +8,8 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 /**
- * Ce que le décorateur retient d'une analyse, et ce qu'il laisse passer.
- *
- * **Le point délicat est ce qu'il ne fait pas.** Une panne de réseau ou un quota épuisé
- * ne disent rien de la clé : les traiter comme un succès effacerait une pastille juste
- * pour la mauvaise raison, et les traiter comme un refus en allumerait une qui ment.
+ * Ce que le décorateur retient d'une analyse. Une panne ou un quota épuisé ne disent rien
+ * de la clé : ni succès ni refus.
  */
 class NotingRecognizerTest {
     private val rejection = InMemoryKeyRejection()
@@ -44,8 +41,8 @@ class NotingRecognizerTest {
 
     @Test
     fun `un quota epuise n accuse pas la cle`() = runTest {
-        // La cle est bonne, l'appel ne passe pas maintenant : allumer la pastille
-        // enverrait l'utilisateur corriger ce qui n'est pas en cause.
+        // La cle est bonne ; allumer la pastille enverrait corriger ce qui n'est pas en
+        // cause.
         recognizer(RecognitionOutcome.Failed(AiError.QuotaExceeded)).recognize(ENTREE)
 
         assertFalse(rejection.noted)
@@ -53,8 +50,7 @@ class NotingRecognizerTest {
 
     @Test
     fun `l issue traverse sans etre modifiee`() = runTest {
-        // Le decorateur observe ; s'il transformait quoi que ce soit, les deux ecrans
-        // d'IA verraient autre chose que ce que le fournisseur a repondu.
+        // Le decorateur observe sans rien transformer.
         val issue = RecognitionOutcome.Failed(AiError.InvalidKey)
 
         assertSame(issue, recognizer(issue).recognize(ENTREE))

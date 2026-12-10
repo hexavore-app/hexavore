@@ -31,13 +31,8 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
 /**
- * L'écran des fournisseurs : ce qu'il préremplit, ce qu'il éprouve, ce qu'il écrit.
- *
- * L'affichage n'est pas éprouvé ici — il n'y a pas d'émulateur. Ce qui l'est, c'est la
- * séparation qui structure l'écran et qui casserait en silence : **le formulaire n'est
- * pas les réglages enregistrés**. L'essai porte sur ce qu'on tape, et l'enregistrement
- * n'a lieu **qu'après** un essai accepté — c'est la règle qui empêche une clé jamais
- * éprouvée d'allumer les boutons d'analyse.
+ * L'écran des fournisseurs. Le formulaire n'est pas les réglages : on éprouve ce qu'on
+ * tape, et l'on n'enregistre qu'après un essai accepté.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class AiSettingsViewModelTest {
@@ -60,13 +55,7 @@ internal class AiSettingsViewModelTest {
     @AfterEach
     fun tearDown() = Dispatchers.resetMain()
 
-    /**
-     * **Le fournisseur recommandé est ouvert dès l'arrivée**.
-     *
-     * C'est le premier des trois murs retirés : tout était replié, et il fallait deviner
-     * qu'une carte se déplie avant de voir qu'il y a une clé à coller. Aucun testeur ne
-     * l'a deviné.
-     */
+    /** Le recommandé est ouvert dès l'arrivée. */
     @Test
     fun `le fournisseur recommande est deplie d emblee`() = runTest {
         val viewModel = viewModel()
@@ -77,10 +66,7 @@ internal class AiSettingsViewModelTest {
 
     @Test
     fun `ouvrir un fournisseur vierge propose son URL et son premier modele`() = runTest {
-        // Un champ obligatoire laisse vide est une enigme : celui qui monte un relais
-        // saura remplacer l'URL, celui qui colle une cle ne devrait pas avoir a la
-        // chercher. Les deux vivent desormais sous « Reglages avances », ce qui
-        // ne change rien a la valeur qu'ils portent.
+        // L'URL par defaut est preremplie.
         val viewModel = viewModel()
         advanceUntilIdle()
 
@@ -101,8 +87,7 @@ internal class AiSettingsViewModelTest {
         viewModel.onOpen(AiProvider.ANTHROPIC)
         advanceUntilIdle()
 
-        // La cle se relit : docs/ia.md veut un champ masque avec revelation temporaire,
-        // pas un champ qu'on ne peut que reecrire.
+        // La cle se relit (masquee, revelable).
         assertEquals(CLE.apiKey.value, viewModel.uiState.value.form.apiKey)
         assertEquals(CLE.model, viewModel.uiState.value.form.model)
     }
@@ -121,8 +106,7 @@ internal class AiSettingsViewModelTest {
 
     @Test
     fun `valider eprouve ce qui est dans le formulaire, pas ce qui est enregistre`() = runTest {
-        // C'est la regle qui justifie que le formulaire existe. Eprouver l'enregistre
-        // obligerait a ecrire une cle fausse pour decouvrir qu'elle est fausse.
+        // Eprouver n'enregistre pas.
         credentials.save(AiProvider.ANTHROPIC, CLE)
         val viewModel = viewModel()
         advanceUntilIdle()
@@ -135,13 +119,7 @@ internal class AiSettingsViewModelTest {
         assertEquals(ApiKey("sk-ant-tapee-a-l-instant"), probed?.apiKey)
     }
 
-    /**
-     * **Un refus ne laisse rien derrière lui.**
-     *
-     * C'est la moitié de l'écran qui compte : enregistrer d'abord rendrait le
-     * fournisseur actif avec une clé que personne n'a éprouvée, les boutons d'analyse
-     * s'allumeraient, et le refus se découvrirait devant une assiette.
-     */
+    /** Un refus ne laisse rien derrière lui. */
     @Test
     fun `une cle refusee n est pas enregistree`() = runTest {
         outcome = ProbeOutcome.Failed(AiError.InvalidKey)
@@ -172,13 +150,7 @@ internal class AiSettingsViewModelTest {
         assertEquals(KeyCheck.Refused(AiError.InvalidKey.messageRes), viewModel.uiState.value.check)
     }
 
-    /**
-     * Un fournisseur débordé **n'accuse pas la clé**.
-     *
-     * Le `503` des modèles gratuits les plus demandés arrivait sous la forme « le
-     * service est indisponible », affiché pendant qu'on vient de coller sa première
-     * clé : la phrase se lisait comme un refus de cette clé.
-     */
+    /** Un fournisseur débordé (`503`) n'accuse pas la clé. */
     @Test
     fun `un fournisseur deborde a son propre message`() = runTest {
         outcome = ProbeOutcome.Failed(AiError.ProviderBusy)
@@ -223,8 +195,7 @@ internal class AiSettingsViewModelTest {
 
     @Test
     fun `valider une cle acceptee oublie le refus precedent`() = runTest {
-        // La cle qui avait ete refusee n'est plus celle-la : la pastille n'a plus rien
-        // a designer. Elle se rallumera d'elle-meme si la neuve est refusee aussi.
+        // La pastille de refus s'eteint avec la nouvelle cle.
         rejection.note()
         val viewModel = viewModel()
         advanceUntilIdle()
@@ -237,13 +208,7 @@ internal class AiSettingsViewModelTest {
         assertFalse(rejection.noted)
     }
 
-    /**
-     * La bonne nouvelle **part ailleurs que dans l'état de l'écran**.
-     *
-     * Cet écran se referme au moment même où il l'annonce : c'est celui sur lequel on
-     * revient — l'accueil le plus souvent — qui la dit. Elle était posée dans l'état de
-     * navigation, et seul le hub savait l'y lire ; venus de l'accueil, on ne voyait rien.
-     */
+    /** La nouvelle part par `KeyAcceptance`, pas dans l'état de l'écran qui se referme. */
     @Test
     fun `valider annonce la nouvelle a l ecran sur lequel on revient`() = runTest {
         val viewModel = viewModel()
@@ -275,8 +240,7 @@ internal class AiSettingsViewModelTest {
 
     @Test
     fun `un modele qui ne lit pas les images le dit dans la nouvelle`() = runTest {
-        // Promettre la photo sous un modele qui ne la lit pas serait mentir au moment
-        // precis ou l'on vient d'obtenir la confiance de quelqu'un.
+        // Pas de photo promise sous un modele qui ne la lit pas.
         outcome = ProbeOutcome.Reachable(vision = false)
         val viewModel = viewModel()
         advanceUntilIdle()
@@ -291,8 +255,7 @@ internal class AiSettingsViewModelTest {
 
     @Test
     fun `modifier la cle apres coup redonne le bouton`() = runTest {
-        // Sans cela, « Utilise » resterait affiche sous une cle qu'on vient de changer
-        // et qui n'est enregistree nulle part -- exactement le contraire de la verite.
+        // Une cle modifiee n'est plus « Utilise ».
         val viewModel = viewModel()
         advanceUntilIdle()
         viewModel.onOpen(AiProvider.ANTHROPIC)
@@ -307,8 +270,7 @@ internal class AiSettingsViewModelTest {
 
     @Test
     fun `afficher la cle ne redonne pas le bouton`() = runTest {
-        // Montrer sa cle ne la modifie pas : la comparaison porte sur les trois valeurs
-        // saisies, jamais sur la revelation.
+        // La revelation ne compte pas.
         val viewModel = viewModel()
         advanceUntilIdle()
         viewModel.onOpen(AiProvider.ANTHROPIC)
@@ -323,8 +285,7 @@ internal class AiSettingsViewModelTest {
 
     @Test
     fun `un fournisseur qui ne sert pas n a pas le bouton utilise`() = runTest {
-        // Deux conditions, pas une : enregistre ne suffit pas, il faut que ce soit
-        // celui-la qui analyse.
+        // Enregistre ne suffit pas : il faut que ce soit lui qui analyse.
         val viewModel = viewModel()
         advanceUntilIdle()
         viewModel.onOpen(AiProvider.ANTHROPIC)
@@ -339,8 +300,7 @@ internal class AiSettingsViewModelTest {
 
     @Test
     fun `toute frappe efface le refus du dernier essai`() = runTest {
-        // Un « cle refusee » sous une cle qu'on vient de corriger est la pire forme
-        // d'information perimee : elle a l'air fraiche.
+        // La frappe efface le refus.
         outcome = ProbeOutcome.Failed(AiError.InvalidKey)
         val viewModel = viewModel()
         advanceUntilIdle()
@@ -357,9 +317,7 @@ internal class AiSettingsViewModelTest {
 
     @Test
     fun `la liste ne montre que les fournisseurs eprouves`() = runTest {
-        // **Deux et non six**. Le code des six existe et passe ses tests ; ce qui
-        // manque aux quatre autres est un appel reel avec une vraie cle. Les afficher
-        // grises revenait a poser six questions a quelqu'un qui n'en cherchait aucune.
+        // Les fournisseurs en reserve ne sont pas proposes.
         val viewModel = viewModel()
         advanceUntilIdle()
 
@@ -370,8 +328,7 @@ internal class AiSettingsViewModelTest {
 
     @Test
     fun `le fournisseur gratuit vient en premier`() = runTest {
-        // C'est la seule information qui decide vraiment : quelqu'un qui decouvre se
-        // demande si la fonctionnalite va lui couter de l'argent.
+        // Le gratuit d'abord.
         val viewModel = viewModel()
         advanceUntilIdle()
 
@@ -381,8 +338,7 @@ internal class AiSettingsViewModelTest {
 
     @Test
     fun `aucun fournisseur affiche n est en reserve`() = runTest {
-        // La consequence du filtre, dite a part : une carte inerte ne peut plus arriver
-        // dans la liste, donc plus personne n'a a la griser.
+        // Plus de carte inerte dans la liste.
         val viewModel = viewModel()
         advanceUntilIdle()
 

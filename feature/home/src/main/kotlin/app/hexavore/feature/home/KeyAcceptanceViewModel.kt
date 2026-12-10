@@ -11,16 +11,8 @@ import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
 /**
- * Ce que l'accueil a à dire quand on revient de l'écran des clés.
- *
- * **C'est le retour le plus fréquent**, et c'est celui qui manquait : le tour guidé et le
- * bouton d'analyse grisé mènent tous deux à l'écran des clés **depuis l'accueil**, et la
- * nouvelle ne savait se dire que sur le hub des réglages. On validait, on revenait, et
- * rien ne disait que c'était fait.
- *
- * **Un modèle à part** plutôt qu'un flux de plus sur `HomeViewModel` : celui-ci lit une
- * journée, celui-là porte une nouvelle qui ne la concerne pas. Le hub a le sien,
- * identique — les deux modules d'écran ne se voient pas, et c'est voulu.
+ * Ce que l'accueil dit au retour de l'écran des clés, où l'on va surtout depuis l'accueil.
+ * Le hub a le même : deux `:feature` ne se voient pas.
  */
 @HiltViewModel
 internal class KeyAcceptanceViewModel @Inject constructor(private val acceptance: KeyAcceptance) : ViewModel() {

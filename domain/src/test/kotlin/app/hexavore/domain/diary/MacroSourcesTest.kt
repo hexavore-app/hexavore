@@ -11,18 +11,13 @@ import java.time.Instant
 import java.time.ZoneId
 
 /**
- * Ce qui a donné une macro dans une journée.
- *
- * **Trois questions distinctes, et la troisième est la seule qui compte vraiment.**
- * Classer et cumuler sont des opérations de liste ; distinguer *zéro connu* de *valeur
- * inconnue* est la règle que ce fichier existe pour tenir, parce que c'est la seule
- * qu'aucun écran ne rattrape si elle tombe.
+ * Ce qui a donné une macro dans une journée. La règle tenue ici : distinguer *zéro connu*
+ * de *valeur inconnue*.
  */
 class MacroSourcesTest {
     @Test
     fun `la plus grosse source vient en premier`() {
-        // La question posee en touchant un quartier est « qu'est-ce qui m'a donne mes
-        // fibres » : la premiere ligne doit y repondre, pas la derniere.
+        // La plus grosse source d'abord.
         val sources = journee(plat("p1", ligne("Lentilles", fibres = 8.0), ligne("Pain", fibres = 2.0)))
             .sourcesOf(Macro.FIBER, detailed = 5)
 
@@ -32,8 +27,7 @@ class MacroSourcesTest {
 
     @Test
     fun `le meme aliment deux fois ne fait qu une ligne`() {
-        // Deux saisies de lentilles sont un aliment qui a donne deux fois, pas deux
-        // aliments. C'est ce qui garde la bulle courte sur une journee ordinaire.
+        // Deux saisies du meme aliment sont un seul aliment.
         val sources = journee(
             plat("p1", ligne("Lentilles", fibres = 8.0)),
             plat("p2", ligne("Lentilles", fibres = 4.0)),
@@ -44,8 +38,7 @@ class MacroSourcesTest {
 
     @Test
     fun `au dela du detail, le reste est cumule et compte`() {
-        // Le nombre autant que la somme : « 3 autres » dit qu'il reste quelque chose a
-        // voir, la somme dit que ce qu'on lit ne fait pas le total.
+        // Le reste dit son nombre et sa somme.
         val lignes = (1..8).map { ligne("Aliment $it", fibres = it.toDouble()) }
         val sources = journee(plat("p1", *lignes.toTypedArray())).sourcesOf(Macro.FIBER, detailed = 5)
 
@@ -63,8 +56,7 @@ class MacroSourcesTest {
 
     @Test
     fun `une valeur inconnue est nommee a part, jamais classee`() {
-        // La regle la plus ancienne du projet : inconnu n'est pas zero. On ignore ou
-        // ranger cet aliment, donc on ne le range pas -- on dit qu'on ne sait pas.
+        // Inconnu n'est pas zero : on ne le range pas.
         val sources = journee(
             plat("p1", ligne("Lentilles", fibres = 8.0), ligne("Sauce", fibres = null)),
         ).sourcesOf(Macro.FIBER, detailed = 5)
@@ -75,8 +67,7 @@ class MacroSourcesTest {
 
     @Test
     fun `une valeur inconnue ne grossit pas le reste`() {
-        // Le piege exact : cumuler des inconnues comme des zeros donne le meme nombre,
-        // et plus rien ne permet de faire la difference.
+        // Cumuler des inconnues comme des zeros donnerait le meme nombre.
         val connues = (1..6).map { ligne("Aliment $it", fibres = it.toDouble()) }
         val sources = journee(plat("p1", *connues.toTypedArray(), ligne("Sauce", fibres = null)))
             .sourcesOf(Macro.FIBER, detailed = 5)
@@ -86,8 +77,6 @@ class MacroSourcesTest {
 
     @Test
     fun `un zero connu n est pas une source`() {
-        // Lister le blanc de poulet sous les fibres repondrait a cote de la question,
-        // et la bulle doit tenir sans defiler.
         val sources = journee(
             plat("p1", ligne("Lentilles", fibres = 8.0), ligne("Blanc de poulet", fibres = 0.0)),
         ).sourcesOf(Macro.FIBER, detailed = 5)
@@ -98,8 +87,7 @@ class MacroSourcesTest {
 
     @Test
     fun `un aliment mesure deux fois, dont une sans valeur, est dans les deux listes`() {
-        // Les deux sont vrais en meme temps : il a donne 8 g qu'on sait, et une part
-        // de lui n'est pas renseignee. Taire l'un des deux arrondirait du mauvais cote.
+        // Une ligne peut avoir donne une part connue et une part inconnue.
         val sources = journee(
             plat("p1", ligne("Lentilles", fibres = 8.0)),
             plat("p2", ligne("Lentilles", fibres = null)),
@@ -133,9 +121,8 @@ class MacroSourcesTest {
 
     @Test
     fun `une lacune est quelque chose a montrer`() {
-        // Le cas qui separe « rien » de « on ne sait pas ». Le quartier est a zero dans
-        // les deux cas et la figure les dessine pareil ; ici, pourtant, il y a une
-        // phrase a dire, et c'est meme la seule qui puisse faire corriger la saisie.
+        // « Rien » et « on ne sait pas » se dessinent pareil, mais seul le second a une
+        // phrase.
         val sources = journee(plat("p1", ligne("Sauce", fibres = null))).sourcesOf(Macro.FIBER, detailed = 5)
 
         assertTrue(sources.top.isEmpty())

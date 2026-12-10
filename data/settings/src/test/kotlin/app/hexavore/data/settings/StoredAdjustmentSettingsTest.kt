@@ -17,10 +17,8 @@ import org.robolectric.RobolectricTestRunner
 import java.time.LocalDate
 
 /**
- * Les réponses aux suggestions, sur de vraies préférences.
- *
- * Ce qui se juge ici est la **relecture** : ce qu'on vient d'écrire ressort, et une
- * valeur illisible ne se déguise pas en réponse.
+ * Les réponses aux suggestions sur de vraies préférences : ce qu'on écrit se relit, une
+ * valeur illisible ne devient pas une réponse.
  */
 @RunWith(RobolectricTestRunner::class)
 class StoredAdjustmentSettingsTest {
@@ -41,9 +39,7 @@ class StoredAdjustmentSettingsTest {
 
     @Test
     fun `un etat repose se relit entier`() = runTest {
-        // La restauration d'une sauvegarde passe par la : les trois cles ensemble, et
-        // non trois reponses rejouees. Rejouer « accepte » n'est pas la meme chose que
-        // reposer ce que « accepte » avait produit.
+        // La restauration pose les trois cles ensemble.
         settings.restore(AdjustmentSetup(enabled = false, lastAcceptedOn = LUNDI, lastIgnoredOn = MARDI))
 
         val setup = settings.observe().first()
@@ -54,9 +50,7 @@ class StoredAdjustmentSettingsTest {
 
     @Test
     fun `un etat repose efface ce qui etait la`() = runTest {
-        // **Reposer remplace, il ne fusionne pas.** Un « ne plus proposer » d'avant la
-        // restauration survivrait a un fichier qui ne le portait pas, et l'utilisateur
-        // se retrouverait avec l'etat d'un autre appareil melange au sien.
+        // Reposer remplace, ne fusionne pas.
         settings.stop()
         settings.accepted(LUNDI)
 
@@ -76,9 +70,7 @@ class StoredAdjustmentSettingsTest {
 
     @Test
     fun `un refus n est pas un ajustement accepte`() = runTest {
-        // Les deux imposent le meme silence, mais ce ne sont pas les memes faits :
-        // les confondre ferait dire a l'historique qu'un objectif a ete corrige un
-        // jour ou l'utilisateur avait refuse.
+        // Accepter et ignorer restent distincts.
         settings.ignored(LUNDI)
 
         val setup = settings.observe().first()
@@ -108,8 +100,7 @@ class StoredAdjustmentSettingsTest {
 
     @Test
     fun `une date illisible vaut aucune date`() = runTest {
-        // Et non aujourd'hui : une valeur corrompue ne doit ni faire taire l'adaptation
-        // pour deux semaines, ni la faire parler alors qu'on venait de repondre.
+        // Une date illisible vaut aucune date.
         preferences.edit().putString("adjustment.last_ignored", "hier matin").commit()
 
         assertNull(

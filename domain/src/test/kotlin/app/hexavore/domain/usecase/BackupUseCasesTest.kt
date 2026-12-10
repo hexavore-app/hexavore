@@ -23,12 +23,8 @@ import java.time.Instant
 import java.time.LocalDate
 
 /**
- * La sauvegarde vue du domaine : la rotation, la copie de sécurité, et l'effacement.
- *
- * Ce qui se juge ici est **l'ordre des gestes**, pas le format. Une rotation qui
- * supprime avant d'écrire, une copie de sécurité prise pour un fichier qu'on va
- * refuser, un effacement qui oublie les secrets : trois fautes qui ne se voient pas à
- * la lecture et qui coûtent des données.
+ * La sauvegarde vue du domaine : l'**ordre des gestes** (rotation, copie de sécurité,
+ * effacement), pas le format.
  */
 class BackupUseCasesTest {
     private val store = FakeSnapshotStore()
@@ -72,8 +68,7 @@ class BackupUseCasesTest {
 
     @Test
     fun `une ecriture qui echoue ne supprime rien`() = runTest {
-        // La rotation vient apres l'ecriture, jamais avant : supprimer d'abord et
-        // echouer ensuite retirerait une copie saine sans en produire de neuve.
+        // La rotation vient apres l'ecriture.
         repeat(BACKUP_ROTATION) { jour -> createBackup(LUNDI.plusDays(jour.toLong()))(cible) }
         cible.failing = true
 
@@ -131,9 +126,7 @@ class BackupUseCasesTest {
 
     @Test
     fun `effacer emporte le contenu et les reglages`() = runTest {
-        // **Les deux rangements, et le cas le dit.** Vider la base laisserait derriere
-        // elle la cle d'API, le compte Open Food Facts et l'etat de l'adaptation --
-        // c'est-a-dire tout ce qui permet de reconnaitre l'utilisateur.
+        // Les deux rangements : la base et les preferences (cle, compte, adaptation).
         val reglages = FakeStoredPreferences()
         val photos = InMemoryDishPhotos()
         store.content = RESTAURE
@@ -147,8 +140,7 @@ class BackupUseCasesTest {
 
     @Test
     fun `effacer ne touche pas aux sauvegardes`() = runTest {
-        // Ce sont des fichiers ranges ailleurs -- un Drive, une cle. Les supprimer
-        // sans le demander detruirait la seule chose qui restait.
+        // Les fichiers ranges ailleurs par l'utilisateur restent.
         createBackup()(cible)
 
         EraseEverything(store, FakeStoredPreferences(), InMemoryDishPhotos(), securite)()
@@ -158,8 +150,7 @@ class BackupUseCasesTest {
 
     @Test
     fun `effacer emporte la copie de securite`() = runTest {
-        // Elle n'est pas rangee par l'utilisateur : c'est le journal entier, dans le
-        // stockage interne. Elle survivait a l'effacement.
+        // La copie de securite interne part aussi.
         store.content = RESTAURE
         restoreArchive()(FICHIER.inputStream())
 
@@ -229,8 +220,7 @@ class BackupUseCasesTest {
 
     @Test
     fun `exporter ne touche a rien`() = runTest {
-        // Le cas qui distingue un export d'une sauvegarde : celui-ci ne range nulle
-        // part, il rend des octets. Rien ne doit apparaitre dans une cible.
+        // Un export rend des octets et ne range rien.
         store.content = RESTAURE
 
         ExportBackup(store, codec)()
@@ -245,14 +235,7 @@ class BackupUseCasesTest {
 
     private fun undoRestore() = UndoRestore(store, codec, createBackup(), securite)
 
-    /**
-     * Une archive réduite à ce qu'elle a de commun avec un fichier de journal seul.
-     *
-     * Ce que le zip ajoute — les photos, l'ordre des entrées, le repli sur l'ancien
-     * format — est éprouvé dans `:data:backup`, sur de vrais octets. Ici, ce qui est en
-     * jeu est la règle du cas d'usage : quand la copie de sécurité part, et ce qui reste
-     * intact quand la lecture est refusée.
-     */
+    /** Une archive réduite au cas d'usage ; le zip est éprouvé dans `:data:backup`. */
     private class FakeArchive(private val codec: SnapshotCodec) : SnapshotArchive {
         override suspend fun write(snapshot: Snapshot, sink: OutputStream): Long {
             val bytes = codec.encode(snapshot)
@@ -292,12 +275,8 @@ class BackupUseCasesTest {
 
     /** Un codec qui ne code rien : ce qui se juge ici est l'ordre des gestes. */
     /**
-     * Retient **ce qu'on lui a donne a encoder**, et pas seulement ce qu'il a rendu.
-     *
-     * Sans cela, comparer les octets d'un export a `codec.encode(attendu)` comparerait
-     * `FICHIER` a `FICHIER` : le cas passerait meme si le cas d'usage encodait un
-     * instantane vide. Un faux qui rend toujours la meme chose ne peut affirmer que
-     * ce qu'on lui a demande.
+     * Retient ce qu'on lui donne a encoder, pour que comparer les octets veuille dire
+     * quelque chose.
      */
     private class FakeCodec(var read: SnapshotRead = SnapshotRead.Readable(RESTAURE)) : SnapshotCodec {
         var encoded: Snapshot? = null

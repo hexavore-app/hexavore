@@ -11,16 +11,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.withContext
 
 /**
- * Lesquelles des quatre pastilles sont allumées.
- *
- * **Une clé par pastille, nommée d'après elle**, plutôt qu'un entier de bits ou une
- * liste sérialisée. Un fichier de préférences se relit à l'œil quand on cherche un
- * défaut, et `notice.weight_stale=false` dit ce qu'il veut dire là où `notices=5`
- * demande de compter en binaire.
- *
- * **Absent vaut allumé.** Une pastille éteinte d'office ne serait découverte par
- * personne ; le réglage existe pour celui que l'une d'elles agace, pas pour lui cacher
- * les trois autres. C'est aussi ce qui fait qu'une cinquième pastille ajoutée plus tard
+ * Les pastilles allumées, une clé par pastille. Absent vaut allumé : une nouvelle pastille
  * s'allume sans migration.
  */
 internal class StoredNoticeSettings(
@@ -33,8 +24,7 @@ internal class StoredNoticeSettings(
 
     override suspend fun setEnabled(notice: Notice, enabled: Boolean) = withContext(dispatchers.io) {
         preferences.edit { putBoolean(notice.key(), enabled) }
-        // Relire plutot que modifier l'ensemble en memoire : l'affichage montre le
-        // disque, comme partout ailleurs dans ce module.
+        // Relire le disque plutot que modifier la memoire.
         this@StoredNoticeSettings.enabled.value = preferences.readEnabled()
     }
 
@@ -45,14 +35,7 @@ internal class StoredNoticeSettings(
     }
 }
 
-/**
- * Le souvenir d'une clé refusée, dans le fichier des réglages d'IA.
- *
- * **Le même fichier que les clés**, et ce n'est pas de la paresse : effacer ses réglages
- * d'IA doit emporter le souvenir d'un refus avec eux, puisqu'il porte sur une clé qui
- * n'existe plus. Un fichier séparé aurait laissé survivre la pastille à la disparition
- * de ce qu'elle désigne.
- */
+/** Le souvenir d'une clé refusée, dans le fichier des réglages d'IA : il part avec la clé. */
 internal class StoredKeyRejection(
     private val preferences: SharedPreferences,
     private val dispatchers: DispatcherProvider,
@@ -71,12 +54,7 @@ internal class StoredKeyRejection(
     }
 }
 
-/**
- * Le nom de la préférence d'une pastille.
- *
- * Dérivé de l'énumération et non écrit à la main : une cinquième pastille ne peut pas
- * arriver sans sa clé, et deux ne peuvent pas partager la même.
- */
+/** Dérivé de l'énumération : une pastille ne peut pas arriver sans sa clé. */
 private fun Notice.key(): String = "notice." + name.lowercase()
 
 private fun SharedPreferences.readEnabled(): Set<Notice> =

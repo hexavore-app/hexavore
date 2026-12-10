@@ -8,13 +8,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 
-/**
- * Les deux DAO de la sauvegarde.
- *
- * Sortis de [DatabaseModule] quand le seuil de longueur a mordu, et le découpage suit
- * ce que les choses sont : les huit autres DAO servent les écrans, ceux-ci servent un
- * seul cas d'usage qui touche toutes les tables à la fois.
- */
+/** Les deux DAO de la sauvegarde, qui touche toutes les tables. */
 @Module
 @InstallIn(SingletonComponent::class)
 object BackupDaoModule {

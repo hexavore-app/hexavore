@@ -60,12 +60,7 @@ internal val WorkActivity.labelRes: Int
         WorkActivity.PHYSICAL -> R.string.profile_work_physical
     }
 
-/**
- * Le nombre de séances, écrit.
- *
- * « 5 et plus » pour la dernière : au-delà, l'écart ne change presque rien au besoin
- * calculé, et prétendre le contraire donnerait une précision que la formule ne tient pas.
- */
+/** « 5 et plus » pour la dernière : au-delà, la formule ne distingue plus. */
 @Composable
 internal fun sessionLabel(sessions: WeeklySessions): String = when (sessions.count) {
     0 -> stringResource(R.string.profile_sessions_none)

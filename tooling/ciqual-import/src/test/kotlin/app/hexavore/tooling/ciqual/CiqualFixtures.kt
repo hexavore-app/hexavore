@@ -4,18 +4,8 @@ import app.hexavore.domain.food.FoodCategory
 import app.hexavore.domain.language.ContentLanguage
 
 /**
- * Une fiche de l'ANSES pour les cas, nommée dans toutes les langues d'un coup.
- *
- * **Le même libellé dans les deux langues par défaut**, et ce n'est pas une paresse :
- * l'immense majorité des cas de ce module ne parlent pas de langue — ils parlent de
- * teneurs, de trous, de rayons — et leur faire écrire deux libellés aurait ajouté du bruit
- * à chacun d'eux. Les cas qui parlent de langue, eux, passent [englishName] et vérifient
- * que les deux lignes diffèrent.
- *
- * **Toutes les langues sont remplies, jamais une seule.** C'est l'invariant que
- * [CiqualReader] tient : une fiche qui manquerait dans une langue serait introuvable pour
- * qui l'affiche, et silencieusement. Un décor qui pourrait en omettre une laisserait
- * passer un écrivain qui les omet aussi.
+ * Une fiche de l'ANSES nommée dans toutes les langues, du même libellé par défaut ; les cas
+ * de langue passent [englishName].
  */
 internal fun ciqualFood(
     code: String,

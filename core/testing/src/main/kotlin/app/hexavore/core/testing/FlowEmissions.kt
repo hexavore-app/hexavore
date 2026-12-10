@@ -9,25 +9,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 
 /**
- * La valeur que ce flux émet **après** [write], et non celle qu'il émettait avant.
+ * La valeur que ce flux émet **après** [write] : une relecture passerait même si le port ne
+ * ré-émettait jamais.
  *
- * C'est l'outil qui éprouve qu'un port observe vraiment. Une relecture après coup
- * passerait même si le flux n'avait jamais ré-émis — c'est-à-dire même si le port
- * était resté une lecture unique, qui est précisément le défaut à prévenir :
- * un instantané ne peut pas se démentir. Ici, l'attente expire et
- * le message le dit.
- *
- * Ici plutôt qu'en copie privée dans chaque jeu de tests de contrat : il en existait
- * trois, et trois copies d'un même décor divergent le jour où l'une gagne un délai
- * plus long ou avale une émission. C'est le même raisonnement qui a fait monter
- * [TestDispatchers] dans ce module.
- *
- * @param write l'écriture qui doit provoquer une nouvelle émission.
- * @param matching ce qu'on attend de la valeur émise. Les émissions intermédiaires
- *   sont ignorées : une écriture peut en produire plusieurs, et seul l'état stable
- *   se décrit.
- * @param timeoutMillis au-delà, l'absence d'émission est un échec et non une attente.
- * @throws IllegalStateException si le flux ne ré-émet pas dans le délai.
+ * @param write l'écriture qui doit provoquer une émission.
+ * @param matching ce qu'on attend ; les émissions intermédiaires sont ignorées.
+ * @param timeoutMillis au-delà, l'absence d'émission est un échec.
+ * @throws IllegalStateException si le flux ne ré-émet pas à temps.
  */
 suspend fun <T> Flow<T>.firstAfter(
     write: suspend () -> Unit,
@@ -38,8 +26,7 @@ suspend fun <T> Flow<T>.firstAfter(
     val collection = launch(Dispatchers.Default) { collect { received.send(it) } }
     try {
         withTimeout(timeoutMillis) {
-            // La valeur courante d'abord : c'est elle qui prouve que la collecte a
-            // demarre, donc que l'ecriture qui suit ne peut pas passer inapercue.
+            // La valeur courante d'abord : la collecte a demarre.
             received.receive()
             write()
             var value = received.receive()

@@ -4,11 +4,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 
-/**
- * Ce type porte une seule promesse : deux lectures du même produit donnent la même
- * clé. C'est elle que ces cas éprouvent, et c'est d'elle que dépend le cache — donc
- * le « deuxième scan instantané, même en mode avion » de la tranche 5.
- */
+/** Deux lectures du même produit donnent la même clé : le cache en dépend. */
 class BarcodeTest {
     // Codes reels : Nutella 400 g en EAN-13, et l'exemple canonique de la norme UPC-A.
     private val nutella = "3017620422003"
@@ -26,8 +22,7 @@ class BarcodeTest {
 
     @Test
     fun `un EAN-8 valide reste a huit chiffres`() {
-        // 96385074 : l'exemple canonique de la norme EAN-8. Il prouve que la cle de
-        // controle se calcule depuis la droite, donc sans dependre de la longueur.
+        // L'exemple canonique EAN-8 : la cle se calcule depuis la droite.
         assertEquals("96385074", Barcode.of("96385074")?.value)
     }
 
@@ -44,15 +39,13 @@ class BarcodeTest {
 
     @Test
     fun `un UPC-A a la cle fausse est refuse une fois complete`() {
-        // La verification a lieu apres l'ajout du zero. Dans l'autre ordre, completer
-        // un code faux le rendrait valide sans que rien ne le signale.
+        // Verifie apres l'ajout du zero, sinon un code faux deviendrait valide.
         assertNull(Barcode.of("012345678904"))
     }
 
     @Test
     fun `une longueur qu'aucune symbologie alimentaire n'utilise est refusee`() {
-        // Onze chiffres : ni EAN-8, ni UPC-A, ni EAN-13. C'est ce que rend un code de
-        // rayonnage ou une etiquette de balance lus par erreur.
+        // Onze chiffres : un code de rayonnage ou de balance.
         assertNull(Barcode.of("01234567890"))
     }
 
@@ -64,9 +57,8 @@ class BarcodeTest {
 
     @Test
     fun `un UPC-A et son ecriture EAN-13 sont le meme code`() {
-        // La propriete qui fait fonctionner le cache. Sans la mise sous forme
-        // canonique, ces deux lectures ecriraient deux fiches pour un seul produit,
-        // et le second scan repartirait sur le reseau -- donc echouerait hors ligne.
+        // Sans forme canonique, deux fiches pour un produit et un second scan hors ligne en
+        // echec.
         assertEquals(Barcode.of("0$upcA"), Barcode.of(upcA))
     }
 }

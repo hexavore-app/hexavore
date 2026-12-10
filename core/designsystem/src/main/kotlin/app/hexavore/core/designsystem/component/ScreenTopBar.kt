@@ -19,30 +19,10 @@ import androidx.compose.ui.unit.dp
 import app.hexavore.core.designsystem.theme.Spacing
 
 /**
- * La barre du haut d'un écran modal : une croix, un titre, et **de l'air au-dessus**.
+ * La barre du haut d'un écran modal : une croix, un titre, et de l'air au-dessus.
  *
- * ### Le défaut rapporté à l'usage
- *
- * Les boutons de fermeture touchaient le bord de l'écran, sous l'horloge et les icônes
- * du système. La cause n'était pas une marge oubliée sept fois : l'application dessine
- * d'un bord à l'autre (`edgeToEdgeFollowing`), ce qui est le comportement moderne
- * voulu — et **`Scaffold` n'applique pas les encoches à ce qu'on met dans son
- * emplacement `topBar`**. Il les retire du corps, en supposant que la barre s'en
- * charge. Aucune des sept ne s'en chargeait.
- *
- * [statusBarsPadding] répare cela à la source : la barre commence sous l'horloge, quelle
- * que soit la hauteur de l'encoche, du poinçon ou de la barre d'état.
- *
- * ### Pourquoi un composant plutôt qu'un modificateur ajouté sept fois
- *
- * Parce que c'est la même barre. Sept copies de la même `Row` avaient déjà divergé :
- * **deux d'entre elles passaient `contentDescription = null` à leur croix**, qui ne
- * s'annonçait donc pas au lecteur d'écran — un bouton de fermeture introuvable pour qui
- * ne voit pas la croix. Personne ne l'avait remarqué parce qu'il n'y avait rien à
- * comparer. Le paramètre est ici obligatoire.
- *
- * Une règle de disposition tenue à sept endroits est sept règles qui se ressemblent,
- * jusqu'au jour où l'une change.
+ * `Scaffold` n'applique pas les encarts à son `topBar` : [statusBarsPadding] fait commencer
+ * la barre sous l'horloge. La description de la croix est obligatoire, pour TalkBack.
  */
 @Composable
 fun ScreenTopBar(
@@ -57,8 +37,7 @@ fun ScreenTopBar(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            // Les encoches d'abord, la marge ensuite : l'ordre compte, et l'inverse
-            // mettrait la marge sous l'horloge plutot qu'entre elle et le titre.
+            // Les encarts puis la marge, pour que l'air soit entre l'horloge et le titre.
             .statusBarsPadding()
             .padding(horizontal = Spacing.screenMargin, vertical = TopBarBreathing),
         verticalAlignment = Alignment.CenterVertically,
@@ -75,11 +54,5 @@ fun ScreenTopBar(
     }
 }
 
-/**
- * L'air au-dessus et au-dessous du titre, **en plus** des encoches du système.
- *
- * Les encoches disent où le système dessine ; elles ne disent rien du confort. Sans
- * cette marge, le titre commence exactement au pixel où l'horloge finit — techniquement
- * correct, et désagréable à lire.
- */
+/** L'air autour du titre, en plus des encarts du système. */
 private val TopBarBreathing: Dp = 12.dp

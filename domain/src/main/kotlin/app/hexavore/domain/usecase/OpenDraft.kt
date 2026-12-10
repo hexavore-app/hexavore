@@ -10,15 +10,8 @@ import app.hexavore.domain.food.FoodId
 import app.hexavore.domain.food.FoodLookup
 
 /**
- * Ce que l'écran de validation ouvre : un plat, un favori, une fiche, un produit
- * scanné, ou rien.
- *
- * **Les entrées de l'écran, en un seul objet.** C'est le point de convergence
- * des modes de saisie, et il n'existait d'abord que comme une suite de branches dans le
- * `ViewModel` : chaque nouveau mode de saisie en ajoutait une, et la tranche 6 en apporte
- * encore deux. Ici, il y a **un** endroit qui sait d'où peut venir un brouillon — la
- * tranche 5 l'a vérifié en en ajoutant une cinquième sans toucher au `ViewModel` de
- * l'écran.
+ * Ce que l'écran de validation ouvre : un plat, un favori, une fiche, un produit scanné,
+ * une proposition, ou rien. Le seul endroit qui sait d'où vient un brouillon.
  */
 sealed interface DraftOrigin {
     /** Un plat déjà enregistré, qu'on rouvre pour le corriger. */
@@ -31,42 +24,22 @@ sealed interface DraftOrigin {
     data class New(val food: FoodId? = null) : DraftOrigin
 
     /**
-     * Un produit lu au code-barres, déjà versé au catalogue par `LookupBarcode`.
-     *
-     * Distinct de [New] malgré la même charge — un identifiant de fiche — parce que
-     * ce n'est pas la même **source** : un plat scanné porte `BARCODE`, et cette
-     * origine ne se réécrit jamais. Les confondre effacerait la
-     * seule trace de la façon dont le plat est entré dans le journal.
+     * Un produit scanné, déjà au catalogue. Distinct de [New] : la source du plat est
+     * `BARCODE`.
      */
     data class Scanned(val food: FoodId) : DraftOrigin
 
     /**
-     * Ce qu'un modèle vient de proposer, déjà résolu, déposé par l'analyse.
-     *
-     * **Sans charge**, seule des cinq : la proposition ne tient pas dans une route
-     * ([PendingProposal]), et l'origine ne fait que dire où aller la chercher. Une
-     * cinquième branche ici plutôt qu'un chemin à part, parce que c'est exactement la
-     * même question — d'où vient ce brouillon — et que l'écran de validation ne doit
-     * pas apprendre à en distinguer deux sortes.
+     * Ce qu'un modèle vient de proposer, déjà résolu. Sans charge : la proposition attend
+     * dans [PendingProposal].
      */
     data object Proposed : DraftOrigin
 }
 
 /**
- * Ouvre le brouillon que désigne une origine.
- *
- * `null` quand ce qui est désigné n'existe plus — plat supprimé pendant qu'on
- * l'ouvrait, favori retiré entre le choix et l'ouverture. Le cas n'est pas théorique :
- * la suppression est immédiate depuis l'accueil.
- *
- * **Une saisie neuve, elle, ne rend jamais `null`.** Une fiche introuvable donne un
- * brouillon vierge plutôt qu'un écran d'erreur : il reste plus utile de saisir à la
- * main que de repartir de zéro, et la ligne vide dit déjà qu'il n'y a rien.
- *
- * **Aucune origine n'appelle un modèle**. Ouvrir est une lecture —
- * une base, un dépôt —, et c'est ce qui permet à l'écran de validation de s'ouvrir
- * aussitôt. L'estimation d'une proposition se faisait ici, et l'écran restait noir le
- * temps qu'elle revienne ; cette classe n'a plus de quoi la faire.
+ * Ouvre le brouillon d'une origine, ou `null` si ce qu'elle désigne n'existe plus (plat ou
+ * favori supprimé). Une saisie neuve ne rend jamais `null` : sans fiche, le brouillon est
+ * vierge. Aucune origine n'appelle un modèle : ouvrir est une lecture.
  */
 class OpenDraft(
     private val dishes: GetDishDraft,
@@ -84,35 +57,20 @@ class OpenDraft(
     }
 
     /**
-     * Le brouillon d'une proposition, **tel que l'analyse l'a résolu**.
-     *
-     * La résolution reste en un seul endroit, `ResolveRecognition`, et c'est l'analyse
-     * qui l'appelle : le premier libellé introuvable n'a donc
-     * toujours qu'un comportement possible.
-     *
-     * `null` quand le dépôt est vide — une deuxième ouverture, ou un processus
-     * redémarré entre les deux écrans. C'est le même `null` qu'un plat supprimé
-     * pendant qu'on l'ouvrait, et il mène au même écran : il n'y a rien à valider.
+     * Le brouillon tel que l'analyse l'a résolu, ou `null` si le dépôt est vide (seconde
+     * ouverture, processus redémarré).
      */
     private fun proposedDraft(): EntryDraft? = pending.take()
 
     /**
-     * `null` si la fiche a disparu, là où [newDraft] rendrait un brouillon vierge.
-     *
-     * La différence est voulue : une saisie neuve reste utile sans fiche — on tape à
-     * la main — alors qu'un brouillon de scan sans son produit n'a plus rien à
-     * valider, et il porterait une pastille « code-barres » sur un plat que personne
-     * n'a scanné.
+     * `null` si la fiche a disparu : un brouillon de scan sans son produit n'a rien à
+     * valider.
      */
     private suspend fun scannedDraft(food: FoodId): EntryDraft? = runCatching { foods.byId(food) }
         .getOrNull()
         ?.let { fiche -> create(EntrySource.BARCODE, fiche) }
 
-    /**
-     * La source est la même dans les deux cas : chercher un aliment ou taper ses
-     * valeurs, c'est composer son plat soi-même. Ce qui mérite une pastille à part est
-     * ce qu'un modèle a **proposé**, et ça n'existe pas encore.
-     */
+    /** Chercher un aliment ou taper ses valeurs, c'est composer soi-même : source `MANUAL`. */
     private suspend fun newDraft(food: FoodId?): EntryDraft = food
         ?.let { id -> runCatching { foods.byId(id) }.getOrNull() }
         ?.let { fiche -> create(EntrySource.MANUAL, fiche) }
@@ -120,14 +78,8 @@ class OpenDraft(
 }
 
 /**
- * Ajoute au plat en cours une ligne bâtie sur une fiche choisie dans la recherche.
- *
- * **Elle ne démarre pas un nouveau brouillon.** « Ajouter un aliment » rouvre la même
- * recherche que le bouton de l'accueil, et c'est ce qui rend les deux gestes identiques
- * à apprendre.
- *
- * `null` quand la fiche a disparu entre le choix et le retour : la ligne n'est alors
- * pas ajoutée, plutôt que d'entrer vide dans un plat qu'on croyait complété.
+ * Ajoute au plat en cours une ligne depuis une fiche choisie dans la recherche. `null` si
+ * la fiche a disparu entre-temps.
  */
 class AddFoodLine(private val foods: FoodLookup, private val create: CreateDraft) {
     suspend operator fun invoke(id: FoodId): DraftLine? =

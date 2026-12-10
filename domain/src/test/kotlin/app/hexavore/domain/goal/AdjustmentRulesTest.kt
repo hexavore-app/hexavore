@@ -9,13 +9,8 @@ import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
 /**
- * Les trois règles de l'adaptation, éprouvées **directement**.
- *
- * Pas seulement à travers le cas d'usage : la campagne de défaite l'a montré. La
- * fenêtre d'adhérence y survivait à sa propre suppression, parce que le cas d'usage lit
- * déjà le journal borné à quatorze jours — rien ne pouvait donc arriver de trop vieux,
- * et la borne de la règle ne servait qu'à se répéter. Une règle qu'aucun appelant ne
- * peut mettre en défaut n'est pas éprouvée par lui.
+ * Les trois règles de l'adaptation, éprouvées directement : le cas d'usage lit déjà un
+ * journal borné et ne peut pas mettre la fenêtre d'adhérence en défaut.
  */
 class AdjustmentRulesTest {
     // --- L'adherence ------------------------------------------------------------
@@ -32,9 +27,7 @@ class AdjustmentRulesTest {
 
     @Test
     fun `un jour plus vieux que la fenetre ne compte pas`() {
-        // Neuf jours dans la quinzaine, et dix ailleurs. Sans la borne, l'adherence
-        // se calculerait sur toute l'histoire du journal : quelqu'un qui a note trente
-        // jours l'an dernier serait declare assidu aujourd'hui.
+        // Sans la borne, trente jours notes l'an dernier rendraient assidu aujourd'hui.
         val journal = jours(0..8) + jours(30..39)
 
         assertFalse(journal.adherentOn(AUJOURD_HUI))
@@ -74,17 +67,14 @@ class AdjustmentRulesTest {
 
     @Test
     fun `sans deuxieme fenetre, il n y a pas de persistance`() {
-        // Trois semaines de pesees sont necessaires : la persistance compare deux
-        // pentes, et une pente compare deux moyennes.
+        // La persistance compare deux pentes, donc trois semaines de pesees.
         assertNull(pesees(perteHebdoKg = listOf(0.2, 0.2)).persistentGap(RYTHME_VISE, AUJOURD_HUI))
     }
 
     @Test
     fun `un ecart sous le seuil ne persiste pas`() {
-        // 0,36 perdu pour 0,5 vise : 0,14 d'ecart, sous les 0,15 qui comptent. Le
-        // seuil exact ne se teste pas ici -- a cette precision, la difference entre
-        // « depasse » et « atteint » est celle de deux soustractions flottantes, et
-        // un cas qui en depend mesurerait l'arithmetique plutot que la regle.
+        // 0,14 d'ecart, sous les 0,15. Le seuil exact ne se teste pas : ce serait tester
+        // l'arithmetique flottante.
         val journal = pesees(perteHebdoKg = listOf(0.36, 0.36, 0.36))
 
         assertNull(journal.persistentGap(RYTHME_VISE, AUJOURD_HUI))
@@ -92,8 +82,7 @@ class AdjustmentRulesTest {
 
     @Test
     fun `l ecart rendu est celui de la semaine en cours`() {
-        // Deux semaines au-dela du seuil, mais pas du meme montant : c'est le plus
-        // recent qui pilote la correction.
+        // Le plus recent pilote la correction.
         val journal = pesees(perteHebdoKg = listOf(0.1, 0.1, 0.2))
 
         assertEquals(-0.3, journal.persistentGap(RYTHME_VISE, AUJOURD_HUI)!!, TOLERANCE)

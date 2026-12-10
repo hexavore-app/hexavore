@@ -5,20 +5,9 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
 /**
- * L'étape 1 de [docs/aliments.md][sources], et la ligne de partage entre ses deux moitiés.
- *
- * Casse, accents et ponctuation ne sont pas éprouvés ici : ils appartiennent à
- * `SearchText`, qui a ses propres cas. Ce qui se juge ici est ce que la résolution
- * ajoute — les articles, qui partent tout de suite parce qu'une recherche
- * conjonctive ne rendrait rien avec eux, et les pluriels, qui **ne partent pas**
- * parce que l'index de l'ANSES garde les siens.
- *
- * **Chaque règle est éprouvée dans les deux langues**, et pas par symétrie : ce sont deux
- * tables distinctes, et une langue ajoutée sans la sienne ne compile pas. Ce que ces cas
- * vérifient est qu'aucune des deux ne s'applique à l'autre — un article français retiré
- * d'un libellé anglais viderait la requête.
- *
- * [sources]: docs/aliments.md
+ * L'étape 1 de la résolution, au-delà de `SearchText` : les articles partent (une recherche
+ * conjonctive ne rendrait rien avec eux), les pluriels restent (l'index les garde). Chaque
+ * règle dans les deux langues, qui ont chacune leur table.
  */
 class LabelNormalisationTest {
     @Test
@@ -28,8 +17,7 @@ class LabelNormalisationTest {
 
     @Test
     fun `un article de tete part, parce qu une recherche conjonctive ne le pardonne pas`() {
-        // « du pain » ne rend rien : le catalogue compare une sous-chaine entiere, et
-        // la table de l'ANSES exige que tous les termes soient presents.
+        // La table de l'ANSES exige tous les termes.
         assertEquals("pain", normaliseLabel("du pain", FR))
         assertEquals("confiture", normaliseLabel("de la confiture", FR))
         assertEquals("oeuf", normaliseLabel("un œuf", FR))
@@ -49,8 +37,7 @@ class LabelNormalisationTest {
 
     @Test
     fun `la normalisation ne touche pas aux pluriels`() {
-        // C'est la moitie de l'etape 1 qui n'a pas lieu ici : l'index de l'ANSES
-        // garde ses pluriels, et « haricots verts » se trouve tel quel.
+        // « haricots verts » se trouve tel quel.
         assertEquals("haricots verts", normaliseLabel("des haricots verts", FR))
     }
 
@@ -72,9 +59,7 @@ class LabelNormalisationTest {
 
     @Test
     fun `un mot court reste entier`() {
-        // « jus » n'est pas un pluriel, et « ju » ne designerait plus rien. La regle
-        // etant naive, c'est la garde qui la rend supportable — avec l'ordre des
-        // requetes, qui fait que ce libelle n'arrive jamais ici.
+        // « jus » n'est pas un pluriel.
         assertEquals("jus", depluralise("jus", FR))
     }
 
@@ -84,17 +69,14 @@ class LabelNormalisationTest {
     fun `les articles anglais partent, et les mots de quantite avec eux`() {
         assertEquals("bread", normaliseLabel("the bread", EN))
         assertEquals("apple", normaliseLabel("an apple", EN))
-        // Le modele ecrit volontiers « a glass of milk » : « a » et « of » sont en tete
-        // l'un apres l'autre, et `dropWhile` les emporte tous les deux.
+        // Plusieurs articles en tete partent ensemble.
         assertEquals("glass of milk", normaliseLabel("a glass of milk", EN))
         assertEquals("bread", normaliseLabel("some bread", EN))
     }
 
     @Test
     fun `un article francais n est pas un article anglais, et reciproquement`() {
-        // C'est le defaut que deux tables distinctes evitent : « the » garde son sens de
-        // designation en francais -- il n'y en a aucun -- donc il reste, et « du » reste
-        // en anglais. Les melanger aurait vide des requetes.
+        // Les tables ne se melangent pas : un article d'une langue reste dans l'autre.
         assertEquals("the bread", normaliseLabel("the bread", FR))
         assertEquals("du pain", normaliseLabel("du pain", EN))
     }
@@ -124,9 +106,7 @@ class LabelNormalisationTest {
 
     @Test
     fun `un mot en double s n est pas un pluriel`() {
-        // La seule garde qui compte vraiment : « glass », « cress » et « bass » sont des
-        // aliments, ce ne sont pas des pluriels, et un `-s` retire a l'aveugle en aurait
-        // fait trois requetes vides.
+        // « glass », « cress », « bass » ne sont pas des pluriels.
         assertEquals("glass", depluralise("glass", EN))
         assertEquals("cress", depluralise("cress", EN))
         assertEquals("bass", depluralise("bass", EN))

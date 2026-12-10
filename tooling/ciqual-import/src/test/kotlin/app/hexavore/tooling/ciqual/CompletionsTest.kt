@@ -10,12 +10,8 @@ import java.io.File
 import java.nio.file.Path
 
 /**
- * La complétion des teneurs manquantes, sans réseau.
- *
- * **La règle qui commande tout est éprouvée en premier** : une complétion ne se pose
- * jamais sur une teneur que l'ANSES publie. Ni à la demande — on ne demande que les
- * trous —, ni à la relecture du fichier, qui refuse la ligne, ni au fil du temps,
- * puisqu'une complétion devenue inutile est retirée.
+ * La complétion, sans réseau. Jamais sur une teneur publiée : ni à la demande, ni à la
+ * relecture, ni dans le temps.
  */
 class CompletionsTest {
     @TempDir
@@ -25,8 +21,7 @@ class CompletionsTest {
 
     @Test
     fun `seules les teneurs absentes sont demandees`() {
-        // Poser la question sur une teneur publiee reviendrait a inviter un modele a
-        // contredire une mesure.
+        // On ne demande que les trous.
         val demandes = mutableListOf<Macro>()
         val completions = Completions({ gaps ->
             gaps.forEach { demandes += it.macro }
@@ -75,9 +70,7 @@ class CompletionsTest {
 
     @Test
     fun `une macro qu on n a pas demandee pour cette fiche est ignoree`() {
-        // Le rattachement porte sur le **couple**, pas sur le seul code : un modele
-        // qui repond sur les lipides quand on demandait l'energie remplirait
-        // autrement une colonne que l'ANSES publie.
+        // Rattache par couple code-teneur.
         val completions = Completions({ mapOf((CAPRES.code to Macro.FAT) to 3.0) })
 
         assertTrue(completions.generate(listOf(CAPRES), emptyList()).isEmpty())
@@ -92,8 +85,7 @@ class CompletionsTest {
 
     @Test
     fun `une teneur nulle est acceptee, parce que zero est une reponse`() {
-        // Une huile contient reellement zero gramme de glucides. Refuser ce zero
-        // ferait redemander eternellement une valeur que le modele a raison de donner.
+        // Zero est accepte.
         val completions = Completions({ mapOf((HUILE.code to Macro.FIBER) to 0.0) })
 
         assertEquals(listOf(0.0), completions.generate(listOf(HUILE), emptyList()).map { it.value })
@@ -101,8 +93,7 @@ class CompletionsTest {
 
     @Test
     fun `une teneur au-dela de cent grammes est ecartee`() {
-        // Cent grammes ne contiennent pas cent-cinquante grammes de lipides : le
-        // modele s'est trompe d'unite, et la valeur ne se corrige pas, elle se refuse.
+        // Au-dela de 100 g, refuse.
         val completions = Completions({ mapOf((HUILE.code to Macro.FIBER) to 150.0) })
 
         assertTrue(completions.generate(listOf(HUILE), emptyList()).isEmpty())
@@ -110,9 +101,7 @@ class CompletionsTest {
 
     @Test
     fun `une energie de neuf cents kilocalories est acceptee`() {
-        // Le plafond des grammes ne vaut pas pour l'energie : cent grammes d'huile
-        // pure valent bien 900 kcal, et les refuser eliminerait le cas le plus dense
-        // de la table.
+        // L'energie a son propre plafond.
         val completions = Completions({ mapOf((HUILE_SANS_ENERGIE.code to Macro.CALORIES) to 900.0) })
 
         assertEquals(
@@ -125,9 +114,7 @@ class CompletionsTest {
 
     @Test
     fun `une completion devenue inutile est retiree`() {
-        // **« La completion est effacee quand la source livre sa mesure. »** Une
-        // estimation a ete produite contre un etat precis de la fiche ; l'etat change,
-        // elle ne decrit plus cette fiche-la.
+        // Une completion devenue inutile est retiree.
         val perimee = CiqualCompletion(CAROTTE.code, Macro.CALORIES, 12.0)
 
         val gardees = Completions({ emptyMap() }).kept(listOf(CAROTTE), listOf(perimee))
@@ -144,8 +131,7 @@ class CompletionsTest {
 
     @Test
     fun `une completion perimee ne survit pas a la generation`() {
-        // Le nettoyage doit traverser `generate` et pas seulement `kept` : c'est
-        // `generate` qui rend ce que la tache ecrit dans le fichier.
+        // Par `generate`, qui ecrit le fichier.
         val perimee = CiqualCompletion(CAROTTE.code, Macro.CALORIES, 12.0)
 
         val produites = Completions({ mapOf((CAPRES.code to Macro.CALORIES) to 39.0) })
@@ -181,9 +167,7 @@ class CompletionsTest {
 
     @Test
     fun `une macro inconnue est ecartee sans emporter les autres`() {
-        // **La ligne inconnue vient en second, et c'est ce qui fait le test.** Placee
-        // en premier, un repli silencieux sur un compteur quelconque serait ecrase par
-        // la ligne suivante et ne se verrait pas : le cas passait sans rien mesurer.
+        // La ligne inconnue en second, pour qu'un repli silencieux se voie.
         val reponse = "11040\tFIBER\t3.6\n11040\tENERGIE\t39"
 
         assertEquals(mapOf(("11040" to Macro.FIBER) to 3.6), parseCompletions(reponse))
@@ -191,8 +175,7 @@ class CompletionsTest {
 
     @Test
     fun `la virgule decimale est lue comme un point`() {
-        // Un modele qui repond en francais ecrit « 3,6 », et perdre la ligne pour un
-        // separateur serait une depense refaite pour rien.
+        // La virgule decimale se lit.
         assertEquals(mapOf(("11040" to Macro.FIBER) to 3.6), parseCompletions("11040\tFIBER\t3,6"))
     }
 
@@ -220,9 +203,7 @@ class CompletionsTest {
 
     @Test
     fun `une completion sur une teneur publiee arrete l import`() {
-        // **La regle qui commande tout.** Une ligne qui vise un trou inexistant est
-        // soit fautive, soit un reliquat : dans les deux cas elle doit se voir, et non
-        // dormir en attendant qu'un import ulterieur la fasse resurgir.
+        // Une completion sur une teneur publiee arrete l'import.
         val file = write("${CAROTTE.code},CALORIES,12")
 
         val faute = assertThrows<IllegalStateException> { CompletionsCsv.read(file, TABLE) }
@@ -237,9 +218,7 @@ class CompletionsTest {
 
     @Test
     fun `une macro inconnue arrete l import`() {
-        // **La fiche n'a aucune teneur publiee**, et c'est ce qui isole la regle : sur
-        // une fiche qui en publie, un repli silencieux sur un autre compteur serait
-        // attrape par le controle du trou -- et le cas passerait sans rien mesurer.
+        // Sur une fiche sans teneur publiee, pour isoler la regle.
         assertThrows<IllegalStateException> { CompletionsCsv.read(write("${SANS_RIEN.code},ENERGIE,39"), TABLE) }
     }
 
@@ -287,12 +266,7 @@ class CompletionsTest {
         return file
     }
 
-    /**
-     * Une fiche a **un seul** trou : son energie.
-     *
-     * Une fiche sans aucune teneur en porterait six, et le compte des lots ne dirait
-     * plus rien du decoupage -- cinq fiches feraient trente demandes.
-     */
+    /** Une fiche à un seul trou : son énergie. */
     private fun troue(code: String) = ciqualFood(
         code = code,
         name = "Aliment $code",

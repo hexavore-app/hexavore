@@ -13,18 +13,9 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
- * Le message de cette ouverture, et ce qu'on y répond.
- *
- * **L'accueil prévient, le cas d'usage décide.** Ce modèle ne sait ni ce qu'est une
- * ouverture ni quand un message est dû : il dit quand l'accueil paraît et s'efface, et
- * il montre ce qu'on lui rend.
- *
- * **Un message à l'écran y reste** tant qu'on n'y a pas répondu : une rotation fait
- * repasser l'accueil au premier plan, et ce passage-là n'est pas une ouverture — il ne
- * doit ni effacer la boîte, ni en appeler une seconde.
- *
- * **Un échec ne se voit pas.** Un message manqué n'est rien ; une ouverture qui ferait
- * tomber l'accueil pour lui serait tout.
+ * Le message de cette ouverture et ce qu'on y répond. L'accueil prévient, le cas d'usage
+ * décide. Un message reste jusqu'à la réponse (une rotation n'est pas une ouverture). Un
+ * échec ne se voit pas.
  */
 @HiltViewModel
 internal class OpeningMessageViewModel @Inject constructor(private val messages: OpeningMessages) : ViewModel() {

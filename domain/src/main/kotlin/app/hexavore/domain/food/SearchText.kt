@@ -4,53 +4,24 @@ import java.text.Normalizer
 import java.util.Locale
 
 /**
- * La forme sous laquelle un nom entre dans l'index de recherche, et sous laquelle
- * une saisie y est comparée.
+ * La forme d'un nom dans l'index de recherche, et d'une saisie comparée : « creme brulee »
+ * trouve « crème brûlée ».
  *
- * **C'est ici que « creme brulee » trouve « crème brûlée »**, et non dans le
- * tokenizer SQLite. [docs/aliments.md][sources] et [docs/donnees.md][modele] demandaient FTS5 avec
- * `unicode61 remove_diacritics 2` ; ni l'un ni l'autre ne tient sous `minSdk 26`.
- * FTS5 n'est compilé dans le SQLite embarqué d'aucune version d'Android — c'est la
- * raison pour laquelle Room n'expose que `@Fts3` et `@Fts4` — et
- * `remove_diacritics 2` exige SQLite 3.27, soit l'API 29.
- *
- * Normaliser à l'import plutôt qu'à la lecture rend le point discutable sans
- * regret : le travail est fait une fois, par la JVM, dont l'implémentation Unicode
- * couvre bien plus que le latin-1 auquel `remove_diacritics 2` se limite. Ce que
- * SQLite doit encore savoir faire se réduit à découper sur les espaces.
- *
- * **La seule règle qui compte** : cette fonction est appliquée aux deux bouts. Un
- * nom indexé sans elle, ou une saisie comparée sans elle, ne se rencontrent jamais.
- * C'est ce qui la place dans `:domain` plutôt que dans le module d'import : les
- * deux bouts sont dans deux modules différents, et deux copies d'une même règle
- * divergent le jour où l'une apprend les ligatures et l'autre non.
- *
- * [sources]: docs/aliments.md
- * [modele]: docs/donnees.md
+ * Fait ici et non par SQLite : FTS5 et `remove_diacritics 2` n'existent pas sous `minSdk
+ * 26`. La même fonction s'applique aux deux bouts (import et saisie), d'où sa place dans
+ * `:domain`.
  */
 object SearchText {
     /**
-     * Les ligatures que la décomposition Unicode ne défait pas.
-     *
-     * `NFD` sépare une lettre de son accent, mais `œ` n'est pas un `o` accentué :
-     * c'est un caractère à part entière. Sans cette table, « œuf » resterait
-     * introuvable à qui tape « oeuf » — c'est-à-dire à tout le monde, sur un
-     * clavier mobile. Or « œuf » est l'un des trois exemples qui justifient la
-     * recherche dès deux caractères.
+     * Les ligatures que `NFD` ne défait pas : sans elles, « oeuf » ne trouverait pas
+     * « œuf ».
      */
     private val LIGATURES = mapOf('œ' to "oe", 'æ' to "ae", 'ß' to "ss")
 
     /** Marques diacritiques, une fois la décomposition faite. */
     private val COMBINING_MARKS = "\\p{InCombiningDiacriticalMarks}+".toRegex()
 
-    /**
-     * Tout ce qui n'est ni lettre latine ni chiffre devient une coupure de mot.
-     *
-     * Les apostrophes, tirets, virgules et parenthèses des libellés CIQUAL —
-     * « Pomme de terre, à l'eau (aliment moyen) » — deviennent des séparateurs. Le
-     * tokenizer en ferait autant ; le faire ici rend le contenu de l'index lisible
-     * dans un client SQLite, ce qui compte le jour où une recherche ne rend rien.
-     */
+    /** Tout ce qui n'est ni lettre ni chiffre coupe les mots, ce qui garde l'index lisible. */
     private val NON_WORD = "[^a-z0-9]+".toRegex()
 
     fun normalise(raw: String): String {
@@ -60,9 +31,7 @@ object SearchText {
         return Normalizer
             .normalize(expanded, Normalizer.Form.NFD)
             .replace(COMBINING_MARKS, "")
-            // `Locale.ROOT` et non la locale par defaut : en turc, `I` minuscule
-            // donne `ı`, et l'index d'un appareil turc ne ressemblerait a aucun
-            // autre. Un index genere au build doit etre le meme partout.
+            // `Locale.ROOT` : en turc, `I` minuscule donne `ı`.
             .lowercase(Locale.ROOT)
             .replace(NON_WORD, " ")
             .trim()

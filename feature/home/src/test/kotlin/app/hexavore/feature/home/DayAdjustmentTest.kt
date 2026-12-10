@@ -19,14 +19,8 @@ import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
 /**
- * La carte d'adaptation : ce qu'elle propose, et ce qu'on lui répond.
- *
- * **Ce que ce cas défend n'est pas une règle du domaine** — elle est éprouvée là-bas —
- * mais le **branchement**. Le regroupement de deux cas d'usage a suffi à ce qu'une
- * propriété prenne le nom de la méthode qui l'appelle : la méthode s'appelait alors
- * elle-même, le compilateur l'acceptait sans un mot, et répondre à la carte aurait fait
- * sauter la pile sur l'appareil. Une règle se vérifie
- * **aux portes**.
+ * Le branchement de la carte d'adaptation : une propriété au nom de sa méthode faisait
+ * s'appeler celle-ci elle-même.
  */
 class DayAdjustmentTest {
     @Test

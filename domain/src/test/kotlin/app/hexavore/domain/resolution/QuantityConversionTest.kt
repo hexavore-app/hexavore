@@ -12,12 +12,7 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
-/**
- * La charnière entre ce que le modèle estime et ce que le journal enregistre.
- *
- * Les cas portent sur **une** unité : la multiplication par la quantité est
- * vérifiée une fois et n'a pas à polluer les autres.
- */
+/** La charnière entre ce que le modèle estime et ce que le journal enregistre. */
 class QuantityConversionTest {
     @Test
     fun `des grammes sont des grammes, et rien n est devine`() {
@@ -29,9 +24,7 @@ class QuantityConversionTest {
 
     @Test
     fun `en grammes, le poids du modele l emporte sur sa quantite`() {
-        // Le defaut signale : « chou-fleur, 1 G, grams 30 » entrait au journal a un
-        // gramme. Le modele avait compte une part la ou on attendait un poids, et
-        // l identite « un gramme vaut un gramme » multipliait sa part par un.
+        // « chou-fleur, 1 G, grams 30 » entrait a un gramme : le poids estime l'emporte.
         val rendu = convertToGrams(1.0, EstimatedUnit.G, FR, estimated = 30.0)
 
         assertEquals(30.0, rendu.grams, TOLERANCE)
@@ -45,8 +38,7 @@ class QuantityConversionTest {
 
     @Test
     fun `en grammes, un poids absent laisse la quantite faire foi`() {
-        // Le modele a le droit de se taire sur le poids ; la quantite est alors le
-        // seul chiffre, et c est deja un nombre de grammes.
+        // Sans estimation, la quantite en grammes suffit.
         assertEquals(80.0, convertToGrams(80.0, EstimatedUnit.G, FR, estimated = null).grams, TOLERANCE)
         assertEquals(80.0, convertToGrams(80.0, EstimatedUnit.G, FR, estimated = 0.0).grams, TOLERANCE)
     }
@@ -69,9 +61,7 @@ class QuantityConversionTest {
 
     @Test
     fun `la portion nommee de la fiche l emporte sur le forfait`() {
-        // Le cas qui justifie l'ecart avec docs/aliments.md : la table des portions porte
-        // « 1 bol » a 40 g pour des cereales. Le forfait de 250 g se tromperait
-        // d'un facteur six, et sans se signaler puisqu'il aurait l'air d'une regle.
+        // La portion de la fiche (1 bol = 40 g) l'emporte sur le forfait de 250 g.
         val cereales = aliment(FoodServing("1 bol", grams = 40.0, isDefault = true))
 
         val rendu = convertToGrams(1.0, EstimatedUnit.BOWL, FR, cereales)
@@ -97,8 +87,7 @@ class QuantityConversionTest {
 
     @Test
     fun `les deux cuilleres ne se confondent pas`() {
-        // « cuillere a soupe » contient « cuillere », et une comparaison sur le seul
-        // mot commun rendrait la premiere portion trouvee pour les deux unites.
+        // « cuillere a soupe » contient « cuillere » : comparer le libelle entier.
         val miel = aliment(
             FoodServing("1 cuillère à soupe", grams = 21.0),
             FoodServing("1 cuillère à café", grams = 7.0),
@@ -145,8 +134,7 @@ class QuantityConversionTest {
 
     @Test
     fun `une assiette reste une supposition meme quand la fiche porte des portions`() {
-        // Une assiette n'est pas une propriete de l'aliment : aucune fiche ne peut
-        // la mesurer, donc aucune portion ne doit faire croire qu'elle l'a fait.
+        // Une assiette n'est pas une portion d'aliment.
         val riz = aliment(FoodServing("1 portion", grams = 150.0, isDefault = true))
 
         val rendu = convertToGrams(1.0, EstimatedUnit.PLATE, FR, riz)
@@ -172,8 +160,7 @@ class QuantityConversionTest {
 
     @Test
     fun `le poids du modele remplace le forfait de la piece`() {
-        // Cinq cacahuetes : le forfait en faisait cinq cents grammes, soit cent
-        // vingt-cinq fois trop. Le modele, lui, a vu l assiette.
+        // Cinq cacahuetes ne pesent pas 500 g : l'estimation l'emporte sur le forfait.
         val rendu = convertToGrams(5.0, EstimatedUnit.PIECE, FR, estimated = 4.0)
 
         assertEquals(4.0, rendu.grams, TOLERANCE)
@@ -182,8 +169,7 @@ class QuantityConversionTest {
 
     @Test
     fun `le poids du modele ne remplace jamais une mesure`() {
-        // La portion nommee de la fiche est une donnee ; l estimation du modele n en
-        // est pas une, et une donnee ne se laisse pas ecraser par une estimation.
+        // La portion de la fiche l'emporte sur l'estimation.
         val pomme = aliment(FoodServing("1 pomme moyenne", grams = 150.0, isDefault = true))
 
         val rendu = convertToGrams(2.0, EstimatedUnit.PIECE, FR, pomme, estimated = 40.0)
@@ -194,16 +180,14 @@ class QuantityConversionTest {
 
     @Test
     fun `un poids nul ou negatif n est pas un poids`() {
-        // Zero est une absence deguisee : le forfait reprend la main plutot que de
-        // faire disparaitre la ligne du journal.
+        // Zero est une absence : le forfait reprend la main.
         assertEquals(500.0, convertToGrams(5.0, EstimatedUnit.PIECE, FR, estimated = 0.0).grams, TOLERANCE)
         assertEquals(500.0, convertToGrams(5.0, EstimatedUnit.PIECE, FR, estimated = -3.0).grams, TOLERANCE)
     }
 
     @Test
     fun `le poids du modele vaut aussi pour une assiette`() {
-        // L assiette n a jamais de portion nommee : c est le forfait ou rien, donc
-        // c est exactement la ou le modele aide le plus.
+        // L'assiette n'a pas de portion : forfait ou estimation.
         assertEquals(220.0, convertToGrams(1.0, EstimatedUnit.PLATE, FR, estimated = 220.0).grams, TOLERANCE)
     }
 
@@ -216,10 +200,7 @@ class QuantityConversionTest {
     )
 
     private companion object {
-        /**
-         * Le francais : les libelles de portion de ces decors le sont, comme ceux de
-         * `servings.csv`. Le cas anglais est a part, plus bas.
-         */
+        /** Les libelles de portion de ces decors sont en francais, comme `servings.csv`. */
         val FR = ContentLanguage.FRENCH
 
         const val TOLERANCE = 0.001

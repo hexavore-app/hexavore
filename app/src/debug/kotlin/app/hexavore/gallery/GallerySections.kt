@@ -40,9 +40,8 @@ import app.hexavore.core.designsystem.theme.Spacing
 import app.hexavore.domain.diary.EntrySource
 import app.hexavore.domain.nutrition.Macro
 
-// Les sections de la galerie. Les libellés y sont écrits en clair, contrairement au
-// reste de l'application : ce sont des échantillons de démonstration, et les faire
-// passer par des ressources reviendrait à les donner à traduire.
+// Les sections de la galerie. Les libellés sont en clair : des échantillons, pas des textes
+// à traduire.
 
 @Composable
 internal fun GallerySection(@StringRes titleRes: Int, content: @Composable () -> Unit) {
@@ -94,9 +93,7 @@ private fun Swatch(color: Color, label: String) {
             Modifier
                 .size(SwatchSize)
                 .background(color, shape)
-                // Une bordure, sans quoi la déclinaison « lueur » du thème
-                // clair, qui est transparente, serait invisible plutôt que
-                // parlante.
+                // Une bordure : la lueur du theme clair est transparente.
                 .border(SwatchBorder, MaterialTheme.colorScheme.outline, shape),
         )
         Text(
@@ -148,8 +145,7 @@ internal fun RingSection() = GallerySection(R.string.gallery_section_ring) {
                 )
             }
         }
-        // Sert aussi à vérifier le respect du réglage « animations réduites » :
-        // avec ce réglage actif, la valeur saute au lieu de glisser.
+        // Verifie aussi les animations reduites : la valeur saute.
         NeonButton(
             text = stringResource(R.string.gallery_animate),
             onClick = {
@@ -196,8 +192,7 @@ internal fun ButtonSection() = GallerySection(R.string.gallery_section_button) {
         NeonButton(text = "Ajouter une ligne", onClick = {})
         NeonButton(text = "Créer cet aliment", onClick = {}, macro = Macro.FIBER)
 
-        // Indisponible mais tapable : c'est le cas des modes IA
-        // sans clé. L'appui doit se voir, puis expliquer.
+        // Indisponible mais tapable, comme les modes IA sans cle.
         NeonButton(
             text = "Analyser",
             onClick = { explanation = !explanation },
@@ -247,8 +242,7 @@ internal fun TypographySection() = GallerySection(R.string.gallery_section_typog
         Text("1 220", style = type.displayLarge, color = ink)
         Text("Titre d'écran", style = type.headlineMedium, color = ink)
         Text("Petit-déjeuner", style = type.titleMedium, color = ink)
-        // Deux totaux de largeur identique : c'est ce que doivent donner les
-        // chiffres tabulaires, et ce qui saute aux yeux quand ils manquent.
+        // Deux totaux de meme largeur : les chiffres tabulaires.
         Text("1 199 kcal", style = type.bodyLarge, color = ink)
         Text("1 200 kcal", style = type.bodyLarge, color = ink)
         Text("Étiquette de jauge", style = type.labelLarge, color = inkVariant)

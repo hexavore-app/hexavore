@@ -9,14 +9,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.withContext
 
 /**
- * Garde-t-on les photos ? Dans son propre fichier de préférences.
- *
- * **Allumé tant que personne n'a dit non.** Le défaut d'un fichier absent est la valeur
- * qu'aurait une installation neuve, et c'est aussi ce que l'écran des photos annonce.
- *
- * **Lu sans suspendre**, comme l'apparence : la réponse sert au moment où une analyse
- * se termine, et aller la chercher de façon asynchrone à ce moment-là ferait dépendre
- * l'écriture d'une course.
+ * Garde-t-on les photos, dans son propre fichier. Allumé par défaut. Lu sans suspendre, au
+ * moment où une analyse se termine.
  */
 internal class StoredPhotoSettings(
     private val preferences: SharedPreferences,

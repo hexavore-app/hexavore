@@ -14,23 +14,8 @@ import java.time.LocalDate
 import javax.inject.Inject
 
 /**
- * Le journal, lu et écrit dans Room.
- *
- * Seconde implémentation du port `DiaryRepository`, après celle en mémoire. Le
- * passage de l'une à l'autre n'a demandé qu'une ligne dans le module Hilt de
- * `:app`, et aucun appelant ne s'en est aperçu — c'est cette propriété, et non le
- * nombre de modules, qui dit si le découpage tient.
- *
- * Aucune agrégation ici : le DAO rend les lignes entières et le domaine totalise.
- * Un `SUM` en SQL traiterait `NULL` comme absent, ce qui est arithmétiquement juste
- * mais perdrait l'information qu'une valeur manquait.
- *
- * L'horloge sert aux seules colonnes techniques — `created_at`, `updated_at` — que
- * le domaine ne porte pas et n'a aucune raison de porter : ce sont des faits sur
- * l'écriture, pas sur le repas. Elle reste injectée pour la même raison qu'ailleurs,
- * et parce qu'une règle detekt l'exige.
- *
- * @see docs/architecture.md
+ * Le journal, dans Room. Aucune agrégation en SQL : le domaine totalise et garde les
+ * valeurs inconnues. L'horloge ne sert qu'à `created_at` et `updated_at`.
  */
 class RoomDiaryRepository @Inject constructor(
     private val dao: DiaryDao,

@@ -15,25 +15,9 @@ import app.hexavore.core.designsystem.theme.systemIsDark
 import dagger.hilt.android.AndroidEntryPoint
 
 /**
- * L'unique activité de l'application.
- *
- * Elle ouvre sur l'accueil. La galerie des composants existe toujours, dans une
- * activité déclarée par la seule variante `debug` : elle sert à vérifier le design
- * system sur un appareil réel, et n'a rien à faire dans un binaire de production.
- *
- * **Le thème se lit ici et nulle part ailleurs.** C'est le seul endroit qui enveloppe
- * tout ce qui s'affiche ; le poser plus bas laisserait un écran hors du réglage, et on
- * ne s'en apercevrait qu'en l'ouvrant.
- *
- * **`AppCompatActivity` et non `ComponentActivity`**, et pour une seule raison : la
- * langue. En dessous d'Android 13, `AppCompatDelegate.setApplicationLocales` n'applique
- * la langue qu'aux activités qui passent par son délégué — la documentation d'Android le
- * dit sans détour pour Compose. Avec `minSdk 26`, s'en passer aurait laissé le réglage
- * sans effet sur une part importante du parc.
- *
- * **La langue ne se lit pas ici**, contrairement au thème. Elle est appliquée avant que
- * la première activité s'attache — voir [HexavoreApplication] — parce qu'une langue posée
- * dans `onCreate` arriverait après que les ressources de l'écran ont été résolues.
+ * L'unique activité. Le thème se lit ici, autour de tout. `AppCompatActivity` pour la
+ * langue : sous Android 13, `setApplicationLocales` ne s'applique qu'à travers son délégué.
+ * La langue est posée plus tôt, par [HexavoreApplication].
  */
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
@@ -41,26 +25,22 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Avant la premiere image, le mode du systeme : celui de l'application n'est pas
-        // encore lu, et c'est celui que peint le theme de fenetre.
+        // Avant la premiere image, le mode du systeme, celui du theme de fenetre.
         edgeToEdgeFollowing(darkTheme = systemIsDark())
         setContent {
             val mode by theme.mode.collectAsStateWithLifecycle()
 
-            // Le reglage d'Android arrive ici, et la decision est prise par le domaine :
-            // « suivre le systeme » n'a alors qu'un seul endroit ou etre defini.
+            // « Suivre le systeme » est decide par le domaine.
             val dark = mode.isDark(isSystemInDarkTheme())
 
-            // Les icones des barres suivent ce theme-ci, et non celui du systeme : force
-            // a l'inverse de lui, il les laissait illisibles.
+            // Les icones des barres suivent ce theme-ci.
             DisposableEffect(dark) {
                 edgeToEdgeFollowing(dark)
                 onDispose { }
             }
 
             NeonTheme(darkTheme = dark) {
-                // Les cotes de l'ecran, une fois pour tous : l'encoche et une barre de
-                // navigation posee sur le cote, en paysage.
+                // L'encoche et la barre de navigation laterale, une fois pour tous.
                 ScreenFrame {
                     HexavoreNavHost()
                 }

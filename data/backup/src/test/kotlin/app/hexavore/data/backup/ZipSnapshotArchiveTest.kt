@@ -25,13 +25,8 @@ import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 
 /**
- * L'archive : ce qu'elle écrit, ce qu'elle relit, et ce qu'elle refuse de croire.
- *
- * **Le vrai dossier de photos, et un faux codec.** L'enveloppe est ce qui est en jeu ici
- * — l'ordre des entrées, le repli sur l'ancien format, ce qu'une archive bricolée à la
- * main peut faire écrire — et elle lit de vrais fichiers, donc le dépôt ne peut pas être
- * un faux en mémoire. La sérialisation du journal, elle, est éprouvée ailleurs : le
- * codec rend ici des octets reconnaissables et la réponse qu'on lui dicte.
+ * L'enveloppe de l'archive, sur un vrai dossier de photos et un faux codec : ordre des
+ * entrées, ancien format, archive bricolée.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [ROBOLECTRIC_SDK])
@@ -66,8 +61,7 @@ class ZipSnapshotArchiveTest {
 
     @Test
     fun `un ancien fichier sans archive reste lisible`() = runBlocking {
-        // Un export ecrit avant que les photos existent est un gzip nu. Il se reconnait
-        // a ses premiers octets, et il ne porte aucune image.
+        // Un ancien export, gzip nu, sans image.
         val lu = archive.read(JOURNAL.inputStream())
 
         assertTrue(lu is SnapshotRead.Readable)
@@ -76,8 +70,7 @@ class ZipSnapshotArchiveTest {
 
     @Test
     fun `un journal trop recent n ecrit aucune photo`() = runBlocking {
-        // La regle qui justifie que le journal soit la premiere entree : refuser un
-        // fichier ne doit pas laisser des images derriere.
+        // Refuser le fichier ne laisse aucune image.
         garder(PREMIER, byteArrayOf(1, 2, 3))
         val octets = ecrire()
         photos.forgetAll()
@@ -91,8 +84,7 @@ class ZipSnapshotArchiveTest {
 
     @Test
     fun `une entree mal nommee est laissee`() = runBlocking {
-        // Une archive est un fichier que l'utilisateur a pu ouvrir et modifier. La seule
-        // reponse sure a une entree qu'on ne reconnait pas est de la laisser.
+        // Une entree inconnue est laissee.
         val bricolee = ByteArrayOutputStream()
         ZipOutputStream(bricolee).use { zip ->
             zip.putNextEntry(ZipEntry("hexavore.json.gz"))

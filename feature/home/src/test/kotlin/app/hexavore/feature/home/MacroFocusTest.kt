@@ -20,18 +20,13 @@ import java.time.LocalDate
 import java.time.ZoneId
 
 /**
- * Ce qu'un appui sur un quartier ou une barre change.
- *
- * **La règle vit ici et non dans l'écran**, parce qu'elle décide de quatre cas qui ne
- * se distinguent par aucune image : un appui à côté, un quartier muet, celui qu'on
- * regardait déjà, et un autre. Seul le dernier est le cas courant, et c'est toujours
- * lui qu'on éprouve à la main.
+ * Ce qu'un appui sur un quartier ou une barre change : à côté, quartier muet, le même, un
+ * autre.
  */
 class MacroFocusTest {
     @Test
     fun `un appui a cote referme`() {
-        // Le `null` vient de la figure : l'appui est tombe dans la zone, mais hors
-        // d'elle. C'est ce qui fait de la bulle quelque chose qui se referme.
+        // Hors de la figure, on referme.
         assertNull(journee().focusAfterTap(current = Macro.FIBER, tapped = null))
     }
 
@@ -49,8 +44,7 @@ class MacroFocusTest {
 
     @Test
     fun `un quartier sans rien a montrer ne repond pas`() {
-        // « Ne repond pas » et non « referme » : un quartier vide est un quartier qui
-        // n'est pas la, et ce qui etait ouvert le reste.
+        // Un quartier vide ne repond pas et ne referme pas.
         val journee = journee(fibres = 8.0, sucres = 0.0)
 
         assertEquals(Macro.FIBER, journee.focusAfterTap(current = Macro.FIBER, tapped = Macro.SUGARS))
@@ -59,8 +53,7 @@ class MacroFocusTest {
 
     @Test
     fun `une lacune suffit a faire repondre un quartier a zero`() {
-        // Le cas qui separe « rien » de « on ne sait pas ». Les deux dessinent un
-        // quartier vide ; l'un n'a rien a dire, l'autre dit lequel aller corriger.
+        // Une valeur inconnue a quelque chose a dire.
         val journee = journee(fibres = null)
 
         assertEquals(Macro.FIBER, journee.focusAfterTap(current = null, tapped = Macro.FIBER))
@@ -68,8 +61,7 @@ class MacroFocusTest {
 
     @Test
     fun `une journee vide ne repond a rien`() {
-        // Aucun aliment, donc aucune source : les six quartiers sont muets, et la
-        // figure entiere se comporte comme un dessin.
+        // Sans aliment, la figure est muette.
         val vide = DaySummary(
             date = JOUR,
             zone = ZONE,

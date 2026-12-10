@@ -7,13 +7,10 @@ android {
 }
 
 dependencies {
-    // Remplacer ou ajouter l'image d'un plat demande le meme appareil photo et le
-    // meme selecteur de galerie que l'ecran d'analyse. Ils vivent dans :core:media
-    // plutot que dans :feature:capture : un :feature n'en importe pas un autre.
+    // L'appareil photo et la galerie : dans :core:media, un :feature n'en importe pas un
+    // autre.
     implementation(projects.core.media)
 
-    // `BackHandler` : le retour du systeme demande confirmation avant de jeter un
-    // brouillon qui perdrait quelque chose. Declaree plutot que recue de la
-    // navigation, pour la meme raison que la serialisation dans le plugin de feature.
+    // `BackHandler` : confirmer avant de jeter un brouillon.
     implementation(libs.androidx.activity.compose)
 }

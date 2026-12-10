@@ -7,14 +7,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 
 /**
- * La langue réglée, en mémoire.
- *
- * Il part sur [LanguageMode.System], le défaut d'une installation neuve : un faux qui
- * démarrerait sur une langue imposée laisserait passer une détection mal câblée.
- *
- * **[restore] se compte plutôt que d'agir.** Rien à appliquer ici — il n'y a pas de
- * plateforme — mais un cas doit pouvoir affirmer que le démarrage l'a appelée une fois et
- * une seule : c'est la seule chose que ce port promet au lancement.
+ * La langue réglée en mémoire, sur [LanguageMode.System]. [restore] se compte : le
+ * démarrage doit l'appeler une fois.
  */
 class InMemoryLanguageSettings(
     initial: LanguageMode = LanguageMode.System,

@@ -22,10 +22,8 @@ import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
 /**
- * Le premier écran : l'onboarding pour qui n'a pas d'objectif, l'accueil sinon.
- *
- * **Une base illisible mène à l'accueil**, jamais à l'onboarding : le refaire
- * écrirait un objectif neuf par-dessus celui qu'on n'a simplement pas su lire.
+ * Le premier écran : l'onboarding sans objectif, l'accueil sinon, et l'accueil sur une base
+ * illisible.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class StartDestinationViewModelTest {

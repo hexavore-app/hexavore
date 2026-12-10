@@ -4,14 +4,8 @@ import androidx.compose.runtime.Immutable
 import app.hexavore.domain.nutrition.Macro
 
 /**
- * Ce que le formulaire d'aliment personnel peut déclencher.
- *
- * Un objet plutôt que sept paramètres, comme sur les autres écrans du projet : des
- * lambdas transmises de main en main sur trois niveaux rendent chaque signature
- * illisible et chaque ajout coûteux.
- *
- * [Immutable] parce qu'aucun de ces champs ne change après construction : Compose
- * peut alors sauter la recomposition des sous-arbres qui ne reçoivent que ça.
+ * Ce que le formulaire d'aliment personnel peut déclencher. [Immutable] : Compose peut
+ * sauter les sous-arbres.
  */
 @Immutable
 internal data class CustomFoodActions(

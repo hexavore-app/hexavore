@@ -8,12 +8,8 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 /**
- * Ce que le repli de l'étape 4 accepte de croire.
- *
- * Le parseur partage sa tolérance avec celui de la reconnaissance — texte autour, JSON
- * tronqué, champs inconnus — et ces cas-là sont éprouvés là-bas. Ce qui n'existe
- * qu'ici : **une liste vide est une réponse valide**, et une valeur absurde vaut
- * inconnu plutôt que zéro.
+ * Le parseur d'estimation. La tolérance est éprouvée avec la reconnaissance ; ici, une
+ * liste vide est valide et une valeur absurde vaut inconnu.
  */
 class EstimationParserTest {
     @Test
@@ -32,9 +28,7 @@ class EstimationParserTest {
 
     @Test
     fun `une valeur nulle traverse comme inconnue`() {
-        // Le prompt demande desormais les six cles et fait de `null` la seule facon de
-        // dire « je ne sais pas ». Un `null` qui se coercerait en zero ferait entrer
-        // une affirmation que personne n'a faite.
+        // `null` reste inconnu, pas zero.
         val brut = """
             {"foods":[{"label":"kombucha","kcal":13,"protein":0,"carbs":3,"sugars":3,"fat":0,"fiber":null}]}
         """.trimIndent()
@@ -47,9 +41,7 @@ class EstimationParserTest {
 
     @Test
     fun `une liste vide est une reponse et non un echec`() {
-        // Le prompt demande d'omettre ce qu'on ne sait pas. Un modele qui ne connait
-        // aucun des libelles a raison de se taire, et les lignes restent a completer a
-        // la main -- ce qu'elles etaient avant l'appel.
+        // Une liste vide est une reponse.
         val outcome = parseEstimation("""{"foods":[]}""")
 
         assertEquals(EstimationOutcome.Estimated(emptyList()), outcome)
@@ -67,8 +59,7 @@ class EstimationParserTest {
 
     @Test
     fun `une valeur negative vaut inconnu, jamais zero`() {
-        // Un zero est une affirmation. Le projet n'en ecrit pas a la place de
-        // l'utilisateur, et surtout pas a partir d'un chiffre absurde.
+        // Une valeur negative est inconnue.
         val brut = """{"foods":[{"label":"sauce","kcal":-10,"protein":2}]}"""
 
         val food = (parseEstimation(brut) as EstimationOutcome.Estimated).foods.single()

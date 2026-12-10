@@ -9,20 +9,14 @@ import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import java.nio.file.Path
 
-/**
- * La lecture de la table des noms courants.
- *
- * Chaque refus nomme la ligne, et chacun a son cas : c'est un fichier écrit à la main,
- * et c'est à la main qu'il se trompe. Les libellés sont ceux de l'ANSES.
- */
+/** La table des noms courants : chaque refus nomme la ligne. */
 class CommonNamesCsvTest {
     @TempDir
     lateinit var directory: Path
 
     @Test
     fun `un nom est lu normalise, et rattache a son code`() {
-        // Le fichier garde ses accents pour se relire ; l'index, lui, ne connait que la
-        // forme normalisee, et c'est elle que la recherche compare.
+        // Lu normalise.
         val lus = CommonNamesCsv.read(write("18004,Café noir", "9104,riz"), LABELS)
 
         assertEquals(listOf(CiqualCommonName("18004", "cafe noir"), CiqualCommonName("9104", "riz")), lus)
@@ -53,8 +47,7 @@ class CommonNamesCsvTest {
 
     @Test
     fun `un nom vide une fois normalise arrete l import`() {
-        // « ... » n'est pas vide a l'oeil, mais il l'est pour l'index : il ne
-        // designerait rien, et rien ne le trouverait.
+        // Un nom vide une fois normalise est refuse.
         val faute = assertThrows<IllegalStateException> { CommonNamesCsv.read(write("9104,..."), LABELS) }
 
         assertTrue(faute.message!!.contains(":2 "), "la ligne fautive est nommee : ${faute.message}")
@@ -62,8 +55,7 @@ class CommonNamesCsvTest {
 
     @Test
     fun `un nom qui designe deux fiches arrete l import`() {
-        // Les deux fiches seraient a egalite sur le mot meme qu'on a voulu trancher. Le
-        // doublon est normalise : « café » et « cafe » sont le meme nom pour l'index.
+        // Un nom donne deux fois, a la normalisation pres, est refuse.
         val faute = assertThrows<IllegalStateException> {
             CommonNamesCsv.read(write("18004,café", "18001,cafe"), LABELS)
         }
@@ -74,15 +66,13 @@ class CommonNamesCsvTest {
 
     @Test
     fun `un meme nom ecrit deux fois pour une fiche arrete l import`() {
-        // Inoffensif pour le score, mais c'est le signe d'une relecture qui a perdu le
-        // fil : « oeuf » et « œuf » sont un seul nom.
+        // Meme pour la meme fiche.
         assertThrows<IllegalStateException> { CommonNamesCsv.read(write("22010,oeuf", "22010,œuf"), LABELS) }
     }
 
     @Test
     fun `un nom egal au libelle d une autre fiche arrete l import`() {
-        // « Riz blanc, cru » est un libelle : le donner au riz cuit mettrait les deux
-        // fiches a egalite de nom, et la brievete rendrait le cru.
+        // Un nom egal a un libelle est refuse.
         val faute = assertThrows<IllegalStateException> { CommonNamesCsv.read(write("9104,riz blanc cru"), LABELS) }
 
         assertTrue(faute.message!!.contains("9100"), "la fiche concurrente est nommee : ${faute.message}")
@@ -111,13 +101,7 @@ class CommonNamesCsvTest {
         assertThrows<IllegalStateException> { CommonNamesCsv.read(file, LABELS) }
     }
 
-    /**
-     * Les deux fichiers livrés passent leur propre lecteur, contre les libellés de leur
-     * langue.
-     *
-     * Le lecteur n'est éprouvé ailleurs que sur des décors ; c'est ici que le fichier
-     * relu à la main rencontre ses règles, sans attendre l'import pour le savoir.
-     */
+    /** Les fichiers livrés passent leur propre lecteur. */
     @Test
     fun `les fichiers livres se lisent sans refus`() {
         val catalogue = File(System.getProperty("user.dir")).resolve("../ciqual")

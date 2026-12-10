@@ -5,12 +5,8 @@ import org.gradle.api.Project
 import org.gradle.kotlin.dsl.dependencies
 
 /**
- * `hexavore.android.hilt` — l'injection de dependances.
- *
- * Les quatre elements voyagent ensemble et n'ont aucun sens separement : le plugin
- * Hilt sans KSP ne genere rien, la bibliotheque sans le compilateur non plus. Un
- * module qui en oubliait un compilait quand meme et echouait a l'execution — le
- * pire des deux mondes, puisque rien ne le signalait avant l'appareil.
+ * `hexavore.android.hilt` : plugin, KSP, bibliotheque et compilateur ensemble. Un oubli
+ * compile et echoue a l'execution.
  */
 class HiltConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {

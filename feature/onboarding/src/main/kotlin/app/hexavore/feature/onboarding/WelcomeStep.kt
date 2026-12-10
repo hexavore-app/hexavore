@@ -33,23 +33,8 @@ import app.hexavore.domain.nutrition.Macro
 import app.hexavore.core.designsystem.R as DesignStrings
 
 /**
- * **1. Accueil.** La figure des six compteurs, une phrase, et l'avertissement.
- *
- * ### Une figure en tête, et un seul axe
- *
- * L'écran mêlait deux alignements : le titre et l'hexagone centrés, mais la phrase et
- * l'avertissement calés à gauche dès qu'ils passaient à la ligne, avec une case qui
- * pendait en haut d'un paragraphe de quatre lignes. Rien ne s'alignait sur rien, et
- * c'était le premier écran de l'application.
- *
- * Il se lit désormais de haut en bas sur **un seul axe** : la figure, le titre et la
- * phrase centrés, comme la couverture qu'ils sont ; puis l'avertissement dans une
- * carte, en pleine largeur, où un paragraphe calé à gauche est à sa place.
- *
- * L'hexagone plutôt qu'un paragraphe de plus : c'est la figure qui donne son nom à
- * l'application, elle existe déjà, et elle montre en une image ce qu'un texte
- * raconterait — six compteurs, pas seulement des calories. Les valeurs sont un
- * échantillon, et l'écran ne prétend pas le contraire.
+ * **1. Accueil.** L'hexagone, le titre et la phrase centrés, puis l'avertissement dans une
+ * carte pleine largeur. Les valeurs de la figure sont un échantillon.
  */
 @Composable
 internal fun WelcomeStep(answers: OnboardingAnswers, onAnswers: (OnboardingAnswers) -> Unit) {
@@ -88,27 +73,8 @@ internal fun WelcomeStep(answers: OnboardingAnswers, onAnswers: (OnboardingAnswe
 }
 
 /**
- * L'avertissement, **dans une carte qu'on coche tout entière**.
- *
- * ### Ce qu'on lit, et ce qu'on coche
- *
- * La case portait le paragraphe entier en libellé : quatre lignes à côté d'une case de
- * 24 dp, qui s'alignait sur la première et laissait les trois autres dessous. Le
- * paragraphe devient ce qu'il est — une information, avec son icône — et la case reçoit
- * un libellé d'une ligne, « J'ai lu et compris », qui se centre avec elle.
- *
- * ### Une seule cible, et la carte entière
- *
- * C'est toute la carte qui bascule, et non la seule case : une cible de 24 dp est une
- * cible qu'on rate. TalkBack l'annonce comme **une** case à cocher, avec l'avertissement
- * et l'accord dans la même phrase — on ne peut pas accepter sans entendre ce qu'on
- * accepte.
- *
- * ### Ce que l'accord change à l'œil
- *
- * Le contour passe à la couleur d'accent et s'épaissit : la case cochée le dit déjà, et
- * le contour le redit à la taille de la carte. Une forme et une couleur, jamais une
- * couleur seule.
+ * L'avertissement dans une carte qui se coche entière : TalkBack annonce une seule case,
+ * avertissement compris. Cochée, le contour change de couleur et d'épaisseur.
  */
 @Composable
 private fun DisclaimerCard(accepted: Boolean, onAccepted: (Boolean) -> Unit) {
@@ -130,8 +96,7 @@ private fun DisclaimerCard(accepted: Boolean, onAccepted: (Boolean) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-            // Muette : le paragraphe juste a cote dit tout, et l'icone ne fait que
-            // signaler qu'il s'agit d'une information a lire.
+            // Muette : le paragraphe dit tout.
             Icon(imageVector = Icons.Filled.Info, contentDescription = null, tint = ink)
             Text(
                 text = stringResource(DesignStrings.string.ds_medical_disclaimer),
@@ -146,9 +111,7 @@ private fun DisclaimerCard(accepted: Boolean, onAccepted: (Boolean) -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            // `onCheckedChange = null` : la case ne recoit plus le clic, c'est la carte
-            // qui le porte. Sans cela, TalkBack annoncerait deux cibles pour une seule
-            // decision.
+            // `onCheckedChange = null` : la carte porte le clic.
             Checkbox(checked = accepted, onCheckedChange = null)
             Text(
                 text = stringResource(R.string.onboarding_disclaimer_accept),
@@ -165,12 +128,7 @@ private val RestingEdge: Dp = 1.dp
 /** Celui d'un accord donné : plus épais, pour que la carte entière le dise. */
 private val AcceptedEdge: Dp = 2.dp
 
-/**
- * Une journée d'exemple, pour que la figure d'accueil montre quelque chose.
- *
- * Des valeurs plausibles et volontairement inégales : six quartiers identiques
- * ressembleraient à un motif décoratif plutôt qu'à des compteurs.
- */
+/** Une journée d'exemple, inégale, pour que la figure ressemble à des compteurs. */
 private val SAMPLE_DAY = mapOf(
     Macro.CALORIES to MacroQuarter(0.61f),
     Macro.PROTEIN to MacroQuarter(0.78f),

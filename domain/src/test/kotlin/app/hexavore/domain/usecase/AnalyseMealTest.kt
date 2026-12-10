@@ -33,16 +33,8 @@ import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
 /**
- * L'analyse, telle que les deux écrans qui la déclenchent la partagent.
- *
- * Ce qui s'éprouve ici est ce que le cas d'usage décide **à leur place** : la source du
- * plat, le sort de la photo, et le fait que rien ne soit déposé quand le modèle échoue.
- * Ces trois règles vivaient dans l'écran d'IA tant qu'il était seul à analyser ; la
- * barre du bas en a fait des règles du domaine.
- *
- * **Et ce qui est déposé est un brouillon résolu** : l'estimation de
- * ce que le catalogue ne connaît pas se fait ici, sous l'indicateur qui attend déjà, et
- * non plus derrière un écran de validation resté noir.
+ * L'analyse partagée par les deux écrans : la source du plat, le sort de la photo, rien de
+ * déposé sur échec, et un brouillon déposé déjà résolu.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class AnalyseMealTest {
@@ -99,8 +91,7 @@ internal class AnalyseMealTest {
 
     @Test
     fun `une phrase ecarte la photo qui trainait`() = runTest {
-        // Le depot n'a qu'un emplacement : une assiette photographiee puis abandonnee
-        // ne doit pas s'attacher au repas qu'on vient de decrire.
+        // Une photo abandonnee ne s'attache pas au repas decrit.
         photos.stage(JPEG)
 
         analyse(RecognitionInput.Text("deux oeufs"))
@@ -128,12 +119,7 @@ internal class AnalyseMealTest {
         assertEquals(RecognitionOutcome.Failed(AiError.NoNetwork), result)
     }
 
-    /**
-     * L'étape 4 se fait **avant le dépôt**, et ce qui est déposé porte ses valeurs.
-     *
-     * C'est la règle qui fait disparaître l'écran noir : l'écran de validation n'a plus
-     * rien à demander au fournisseur, il ouvre un brouillon déjà complet.
-     */
+    /** L'étape 4 se fait avant le dépôt : l'écran de validation ouvre un brouillon complet. */
     @Test
     fun `la proposition est deposee deja resolue, estimation comprise`() = runTest {
         outcome = RecognitionOutcome.Recognized(Recognition(listOf(TOFU)))
@@ -162,12 +148,7 @@ internal class AnalyseMealTest {
         assertEquals(1, annonces)
     }
 
-    /**
-     * Annuler pendant l'estimation **ne dépose rien**, comme annuler la reconnaissance.
-     *
-     * Le bouton « Annuler » couvre désormais toute l'attente : un plat déposé après
-     * qu'on y a renoncé ressurgirait à la prochaine ouverture de la validation.
-     */
+    /** Annuler pendant l'estimation ne dépose rien. */
     @Test
     fun `annuler pendant l estimation ne depose rien`() = runTest {
         outcome = RecognitionOutcome.Recognized(Recognition(listOf(TOFU)))
@@ -182,10 +163,8 @@ internal class AnalyseMealTest {
     }
 
     /**
-     * Passé dix secondes, l'attente **s'annonce, une fois**.
-     *
-     * L'horloge virtuelle de `runTest` saute l'attente : ce qui s'éprouve est le seuil et
-     * le compte, pas trente secondes.
+     * Passé dix secondes, l'attente s'annonce une fois. L'horloge virtuelle saute
+     * l'attente.
      */
     @Test
     fun `passe dix secondes, l attente s annonce une fois`() = runTest {
@@ -199,8 +178,7 @@ internal class AnalyseMealTest {
 
     @Test
     fun `neuf secondes ne s annoncent pas`() = runTest {
-        // Le seuil est celui que l'auteur a demande : une analyse lente mais ordinaire
-        // n'a pas a s'excuser.
+        // Une analyse lente mais ordinaire ne s'excuse pas.
         latence = SLOW_ANALYSIS_MILLIS - 1_000
         val lenteurs = compteur()
 
@@ -211,8 +189,7 @@ internal class AnalyseMealTest {
 
     @Test
     fun `une analyse finie ne s annonce plus, meme dix secondes plus tard`() = runTest {
-        // La surveillance s'arrete avec l'analyse : une note tombee apres coup parlerait
-        // d'une attente deja finie, sur un ecran parti ailleurs.
+        // La surveillance s'arrete avec l'analyse.
         val lenteurs = compteur()
 
         analyse(RecognitionInput.Text("un bol de riz"), lenteurs)
@@ -230,17 +207,7 @@ internal class AnalyseMealTest {
         }
     }
 
-    /**
-     * Un fournisseur deborde est **reessaye une fois**, et sans qu'on le demande.
-     *
-     * Les modeles gratuits les plus demandes rendent `503` aux heures de repas,
-     * c'est-a-dire exactement quand on photographie une assiette ; l'embouteillage dure
-     * quelques secondes, et rien n'est facture. Afficher une erreur reviendrait a
-     * demander un geste que la machine peut refaire seule.
-     *
-     * **L'attente est sautee par l'horloge virtuelle de `runTest`** : ce que le cas
-     * eprouve est la relance, pas trois secondes.
-     */
+    /** Un `503` est reessaye une fois, sans qu'on le demande. */
     @Test
     fun `un fournisseur deborde est reessaye une fois`() = runTest {
         outcome = RecognitionOutcome.Failed(AiError.ProviderBusy)
@@ -279,12 +246,7 @@ internal class AnalyseMealTest {
         assertNull(pending.take())
     }
 
-    /**
-     * Les autres echecs **ne repartent pas**.
-     *
-     * Une cle refusee le restera, un reseau absent aussi : reessayer coutait une attente
-     * pour echouer deux fois de la meme facon.
-     */
+    /** Les autres echecs ne repartent pas. */
     @Test
     fun `une cle refusee ne se reessaie pas`() = runTest {
         outcome = RecognitionOutcome.Failed(AiError.InvalidKey)

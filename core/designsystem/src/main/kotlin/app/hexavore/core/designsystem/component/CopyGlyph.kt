@@ -19,27 +19,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * Deux feuilles superposées : le signe de ce qui se **recopie**.
- *
- * ### Pourquoi pas le calendrier
- *
- * Le bouton portait une icône de calendrier, parce que la boîte qu'il ouvre en est un.
- * C'était désigner l'écran d'après plutôt que l'action : on y lisait « choisir une
- * date », sans savoir ce que la date allait servir à faire. Deux
- * feuilles décalées se lisent depuis trente ans comme « copier », et n'ont pas besoin
- * d'être apprises.
- *
- * ### Et pourquoi un tracé
- *
- * `material-icons-core` n'a pas `ContentCopy`, et c'est la cinquième fois — après
- * `StarBorder`, le code-barres, l'appareil photo et les étincelles
- * ([SparkleGlyph]), la réponse ne change pas : vingt lignes de tracé plutôt que
- * `material-icons-extended`, qui embarque plusieurs milliers d'icônes pour en utiliser
- * une.
- *
- * **La feuille de dessous est percée**, et non simplement cachée : son contour est
- * détouré de la feuille de devant, de sorte qu'aucun trait ne traverse celle-ci. Deux
- * rectangles dessinés l'un sur l'autre auraient donné une croix au milieu du glyphe.
+ * Deux feuilles superposées : « copier » (pas un calendrier, qui désignerait l'écran
+ * suivant). Tracé, comme [BarcodeGlyph]. La feuille de dessous est détourée de celle de
+ * devant, sans trait qui la traverse.
  */
 @Composable
 fun CopyGlyph(contentDescription: String, modifier: Modifier = Modifier, size: Dp = CopyGlyphSize) {
@@ -48,8 +30,7 @@ fun CopyGlyph(contentDescription: String, modifier: Modifier = Modifier, size: D
     Canvas(
         modifier = modifier
             .size(size)
-            // Un glyphe est une seule information : le lecteur d'ecran annonce
-            // l'action, pas la forme.
+            // Le lecteur d'ecran annonce l'action, pas la forme.
             .clearAndSetSemantics { this.contentDescription = contentDescription },
     ) {
         drawCopy(ink)
@@ -86,8 +67,7 @@ private fun DrawScope.drawCopy(ink: Color) {
         )
     }
 
-    // Ce qui depasse de la feuille de devant, et rien d'autre : le trait de la feuille
-    // du fond s'arrete la ou l'autre commence, comme deux papiers poses sur une table.
+    // Ce qui depasse de la feuille de devant.
     val visible = Path().apply { op(derriere, devant, PathOperation.Difference) }
 
     drawPath(visible, ink, style = Stroke(width = trait))

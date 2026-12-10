@@ -6,23 +6,20 @@ plugins {
 android {
     namespace = "app.hexavore.data.profile"
 
-    // Robolectric a besoin des ressources Android pour ouvrir une base SQLite sur la
-    // JVM. Sans cela, le contrat des trois ports exigerait un appareil.
+    // Robolectric, pour SQLite sur la JVM.
     testOptions {
         unitTests.isIncludeAndroidResources = true
     }
 }
 
 dependencies {
-    // Ce module implemente trois ports declares par le domaine : la fleche remonte,
-    // :data depend de :domain et jamais l'inverse.
+    // :data depend de :domain, jamais l'inverse.
     api(projects.domain)
     implementation(projects.core.database)
 
     implementation(libs.kotlinx.coroutines.core)
 
-    // JUnit 4 et le moteur vintage pour la meme raison qu'en :core:database :
-    // Robolectric est un lanceur JUnit 4, et le contrat se joue sur la vraie base.
+    // JUnit 4 et le moteur vintage : Robolectric est un lanceur JUnit 4.
     testImplementation(projects.core.testing)
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.robolectric)

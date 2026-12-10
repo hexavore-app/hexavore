@@ -13,21 +13,8 @@ import java.time.LocalDate
 /**
  * Ce qu'une plage de jours a reçu, jour par jour.
  *
- * **Une journée sans saisie n'a pas de clé**, et c'est toute la conception de ce
- * type : une journée sans
- * saisie est visuellement neutre et n'est **jamais** comptée comme une journée à
- * zéro. Rendre une carte de trente jours dont vingt à zéro obligerait chaque écran à
- * refaire la distinction, et le premier qui l'oublierait afficherait vingt jours de
- * jeûne parfait.
- *
- * C'est la même règle que `null` face à zéro sur une teneur, appliquée à l'échelle
- * d'une journée : l'absence est une information, pas une valeur nulle.
- *
- * **Aucun `SUM` en SQL**, comme pour une seule journée : agréger en base traiterait
- * les valeurs inconnues comme absentes, ce qui est juste arithmétiquement mais perd
- * la trace de ce qui manquait. Les plats remontent entiers et le
- * domaine totalise — quelques centaines de lignes pour un mois, et la distinction
- * survit.
+ * Une journée sans saisie n'a pas d'entrée : elle n'est jamais comptée à zéro. Pas de `SUM`
+ * en SQL, qui perdrait la trace des valeurs inconnues : le domaine totalise.
  */
 class GetCalendar(private val diary: DiaryRepository, private val goals: Goals) {
     /**
@@ -40,16 +27,14 @@ class GetCalendar(private val diary: DiaryRepository, private val goals: Goals) 
                 .groupBy { it.date }
                 .map { (date, ofDay) ->
                     val totals = MacroTotals.of(ofDay.flatMap { dish -> dish.entries }.map { it.macros })
-                    // L'objectif **qui valait ce jour-la**, comme pour une journee
-                    // ouverte : sans lui, changer d'objectif repeindrait tout le mois
-                    // ecoule en depassement.
+                    // L'objectif qui valait ce jour-la.
                     val goal = all.activeOn(date)
                     CalendarDay(
                         date = date,
                         totals = totals,
                         goal = goal?.daily,
-                        // Calculee ici parce que la strategie vit sur l'objectif, et
-                        // qu'elle ne survit pas au passage en `DailyGoal`.
+                        // Calculee ici : la strategie vit sur l'objectif, pas sur
+                        // `DailyGoal`.
                         perfect = goal != null && PerfectDay.of(totals, goal.daily, goal.strategy),
                     )
                 }
@@ -58,25 +43,16 @@ class GetCalendar(private val diary: DiaryRepository, private val goals: Goals) 
 }
 
 /**
- * Une journée du calendrier, telle qu'une pastille la montre.
- *
- * Elle n'existe **que si** le jour porte au moins un plat. Une journée absente de la
- * liste est une journée sans saisie, et l'écran la dessine neutre.
- *
- * [goal] peut manquer là où [totals] ne manque jamais : une journée notée avant qu'un
- * objectif existe a bien des apports, mais rien à quoi les comparer. L'anneau se
- * dessine alors sans remplissage.
+ * Une journée du calendrier, qui n'existe que si elle porte un plat. [goal] manque pour une
+ * journée antérieure au premier objectif.
  */
 data class CalendarDay(
     val date: LocalDate,
     val totals: MacroTotals,
     val goal: DailyGoal?,
     /**
-     * La journee est-elle restee dans sa fourchette sur les six compteurs ?
-     *
-     * **Le calcul, pas l'affichage.** Une journee en cours peut etre « parfaite » a
-     * midi et ne plus l'etre a vingt heures : c'est l'ecran qui decide de ne la montrer
-     * que sur les jours passes, parce que lui seul sait quel jour on est.
+     * La journee est-elle restee dans sa fourchette ([PerfectDay]) ? L'ecran ne le montre
+     * que sur les jours passes.
      */
     val perfect: Boolean = false,
 )

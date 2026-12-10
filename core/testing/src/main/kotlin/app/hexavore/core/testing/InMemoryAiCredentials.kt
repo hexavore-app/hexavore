@@ -10,17 +10,7 @@ import app.hexavore.domain.ai.activeConfiguration
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 
-/**
- * Les réglages d'IA en mémoire.
- *
- * Ce n'est pas une béquille de test : c'est la **première implémentation** des deux
- * ports, celle contre laquelle l'écran est écrit avant que le stockage chiffré
- * n'arrive. Basculer vers lui ne change qu'une liaison Hilt.
- *
- * **Une seule classe pour deux ports, comme le vrai.** [AiSettings] est la facette que
- * le résolveur voit ; la séparation existe pour ses appelants, pas pour multiplier les
- * objets.
- */
+/** Les réglages d'IA en mémoire. Une classe pour deux ports, comme le vrai. */
 class InMemoryAiCredentials(initial: AiSetup = AiSetup()) :
     AiCredentials,
     AiSettings {

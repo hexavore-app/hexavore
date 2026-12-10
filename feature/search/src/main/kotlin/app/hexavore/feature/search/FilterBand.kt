@@ -20,22 +20,9 @@ import app.hexavore.domain.food.FoodFilter
 import app.hexavore.domain.food.FoodTrait
 
 /**
- * Le bandeau de pastilles, sous la barre de recherche.
- *
- * **Les deux qualités ouvrent le bandeau, puis un trait, puis les huit rayons.**
- * C'est l'ordre qui rend la règle lisible sans l'écrire : ce qui se cumule en ET est
- * d'un côté du trait, ce qui se cumule en OU de l'autre. Trois signaux la portent,
- * parce qu'aucun ne suffit seul — la **position** dans le bandeau, le **trait** qui
- * sépare, et la **forme** de la pastille : ronde avec une icône pour une qualité,
- * rectangle de texte pour un rayon.
- *
- * Les qualités en tête et non à la fin : ce sont les deux seules pastilles qui
- * s'appliquent quel que soit le rayon, et le bandeau défile — mettre à la fin ce qui
- * sert le plus souvent obligerait à faire défiler pour l'atteindre.
- *
- * **Il reste à l'écran dans les cinq états.** Le retirer pendant une recherche ou sur
- * une erreur ferait sauter la mise en page à chaque frappe, et surtout retirerait le
- * seul moyen de défaire un filtre qui ne rend rien.
+ * Le bandeau de pastilles : les deux qualités (rondes, avec icône, cumulées en ET), un
+ * trait, puis les huit rayons (rectangles, cumulés en OU). Toujours à l'écran : c'est lui
+ * qui défait un filtre qui ne rend rien.
  */
 @Composable
 internal fun FilterBand(filter: FoodFilter, actions: SearchActions, modifier: Modifier = Modifier) {
@@ -73,13 +60,7 @@ private fun TraitChip(trait: FoodTrait, labelRes: Int, icon: ImageVector, filter
     )
 }
 
-/**
- * Les libellés vivent en ressource, pas dans l'énumération.
- *
- * `:domain` ne connaît pas Android, et un rayon est une règle avant d'être un mot :
- * la traduction anglaise promise pour la 1.0 changera les seconds sans toucher à la
- * première.
- */
+/** Les libellés des rayons, en ressources : `:domain` ne connaît pas Android. */
 private val FoodCategory.labelRes: Int
     get() = when (this) {
         FoodCategory.FRUITS -> R.string.search_tag_fruits

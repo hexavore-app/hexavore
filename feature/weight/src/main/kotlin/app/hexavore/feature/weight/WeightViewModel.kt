@@ -50,8 +50,7 @@ internal class WeightViewModel @Inject constructor(
         ->
         WeightUiState.Loaded(trend, clock.today(), units, trendShown, heightCm)
     }
-        // Une lecture qui echoue ne se deguise pas en journal vide : « vous ne vous
-        // etes jamais pese » est une affirmation, pas une absence de reponse.
+        // Un echec n'est pas un journal vide.
         .catch { emit(WeightUiState.Error) }
         .stateIn(
             scope = viewModelScope,
@@ -60,11 +59,8 @@ internal class WeightViewModel @Inject constructor(
         )
 
     /**
-     * La correction que l'adaptation propose, ou `null` — ce qui est le cas normal.
-     *
-     * **Hors de [uiState]** : la courbe peut être illisible pendant que la suggestion
-     * tient, et l'inverse autant. Les fondre ferait deux échecs indépendants dans une
-     * même hiérarchie.
+     * La correction proposée, ou `null`, hors de [uiState] : les deux échouent
+     * indépendamment.
      */
     val suggestion: StateFlow<AdjustmentSuggestion?> = suggestGoalAdjustment()
         .catch { emit(null) }
@@ -74,13 +70,7 @@ internal class WeightViewModel @Inject constructor(
             initialValue = null,
         )
 
-    /**
-     * Répond à la suggestion affichée.
-     *
-     * Elle vient de l'état et non de l'écran : entre l'affichage et l'appui, une pesée
-     * a pu changer la correction, et écrire celle que l'écran tenait écrirait un
-     * chiffre périmé.
-     */
+    /** Répond à la suggestion de l'état, pas à celle de l'écran, qui a pu périmer. */
     fun onAdjustment(response: AdjustmentResponse) {
         val shown = suggestion.value ?: return
         viewModelScope.launch { respondToAdjustment(response, shown) }
@@ -98,13 +88,7 @@ internal class WeightViewModel @Inject constructor(
 
     val undoable: StateFlow<WeightEntry?> = retired.asStateFlow()
 
-    /**
-     * Retire la pesée de ce jour.
-     *
-     * **Tout de suite**, et la barre qui suit la rend : une suppression différée
-     * disparaîtrait avec un processus tué. Un échec n'offre rien à annuler, puisque rien
-     * n'est parti.
-     */
+    /** Retire la pesée tout de suite ; la barre la rend. */
     fun onDelete(point: TrendPoint) {
         val entry = WeightEntry(point.date, point.weightKg)
         viewModelScope.launch {
@@ -123,12 +107,7 @@ internal class WeightViewModel @Inject constructor(
         retired.value = null
     }
 
-    /**
-     * La case sous la courbe. Le choix est retenu d'une visite à l'autre.
-     *
-     * Un échec d'écriture laisse la case où elle était : la préférence relue la remet
-     * d'accord avec le disque, et la courbe ne ment pas sur ce qu'elle trace.
-     */
+    /** La case sous la courbe, retenue. Un échec d'écriture la laisse où elle était. */
     fun onTrendShown(shown: Boolean) {
         viewModelScope.launch { runCatching { trendDisplay.show(shown) } }
     }
@@ -142,12 +121,7 @@ internal class WeightViewModel @Inject constructor(
 internal sealed interface WeightUiState {
     data object Loading : WeightUiState
 
-    /**
-     * La lecture n'a pas abouti.
-     *
-     * Distinct d'un journal vide, et pour la même raison que sur l'accueil : une liste
-     * vide dit « rien n'a été noté », ce qui serait un mensonge sur une base illisible.
-     */
+    /** La lecture n'a pas abouti, distinct d'un journal vide. */
     data object Error : WeightUiState
 
     data class Loaded(
@@ -158,23 +132,15 @@ internal sealed interface WeightUiState {
         /** La tendance est-elle tracée ? Allumée par défaut, et retenue. */
         val trendShown: Boolean = true,
         /**
-         * La taille du profil : c'est sur elle qu'une pesée se juge avant de s'écrire.
-         * `null` sans profil, et la pesée se juge alors sur les
-         * bornes de toutes les tailles.
+         * La taille du profil, pour juger une pesée. `null` : les bornes de toutes les
+         * tailles.
          */
         val heightCm: Double? = null,
     ) : WeightUiState {
         /** `true` quand aucune pesée n'a jamais été notée. */
         val empty: Boolean get() = trend.points.isEmpty()
 
-        /**
-         * `true` quand il n'y a qu'une pesée : une courbe en demande deux.
-         *
-         * L'écran le dit plutôt que de laisser chercher où est passé le graphique. C'était
-         * « pas encore de tendance », sous trois pesées dans la même semaine ; la tendance
-         * existe désormais dès la première pesée, et c'est la courbe entière qui attend la
-         * deuxième.
-         */
+        /** `true` avec une seule pesée : la courbe en demande deux. */
         val curveMissing: Boolean get() = trend.points.size == 1
     }
 }

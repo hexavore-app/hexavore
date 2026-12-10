@@ -27,19 +27,10 @@ import kotlin.math.abs
 import kotlin.math.sign
 
 /**
- * Le jour qu'un glissement désigne, ou `null` quand il n'y en a pas.
+ * Le jour qu'un glissement désigne, ou `null`. Vers la gauche, le lendemain. Ni après
+ * aujourd'hui, ni avant ce que le calendrier sait montrer.
  *
- * **Vers la gauche, le lendemain** : c'est le sens d'une page qu'on tourne, et celui
- * du calendrier au-dessus, où le temps va vers la droite.
- *
- * **Deux bornes, et chacune pour sa raison.** Le journal ne va pas dans le futur —
- * le calendrier refuse déjà d'ouvrir un jour à venir, et noter un repas qu'on n'a pas
- * pris n'a pas de sens. Vers le passé, la borne est celle que le calendrier sait
- * montrer : au-delà, on se promènerait dans des journées qu'aucune pastille ne
- * désigne, sans moyen visible de revenir.
- *
- * @param shown le jour affiché, jamais `null` ici — l'appelant a déjà résolu
- *   « aujourd'hui ».
+ * @param shown le jour affiché, déjà résolu.
  * @param forward vers la gauche, donc vers demain.
  */
 internal fun dayAfterSwipe(shown: LocalDate, today: LocalDate, earliest: LocalDate, forward: Boolean): LocalDate? =
@@ -49,15 +40,8 @@ internal fun dayAfterSwipe(shown: LocalDate, today: LocalDate, earliest: LocalDa
     }
 
 /**
- * Le glissement emporte-t-il la journée, ou la laisse-t-il revenir en place ?
- *
- * **Deux façons d'emporter**, et il faut les deux. La distance seule oblige à traîner
- * la page sur un quart de l'écran, ce qui est long quand on remonte cinq jours d'un
- * coup ; la vitesse seule ferait partir la journée sur un frôlement. L'une sert le
- * geste appuyé, l'autre le geste vif.
- *
- * La vitesse ne compte que si elle va **dans le sens du déplacement** : un doigt qui
- * repart en arrière à la dernière fraction de seconde annule, il ne confirme pas.
+ * Le glissement emporte-t-il la journée ? Par la distance (un quart de l'écran) ou par la
+ * vitesse, si elle va dans le sens du déplacement.
  */
 internal fun swipeCarries(offset: Float, velocity: Float, width: Float): Boolean =
     abs(offset) >= width * SWIPE_FRACTION || (abs(velocity) >= SWIPE_VELOCITY && sign(velocity) == sign(offset))
@@ -72,16 +56,8 @@ private const val SWIPE_VELOCITY = 800f
 private const val REFUSED_RESISTANCE = 3f
 
 /**
- * Où en est le glissement, pour ceux qui n'en font pas partie.
- *
- * **Le titre du jour est au-dessus du geste, pas dedans.** Il ne peut pas être : entre
- * lui et la journée il y a le calendrier, qui a son propre défilement horizontal et ne
- * doit pas bouger. Partager l'état plutôt que le voisinage est ce qui permet aux deux de
- * glisser ensemble sans être ensemble.
- *
- * [progress] va de zéro — la journée est en place — à un — elle a parcouru toute la
- * largeur. C'est ce qui dit au titre de combien s'effacer, sans qu'il ait à connaître
- * ni la largeur de l'écran ni le sens du geste.
+ * Où en est le glissement, pour le titre, qui est au-dessus du calendrier et ne peut pas
+ * être dans le geste. [progress] va de 0 (en place) à 1 (toute la largeur).
  */
 @Stable
 internal class DaySwipeState {
@@ -98,21 +74,8 @@ internal class DaySwipeState {
 internal fun rememberDaySwipe(): DaySwipeState = remember { DaySwipeState() }
 
 /**
- * La journée, qui suit le doigt et cède la place à sa voisine.
- *
- * **Le contenu suit le doigt**, et c'est ce qui distingue ce geste d'un bouton : on
- * voit la journée partir avant de l'avoir lâchée, donc on sait ce qu'on est en train
- * de faire, et on peut y renoncer.
- *
- * **Un glissement refusé résiste au lieu de ne rien faire.** Vers demain depuis
- * aujourd'hui, la page se décale du tiers et revient : c'est la réponse d'une butée,
- * et elle apprend la règle sans une phrase. Un geste qui ne produirait rien du tout se
- * lirait comme un geste non reconnu.
- *
- * **Le contenu sort, puis le suivant entre de l'autre côté.** La journée voisine n'est
- * pas dessinée pendant le geste : la lire d'avance demanderait de tenir trois journées
- * en mémoire pour n'en montrer qu'une, et la base répond plus vite que l'animation ne
- * dure.
+ * La journée qui suit le doigt et cède la place à sa voisine. Vers une borne, la page
+ * résiste (un tiers) et revient. La voisine n'est pas dessinée pendant le geste.
  */
 @Composable
 internal fun SwipingDay(
@@ -126,15 +89,12 @@ internal fun SwipingDay(
 ) {
     val offset = state.offset
     val scope = rememberCoroutineScope()
-    // Zero quand l'appareil demande moins de mouvement : le jour change alors d'un
-    // coup, ce qui reste le bon comportement -- ce n'est pas une decoration qu'on
-    // raccourcit, c'est un deplacement qu'on supprime.
+    // Zero si l'appareil demande moins de mouvement.
     val glissement = NeonTheme.motion.daySwipeMillis
 
     BoxWithConstraints(modifier) {
         val width = with(LocalDensity.current) { maxWidth.toPx() }
-        // Portee par l'etat et non gardee ici : le titre en a besoin pour savoir ou
-        // en est le geste, et lui ne connait pas la largeur de la journee.
+        // Portee par l'etat, pour le titre.
         LaunchedEffect(width) { state.width = width }
 
         Box(
@@ -143,8 +103,7 @@ internal fun SwipingDay(
                 .draggable(
                     orientation = Orientation.Horizontal,
                     state = rememberDraggableState { delta ->
-                        // `snapTo` et non une valeur posee : l'animation en cours doit
-                        // ceder au doigt, sinon les deux se disputent la position.
+                        // `snapTo` : l'animation cede au doigt.
                         scope.launch { offset.snapTo(dragged(offset.value, delta, shown, today, earliest)) }
                     },
                     onDragStopped = { velocity ->
@@ -163,25 +122,14 @@ internal fun SwipingDay(
     }
 }
 
-/**
- * Ce que le doigt déplace vraiment.
- *
- * Le déplacement est rendu tel quel quand la journée voisine existe, et divisé par
- * trois quand elle n'existe pas — la butée se sent, elle ne bloque pas net.
- */
+/** Le déplacement, divisé par trois vers une borne. */
 private fun dragged(current: Float, delta: Float, shown: LocalDate, today: LocalDate, earliest: LocalDate): Float {
     val wanted = current + delta
     val refused = dayAfterSwipe(shown, today, earliest, forward = wanted < 0f) == null
     return if (refused) wanted / REFUSED_RESISTANCE else wanted
 }
 
-/**
- * La journée sort, l'autre entre.
- *
- * Le changement de date est demandé **entre les deux moitiés** : avant, la journée
- * sortante afficherait déjà le contenu de l'entrante ; après son entrée, on verrait
- * l'ancienne glisser en place puis se remplacer d'un coup.
- */
+/** La journée sort, l'autre entre ; la date change entre les deux moitiés. */
 private suspend fun Animatable<Float, *>.carryTo(
     target: LocalDate,
     forward: Boolean,

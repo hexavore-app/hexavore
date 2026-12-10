@@ -37,33 +37,9 @@ import app.hexavore.core.designsystem.theme.Spacing
 import app.hexavore.domain.ai.AiProvider
 
 /**
- * Comment obtenir une clé : **un écran, et non un lien discret**.
- *
- * ### Le mur sur lequel tout le monde s'est arrêté
- *
- * L'écran des fournisseurs demandait une clé d'API et proposait, en petit et souligné,
- * « Comment obtenir une clé ? ». Aucun testeur n'a franchi cette étape seul. Le lien
- * ouvrait trois paragraphes honnêtes qui ne disaient pas la seule chose qui compte :
- * **il va falloir sortir de l'application et faire quelque chose soi-même**. Une
- * personne qui ne sait pas ce qu'est une clé d'API n'a aucune raison d'appuyer sur un
- * lien qui lui en parle comme d'une évidence.
- *
- * ### Pourquoi un avertissement et pas une invitation
- *
- * Parce que c'est vrai, et parce que c'est ce qui prépare : quelqu'un qui part sans
- * savoir qu'il part se perd, referme le navigateur et abandonne. L'écran annonce la
- * sortie, dit qu'elle ne peut pas être faite à sa place, combien de temps elle prend,
- * et qu'**elle ne se fait qu'une fois**. Cette dernière phrase est celle qui décide :
- * un effort unique se consent, un effort dont on ignore la fin se refuse.
- *
- * ### Des étapes numérotées, malgré le risque
- *
- * Le projet refusait toute marche à suivre : les consoles changent de forme plusieurs
- * fois par an, et une documentation fausse est pire qu'aucune. L'arbitrage s'inverse ici
- * parce que l'absence de marche à suivre a, elle, un coût mesuré — personne n'y arrive.
- * Les étapes sont donc écrites **courtes, sans capture d'écran et sans nommer de
- * libellé dont on dépende** : ce qu'elles décrivent — se connecter, créer une clé, la
- * copier — ne changera pas même quand les boutons auront déménagé.
+ * Comment obtenir une clé : un écran qui annonce la sortie de l'application, ce qu'il
+ * faudra faire soi-même, combien de temps, et que c'est une seule fois. Des étapes courtes,
+ * sans capture ni libellé de console dont on dépende.
  */
 @Composable
 internal fun AiKeyRetrievalRoute(provider: AiProvider, onClose: () -> Unit) {
@@ -101,14 +77,9 @@ internal fun AiKeyRetrievalScreen(provider: AiProvider, onClose: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
-            // Le bouton est en bas, apres ce qu'il faut avoir lu : le mettre en tete
-            // ferait partir avant d'avoir su quoi faire une fois parti.
-            //
-            // **Il ouvre le site et referme cet ecran dans le meme geste** : au
-            // retour du navigateur, on retombe sur le champ ou coller la cle, et non sur
-            // des explications deja lues qu'il faudrait quitter d'un appui de plus.
-            // L'ecran ne se referme que si le site s'est ouvert -- sans navigateur, il
-            // reste la pour dire ce qu'il y avait a faire.
+            // Le bouton apres les explications. Il ouvre le site et referme l'ecran,
+            // seulement si le site s'est ouvert : au retour, on tombe sur le champ ou
+            // coller la cle.
             NeonButton(
                 text = stringResource(R.string.ai_get_open, provider.displayName),
                 onClick = { runCatching { uriHandler.openUri(provider.consoleUrl) }.onSuccess { onClose() } },
@@ -129,12 +100,8 @@ internal fun AiKeyRetrievalScreen(provider: AiProvider, onClose: () -> Unit) {
 }
 
 /**
- * L'avertissement, **dans la carte d'erreur et avec son triangle**.
- *
- * Ce n'est pas une erreur, et la couleur d'erreur est pourtant la bonne : c'est la
- * seule du thème qui arrête l'œil, et ce que cette carte dit doit être lu avant qu'on
- * appuie. La forme accompagne la couleur — un triangle, un titre en gras —, comme
- * partout dans ce projet où une couleur ne travaille jamais seule.
+ * L'avertissement, dans la carte d'erreur avec son triangle : la couleur qui arrête l'œil,
+ * et une forme avec.
  */
 @Composable
 private fun LeavingWarning(provider: AiProvider) {
@@ -149,8 +116,7 @@ private fun LeavingWarning(provider: AiProvider) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     imageVector = Icons.Filled.Warning,
-                    // Muet : le titre qui suit dit la meme chose, et un lecteur
-                    // d'ecran annoncerait deux fois le meme avertissement.
+                    // Le titre qui suit dit la meme chose.
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onErrorContainer,
                     modifier = Modifier.size(WarningIconSize),
@@ -179,12 +145,8 @@ private fun LeavingWarning(provider: AiProvider) {
 }
 
 /**
- * Les quatre étapes, numérotées.
- *
- * **La deuxième dit « aucune carte bancaire » quand c'est vrai**, et se tait sinon. Le
- * mot vient de [AiProvider.free] et non d'une chaîne écrite ici : le jour où Google
- * ferme son palier gratuit, la promesse disparaît avec le drapeau, et l'écran ne
- * continue pas à rassurer à tort.
+ * Les quatre étapes. « Aucune carte bancaire » vient de [AiProvider.free] et disparaît avec
+ * lui.
  */
 @Composable
 private fun Steps(provider: AiProvider) {
@@ -197,8 +159,7 @@ private fun Steps(provider: AiProvider) {
                 text = stringResource(R.string.ai_get_steps_title),
                 style = MaterialTheme.typography.titleMedium,
             )
-            // Les numeros viennent du rang et non d'un litteral : en ajouter une au
-            // milieu renumerote les suivantes toute seule.
+            // Les numeros viennent du rang.
             listOf(
                 stringResource(R.string.ai_get_step_open, provider.displayName),
                 if (provider.free) {

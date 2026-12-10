@@ -33,50 +33,22 @@ import kotlin.math.sin
 import kotlin.random.Random
 
 /**
- * Ce qui se passe à l'écran quand un palier tombe.
+ * Ce qui passe à l'écran quand un palier tombe : un événement, que la lueur continue des
+ * jauges ne sait pas marquer.
  *
- * ### Pourquoi une célébration, dans une application qui n'en avait aucune
- *
- * [docs/interface.md][design] disait de la lueur des jauges qu'elle était « la seule récompense
- * visuelle de l'application, et qu'elle suffit ». Elle ne suffisait pas pour une chose :
- * elle est **continue**. Une lueur qui monte avec la journée ne peut pas dire « il
- * vient de se passer quelque chose », parce qu'elle dit déjà autre chose en permanence.
- * Un palier est un événement, et un événement se marque.
- *
- * ### Ce qu'elle ne fait pas
- *
- * **Elle ne bloque rien.** Aucun voile, aucun bouton à fermer, rien à faire disparaître :
- * elle passe, et on continue à noter par-dessus. Une boîte de félicitations à valider
- * transformerait la récompense en interruption.
- *
- * **Elle ne dure pas.** Une seconde et demie, puis plus rien. Ce qui a été obtenu reste
- * lisible dans l'écran de progression ; l'animation n'est pas l'endroit où on lit.
- *
- * **Elle disparaît entièrement quand l'appareil demande moins de mouvement.** Pas
- * raccourcie : supprimée, et remplacée par le seul texte. Des particules instantanées
- * seraient un clignotement, ce que [docs/interface.md][design] refuse depuis toujours. Ce texte reste le
- * temps d'être lu, [Timing.CELEBRATION_READING_MILLIS] : la durée de l'animation, tombée à
- * zéro avec elle, le faisait disparaître à l'image suivante.
- *
- * ### Les six teintes, et pas une septième
- *
- * Les particules empruntent les six couleurs de macro dans l'ordre angulaire commun à
- * l'application. Inventer une couleur de fête aurait été une septième teinte dans une
- * palette qui en réserve six.
- *
- * [design]: docs/interface.md
+ * Elle ne bloque rien et dure une seconde et demie. Si l'appareil demande moins de
+ * mouvement, l'animation disparaît et le texte reste [Timing.CELEBRATION_READING_MILLIS].
+ * Les particules prennent les six couleurs de macro, jamais une septième.
  */
 @Composable
 fun Celebration(title: String, subtitle: String, onDone: () -> Unit, modifier: Modifier = Modifier) {
     val millis = NeonTheme.motion.contentEnterMillis
     val finished = rememberUpdatedState(onDone)
 
-    // Une seule progression de 0 a 1 pour tout : les particules s'ecartent, le texte
-    // monte et s'efface. Deux animations independantes auraient fini a deux moments.
+    // Une seule progression pour tout, pour finir ensemble.
     val run = remember { Animatable(0f) }
 
-    // Relancee par ce qui distingue une celebration d'une autre, et pas par le seul
-    // titre, que plusieurs partagent : le second d'une file ne repartait jamais.
+    // Relancee par titre et sous-titre : plusieurs paliers partagent un titre.
     LaunchedEffect(title, subtitle) {
         run.snapTo(0f)
         val length = celebrationMillis(millis)
@@ -99,8 +71,6 @@ fun Celebration(title: String, subtitle: String, onDone: () -> Unit, modifier: M
                 .fillMaxWidth()
                 .padding(horizontal = Spacing.xl)
                 .graphicsLayer {
-                    // Le texte monte d'un cheveu et s'efface a la fin : il arrive avec
-                    // les particules et part avec elles.
                     translationY = -run.value * RISE.toPx()
                     alpha = if (run.value > FADE_FROM) (1f - run.value) / (1f - FADE_FROM) else 1f
                 },
@@ -121,26 +91,13 @@ fun Celebration(title: String, subtitle: String, onDone: () -> Unit, modifier: M
     }
 }
 
-/**
- * Combien de temps une célébration reste à l'écran, selon la durée d'entrée d'un contenu.
- *
- * Animée, sept fois cette durée. Sans animations, cette durée vaut zéro, et la
- * célébration n'en est pas plus courte pour autant : elle dure le temps de lire son
- * texte.
- */
+/** Sept fois la durée d'entrée d'un contenu ; sans animations, le temps de lire. */
 internal fun celebrationMillis(contentEnterMillis: Int): Long =
     if (contentEnterMillis > 0) contentEnterMillis.toLong() * SLOW_FACTOR else Timing.CELEBRATION_READING_MILLIS
 
 /**
- * Les particules, tracées.
- *
- * **Tirées une fois et non à chaque image.** Leur direction et leur distance sont
- * décidées à la première composition, avec une graine fixe : le même palier produit la
- * même gerbe, ce qui la rend reproductible sur une capture. Les retirer à chaque image
- * ferait vibrer les particules sur place au lieu de les envoyer.
- *
- * Elles s'écartent du centre, ralentissent, et s'effacent sur la fin — une gerbe qui
- * disparaîtrait d'un coup se lirait comme un défaut d'affichage.
+ * Les particules, tirées une fois avec une graine fixe (sinon elles vibrent), qui
+ * s'écartent, ralentissent et s'effacent.
  */
 @Composable
 private fun Sparks(progress: Float) {

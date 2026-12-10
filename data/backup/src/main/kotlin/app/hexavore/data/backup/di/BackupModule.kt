@@ -18,21 +18,12 @@ import dagger.hilt.components.SingletonComponent
 import javax.inject.Qualifier
 import javax.inject.Singleton
 
-/**
- * La cible où l'on écrit juste avant d'écraser.
- *
- * Un qualificatif et non un type distinct : c'est le **même** port, utilisé pour autre
- * chose. Le jour où Drive arrive, il se lie sans qualificatif et rien de ceci ne bouge.
- */
+/** La cible de la copie de sécurité : le même port, pour un autre usage. */
 @Qualifier
 @Retention(AnnotationRetention.BINARY)
 annotation class SafetyCopy
 
-/**
- * Ce que ce module lie : les trois ports de la sauvegarde.
- *
- * @see docs/donnees.md
- */
+/** Les ports de la sauvegarde. */
 @Module
 @InstallIn(SingletonComponent::class)
 internal object BackupModule {
@@ -42,23 +33,11 @@ internal object BackupModule {
     @Provides
     fun codec(codec: JsonSnapshotCodec): SnapshotCodec = codec
 
-    /**
-     * L'archive : le journal du codec, et les photos à côté.
-     *
-     * Elle emprunte le codec plutôt que d'écrire un second format, pour la raison
-     * qui fait que ce module emprunte aussi les mappeurs : deux traductions de la
-     * même chose finissent par diverger.
-     */
+    /** L'archive, qui emprunte le codec. */
     @Provides
     fun archive(archive: ZipSnapshotArchive): SnapshotArchive = archive
 
-    /**
-     * La copie de sécurité, dans le stockage interne.
-     *
-     * Elle n'a de sens que là : c'est le fichier qu'on veut retrouver **sur cet
-     * appareil-ci** juste après avoir restauré le mauvais, et rien ne justifie de le
-     * faire voyager.
-     */
+    /** La copie de sécurité reste dans le stockage interne de cet appareil. */
     @Provides
     @Singleton
     @SafetyCopy

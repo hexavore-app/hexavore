@@ -17,19 +17,7 @@ import app.hexavore.domain.usecase.OpenDraftPhoto
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
-/**
- * De quoi composer un brouillon : l'ouvrir, lui ajouter une ligne, savoir en quelles
- * unités elle se saisit.
- *
- * **Né quand le seuil de paramètres a mordu**, et le découpage suit ce que les choses
- * sont plutôt qu'un compte : à côté vivent la journée qu'on regarde, l'enregistrement et
- * les favoris — trois autres sujets. Ici, tout ce qui répond à « de quoi ce plat est-il
- * fait ». C'est la même forme que [DraftFavorites], née de la même façon.
- *
- * Le système d'unités y a sa place et non ailleurs : il ne décide de rien d'autre que
- * de la paire proposée sur une ligne. La photo aussi : elle fait partie de ce qui
- * arrive avec un brouillon, et elle se range avec le plat qu'il devient.
- */
+/** De quoi composer un brouillon : l'ouvrir, lui ajouter une ligne, ses unités, sa photo. */
 class DraftComposition @Inject constructor(
     private val openDraft: OpenDraft,
     private val addFoodLine: AddFoodLine,

@@ -16,18 +16,9 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 
 /**
- * Ce que le modèle a répondu, ramené à des lignes exploitables.
- *
- * **Même avec une sortie structurée, un modèle finit par entourer son JSON de
- * texte, ou par le tronquer.** Le schéma envoyé au fournisseur réduit la fréquence,
- * il ne l'annule pas — et les six fournisseurs ne l'appliquent pas tous. Ce parseur
- * est donc commun, et c'est la seule règle du module qui s'éprouve sans réseau.
- *
- * Il ne rend jamais de succès vide : une réponse lisible sans aucune ligne aboutit à
- * [AiError.NothingRecognized], pour que l'écran dise quelque chose plutôt que
- * d'ouvrir une validation sans contenu ([docs/ia.md][ia]).
- *
- * [ia]: docs/ia.md
+ * La réponse du modèle ramenée à des lignes. Même avec une sortie structurée, un modèle
+ * entoure ou tronque son JSON, et tous les fournisseurs n'appliquent pas le schéma. Jamais
+ * de succès vide : [AiError.NothingRecognized].
  */
 internal fun parseRecognition(raw: String, usage: TokenUsage? = null): RecognitionOutcome {
     val items = balancedBlocks(raw)
@@ -45,13 +36,8 @@ internal fun parseRecognition(raw: String, usage: TokenUsage? = null): Recogniti
 }
 
 /**
- * Décodage tolérant, les trois indulgences de [docs/ia.md][ia].
- *
- * Elles ne se recouvrent pas : `ignoreUnknownKeys` encaisse un champ que le modèle
- * ajoute de lui-même, `coerceInputValues` un `null` là où on attend une valeur, et
- * `isLenient` des guillemets manquants.
- *
- * [ia]: docs/ia.md
+ * Tolérant : un champ ajouté (`ignoreUnknownKeys`), un `null` (`coerceInputValues`), des
+ * guillemets manquants (`isLenient`).
  */
 private val Tolerant = Json {
     ignoreUnknownKeys = true
@@ -60,17 +46,8 @@ private val Tolerant = Json {
 }
 
 /**
- * Ce que le modèle a estimé, ramené à des valeurs pour 100 g.
- *
- * **Une liste vide est une réponse valide ici**, à la différence de la reconnaissance :
- * le prompt demande explicitement d'omettre ce qu'on ne sait pas, et un modèle qui ne
- * connaît aucun des libellés a raison de se taire. Les lignes restent alors à
- * compléter à la main, ce qui est exactement ce qu'elles étaient avant l'appel.
- *
- * Le libellé est recopié tel qu'il a été demandé — c'est le prompt qui l'exige, et
- * c'est ce qui permet de recoller l'estimation à sa ligne. Une reformulation rend une
- * estimation qu'on ne peut plus rattacher : elle est écartée plus haut, faute de
- * correspondance, plutôt que devinée.
+ * L'estimation, en valeurs pour 100 g. Une liste vide est valide : le prompt demande
+ * d'omettre l'inconnu. Le libellé est recopié tel quel pour se rattacher à sa ligne.
  */
 internal fun parseEstimation(raw: String, usage: TokenUsage? = null): EstimationOutcome {
     val foods = balancedBlocks(raw)
@@ -83,13 +60,7 @@ internal fun parseEstimation(raw: String, usage: TokenUsage? = null): Estimation
     return EstimationOutcome.Estimated(foods, usage)
 }
 
-/**
- * Une estimation, ou rien.
- *
- * Un libellé vide la rend inutilisable : sans lui, elle ne se rattache à aucune ligne.
- * Une valeur **négative** est traitée comme inconnue plutôt que ramenée à zéro : un
- * zéro est une affirmation, et le projet n'en écrit pas à la place de l'utilisateur.
- */
+/** Une estimation, ou rien. Une valeur négative est inconnue, pas zéro. */
 private fun JsonElement.toEstimateOrNull(): EstimatedFood? {
     val dto = runCatching { Tolerant.decodeFromJsonElement(EstimateDto.serializer(), this) }.getOrNull()
     val label = dto?.label?.trim()?.takeIf { it.isNotEmpty() } ?: return null
@@ -131,24 +102,15 @@ private data class ItemDto(
 )
 
 /**
- * Les blocs équilibrés du texte, dans l'ordre, sans jamais tout charger.
- *
- * **Le premier bloc n'est pas forcément le bon.** [docs/ia.md][ia] dit « le premier
- * bloc équilibré » ; une phrase d'introduction qui contient une accolade —
- * « voici l'analyse (format {label, quantité}) : [...] » — le détournerait vers
- * quelque chose qui n'est pas du JSON, et la réponse serait déclarée illisible alors
- * qu'elle était juste. La règle appliquée est donc : le premier bloc **qui se
- * décode**, ce que la paresse de cette séquence rend gratuit.
- *
- * [ia]: docs/ia.md
+ * Les blocs équilibrés du texte, paresseusement : on garde le premier qui se décode (une
+ * accolade dans une phrase d'introduction détournerait « le premier bloc »).
  */
 private fun balancedBlocks(text: String): Sequence<String> = sequence {
     var from = text.indexOfAny(OPENERS)
     while (from >= 0) {
         val end = balancedEnd(text, from)
         if (end < 0) {
-            // Un bloc jamais refermé signifie que le texte s'arrête là : une réponse
-            // tronquee. Il n'y a rien apres, donc rien a chercher de plus.
+            // Un bloc jamais referme : reponse tronquee, rien apres.
             from = -1
         } else {
             yield(text.substring(from, end + 1))
@@ -157,13 +119,7 @@ private fun balancedBlocks(text: String): Sequence<String> = sequence {
     }
 }
 
-/**
- * L'index du délimiteur qui referme celui de [start], ou `-1`.
- *
- * Les délimiteurs à l'intérieur d'une chaîne ne comptent pas, ni ceux qu'un
- * antislash échappe — un libellé comme `« pain [complet] »` refermerait sinon le
- * tableau au milieu.
- */
+/** L'index du délimiteur fermant, ou `-1`. Ceux dans une chaîne ou échappés ne comptent pas. */
 private fun balancedEnd(text: String, start: Int): Int {
     val opening = text[start]
     val closing = if (opening == '[') ']' else '}'
@@ -193,19 +149,8 @@ private fun JsonElement.firstArray(): JsonArray? = when (this) {
 }
 
 /**
- * La validation métier de [docs/ia.md][ia], et ce qu'elle laisse passer.
- *
- * Une ligne sans libellé ou sans quantité positive est **écartée** plutôt que
- * corrigée : on ne sait pas quoi inventer. Une unité inconnue, si — `PIECE` est le
- * repli le moins faux, parce que c'est l'unité qui ne suppose ni poids ni volume.
- * Une confiance hors bornes est ramenée dans l'intervalle : le modèle s'est trompé
- * d'échelle, pas d'aliment.
- *
- * Une ligne illisible n'emporte pas les autres — c'est le `mapNotNull` de
- * l'appelant, et c'est voulu : une assiette de six aliments dont un mal formé vaut
- * mieux qu'un échec complet.
- *
- * [ia]: docs/ia.md
+ * Une ligne sans libellé ou sans quantité positive est écartée, seule. Une unité inconnue
+ * devient `PIECE` ; une confiance hors bornes est ramenée dans l'intervalle.
  */
 private fun JsonElement.toItemOrNull(): RecognizedItem? {
     val dto = runCatching { Tolerant.decodeFromJsonElement(ItemDto.serializer(), this) }.getOrNull() ?: return null
@@ -220,8 +165,7 @@ private fun JsonElement.toItemOrNull(): RecognizedItem? {
             quantity = quantity,
             unit = estimatedUnit(dto.unit),
             confidence = (dto.confidence ?: 0f).coerceIn(0f, 1f),
-            // Zero ou negatif n'est pas un poids : c'est une absence, et elle se dit
-            // `null` plutot que de faire disparaitre la ligne du journal.
+            // Zero ou negatif : pas de poids.
             grams = dto.grams?.takeIf { it > 0.0 },
         )
     }

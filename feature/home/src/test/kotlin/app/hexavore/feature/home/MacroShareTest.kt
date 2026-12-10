@@ -16,13 +16,7 @@ import org.junit.jupiter.api.Test
 import java.time.Instant
 import java.time.LocalDate
 
-/**
- * La part qu'un plat prend sur la journée.
- *
- * Ce que la mini-barre montre, et la seule chose qu'elle montre : **combien de ma
- * journée ce plat a-t-il pris**. Une question que le chiffre à côté ne pose pas — il
- * dit une quantité, pas une proportion.
- */
+/** La part qu'un plat prend sur la journée. */
 class MacroShareTest {
     @Test
     fun `la part est la valeur rapportee a l objectif du jour`() {
@@ -31,30 +25,25 @@ class MacroShareTest {
 
     @Test
     fun `un depassement rend une barre pleine, jamais davantage`() {
-        // Pas de rétrécissement d'échelle comme sur les grandes barres : il faudrait
-        // la lire, et il n'y a rien à lire ici. Un plat qui dépasse à lui seul
-        // l'objectif du jour est déjà lisible dans son chiffre.
+        // Plafonnee a 1.
         assertEquals(1f, plat(protein = 500.0).share(Macro.PROTEIN, goal))
     }
 
     @Test
     fun `sans objectif, aucune part`() {
-        // Une barre suppose une cible, et une journee anterieure au premier objectif
-        // n'en a aucune. Le chiffre, lui, reste exact et reste affiche.
+        // Sans objectif, pas de barre.
         assertNull(plat(protein = 36.0).share(Macro.PROTEIN, goal = null))
     }
 
     @Test
     fun `un objectif nul n a pas de part non plus`() {
-        // Le rapport serait infini, et une barre pleine affirmerait un depassement
-        // d'une cible qui n'existe pas.
+        // Objectif nul, pas de barre.
         assertNull(plat(protein = 36.0).share(Macro.PROTEIN, goal.copy(protein = 0.0)))
     }
 
     @Test
     fun `un plat sans la macro rend une part nulle, pas une absence`() {
-        // Zero est une reponse : la barre existe et reste vide, ce qui dit « ce plat
-        // n'en a pas apporte ». L'absence de barre, elle, dit « on ne compare rien ».
+        // Zero est une reponse : une barre vide.
         assertEquals(0f, plat(protein = 0.0).share(Macro.PROTEIN, goal))
     }
 

@@ -3,37 +3,15 @@ package app.hexavore.domain.diary
 import kotlinx.coroutines.flow.Flow
 
 /**
- * Les photos des plats : celle qui accompagne le brouillon en cours, et celles des
- * plats déjà notés.
+ * Les photos des plats : celle du brouillon en cours et celles des plats notés.
  *
- * **Un port qui parle en chemins et non en octets.** Une photo de repas pèse deux
- * cents kilo-octets ; l'accueil en montre cinq à la fois, et l'écran de validation en
- * agrandit une. Rendre des tableaux d'octets obligerait chacun à porter une image
- * entière en mémoire pour l'afficher au huitième de sa taille, alors que le décodeur
- * d'Android sait n'en lire qu'un pixel sur huit à partir d'un fichier. Le domaine ne
- * lit ni n'écrit ce fichier : il en désigne un.
- *
- * **Le brouillon dépose avant de savoir sous quel nom ranger.** Une analyse ou un scan
- * produisent leur image avant que le plat existe, donc avant que son identifiant
- * existe. L'image attend dans un emplacement unique, et [attach] la range quand
- * l'enregistrement a donné un identifiant. Un fichier plutôt qu'un objet en mémoire :
- * il survit à un processus tué entre les deux écrans, comme le reste du brouillon.
- *
- * **Rien n'est effacé quand un plat est supprimé**, et c'est délibéré : la suppression
- * est rattrapable par une barre d'annulation, et une photo
- * effacée dans l'intervalle ne reviendrait pas. Ce sont [sweep] et le démarrage qui
- * ramassent les orphelines.
- *
- * @see docs/donnees.md
+ * Le port parle en chemins et non en octets : le décodeur d'Android lit un fichier à la
+ * taille d'affichage. L'image du brouillon attend dans un fichier (elle survit à la mort du
+ * processus) jusqu'à ce que [attach] la range. Rien n'est effacé à la suppression d'un
+ * plat, qui peut s'annuler : [sweep] ramasse les orphelines au démarrage.
  */
 interface DishPhotos {
-    /**
-     * Les plats qui ont une photo, et où elle se trouve.
-     *
-     * Le tout et non la journée regardée : le flux est relu à chaque écriture, et un
-     * flux paramétré par une liste de plats qui change à chaque changement de jour
-     * serait plus coûteux à composer qu'une carte de quelques centaines d'entrées.
-     */
+    /** Les plats qui ont une photo, et où elle se trouve. */
     fun observeKept(): Flow<Map<DishId, PhotoFile>>
 
     /** La photo d'un plat, ou `null`. */
@@ -48,13 +26,7 @@ interface DishPhotos {
     /** Oublie l'image déposée. Sans effet s'il n'y en a pas. */
     suspend fun discardStaged()
 
-    /**
-     * Range l'image déposée sous le nom du plat.
-     *
-     * Sans effet si rien n'est déposé : c'est ce qui permet à l'écran de validation
-     * d'appeler ce verbe sans distinguer les plats qui arrivent avec une image de ceux
-     * qui arrivent sans.
-     */
+    /** Range l'image déposée sous le nom du plat. Sans effet si rien n'est déposé. */
     suspend fun attach(dish: DishId)
 
     /** Retire la photo d'un plat. */
@@ -64,11 +36,8 @@ interface DishPhotos {
     suspend fun forgetAll()
 
     /**
-     * Retire les photos dont le plat ne figure pas dans [known].
-     *
-     * Appelé au démarrage, et là seulement. Le faire après une suppression de plat
-     * viderait la barre d'annulation de son sens ; le faire après une restauration
-     * empêcherait de revenir à la copie de sécurité avec ses images.
+     * Retire les photos dont le plat n'est pas dans [known]. Au démarrage seulement : plus
+     * tôt, une suppression annulée ou une restauration perdrait ses images.
      */
     suspend fun sweep(known: Set<DishId>)
 
@@ -76,12 +45,7 @@ interface DishPhotos {
     suspend fun weight(): PhotoWeight
 }
 
-/**
- * Où lire une photo.
- *
- * Un chemin de fichier, que le domaine traverse sans l'ouvrir. Il n'est jamais
- * construit ici : seul l'adaptateur sait où il range, et lui seul en fabrique.
- */
+/** Un chemin de fichier, construit seulement par l'adaptateur ; le domaine ne l'ouvre pas. */
 @JvmInline
 value class PhotoFile(val path: String)
 
@@ -93,54 +57,23 @@ data class PhotoWeight(val count: Int, val bytes: Long) {
 }
 
 /**
- * Garde-t-on les photos ?
- *
- * **Allumé par défaut**, et c'est ce qui a fait tomber la quatrième contrainte ferme de
- * [docs/produit.md][perimetre] — « aucune photo n'est conservée ». Elle disait deux choses à la
- * fois : que rien ne part, et que rien ne reste. La première tient toujours et elle
- * était la seule qui protégeait quelqu'un ; la seconde effaçait, au nom de la
- * confidentialité, une image que l'utilisateur voulait garder sur son propre téléphone.
- *
- * **Son propre réglage, et non une case de l'apparence** : ce qu'il décide n'est pas ce
- * qu'on voit mais ce qui s'écrit sur le disque, et l'écran qui le porte montre aussi ce
- * que les photos pèsent et permet de les effacer.
- *
- * [perimetre]: docs/produit.md
+ * Garde-t-on les photos ? Oui par défaut : rien ne quitte le téléphone, mais l'utilisateur
+ * garde son image.
  */
 interface PhotoSettings {
     fun observeKeeping(): Flow<Boolean>
 
-    /** L'état courant, pour qui décide d'écrire ou non sans observer. */
     suspend fun keeping(): Boolean
 
     suspend fun setKeeping(keep: Boolean)
 }
 
 /**
- * Les octets d'une photo, pour ce qui doit la **transporter**.
- *
- * ### Un port à part, et non une méthode de plus
- *
- * [DishPhotos] range, retrouve et balaie des photos ; il les désigne par un chemin et
- * ne les lit jamais. Lire les octets est une autre chose — c'est ce que fait celui qui
- * doit les **faire sortir** de l'application — et le seuil de
- * méthodes l'a rappelé au moment où la onzième arrivait.
- *
- * Le même adaptateur porte les deux, comme `RoomProfileStore` en porte trois : la
- * séparation existe pour que **les appelants** ne dépendent que de ce qu'ils utilisent,
- * pas pour forcer deux objets.
- *
- * ### Un seul appelant, et c'est voulu
- *
- * Le signalement d'une proposition incorrecte, qui joint l'assiette au courriel.
- * L'affichage ne passe pas par ici : il reçoit un chemin et laisse le chargeur d'images
- * faire son travail, ce qui évite de tenir une image entière en mémoire pour la
- * dessiner.
+ * Les octets d'une photo, pour la faire sortir de l'application (le signalement d'une
+ * proposition). Séparé de [DishPhotos], qui ne lit jamais les fichiers ; l'affichage passe
+ * par le chemin.
  */
 fun interface PhotoBytes {
-    /**
-     * @return `null` quand le fichier a disparu entre-temps. Une photo effacée ne doit
-     *   pas faire échouer un signalement qui vaut surtout pour son échange.
-     */
+    /** @return `null` si le fichier a disparu : le signalement part sans. */
     suspend fun of(photo: PhotoFile): ByteArray?
 }

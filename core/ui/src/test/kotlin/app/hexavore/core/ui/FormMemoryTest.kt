@@ -7,10 +7,8 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 
 /**
- * La mémoire d'une saisie à travers la mort du processus.
- *
- * Le `SavedStateHandle` partagé entre deux mémoires tient le rôle de ce qu'Android range
- * avec l'écran et lui rend à sa recréation.
+ * La mémoire d'une saisie à travers la mort du processus. Le `SavedStateHandle` partagé
+ * joue ce qu'Android rend à la recréation.
  */
 class FormMemoryTest {
     private val handle = SavedStateHandle()
@@ -29,8 +27,7 @@ class FormMemoryTest {
 
     @Test
     fun `une memoire illisible ne vaut rien`() {
-        // Un etat abime, ou ecrit par une autre version : l'ecran repart de sa route
-        // plutot que de tomber a la reouverture.
+        // Abime : l'ecran repart de sa route.
         handle[CLE] = "{ pas du json"
 
         assertNull(FormMemory(handle, CLE, Saisie.serializer()).recall())
@@ -55,8 +52,7 @@ class FormMemoryTest {
 
     @Test
     fun `la memoire ne touche pas aux arguments de la route`() {
-        // Le meme SavedStateHandle porte les arguments de navigation : la memoire n'en
-        // ecrase aucun, et les oublier ne les emporte pas.
+        // Les arguments de navigation survivent.
         handle["dishId"] = "plat-1"
         val memoire = FormMemory(handle, CLE, Saisie.serializer())
 

@@ -3,23 +3,10 @@ package app.hexavore.domain.food
 import kotlinx.coroutines.flow.Flow
 
 /**
- * Ce que l'utilisateur a réglé pour contribuer : son compte, et où l'on envoie.
- *
- * **Un port distinct de [FoodContributionTarget]**, parce que ce ne sont pas les mêmes
- * appelants : l'écran de réglages écrit ici et n'envoie jamais rien ; l'écran d'une
- * fiche envoie et n'écrit jamais de compte. Les fondre obligerait chacun à dépendre de
- * ce que l'autre fait ([docs/architecture.md][architecture] § I).
- *
- * [architecture]: docs/architecture.md
+ * Le compte Open Food Facts et la cible des contributions. Séparé de
+ * [FoodContributionTarget] : les réglages écrivent ici sans jamais envoyer.
  */
 interface ContributionSettings {
-    /**
-     * Le réglage courant, et ses changements.
-     *
-     * Un flux et non une lecture unique : l'écran affiche ce qu'il vient d'écrire, et
-     * un instantané l'obligerait à relire après chaque geste — le même choix que pour
-     * les clés d'IA, et pour la même raison.
-     */
     fun observe(): Flow<ContributionSetup>
 
     /** Range le compte. Le mot de passe est chiffré ; l'identifiant ne l'est pas. */
@@ -29,46 +16,25 @@ interface ContributionSettings {
     suspend fun forget()
 
     /**
-     * Bascule la cible entre la vraie base et l'instance de test.
-     *
-     * Un réglage et non une variante de compilation : c'est en le basculant qu'on
-     * vérifie qu'un envoi aboutit vraiment, et une `buildConfigField` demanderait de
-     * réinstaller l'application pour ça.
+     * Bascule entre la vraie base et l'instance de test. Un réglage plutôt qu'une variante
+     * de compilation, pour vérifier un envoi sans réinstaller.
      */
     suspend fun useSandbox(sandbox: Boolean)
 }
 
 /**
- * L'état des réglages de contribution.
- *
- * [sandbox] est **éteint par défaut**, et c'est le bon défaut malgré la prudence qu'on
- * pourrait vouloir : une contribution qui part par défaut vers un bac à sable serait
- * une contribution qui n'existe pas, offerte à quelqu'un qui croit contribuer.
+ * L'état des réglages de contribution. [sandbox] est éteint par défaut : une contribution
+ * vers le bac à sable n'existe pas.
  */
 data class ContributionSetup(val account: OffAccount? = null, val sandbox: Boolean = false) {
-    /**
-     * `true` quand une contribution est possible.
-     *
-     * Sans compte, le bouton **n'apparaît pas** plutôt que de refuser : c'est la règle
-     * des modes d'IA sans clé, et un bouton qui explique pourquoi
-     * il ne marche pas encombre l'écran d'une fiche qu'on est venu lire.
-     */
+    /** `true` quand une contribution est possible. Sans compte, le bouton n'apparaît pas. */
     val open: Boolean get() = account?.usable == true
 }
 
 /**
- * La contribution à Open Food Facts est-elle proposée dans cette version ?
- *
- * **Non, et c'est une mise en réserve, pas une suppression**. Le
- * code existe et passe ses tests — le client, la proposition, le compte chiffré —, mais
- * aucun envoi réel n'a encore atteint la vraie base, et c'est la seule écriture
- * **publique** de l'application : une fiche partie sous le compte de quelqu'un ne se
- * reprend pas. Elle ne sort donc pas avant d'avoir été éprouvée, pour la raison qui
- * tient quatre fournisseurs d'IA en réserve.
- *
- * **Un drapeau plutôt qu'un retrait** : le jour où la contribution est éprouvée, elle
- * revient en changeant un mot — la section des réglages réapparaît, la proposition qui
- * suit la création d'une fiche aussi. D'ici là, un compte saisi par un testeur reste
- * rangé et chiffré, et « Tout effacer » l'emporte comme avant.
+ * La contribution à Open Food Facts est-elle proposée ? Non : le code existe et passe ses
+ * tests, mais aucun envoi réel n'a été vérifié, et une fiche publiée sous le compte de
+ * quelqu'un ne se reprend pas. Passer à `true` la rend (réglages et proposition après
+ * création d'une fiche).
  */
 const val CONTRIBUTION_OFFERED: Boolean = false

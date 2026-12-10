@@ -20,20 +20,8 @@ import java.time.LocalDateTime
 import javax.inject.Inject
 
 /**
- * Exporter, restaurer, tout effacer.
- *
- * **Les flux traversent, les fichiers non.** Le `ViewModel` ne connaît ni `Uri` ni
- * `ContentResolver` : l'écran ouvre le document que le système lui a donné et n'en fait
- * passer ici qu'un flux. C'est ce qui permet à ces trois gestes de se tester sans
- * Android.
- *
- * **Des flux et non des tableaux d'octets**, depuis que l'archive emporte les photos :
- * un an d'images pèse deux cents mégaoctets, et les tenir en mémoire entre la capture et
- * l'écriture ferait tomber l'application chez ceux qui ont le plus à sauvegarder.
- *
- * **L'export se fait en deux temps, et l'ordre compte.** Le journal est figé *avant*
- * que le document s'ouvre : l'ordre inverse écrirait l'état de l'application au moment
- * où le fichier a fini de s'ouvrir, et non celui où l'export a été demandé.
+ * Exporter, restaurer, tout effacer, avec des flux (ni `Uri` ni tableaux : une année de
+ * photos ne tient pas en mémoire). Le journal est capturé avant l'ouverture du document.
  */
 @HiltViewModel
 internal class BackupViewModel @Inject constructor(
@@ -56,15 +44,9 @@ internal class BackupViewModel @Inject constructor(
     /** Le nom proposé au sélecteur, calculé sur l'horloge du domaine et non sur `now()`. */
     fun proposedName(): String = backupFileName(clock.today())
 
-    /**
-     * Écrit l'archive dans le document que [open] vient d'ouvrir.
-     *
-     * `null` quand le document n'a pas pu être ouvert : refusé, disparu, ou sur un
-     * support débranché entre le choix et l'écriture.
-     */
+    /** Écrit l'archive dans le document que [open] ouvre, ou `null` s'il n'a pas pu l'être. */
     fun onExport(open: () -> OutputStream?) = working {
-        // La capture d'abord, l'ouverture du document ensuite : ce qui part decrit
-        // l'instant de la demande. Les photos, elles, sont lues a l'ecriture.
+        // La capture d'abord ; les photos sont lues a l'ecriture.
         val pending = exportArchive()
         val sink = open() ?: return@working BackupMessage.ExportFailed
         runCatching { sink.use { pending.writeTo(it) } }
@@ -72,9 +54,7 @@ internal class BackupViewModel @Inject constructor(
     }
 
     fun onImport(open: () -> InputStream?) = working {
-        // Le document n'a pas pu etre ouvert : c'est indiscernable d'un fichier
-        // illisible pour qui regarde l'ecran, et les deux se rattrapent pareil -- en
-        // choisissant un autre fichier.
+        // Un document qui ne s'ouvre pas se rattrape comme un fichier illisible.
         val source = open() ?: return@working BackupMessage.Unreadable
         when (val outcome = source.use { restoreArchive(it) }) {
             is RestoreOutcome.Restored -> BackupMessage.Restored(outcome.entryCount)
@@ -105,19 +85,15 @@ internal class BackupViewModel @Inject constructor(
     fun onMessageShown() = state.update { it.copy(message = null) }
 
     /**
-     * **Un seul travail à la fois**, et le geste refusé ne dit rien.
-     *
-     * Refuser en silence plutôt qu'afficher « patientez » : les trois boutons sont
-     * désactivés pendant le travail, donc un second geste ne peut venir que d'une
-     * course, et une course n'a pas de message à donner à qui que ce soit.
+     * Un seul travail à la fois ; un second geste, qui ne peut venir que d'une course, est
+     * ignoré.
      */
     private fun working(block: suspend () -> BackupMessage) {
         if (state.value.busy) return
         state.update { it.copy(busy = true, message = null) }
         viewModelScope.launch {
             val message = block()
-            // Relue apres chaque geste : une restauration en laisse une, un effacement
-            // l'emporte, et un retour en arriere la remplace par l'etat quitte.
+            // Relue apres chaque geste.
             val undoSince = undoSince()
             state.update { it.copy(busy = false, message = message, undoSince = undoSince) }
         }

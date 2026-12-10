@@ -7,13 +7,8 @@ import retrofit2.http.POST
 import retrofit2.http.Url
 
 /**
- * `/v1/chat/completions`, pour les quatre fournisseurs qui le parlent.
- *
- * **Une seule interface**, parce que c'est un seul protocole : ce qui change d'un
- * fournisseur à l'autre est l'URL de base et le modèle, tous deux saisis par
- * l'utilisateur. La clé voyage en `Authorization: Bearer`, le troisième en-tête que
- * l'intercepteur de redaction masque — déclaré dès la première livraison, précisément
- * pour que celle-ci n'ait rien à ajouter.
+ * `/v1/chat/completions`, un protocole pour quatre fournisseurs. La clé voyage en
+ * `Authorization: Bearer`.
  */
 internal interface OpenAiApi {
     @POST

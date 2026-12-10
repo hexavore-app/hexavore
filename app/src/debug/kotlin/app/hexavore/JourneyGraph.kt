@@ -10,10 +10,8 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 
 /**
- * De quoi écrire un profil sans passer par cinq écrans.
- *
- * Un point d'entrée Hilt **sur le graphe réel** : il ne remplace rien, il emprunte ce
- * que l'application a déjà construit.
+ * Un point d'entrée Hilt sur le graphe réel, pour écrire un profil sans passer par les
+ * écrans.
  */
 @EntryPoint
 @InstallIn(SingletonComponent::class)
@@ -27,17 +25,8 @@ internal interface JourneyGraph {
     fun clock(): Clock
 
     /**
-     * Le souvenir du tour guidé, **en lecture seule de fait**.
-     *
-     * Il est emprunté pour une raison précise : prouver qu'un « Passer » a bien **écrit**
-     * ce souvenir, et non seulement fait disparaître une bulle. Les deux se ressemblent à
-     * l'écran et ne se ressemblent pas du tout au lancement suivant — c'est exactement
-     * l'écart qui a laissé un utilisateur revoir le tour à chaque ouverture.
-     *
-     * Le vérifier par l'écran demanderait un second processus, puisque [TourViewModel]
-     * retient dans le processus qu'on lui a déjà répondu : un deuxième lancement ne
-     * montrerait pas le tour même si rien n'avait été écrit, et le test passerait au vert
-     * en prouvant le contraire de ce qu'il cherche.
+     * Le souvenir du tour, pour prouver que « Passer » l'a écrit ([TourViewModel] se
+     * souvient dans le processus).
      */
     fun tour(): TourSettings
 }

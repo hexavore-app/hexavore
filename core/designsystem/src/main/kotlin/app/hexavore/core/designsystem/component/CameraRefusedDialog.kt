@@ -13,16 +13,9 @@ import androidx.compose.ui.res.stringResource
 import app.hexavore.core.designsystem.R
 
 /**
- * La caméra est refusée pour de bon, et l'écran dit où l'autoriser.
- *
- * Refusée deux fois, la permission ne se redemande plus : Android rend « refusé » sans
- * rien afficher, et « Prendre une photo » ne faisait plus rien. **Un dialogue et non une
- * barre** : la seule issue est hors de l'application, et elle demande un bouton — qui
- * ouvre les réglages d'Hexavore dans Android. La phrase nomme aussi l'autre chemin, la
- * galerie, qui marche sans permission.
- *
- * Partagé par l'écran d'analyse et l'écran de validation, comme la boîte de copie:
- * deux écrans, une seule boîte.
+ * La caméra est refusée pour de bon : Android ne redemande plus, et l'écran ouvre les
+ * réglages d'Hexavore. La phrase cite aussi la galerie, qui marche sans permission. Partagé
+ * par l'analyse et la validation.
  */
 @Composable
 fun CameraRefusedDialog(onDismiss: () -> Unit) {
@@ -36,8 +29,7 @@ fun CameraRefusedDialog(onDismiss: () -> Unit) {
             TextButton(
                 onClick = {
                     onDismiss()
-                    // Un telephone sans ecran de reglages par application n'a rien a
-                    // ouvrir : la boite se referme, la phrase a deja dit ou aller.
+                    // Sans ecran de reglages par application, la boite se referme.
                     runCatching { context.openAppSettings() }
                 },
             ) { Text(text = stringResource(R.string.ds_camera_refused_settings)) }

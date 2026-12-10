@@ -62,23 +62,20 @@ internal fun EntryRoute(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
-    // Enregistre : l'ecran se referme. Un effet plutot qu'un rappel depuis onSave,
-    // pour que la fermeture suive l'etat reellement atteint et non l'intention.
+    // Enregistre : l'ecran se referme, sur l'etat atteint et non l'intention.
     LaunchedEffect(state) {
         if (state is EntryUiState.Saved) onClose()
     }
 
-    // La fiche choisie dans la recherche s ajoute au plat en cours. La cle est videe
-    // avant l ajout : revenir sur cet ecran ne doit pas rajouter la meme ligne.
+    // La cle est videe avant l'ajout : un retour ne rajoute pas la ligne.
     LaunchedEffect(pickedFood) {
         val id = pickedFood ?: return@LaunchedEffect
         onPickedFoodHandled()
         viewModel.onFoodPicked(id)
     }
 
-    // L'appareil photo du systeme et la galerie, comme sur l'ecran d'analyse : ce qui
-    // revient est un JPEG deja reduit et remis d'aplomb. Une camera refusee pour
-    // de bon le dit, au lieu de laisser le bouton muet.
+    // Appareil photo et galerie, comme sur l'ecran d'analyse. Un refus definitif de la
+    // camera se dit.
     var cameraRefused by rememberSaveable { mutableStateOf(false) }
     val capture = rememberMealCapture(onJpeg = viewModel::onPhotoChosen, onCameraRefused = { cameraRefused = true })
     if (cameraRefused) CameraRefusedDialog(onDismiss = { cameraRefused = false })
@@ -113,28 +110,19 @@ internal fun EntryRoute(
 }
 
 /**
- * L'écran de validation, sans état.
- *
- * **Il ne sait rien de la provenance de ce qu'il montre.** Aucune branche, aucun
- * paramètre, aucune chaîne ne distingue une saisie à la main d'une proposition de
- * modèle : la seule chose qui change d'un mode à l'autre est le contenu du
- * brouillon et la pastille en tête. C'est cette propriété qui évite de réécrire
- * l'écran à chaque nouveau mode de saisie, et c'est le piège central du
- * projet.
+ * L'écran de validation, sans état. Il ignore la provenance de ce qu'il montre : seuls le
+ * brouillon et la pastille changent d'un mode à l'autre.
  */
 @Composable
 internal fun EntryScreen(state: EntryUiState, actions: EntryActions, modifier: Modifier = Modifier) {
-    // Rien de peint pendant l'ouverture, pas meme le fond : l'ecran qu'on quitte reste
-    // dessous le temps du fondu, et c'est lui qu'on voit au lieu d'un aplat
-    // sombre. Si elle tarde encore, elle se signale.
+    // Rien de peint pendant l'ouverture : l'ecran quitte reste visible dessous.
     if (state == EntryUiState.Loading) {
         DraftOpening()
         return
     }
     Surface(color = MaterialTheme.colorScheme.background, modifier = modifier.fillMaxSize()) {
         when (state) {
-            // Traitee plus haut, sans fond. Enregistre, l'ecran se referme deja, il n'a
-            // rien a montrer.
+            // Rien a montrer.
             EntryUiState.Loading -> Unit
             EntryUiState.Saved -> Unit
             EntryUiState.Unavailable -> UnavailableDish(actions.onClose)
@@ -145,16 +133,8 @@ internal fun EntryScreen(state: EntryUiState, actions: EntryActions, modifier: M
 }
 
 /**
- * Le brouillon : son en-tête, ses lignes, et la barre d'actions qui ne défile pas.
- *
- * **Enregistrer et Annuler flottent au-dessus de la liste.** Placés en pied de
- * défilement, ils s'éloignaient à mesure que le plat grossissait : à cinq lignes
- * dépliées, enregistrer demandait de faire défiler un écran entier, et rien à
- * l'image ne disait que le bouton existait encore.
- *
- * La réserve laissée sous la liste est **mesurée**, pas déclarée : la barre grandit
- * avec la taille de police, et une hauteur écrite en dur ferait passer le dernier
- * champ sous les boutons à 200 %.
+ * Le brouillon et sa barre d'actions, qui flotte au-dessus de la liste. La réserve sous la
+ * liste est mesurée : la barre grandit avec la police.
  */
 @Composable
 private fun DraftEditor(state: EntryUiState.Content, actions: EntryActions) {
@@ -166,9 +146,7 @@ private fun DraftEditor(state: EntryUiState.Content, actions: EntryActions) {
     val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()
 
-    // La ligne dont un champ manque, telle qu'elle a ete designee au dernier appui.
-    // Elle reste marquee jusqu'a ce qu'on reessaie : effacer la marque a la premiere
-    // frappe ferait disparaitre l'indication au moment ou l'on s'en sert.
+    // La ligne designee au dernier appui, marquee jusqu'au prochain essai.
     var flagged by remember { mutableStateOf<DraftLineId?>(null) }
 
     val onIncomplete = rememberMissingFieldGuide(
@@ -208,8 +186,7 @@ private fun DraftEditor(state: EntryUiState.Content, actions: EntryActions) {
                 .onSizeChanged { actionsHeightPx = it.height },
         )
 
-        // Juste au-dessus de la barre d'actions, et non collee au bas de l'ecran :
-        // posee dessous, elle passerait sous les boutons flottants.
+        // Au-dessus de la barre d'actions, pas dessous.
         SnackbarHost(
             hostState = snackbarHostState,
             modifier = Modifier
@@ -220,14 +197,10 @@ private fun DraftEditor(state: EntryUiState.Content, actions: EntryActions) {
 }
 
 /**
- * Ce que le défilement contient, du haut vers le bas.
+ * L'ordre du défilement.
  *
- * Sorti de [DraftEditor] parce qu'il portait déjà l'état du défilement, celui de la
- * barre d'actions, celui du guide de champ manquant et la mise en page des trois. Ici,
- * l'ordre des éléments, et rien d'autre.
- *
- * @param flagged la ligne dont un champ manque, telle qu'elle a été désignée au dernier
- *   appui sur « Enregistrer ».
+ * @param flagged la ligne dont un champ manque, désignée au dernier appui sur
+ *   « Enregistrer ».
  */
 private fun LazyListScope.draftContent(
     state: EntryUiState.Content,
@@ -239,16 +212,8 @@ private fun LazyListScope.draftContent(
         DraftHeader(state, actions, dateFormatter)
     }
 
-    // Entre l'en-tete et les lignes : elle dit de quel repas il s'agit, ce qui est
-    // exactement ce qu'on veut savoir avant de relire des quantites.
-    //
-    // **Toujours presente, meme sans image** : le cadre en pointilles est ce qui rend
-    // l'ajout trouvable sur un repas note a la main ou scanne.
-    //
-    // **Sauf sur un favori**, qui est un modele et non un repas : l'enregistrement d'un
-    // favori ne rend aucun plat, donc ne range aucune image. Proposer d'en ajouter une
-    // la ferait disparaitre a l'enregistrement, ce qui est la seule chose qu'un ecran
-    // n'a pas le droit de faire.
+    // La photo, toujours proposee (un cadre vide permet d'en ajouter), sauf sur un favori,
+    // qui ne range aucune image.
     if (!state.editingFavorite) {
         item(key = "photo") {
             DraftPhoto(
@@ -261,10 +226,7 @@ private fun LazyListScope.draftContent(
         }
     }
 
-    // **Plus de balayage ici.** Il reste le raccourci d'un geste sur une liste qu'on
-    // parcourt -- l'accueil le garde --, mais cet ecran est un formulaire : on y fait
-    // glisser son doigt pour atteindre un champ, et une ligne entiere disparaissait
-    // sans qu'on l'ait voulu. La corbeille suffit, et elle demande de viser.
+    // Pas de balayage dans un formulaire : il supprimait des lignes en faisant defiler.
     items(items = state.form.lines, key = { it.id.value }) { line ->
         LineEditor(
             line = line,
@@ -296,17 +258,8 @@ private fun DraftFooter(state: EntryUiState.Content, actions: EntryActions) {
 }
 
 /**
- * Les deux issues de l'écran, côte à côte et toujours à l'image.
- *
- * L'explication de ce qui manque est la **réponse** du bouton indisponible à un appui.
- * Elle passe par une barre plutôt que par un
- * texte glissé au-dessus des boutons : cette version-là existait, et elle était
- * invisible — un `labelSmall` gris apparaissant sous le pouce au moment exact où l'œil
- * est sur le bouton.
- *
- * Annuler ne demande pas confirmation : c'est un bouton qui dit ce qu'il fait, et qu'il
- * faut viser. Le retour du système, lui, demande — il part souvent sans qu'on le veuille
- * ([DiscardGuard]).
+ * Les deux issues de l'écran. Le bouton incomplet répond par une barre qui dit ce qui
+ * manque. « Annuler » ne demande rien ; le retour du système, si ([DiscardGuard]).
  */
 @Composable
 private fun DraftActions(
@@ -332,9 +285,7 @@ private fun DraftActions(
                     },
                 )
                 NeonButton(
-                    // Le bouton dit ce qu'il va faire. Vide de ses lignes, un plat
-                    // relu se supprime a l'enregistrement : le libelle l'annonce
-                    // plutot que de laisser le plat disparaitre sous « Enregistrer ».
+                    // Vide, le plat relu se supprime, et le bouton le dit.
                     text = stringResource(
                         when {
                             state.saving -> R.string.entry_saving
@@ -347,11 +298,9 @@ private fun DraftActions(
                     modifier = Modifier.weight(1f),
                     style = NeonButtonStyle.FILLED,
                     availability = when {
-                        // Pendant l'ecriture, il n'y a rien a expliquer : le bouton
-                        // est inerte et TalkBack l'annonce desactive.
+                        // Pendant l'ecriture, desactive.
                         state.saving -> NeonButtonAvailability.DISABLED
-                        // Incomplet : grise, mais il repond, et son appui dit ce
-                        // qui manque.
+                        // Incomplet : grise, mais l'appui dit ce qui manque.
                         !state.saveable -> NeonButtonAvailability.UNAVAILABLE
                         else -> NeonButtonAvailability.AVAILABLE
                     },
@@ -362,11 +311,8 @@ private fun DraftActions(
 }
 
 /**
- * Ce que la saisie pèse, et ce qu'il restera.
- *
- * Le restant plutôt que le consommé, comme sur l'accueil : c'est l'information dont
- * on a besoin au moment de décider si ça rentre. Un dépassement s'affiche en
- * négatif, sans rouge d'alerte et sans message.
+ * Ce que la saisie pèse et ce qu'il restera. Un dépassement s'affiche en négatif, sans
+ * alerte.
  */
 @Composable
 private fun Totals(impact: DraftImpact) {
@@ -384,8 +330,7 @@ private fun Totals(impact: DraftImpact) {
                 color = NeonTheme.macros[Macro.CALORIES].base,
             )
         }
-        // Rien tant qu'aucun objectif ne court : il n'y a alors pas de « restant »,
-        // et afficher le cout du brouillon a sa place inventerait une reference.
+        // Sans objectif, pas de restant.
         impact.remainingKcal?.let { remaining ->
             Text(
                 text = stringResource(

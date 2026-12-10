@@ -12,13 +12,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 
-/**
- * Ce qui merite une pastille, construit une fois.
- *
- * Un module a part : les pastilles lisent cinq sources qui n'ont rien a voir entre
- * elles -- des cles, un refus, des pesees, le journal, l'horloge -- et les poser
- * ailleurs aurait fait dependre un module de sujets qui ne le concernent pas.
- */
+/** Les pastilles, qui lisent des sources sans rapport entre elles. */
 @Module
 @InstallIn(SingletonComponent::class)
 object NoticeUseCaseModule {

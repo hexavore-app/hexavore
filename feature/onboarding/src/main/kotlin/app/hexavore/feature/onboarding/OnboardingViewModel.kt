@@ -30,16 +30,8 @@ import java.time.LocalDate
 import javax.inject.Inject
 
 /**
- * Les cinq étapes, et le calcul qu'elles alimentent.
- *
- * **Le plan est recalculé à chaque réponse**, pas seulement à la fin : c'est ce qui
- * fait suivre l'aperçu sous les curseurs, et surtout ce qui garantit qu'il n'existe
- * **qu'un** calcul. Un aperçu qui estimerait de son côté finirait par annoncer autre
- * chose que l'écran suivant.
- *
- * **Rien n'est écrit avant la dernière étape.** L'onboarding s'abandonne : un profil à
- * moitié rempli, écrit au fil de l'eau, ferait croire à l'accueil qu'un objectif
- * existe.
+ * Les cinq étapes et le calcul qu'elles alimentent, refait à chaque réponse (un seul
+ * calcul). Rien n'est écrit avant la fin.
  */
 @HiltViewModel
 internal class OnboardingViewModel @Inject constructor(
@@ -64,20 +56,13 @@ internal class OnboardingViewModel @Inject constructor(
     private var finished = false
 
     init {
-        // Chaque reponse et chaque pas, tant que l'onboarding n'est pas enregistre : une
-        // fois termine, il n'y a plus rien a rendre.
+        // Gardes jusqu'a l'enregistrement.
         viewModelScope.launch {
             state.collect { current -> if (!finished) memory.keep(OnboardingMemory.of(current)) }
         }
     }
 
-    /**
-     * Les réponses, remplacées en bloc.
-     *
-     * Choisir « Maintenir » efface le poids cible et l'échéance : les garder ferait
-     * calculer un écart calorique pour une stratégie qui n'en veut pas, et
-     * l'utilisateur verrait un déficit sous une étiquette « maintien ».
-     */
+    /** Les réponses, en bloc. « Maintenir » efface poids cible et échéance. */
     fun onAnswers(answers: OnboardingAnswers) {
         val cleaned = if (answers.strategy == GoalStrategy.MAINTAIN) {
             answers.copy(targetWeightKg = null, targetDate = null)
@@ -106,18 +91,9 @@ internal class OnboardingViewModel @Inject constructor(
     }
 
     /**
-     * Enregistre le profil, la pesée et le **premier** objectif.
-     *
-     * Dans cet ordre, et c'est le même raisonnement que pour `LogDish` : l'objectif
-     * découle d'un profil et d'une pesée, et les écrire après lui laisserait un
-     * instant pendant lequel l'accueil aurait un objectif sans savoir d'où il vient.
-     *
-     * **La question des notifications est notée comme posée**, et d'abord.
-     * C'est elle qui mène ici : l'écran ne demande à enregistrer
-     * qu'une fois la boîte du système refermée. Personne ne l'écrivait, et l'accueil,
-     * qui la pose aux installations d'avant les rappels, la reposait aussitôt — juste
-     * après un « Ne pas autoriser ». Elle se note même si l'écriture échoue : la question
-     * a été posée, qu'on réessaie d'enregistrer ou non.
+     * Enregistre le profil, la pesée, puis le premier objectif, qui en découle. La question
+     * des notifications est notée posée d'abord, même si l'écriture échoue : sinon
+     * l'accueil la reposait.
      */
     fun onFinish(onDone: () -> Unit) {
         val answers = state.value.answers
@@ -164,16 +140,8 @@ internal class OnboardingViewModel @Inject constructor(
 }
 
 /**
- * Les valeurs des étapes sautées.
- *
- * Elles sont « raisonnables » dans un sens
- * précis : chacune est le choix le **moins engageant**. Le niveau d'activité le plus
- * bas sous-estime la dépense plutôt que de la surestimer ; un sexe non précisé applique
- * la moyenne des deux formules. Elles ne sont jamais pré-remplies dans les champs — un
- * chiffre affiché serait accepté par distraction, et l'objectif calculé serait celui de
- * quelqu'un d'autre.
- *
- * Hors de la classe : ce sont des conversions, pas des décisions de l'écran.
+ * Le profil tiré des réponses. Un champ encore nul retombe sur le choix le moins engageant
+ * (activité la plus basse, moyenne des deux formules).
  */
 internal fun OnboardingAnswers.toProfile(today: LocalDate) = UserProfile(
     birthDate = birthDate ?: today.minusYears(DEFAULT_AGE),

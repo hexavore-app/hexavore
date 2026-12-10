@@ -9,16 +9,9 @@ import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 
 /**
- * Les barres du système se règlent dans le thème de fenêtre, et l'encoche ne s'ouvre
- * jamais en `SHORT_EDGES`.
- *
- * `enableEdgeToEdge()` les réglait par le code, avec trois appels qu'Android 15 rend
- * obsolètes et que le Play Store relève. Le thème dit la même chose sans un appel ; ce
- * qui est éprouvé ici est qu'il le dise, version par version, et qu'aucune variante ne
- * vienne le défaire. La règle detekt `DeprecatedSystemBars` tient l'autre moitié : que le
- * code n'y revienne pas.
- *
- * Il lit le dépôt, comme `LauncherIconTest` : ce qui est éprouvé est ce qui est écrit.
+ * Les barres du système se règlent dans le thème de fenêtre, version par version, et
+ * l'encoche ne s'ouvre jamais en `SHORT_EDGES`. La règle detekt `DeprecatedSystemBars`
+ * empêche le code d'y revenir. Lit le dépôt, comme `LauncherIconTest`.
  */
 class SystemBarsThemeTest {
     @Test
@@ -32,8 +25,7 @@ class SystemBarsThemeTest {
 
     @Test
     fun `le theme sombre ne change que le fond, jamais les barres`() {
-        // Un `Theme.Hexavore` dans values-night remplacerait celui de values en entier, et
-        // les barres avec lui, pour le seul mode sombre du systeme.
+        // Un `Theme.Hexavore` en values-night remplacerait celui de values en mode sombre.
         assertFalse(styles("values-night/themes.xml").containsKey("Theme.Hexavore"))
     }
 

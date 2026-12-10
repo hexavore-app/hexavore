@@ -4,23 +4,13 @@ import app.hexavore.domain.diary.DishId
 import app.hexavore.domain.diary.EntryDraft
 
 /**
- * Enregistre un brouillon, qu'il ouvre un plat ou en corrige un.
- *
- * **Le choix entre les deux appartient au brouillon**, qui sait s'il désigne un plat
- * existant, et non à l'écran. La branche vivait dans le `ViewModel` ; elle y était
- * juste, mais elle y était aussi le seul endroit où l'écran avait à connaître la
- * différence entre créer et corriger. Chaque nouveau mode de saisie l'aurait recopiée.
- *
- * Rien de plus : les deux cas d'usage gardent chacun leurs règles, la source et
- * l'heure qui ne bougent pas, le plat vidé qui se supprime,
- * les fiches versées au catalogue.
+ * Enregistre un brouillon : [LogDish] s'il est neuf, [UpdateDish] s'il désigne un plat. Le
+ * brouillon décide, pas l'écran.
  */
 class SaveDraft(private val log: LogDish, private val update: UpdateDish) {
     /**
-     * @return le plat écrit, ou `null` quand il n'y en a plus aucun : un brouillon
-     *   vidé de sa dernière ligne supprime le plat qu'il modifiait.
-     *   L'appelant s'en sert pour ranger la photo sous le bon nom, et une photo rangée
-     *   sous un plat qui vient de disparaître serait orpheline à la naissance.
+     * @return le plat écrit, ou `null` si le brouillon vidé l'a supprimé (pour ne pas lui
+     *   ranger de photo).
      */
     suspend operator fun invoke(draft: EntryDraft): DishId? = when {
         !draft.editing -> log(draft)

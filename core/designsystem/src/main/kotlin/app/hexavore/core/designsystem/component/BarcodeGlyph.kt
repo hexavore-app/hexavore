@@ -17,16 +17,8 @@ import app.hexavore.core.designsystem.preview.NeonPreviews
 import app.hexavore.core.designsystem.preview.PreviewSurface
 
 /**
- * Un code-barres, tracé.
- *
- * **`material-icons-core` n'en a pas.** Le jeu embarqué compte une trentaine
- * d'icônes, et aucune ne dit « scanner » — c'est le même manque que `StarBorder`,
- * et la même réponse : dessiner plutôt que d'ajouter la
- * bibliothèque étendue pour un seul glyphe, ou d'en détourner un qui veut dire autre
- * chose.
- *
- * Des barres de largeurs inégales, parce que c'est ce qui rend un code-barres
- * reconnaissable : cinq traits réguliers se lisent comme un menu.
+ * Un code-barres, tracé : `material-icons-core` n'en a pas, et `material-icons-extended`
+ * est trop lourd pour un glyphe. Barres inégales, sinon on lit un menu.
  */
 @Composable
 fun BarcodeGlyph(contentDescription: String, modifier: Modifier = Modifier, size: Dp = GlyphSize) {
@@ -35,8 +27,7 @@ fun BarcodeGlyph(contentDescription: String, modifier: Modifier = Modifier, size
     Canvas(
         modifier = modifier
             .size(size)
-            // Un glyphe est une seule information : le lecteur d'ecran annonce
-            // l'action, pas la forme.
+            // Le lecteur d'ecran annonce l'action, pas la forme.
             .clearAndSetSemantics { this.contentDescription = contentDescription },
     ) {
         drawBars(ink)
@@ -45,12 +36,7 @@ fun BarcodeGlyph(contentDescription: String, modifier: Modifier = Modifier, size
 
 private val GlyphSize: Dp = 24.dp
 
-/**
- * Les barres, en fractions de la boîte : le glyphe suit alors la taille demandée sans
- * jeu d'assets à décliner en cinq densités.
- *
- * Chaque paire est une position de départ et une largeur.
- */
+/** Les barres en fractions de la boîte : (départ, largeur). */
 private val BARS = listOf(
     0.10f to 0.08f,
     0.24f to 0.05f,

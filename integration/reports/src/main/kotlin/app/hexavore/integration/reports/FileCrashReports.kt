@@ -13,15 +13,8 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * La trace du dernier plantage, dans un fichier.
- *
- * **Un fichier et non une préférence** : on y écrit depuis un gestionnaire d'exception
- * non rattrapée, c'est-à-dire depuis un processus qui va mourir dans l'instant. Un
- * `SharedPreferences.commit()` y arriverait sans doute ; un flux, un dispatcher ou une
- * base de données, non — ils supposent tous que quelque chose survive à l'appel.
- *
- * **Une seule trace**, la plus récente : quelqu'un qui plante trois fois de suite
- * n'enverra pas trois courriels, et la troisième dit ce que les deux autres disaient.
+ * La trace du dernier plantage, dans un fichier : on l'écrit depuis un processus qui meurt.
+ * Une seule trace, la plus récente.
  */
 @Singleton
 class FileCrashReports @Inject constructor(
@@ -39,13 +32,7 @@ class FileCrashReports @Inject constructor(
         Unit
     }
 
-    /**
-     * Note ce qui vient de tomber. **Ne suspend pas, et n'échoue jamais.**
-     *
-     * Appelée sur le fil qui meurt : lui demander une coroutine reviendrait à espérer
-     * qu'un ordonnanceur tourne encore. Et une exception lancée depuis un gestionnaire
-     * d'exceptions ferait perdre la trace qu'on essayait justement de garder.
-     */
+    /** Note le plantage, sans suspendre ni échouer : on est sur le fil qui meurt. */
     fun record(thread: Thread, error: Throwable) {
         runCatching {
             val trace = StringWriter().also { error.printStackTrace(PrintWriter(it)) }

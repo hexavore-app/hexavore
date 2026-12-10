@@ -38,24 +38,11 @@ import app.hexavore.domain.nutrition.MacroGoalKind
 import kotlin.math.roundToInt
 
 /**
- * La barre d'une macro : libellé à gauche, valeur à droite, jauge en dessous.
+ * La barre d'une macro : libellé, valeur, jauge.
  *
- * La barre pleine vaut l'objectif, et rien d'autre. Tant qu'il n'est pas atteint,
- * l'échelle ne bouge pas et il n'y a aucune graduation à interpréter : le
- * remplissage se lit seul.
- *
- * **Le dépassement rétrécit la barre**, comme il rétrécit l'hexagone. Au-delà de
- * l'objectif, l'échelle suit la valeur et le remplissage recule ; un repère
- * apparaît là où l'objectif se situe désormais. Ce repère n'existe donc que
- * lorsqu'il a quelque chose à dire.
- *
- * Ce que la macro décide encore, et que l'appelant ne choisit pas : le suffixe
- * `max` d'une limite, et la phrase annoncée par TalkBack — « sur une limite de »
- * au lieu de « sur un objectif de ». La distinction est portée par le texte, seul
- * canal où elle ne peut pas se confondre avec un état de remplissage.
- *
- * @see docs/nutrition.md
- * @see docs/interface.md
+ * La barre pleine vaut l'objectif. Au-delà, l'échelle suit la valeur, le remplissage
+ * recule, et un repère marque l'objectif. Une limite se dit par le suffixe `max` et par la
+ * phrase de TalkBack, pas par le remplissage.
  */
 @Composable
 fun MacroBar(
@@ -68,8 +55,7 @@ fun MacroBar(
 ) {
     val palette = NeonTheme.macros[macro]
     val trackColor = MaterialTheme.colorScheme.outline
-    // Le repere se pose sur le remplissage, jamais sur la piste : c'est le fond
-    // qui lui donne du contraste contre un neon sature, dans les deux themes.
+    // Le repere prend la couleur du fond, pour le contraste sur le neon.
     val markerColor = MaterialTheme.colorScheme.background
     val durationMillis = NeonTheme.motion.gaugeValueMillis
     val isLimit = macro.goal == MacroGoalKind.LIMIT
@@ -92,8 +78,7 @@ fun MacroBar(
         )
 
     Column(
-        // Une jauge est un seul nœud d'accessibilité : trois nœuds à traverser
-        // pour une information qui tient en une phrase, c'est trois de trop.
+        // Un seul nœud d'accessibilité.
         modifier = modifier.clearAndSetSemantics { contentDescription = description },
     ) {
         MacroBarHeader(label = label, consumed = consumed, goal = goal, unit = unit, isLimit = isLimit)
@@ -136,12 +121,7 @@ private fun MacroBarHeader(label: String, consumed: Float, goal: Float, unit: Ma
     }
 }
 
-/**
- * Unités affichées par une jauge.
- *
- * Deux libellés par unité : l'abrégé pour l'œil, le mot entier pour TalkBack.
- * Faire lire « g » à une synthèse vocale donne « gé », ce qui n'est pas une unité.
- */
+/** Deux libellés : l'abrégé pour l'œil, le mot entier pour TalkBack (« g » se lit « gé »). */
 enum class MacroUnit(@StringRes internal val shortRes: Int, @StringRes internal val spokenRes: Int) {
     GRAM(R.string.ds_unit_gram_short, R.string.ds_unit_gram_spoken),
     MILLILITRE(R.string.ds_unit_millilitre_short, R.string.ds_unit_millilitre_spoken),
@@ -161,17 +141,8 @@ private const val GLOW_HEIGHT_RATIO = 2.5f
 private const val MARKER_WIDTH_RATIO = 0.5f
 
 /**
- * Ce que représente la barre pleine, en part de l'objectif.
- *
- * Vaut 1 tant que l'objectif n'est pas atteint : la barre pleine est l'objectif, et
- * une échelle élargie par avance serait une graduation à interpréter avant qu'il y
- * ait quoi que ce soit à y lire.
- *
- * Au-delà, l'échelle suit la valeur — donc le remplissage recule à mesure que la
- * quantité monte, et l'objectif se met à occuper moins que la totalité. C'est le
- * même mécanisme que celui de l'hexagone, et il emprunte son plafond : sans lui,
- * une saisie erronée à 2 000 % tasserait tout contre l'origine, précisément au
- * moment où il faut lire la barre pour corriger.
+ * La part de l'objectif que vaut la barre pleine : 1 jusqu'à l'objectif, puis la valeur,
+ * plafonnée comme l'hexagone pour qu'une saisie aberrante ne tasse pas tout.
  */
 private fun displayScale(ratio: Float): Float = ratio.coerceIn(1f, RATIO_CAP)
 
@@ -180,12 +151,7 @@ private fun DrawScope.drawTrack(color: Color) {
 }
 
 /**
- * Le remplissage, identique pour une cible et pour une limite.
- *
- * **Les six barres s'allument de la même façon**, quel que soit le niveau et quelle
- * que soit la nature de la macro. Ce que la distinction perd
- * ici, elle le garde là où elle se lit sans ambiguïté — le suffixe `max` sur la
- * valeur, et la phrase annoncée par TalkBack.
+ * Le remplissage, identique pour une cible et une limite.
  *
  * @param scale ce que représente la barre pleine, en part de l'objectif.
  */
@@ -198,17 +164,8 @@ private fun DrawScope.drawGauge(palette: MacroPalette, ratio: Float, scale: Floa
 }
 
 /**
- * Où l'objectif se situe, une fois qu'il est dépassé.
- *
- * Il n'apparaît qu'au dépassement, parce qu'avant il tomberait sur l'extrémité de
- * la barre et ne dirait rien que la barre ne dise déjà. Une fois l'échelle élargie,
- * il redevient la seule chose qui permette de lire *de combien* : sans lui, une
- * barre aux trois quarts pleine à 133 % ressemble à une barre aux trois quarts
- * pleine à 75 %.
- *
- * Il est **creusé dans le remplissage**, à la teinte du fond, et non posé sur la
- * piste : au-delà de l'objectif le remplissage le recouvre toujours, donc une
- * teinte de piste s'y perdrait.
+ * Le repère de l'objectif, seulement au dépassement, creusé dans le remplissage à la teinte
+ * du fond.
  */
 private fun DrawScope.drawGoalMarker(color: Color, scale: Float) {
     val width = size.height * MARKER_WIDTH_RATIO
@@ -228,16 +185,8 @@ private fun DrawScope.drawFill(color: Color, width: Float) {
 }
 
 /**
- * La lueur portée, **à pleine intensité quel que soit le niveau**.
- *
- * Elle était auparavant atténuée proportionnellement au remplissage. C'était la
- * dernière condition posée sur le néon, et elle produisait un défaut
- * connu : une barre peu remplie paraissait
- * mal rendue plutôt que basse. La quantité se lit au remplissage et au chiffre ;
- * la lueur n'a pas à la redire.
- *
- * Le retrait en thème clair n'est pas une condition de la barre mais une propriété
- * de la palette — un halo sur fond blanc ressemble à un défaut d'affichage.
+ * La lueur, pleine quel que soit le niveau : atténuée, une barre basse paraissait mal
+ * rendue. Retirée en thème clair par la palette.
  */
 private fun DrawScope.drawGlow(palette: MacroPalette, width: Float) {
     if (palette.glow.alpha == 0f) return
@@ -260,8 +209,7 @@ private fun MacroBarPreview() {
         MacroBar(macro = Macro.FIBER, label = "Fibres", consumed = 3f, goal = 35f)
         MacroBar(macro = Macro.PROTEIN, label = "Protéines", consumed = 87f, goal = 144f)
         MacroBar(macro = Macro.CARBS, label = "Glucides", consumed = 240f, goal = 312f)
-        // Au-dela : l'echelle suit, le remplissage recule, le repere apparait.
-        // Une cible depassee se comporte exactement comme une limite depassee.
+        // Au-dela, une cible se comporte comme une limite.
         MacroBar(macro = Macro.SUGARS, label = "Sucres", consumed = 78f, goal = 63f)
         MacroBar(macro = Macro.PROTEIN, label = "Protéines", consumed = 190f, goal = 144f)
         // Au plafond : l'objectif tient les deux tiers de la barre, et n'en bouge plus.

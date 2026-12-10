@@ -12,21 +12,10 @@ import app.hexavore.domain.resolution.normaliseLabel
 import kotlinx.coroutines.flow.first
 
 /**
- * Ce que le catalogue propose au modèle, libellé par libellé.
- *
- * **La même recherche que la résolution interne, moins la décision.** Normaliser, puis
- * réessayer au singulier si le brut ne rend rien : l'ordre est celui de
- * [ResolveFoodLabel], et pour la même raison — l'index de l'ANSES garde ses pluriels,
- * donc dépluraliser d'emblée ferait perdre « haricots verts ». Ce qui disparaît ici est
- * l'étape d'après : aucun score, aucun verdict, aucun choix. **Choisir est le travail
- * du modèle**, et c'est tout l'objet de l'outil.
- *
- * **Une fiche sans référence est écartée.** Le modèle désigne son choix par cette
- * chaîne ; une fiche qui n'en a pas — un aliment personnel sans origine — serait
- * proposée sans pouvoir être choisie, et le modèle passerait un tour à la nommer.
- *
- * **Rien n'est écrit.** Comme la résolution, c'est une lecture : c'est l'enregistrement
- * du brouillon qui verse une fiche au catalogue.
+ * Ce que le catalogue propose au modèle, libellé par libellé : la recherche de
+ * [ResolveFoodLabel] (normaliser, puis singulier si rien), sans score ni verdict, car
+ * **choisir est le travail du modèle**. Une fiche sans référence est écartée : il ne
+ * pourrait pas la désigner. Rien n'est écrit.
  */
 class LookUpCandidates(private val foods: FoodSearch, private val languages: ContentLanguages) : CatalogueTool {
     override suspend fun candidatesFor(labels: List<String>): List<LabelCandidates> =
@@ -39,8 +28,7 @@ class LookUpCandidates(private val foods: FoodSearch, private val languages: Con
         if (direct.isNotEmpty()) return direct
 
         val singular = depluralise(normalised, language)
-        // Un second essai identique au premier rendrait la meme chose : la
-        // depluralisation n'a pas toujours de quoi mordre.
+        // Un second essai identique rendrait la meme chose.
         return if (singular == normalised) emptyList() else candidates(singular)
     }
 
@@ -51,12 +39,7 @@ class LookUpCandidates(private val foods: FoodSearch, private val languages: Con
 }
 
 /**
- * Une fiche, réduite à ce qui aide à choisir — ou `null` si elle ne peut pas être
- * désignée.
- *
- * Le nom **long** et non le titre court : le raccourci existe pour tenir dans une liste
- * à l'écran, et ce qui aide un modèle à distinguer deux fiches voisines est précisément
- * ce que le raccourci enlève — « cru », « en conserve, égoutté », « sans matière
- * grasse ».
+ * Une fiche réduite à ce qui aide à choisir, avec le nom **long** (« cru », « égoutté »),
+ * ou `null` sans référence.
  */
 private fun Food.asCandidate(): FoodCandidate? = sourceRef?.let { FoodCandidate(reference = it, food = this) }

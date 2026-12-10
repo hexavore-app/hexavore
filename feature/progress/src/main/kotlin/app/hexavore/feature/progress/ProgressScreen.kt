@@ -34,16 +34,8 @@ internal fun ProgressRoute(onClose: () -> Unit, viewModel: ProgressViewModel = h
 }
 
 /**
- * Où l'on en est, déplié.
- *
- * **L'ordre va du présent au passé** : les deux séries d'abord — c'est ce qui est en
- * jeu aujourd'hui —, le niveau ensuite, et les paliers en dernier, qui sont une
- * histoire. Un écran qui ouvrirait sur dix-huit trophées dont deux pris dirait d'abord
- * ce qui manque.
- *
- * **Aucun chiffre n'y est un jugement.** C'est la règle de l'accueil
- * et elle vaut ici : pas de rouge sur une série cassée, pas de message sur une journée
- * ratée. Une série à zéro se lit « 0 jour », et c'est tout ce qu'il y a à en dire.
+ * La progression dépliée : les séries, le niveau, puis les paliers. Aucun chiffre n'est un
+ * jugement : une série cassée se lit « 0 jour ».
  */
 @Composable
 internal fun ProgressScreen(progress: Progress, onClose: () -> Unit, modifier: Modifier = Modifier) {
@@ -90,13 +82,7 @@ internal fun ProgressScreen(progress: Progress, onClose: () -> Unit, modifier: M
     }
 }
 
-/**
- * Une série, en grand.
- *
- * Le chiffre porte le poids visuel et le mot dit de quelle série il s'agit : les deux
- * cartes sont côte à côte, et deux nombres sans étiquette au même endroit ne se
- * distinguent pas.
- */
+/** Une série : le chiffre en grand, le mot qui dit laquelle. */
 @Composable
 private fun StreakCard(days: Int, label: String, hint: String, modifier: Modifier = Modifier) {
     Column(
@@ -120,13 +106,7 @@ private fun StreakCard(days: Int, label: String, hint: String, modifier: Modifie
     }
 }
 
-/**
- * Le niveau, et ce qu'il reste avant le suivant.
- *
- * La jauge dit la distance mieux que deux nombres : « 340 sur 900 » demande une
- * division, une barre à un tiers se lit d'un coup d'œil. Les nombres restent en
- * dessous, pour qui veut savoir exactement.
- */
+/** Le niveau : une jauge, et les nombres dessous. */
 @Composable
 private fun LevelBlock(progress: Progress) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {

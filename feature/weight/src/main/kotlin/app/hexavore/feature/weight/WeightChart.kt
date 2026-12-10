@@ -32,27 +32,9 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 /**
- * La courbe : les pesées, leur tendance, le cap annoncé — et la légende qui les nomme.
- *
- * **Trois tracés qui ne se disputent pas la lecture.** Les pesées sont discrètes — des
- * points reliés d'un trait fin, parce qu'elles varient de deux kilos avec l'hydratation
- * et décourageraient sans raison —, la tendance porte l'information, et la trajectoire
- * annoncée passe en pointillés derrière les deux : c'est un repère, pas une mesure
- * (une forme, jamais une couleur seule).
- *
- * **Une légende, parce que deux traits sans nom se lisent mal.** Le trait gris et le
- * trait coloré se ressemblaient assez pour qu'on se demande lequel était quoi.
- * La légende les nomme sous le graphique, et c'est elle qui porte
- * la case de la tendance : le geste qui l'éteint se pose à côté du nom de ce qu'il éteint.
- *
- * **La tendance existe partout**, depuis qu'elle n'est plus une moyenne sur sept jours
- * mais une moyenne qui oublie à proportion du temps écoulé : plus de bout de trait isolé
- * au milieu d'une courbe aux pesées espacées.
- *
- * **Dessiné à la main plutôt qu'emprunté.** Le besoin est petit et entièrement connu :
- * trois polylignes, pas de zoom, pas de sélection, pas de second type de graphique.
- * Une bibliothèque apporterait des axes et des animations dont rien ici n'a besoin, et
- * demanderait en échange de plier son thème au nôtre.
+ * La courbe : les pesées (fines), la tendance (en évidence), le cap annoncé (en
+ * pointillés), et la légende qui les nomme. Dessinée à la main : trois polylignes ne
+ * justifient pas une bibliothèque.
  */
 @Composable
 internal fun WeightChart(
@@ -71,8 +53,8 @@ internal fun WeightChart(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(ChartHeight)
-                // Une courbe ne se lit pas au doigt : le lecteur d'ecran recoit le
-                // nombre de mesures, et la liste en dessous porte les chiffres.
+                // Le lecteur d'ecran recoit le nombre de mesures ; la liste porte les
+                // chiffres.
                 .clearAndSetSemantics { contentDescription = description },
         ) {
             trend.aim?.let { aim ->
@@ -80,8 +62,7 @@ internal fun WeightChart(
                 val toKg = aim.weightAt(scale.span.endInclusive)
                 drawAim(scale, fromKg, toKg, ink.aim)
             }
-            // Le trait des pesees **sous** la tendance : c'est elle qui porte
-            // l'information, et un trait fin pose par-dessus la couperait.
+            // Les pesees sous la tendance.
             drawMeasureLine(scale, trend.points, ink.measure)
             if (trendShown) drawTrend(scale, trend.points, ink.trend)
             drawMeasures(scale, trend.points, ink.measure)
@@ -93,47 +74,22 @@ internal fun WeightChart(
 }
 
 /**
- * Les deux bouts que l'axe écrit : la première et la dernière pesée.
- *
- * **Elle rend des [TrendPoint], et c'est tout l'intérêt.** Un point porte sa date et
- * son poids ensemble, donc le couple faux que ces libellés affichaient — une date
- * d'un côté, une borne d'axe de l'autre — ne peut plus s'écrire. C'est le type qui
- * tient la règle, pas une convention qu'il faudrait se rappeler.
- *
- * `null` sans aucune pesée, ce que [WeightChart] a déjà écarté par ailleurs.
+ * La première et la dernière pesée, ou `null`. Un [TrendPoint] porte sa date et son poids
+ * ensemble.
  */
 internal fun WeightTrend.axisEnds(): Pair<TrendPoint, TrendPoint>? = points.firstOrNull()?.let { it to points.last() }
 
 /**
- * Les deux bouts de la courbe, écrits : sans eux, une pente ne dit pas combien de
- * kilos elle vaut.
- *
- * **Deux vraies pesées, et non les bornes des axes.** Ces libellés associaient la
- * première date au poids le plus bas de l'axe vertical et la dernière au plus haut.
- * Ce sont deux plages indépendantes — `span` porte les dates, `bounds` les poids —
- * mais le format « date · poids » les colle en une mesure, et sur une trajectoire
- * **descendante**, c'est-à-dire le cas dominant d'une application qui calcule des
- * objectifs de perte, le résultat annonçait l'inverse de ce que la courbe montrait.
- * L'écran portait alors trois lectures contradictoires : le tracé qui descend, ces
- * deux libellés qui montent, et la liste juste en dessous qui donne les vrais
- * chiffres.
- *
- * La première et la dernière pesée disent la même chose que les bornes — la
- * différence **est** ce que la pente vaut — en le disant juste, et en s'accordant
- * avec la liste. Les mesures brutes et non la tendance, pour la même raison : ce sont
- * elles que la liste montre.
- *
- * **Et comme la liste les écrit** : en livres pour l'impérial, et
- * la date dans l'ordre de la langue. L'axe disait « 14/10 · 80,0 kg » au-dessus d'une
- * liste en livres, et un jour/mois fixe se lit à l'envers en anglais américain.
+ * Les deux bouts de la courbe : deux vraies pesées, pas les bornes des axes (sur une courbe
+ * qui descend, elles annonçaient une hausse). Écrits comme la liste : unités et ordre
+ * jour/mois de la langue.
  */
 @Composable
 private fun Axis(first: TrendPoint, last: TrendPoint, units: UnitSystem) {
     val style = MaterialTheme.typography.labelSmall
     val ink = MaterialTheme.colorScheme.onSurfaceVariant
     val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
-    // Le motif « jour et mois » que la langue prefere : 14/10 en francais, 10/14 en
-    // anglais americain.
+    // Le motif jour-mois de la langue.
     val dayMonth = remember(locale) {
         DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "dM"), locale)
     }
@@ -161,13 +117,7 @@ private fun DrawScope.drawAim(scale: ChartScale, fromKg: Double, toKg: Double, c
     )
 }
 
-/**
- * La tendance, en évidence, **d'un bout à l'autre**.
- *
- * Elle n'a plus de trous : elle existe à chaque pesée, et suit les pesées espacées sans
- * leur inventer de progression — après un long silence, elle a presque rejoint la
- * nouvelle pesée.
- */
+/** La tendance, d'un bout à l'autre. */
 private fun DrawScope.drawTrend(scale: ChartScale, points: List<TrendPoint>, color: Color) {
     points.zipWithNext { previous, next ->
         drawLine(
@@ -180,13 +130,7 @@ private fun DrawScope.drawTrend(scale: ChartScale, points: List<TrendPoint>, col
     }
 }
 
-/**
- * Les pesées reliées entre elles, **quel que soit l'écart**.
- *
- * C'est la mesure et non un lissage : relier deux pesées séparées de trois jours ne
- * prétend rien d'autre que ce qu'elles disent. Fin et à moitié effacé, pour rester sous
- * la tendance sans lui disputer l'œil.
- */
+/** Les pesées reliées, fines et estompées. */
 private fun DrawScope.drawMeasureLine(scale: ChartScale, points: List<TrendPoint>, color: Color) {
     points.zipWithNext { previous, next ->
         drawLine(
@@ -210,12 +154,7 @@ private fun DrawScope.drawMeasures(scale: ChartScale, points: List<TrendPoint>, 
     }
 }
 
-/**
- * La hauteur en pixels d'une fraction comptée depuis le bas.
- *
- * L'inversion vit ici et non dans [ChartScale] : un axe vertical qui monte est une
- * affaire d'écran, pas d'échelle.
- */
+/** La hauteur en pixels d'une fraction comptée depuis le bas. */
 private fun Size.height(fraction: Float): Float = height * (1f - fraction)
 
 private fun DrawScope.height(fraction: Float): Float = size.height(fraction)

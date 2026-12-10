@@ -12,17 +12,7 @@ import app.hexavore.core.designsystem.component.NeonChip
 import app.hexavore.core.designsystem.theme.Spacing
 import app.hexavore.domain.profile.WeeklySessions
 
-/**
- * Le nombre de séances, en pastilles.
- *
- * **Sur une ligne qui défile**, et non empilées comme les métiers : ce sont six
- * réponses à un chiffre, et six lignes pleine largeur pour écrire « 0 », « 1 », « 2 »
- * feraient un formulaire là où il y a une graduation.
- *
- * La dernière porte « 5 et plus » : au-delà, l'écart entre six et sept séances ne
- * change presque rien au besoin calculé, et prétendre le contraire donnerait une
- * précision que la formule ne tient pas.
- */
+/** Le nombre de séances, en pastilles sur une ligne. La dernière vaut « 5 et plus ». */
 @Composable
 internal fun SessionPicker(selected: WeeklySessions, onPick: (WeeklySessions) -> Unit) {
     Row(

@@ -8,26 +8,13 @@ import app.hexavore.domain.diary.DishTitle
 import app.hexavore.domain.diary.MealMoment
 
 /**
- * Les mots d'un titre de plat.
- *
- * **Ici et non dans chaque écran**, parce que trois surfaces les demandent — la liste
- * des plats, l'écran de validation, et la boîte qui propose un nom de favori — et que
- * trois copies auraient fini par dire « Goûter » à deux endroits et « Collation » au
- * troisième. C'est la règle du design system appliquée à des mots plutôt qu'à une
- * géométrie : ce qui est partagé se pose une fois.
- *
- * Le domaine, lui, n'écrit pas de mots : il rend un [MealMoment] et un rang.
+ * Le nom d'un moment, partagé par la liste, la validation et la boîte des favoris. Le
+ * domaine ne rend que [MealMoment] et un rang.
  */
 @Composable
 fun momentLabel(moment: MealMoment): String = stringResource(moment.labelRes)
 
-/**
- * Le titre complet d'un plat, rang compris.
- *
- * « Déjeuner », puis « Déjeuner 2 » pour le dessert noté à part. Le rang ne s'écrit
- * qu'à partir du deuxième : « Déjeuner 1 » laisserait croire qu'il en existe un autre,
- * alors que c'est précisément ce qu'on ne sait pas encore au moment de l'écrire.
- */
+/** Le titre d'un plat, rang compris à partir du deuxième (« Déjeuner 2 »). */
 @Composable
 fun dishTitleText(title: DishTitle): String = when (title) {
     is DishTitle.Named -> title.text

@@ -21,16 +21,8 @@ import javax.inject.Named
 import javax.inject.Singleton
 
 /**
- * L'apparence de l'application, dans son propre fichier.
- *
- * **Pas celui des réglages d'IA**, contrairement aux deux façons d'analyser : celles-là
- * se rapportent aux clés et doivent disparaître avec elles. Un thème ne se rapporte à
- * rien qu'on efface, et le ranger là l'aurait fait sauter au premier effacement de clés
- * — sans que rien ne l'annonce.
- *
- * **Pas non plus dans le profil**, où vit pourtant le système d'unités. Les unités sont
- * une propriété de la personne et voyagent dans la sauvegarde ; le thème est une
- * propriété de l'appareil et n'a pas à traverser une restauration.
+ * L'apparence, dans son propre fichier : une préférence d'appareil, qui ne part pas avec
+ * les clés d'IA et ne voyage pas dans la sauvegarde.
  */
 @Module
 @InstallIn(SingletonComponent::class)
@@ -48,18 +40,7 @@ internal object AppearanceSettingsModule {
         dispatchers: DispatcherProvider,
     ): AppearanceSettings = StoredAppearanceSettings(preferences, dispatchers)
 
-    /**
-     * La langue, dans le même fichier de préférences que le thème.
-     *
-     * **Le même fichier, et un magasin à part.** Ce qui est écrit là n'est qu'un cahier de
-     * rappel pour le prochain démarrage ; la vérité est celle que la plateforme applique.
-     * Mais c'est bien une préférence d'appareil, au même titre que le thème : elle n'a pas
-     * à traverser une restauration de sauvegarde, et elle n'a pas à disparaître avec les
-     * clés d'IA.
-     *
-     * `@Singleton` compte ici : le magasin porte un flux d'état, et deux instances
-     * auraient chacune le sien — régler la langue sur l'une ne se verrait pas sur l'autre.
-     */
+    /** La langue, dans le fichier du thème. `@Singleton` : le magasin porte un flux d'état. */
     @Provides
     @Singleton
     fun languageStore(
@@ -73,23 +54,13 @@ internal object AppearanceSettingsModule {
     fun languageSettings(store: StoredLanguageSettings): LanguageSettings = store
 
     /**
-     * La langue en vigueur, servie par le même objet que le réglage.
-     *
-     * **Deux ports pour un magasin, et c'est voulu.** Ce que l'écran d'apparence règle est
-     * une intention ; ce que le catalogue, les prompts et Open Food Facts demandent est le
-     * résultat. Les faire dépendre du même type aurait donné au catalogue le droit
-     * d'écrire un réglage, et à l'écran celui de court-circuiter la détection.
+     * La langue en vigueur, par le même objet que le réglage, mais par un autre port : le
+     * catalogue ne doit pas pouvoir écrire le réglage.
      */
     @Provides
     fun contentLanguages(store: StoredLanguageSettings): ContentLanguages = store
 
-    /**
-     * Le style d'affichage des plats, lu par deux écrans.
-     *
-     * Un cas d'usage et non deux lectures du port : l'accueil dessine ses plats,
-     * les réglages cochent la case, et chacun aurait décidé pour son compte ce que
-     * vaut un fichier illisible.
-     */
+    /** Le style d'affichage des plats, lu par l'accueil et les réglages. */
     @Provides
     fun observeDishStyle(settings: AppearanceSettings): ObserveDishStyle = ObserveDishStyle(settings)
 

@@ -13,17 +13,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * La règle qui commande la seconde passe, éprouvée sur une ligne **construite**.
- *
- * **Il faut la construire, et c'est le point.** Une fiche portant à la fois une mesure
- * et une complétion pour la même teneur ne peut pas sortir de la base livrée : le
- * lecteur du CSV refuse cette ligne, et l'import s'arrête. Le `?:` du mapper est donc
- * une **seconde ceinture** — mais une ceinture qu'aucun test parti du fichier livré ne
- * peut serrer, puisque la situation n'y existe pas.
- *
- * C'est exactement la forme d'un défaut déjà payé : une règle
- * couverte en apparence par des cas qui ne peuvent pas la mettre en défaut. La
- * campagne de défaite l'a trouvée en deux sabotages qui survivaient.
+ * La mesure l'emporte sur la complétion, sur une ligne construite : la base livrée ne peut
+ * pas porter les deux pour une teneur, donc aucun test parti d'elle ne l'éprouve.
  */
 class FoodMapperTest {
     @Test
@@ -59,8 +50,7 @@ class FoodMapperTest {
 
     @Test
     fun `une teneur mesuree a zero l emporte sur une completion`() {
-        // Zero est une mesure, pas une absence : la completion ne doit pas s'y
-        // substituer. C'est le piege du projet, applique a cette regle-ci.
+        // Zero est une mesure.
         val food = ligne(kcal = 0.0, kcalEstimee = 500.0).toDomain(FoodId("f"), emptyList())
 
         assertEquals(0.0, food.per100g.kcal)
@@ -79,8 +69,7 @@ class FoodMapperTest {
 
     @Test
     fun `une ligne de l ANSES porte ses noms courants jusqu a la fiche`() {
-        // Sans eux, le classement ne pese que le libelle, et « riz » retombe sur le riz
-        // cru. C'est la lecture d'une fiche pas encore copiee : la recherche.
+        // Les noms courants passent a la lecture d'une fiche non copiee.
         val food = ligne(kcal = 155.0, kcalEstimee = null)
             .copy(commonNames = setOf("riz", "riz blanc"))
             .toDomain(FoodId("f"), emptyList())
@@ -90,8 +79,7 @@ class FoodMapperTest {
 
     @Test
     fun `une fiche copiee relit ses noms courants dans la reference`() {
-        // Une fiche deja mangee passe par l'autre lecture. Si les noms s'y perdaient,
-        // le riz cuit qu'on a deja note classerait plus mal que celui qu'on n'a jamais vu.
+        // Et a celle d'une fiche copiee.
         val copie = Food(
             id = FoodId("f"),
             source = FoodSource.CIQUAL,

@@ -7,24 +7,16 @@ import retrofit2.http.Path
 import retrofit2.http.Query
 
 /**
- * L'API v2 d'Open Food Facts, réduite à ce que l'application demande.
- *
- * Elle rend un [Response] et non le corps décodé : un code inconnu se signale par un
- * `404`, et un service surchargé par un `429` ou un `5xx`. Ces trois-là appellent
- * trois conduites différentes, qu'un corps seul ne permettrait pas de distinguer —
- * Retrofit lèverait une exception pour les trois.
+ * L'API v2 d'Open Food Facts, réduite au nécessaire. Un [Response] : `404`, `429` et `5xx`
+ * appellent trois conduites.
  */
 internal interface OpenFoodFactsApi {
     @GET("api/v2/product/{barcode}.json")
     suspend fun product(@Path("barcode") barcode: String, @Query("fields") fields: String): Response<ProductEnvelope>
 
     /**
-     * La recherche par nom, sur l'ancien point d'entrée.
-     *
-     * `cgi/search.pl` et non `api/v2/search` : le second filtre sur des étiquettes —
-     * catégories, marques, pays — et n'accepte pas de texte libre. Celui-ci le fait
-     * depuis toujours, et c'est ce qu'on lui demande. Il rend les mêmes objets
-     * produit, donc la même correspondance les lit.
+     * La recherche par nom, sur `cgi/search.pl` : `api/v2/search` n'accepte pas de texte
+     * libre.
      */
     @GET("cgi/search.pl")
     suspend fun search(
@@ -36,13 +28,8 @@ internal interface OpenFoodFactsApi {
 }
 
 /**
- * Les champs demandés, et rien de plus.
- *
- * Une fiche complète d'Open Food Facts pèse plusieurs dizaines de kilo-octets ;
- * celle-ci en pèse quelques centaines d'octets, et c'est ce qui tient le budget de
- * deux secondes sur une connexion mobile. Les champs absents de cette liste sont
- * absents du modèle : en demander un que rien ne lit serait le même travers qu'une
- * colonne que rien ne remplit.
+ * Les champs demandés, et rien de plus : une fiche complète pèse des dizaines de
+ * kilo-octets.
  */
 internal val PRODUCT_FIELDS =
     (

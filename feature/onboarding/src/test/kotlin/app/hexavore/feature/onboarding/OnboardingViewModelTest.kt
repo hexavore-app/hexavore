@@ -33,11 +33,7 @@ import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
 /**
- * Les cinq étapes, et ce qu'elles écrivent.
- *
- * L'écran n'est pas éprouvé ici — il n'y a pas d'émulateur. Ce qui l'est, c'est ce
- * dont l'écran dépend et qui casserait en silence : l'ordre des étapes, le fait que
- * **rien n'est écrit avant la fin**, et le fait qu'un objectif de maintien n'emporte ni
+ * Les cinq étapes et ce qu'elles écrivent : l'ordre, rien avant la fin, et un maintien sans
  * poids cible ni échéance.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -57,8 +53,7 @@ class OnboardingViewModelTest {
 
     @Test
     fun `la premiere etape est bloquante tant que l avertissement n est pas accepte`() = runTest(dispatcher) {
-        // La seule des cinq qui le soit : les quatre autres se sautent, parce qu'un
-        // utilisateur presse doit pouvoir arriver a l'accueil.
+        // L'avertissement doit etre accepte.
         val viewModel = viewModel()
 
         assertFalse(viewModel.uiState.value.canContinue)
@@ -73,9 +68,7 @@ class OnboardingViewModelTest {
 
     @Test
     fun `chaque etape exige ses champs`() = runTest(dispatcher) {
-        // Pas de « Passer ». Un objectif calcule sur des
-        // valeurs par defaut est l'objectif de quelqu'un d'autre, affiche avec
-        // l'autorite d'un chiffre personnel.
+        // Pas de « Passer ».
         val viewModel = viewModel()
         viewModel.onAnswers(OnboardingAnswers(disclaimerAccepted = true))
 
@@ -117,8 +110,7 @@ class OnboardingViewModelTest {
 
     @Test
     fun `un objectif de maintien n exige ni poids cible ni echeance`() = runTest(dispatcher) {
-        // Il n'y a rien a atteindre : exiger une echeance ferait bloquer sur un champ
-        // que la strategie n'affiche meme pas.
+        // Un maintien ne demande pas d'echeance.
         val viewModel = viewModel()
 
         viewModel.onAnswers(REPONSES.copy(strategy = GoalStrategy.MAINTAIN))
@@ -129,8 +121,7 @@ class OnboardingViewModelTest {
 
     @Test
     fun `rien n est ecrit avant la derniere etape`() = runTest(dispatcher) {
-        // Un onboarding s'abandonne. Un profil ecrit au fil de l'eau ferait croire a
-        // l'accueil qu'un objectif existe.
+        // Rien n'est ecrit avant la fin.
         val viewModel = viewModel()
         viewModel.onAnswers(REPONSES)
         advanceUntilIdle()
@@ -163,8 +154,7 @@ class OnboardingViewModelTest {
 
     @Test
     fun `choisir le maintien efface le poids cible et l echeance`() = runTest(dispatcher) {
-        // Les garder ferait calculer un ecart calorique pour une strategie qui n'en
-        // veut pas : l'utilisateur verrait un deficit sous une etiquette « maintien ».
+        // « Maintenir » efface poids cible et echeance.
         val viewModel = viewModel()
 
         viewModel.onAnswers(REPONSES.copy(strategy = GoalStrategy.MAINTAIN))
@@ -219,8 +209,7 @@ class OnboardingViewModelTest {
 
     @Test
     fun `une absence se dit avant une invraisemblance`() = runTest(dispatcher) {
-        // « Renseignez votre taille » dit mieux ce qu'il faut faire qu'une plage de poids
-        // jugee sur une taille qui n'existe pas.
+        // Une taille absente manque, avant d'etre jugee.
         val viewModel = viewModel()
         viewModel.onAnswers(REPONSES.copy(heightCm = null, currentWeightKg = 999.0))
         viewModel.onNext()
@@ -255,8 +244,7 @@ class OnboardingViewModelTest {
 
     @Test
     fun `deja au seuil de la maigreur, perdre se refuse avant meme un poids vise`() = runTest(dispatcher) {
-        // Lui demander « un poids cible et une echeance » l'enverrait remplir un champ
-        // qui ne pourrait jamais aboutir.
+        // Le poids vise se juge d'abord.
         val viewModel = viewModel()
         viewModel.onAnswers(REPONSES.copy(currentWeightKg = 60.0, targetWeightKg = null, targetDate = null))
 
@@ -267,9 +255,7 @@ class OnboardingViewModelTest {
 
     @Test
     fun `sous le plancher, se caler sur la date proposee leve enfin le garde-fou`() = runTest(dispatcher) {
-        // Femme de 80 ans, 145 cm, 45 kg : 954 kcal de depense, sous le plancher de
-        // 1 200. Le plancher portait la prise au-dela des bornes de vitesse, et la date
-        // proposee ne levait jamais l'alerte : c'est ce qui « bloquait ».
+        // Une depense sous le plancher (954 kcal) : la date proposee ne bloque plus.
         val viewModel = viewModel()
         viewModel.onAnswers(
             PETITE.copy(strategy = GoalStrategy.GAIN, targetWeightKg = 50.0, targetDate = AUJOURD_HUI.plusMonths(3)),
@@ -298,9 +284,7 @@ class OnboardingViewModelTest {
 
     @Test
     fun `les trois echeances proposees sont des dates, pas un calendrier`() = runTest(dispatcher) {
-        // Trois pastilles remplacent la saisie d'une date. Ce test tient la
-        // correspondance entre une pastille et la date qu'elle pose -- sans quoi
-        // « dans 6 mois » pourrait en poser trois.
+        // Chaque pastille pose sa date.
         assertEquals(AUJOURD_HUI.plusMonths(3), GoalHorizon.THREE_MONTHS.dateFrom(AUJOURD_HUI))
         assertEquals(AUJOURD_HUI.plusMonths(6), GoalHorizon.SIX_MONTHS.dateFrom(AUJOURD_HUI))
         assertEquals(AUJOURD_HUI.plusMonths(12), GoalHorizon.TWELVE_MONTHS.dateFrom(AUJOURD_HUI))
@@ -314,8 +298,7 @@ class OnboardingViewModelTest {
 
     @Test
     fun `terminer note que la question des notifications a ete posee`() = runTest(dispatcher) {
-        // C'est elle qui mene ici. Sans cette trace, l'accueil la reposait aussitot,
-        // juste apres un « Ne pas autoriser ».
+        // La question des notifications est notee posee.
         val viewModel = viewModel()
         viewModel.onAnswers(REPONSES)
 
@@ -355,8 +338,7 @@ class OnboardingViewModelTest {
 
     @Test
     fun `les reponses et l etape survivent a la mort du processus`() = runTest(dispatcher) {
-        // Aller chercher sa taille dans une autre application est le moment ou Android
-        // tue la notre ; l'onboarding repartait de son accueil.
+        // Les reponses survivent a la mort du processus.
         val handle = SavedStateHandle()
         val avant = viewModel(handle)
         avant.onAnswers(REPONSES)

@@ -3,32 +3,16 @@ package app.hexavore.core.database
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-// Ecrites plutot que posees dans l'appel : les bornes d'une migration sont ce qu'on
-// verifie en premier quand une chaine ne s'applique pas, et un litteral au milieu
-// d'une liste de supertypes ne se voit pas.
 private const val FROM_VERSION = 2
 private const val TO_VERSION = 3
 
 /**
- * Version 2 → 3 : le profil, le journal de poids et les objectifs versionnés.
+ * Version 2 → 3 : le profil, le journal de poids et les objectifs versionnés. Rien
+ * d'existant n'est touché, aucune donnée par défaut n'est écrite.
  *
- * Trois tables neuves, et **rien d'existant n'est touché**. C'est la meilleure espèce
- * de migration : une base d'avant reste lisible après, aucune colonne ne change de
- * sens, et un journal de six mois traverse sans qu'une ligne soit réécrite.
- *
- * **Aucune donnée par défaut n'est écrite.** Ni profil, ni objectif : une base migrée
- * n'en a pas, et c'est exact — l'utilisateur n'a pas encore répondu aux questions.
- * Inventer un profil « moyen » produirait un objectif que personne n'a demandé, et les
- * journées déjà notées se retrouveraient jugées sur une règle qu'elles n'avaient pas.
- * L'accueil affiche donc ses totaux sans jauge jusqu'à l'onboarding.
- *
- * **L'invariant « au plus un objectif actif » est tenu par un index unique**, pas par
- * une convention d'écriture. SQLite ne compare jamais deux `NULL` comme égaux, donc un
- * index sur `ended_at` seul ne contraindrait rien : la colonne `active_key` vaut `1`
- * tant que l'objectif court et l'identifiant une fois clos, ce qui fait entrer deux
- * objectifs actifs en collision.
- *
- * @see docs/donnees.md
+ * « Au plus un objectif actif » est tenu par un index unique sur `active_key` (`1` tant
+ * qu'il court, son identifiant une fois clos) : SQLite ne compare jamais deux `NULL` comme
+ * égaux, un index sur `ended_at` ne contraindrait rien.
  */
 internal object Migration2To3 : Migration(FROM_VERSION, TO_VERSION) {
     override fun migrate(db: SupportSQLiteDatabase) {

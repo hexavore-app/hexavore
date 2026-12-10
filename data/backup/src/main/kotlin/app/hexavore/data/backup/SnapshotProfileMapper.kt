@@ -14,13 +14,7 @@ import app.hexavore.domain.profile.WeeklySessions
 import app.hexavore.domain.profile.WorkActivity
 import java.time.LocalDate
 
-/**
- * Le profil, les objectifs, et l'état de l'adaptation.
- *
- * Séparé des deux autres mappeurs parce que ce sont trois sujets : ce qui décrit la
- * personne, ce qu'elle a mangé, et ce que son catalogue contient. Ensemble, ils
- * faisaient un fichier de dix-neuf fonctions qu'on ne relit pas.
- */
+/** Le profil, les objectifs et l'état de l'adaptation. */
 internal fun UserProfile.toDto() = ProfileDto(
     birthDate = birthDate.toString(),
     sex = sex.name,
@@ -34,9 +28,7 @@ internal fun ProfileDto.toDomain() = UserProfile(
     birthDate = LocalDate.parse(birthDate),
     sex = Sex.entries.firstOrNull { it.name == sex } ?: Sex.UNSPECIFIED,
     heightCm = heightCm,
-    // Un fichier ecrit avant les seances porte un niveau unique et aucune seance : le
-    // domaine sait le traduire, et c'est lui qui le sait -- deux endroits qui
-    // porteraient cette regle finiraient par en donner deux versions.
+    // Un fichier plus ancien porte un niveau unique : le domaine le traduit.
     activity = leisureSessions
         ?.let {
             Activity(

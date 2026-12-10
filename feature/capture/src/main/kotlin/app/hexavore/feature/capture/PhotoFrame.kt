@@ -45,16 +45,8 @@ import app.hexavore.core.designsystem.theme.Spacing
 import app.hexavore.core.media.MealCapture
 
 /**
- * Le cadre du haut : l'image, et les deux façons d'en obtenir une.
- *
- * **Les deux boutons vivent dans le cadre**, ronds et côte à côte, plutôt qu'en une
- * rangée de boutons sous lui. Ce qu'on regarde et ce qui le change
- * sont alors au même endroit : le cadre vide invite, le cadre plein montre, et les
- * mêmes boutons remplacent l'image sans qu'on ait à chercher ailleurs.
- *
- * **Vide, le cadre est en pointillés** — la forme que le projet réserve à ce qui n'est
- * pas encore renseigné — et il dit ce qu'on attend de lui : une
- * assiette entière, vue de dessus. C'est un conseil de cadrage, et il se lit mieux **avant** d'appuyer.
+ * Le cadre du haut : l'image, et les deux boutons ronds qui en donnent une. Vide, il est en
+ * pointillés et donne un conseil de cadrage.
  */
 @Composable
 internal fun PhotoFrame(
@@ -71,9 +63,7 @@ internal fun PhotoFrame(
             .fillMaxWidth()
             .clip(shape)
             .background(MaterialTheme.colorScheme.surface)
-            // **Pointille tant qu'il n'y a pas d'image**, plein des qu'il y en a une :
-            // c'est la forme que le projet reserve a ce qui n'est pas encore
-            // renseigne, et elle dit « il manque quelque chose ici » sans une phrase.
+            // Pointille tant qu'il n'y a pas d'image.
             .then(if (photo == null) Modifier.dashedFrame(edge) else Modifier.border(FrameBorder, edge, shape)),
     ) {
         if (photo == null) {
@@ -86,9 +76,7 @@ internal fun PhotoFrame(
             )
         } else {
             Picture(photo)
-            // La croix est en haut a droite, loin des deux boutons : retirer une image
-            // et en reprendre une sont deux gestes, et ils ne se visent pas au meme
-            // endroit.
+            // La croix loin des deux boutons : deux gestes differents.
             FilledTonalIconButton(
                 onClick = onRemove,
                 modifier = Modifier.align(Alignment.TopEnd).padding(Spacing.sm),
@@ -114,13 +102,7 @@ internal fun PhotoFrame(
     }
 }
 
-/**
- * Ce qu'on vient de prendre.
- *
- * `Crop` et non `Fit` : le cadre a une forme, et une photo qui la remplit se juge
- * mieux qu'une photo posée sur des bandes vides. Ce qu'on juge ici est le cadrage —
- * l'assiette est-elle entière — et le rognage d'un bord ne le change pas.
- */
+/** `Crop` : on juge le cadrage, pas les bords. */
 @Composable
 private fun Picture(photo: ReducedPhoto) {
     val bitmap = remember(photo) { BitmapFactory.decodeByteArray(photo.jpeg, 0, photo.jpeg.size) } ?: return
@@ -133,12 +115,7 @@ private fun Picture(photo: ReducedPhoto) {
     )
 }
 
-/**
- * Un bouton rond, posé sur ce qu'il change.
- *
- * Plein et non tonal : il se pose sur une photo dont on ne maîtrise ni la couleur ni
- * la luminosité, et un bouton tonal y disparaîtrait une fois sur deux.
- */
+/** Un bouton plein, lisible sur n'importe quelle photo. */
 @Composable
 private fun RoundAction(onClick: () -> Unit, content: @Composable () -> Unit) {
     FilledIconButton(
@@ -157,14 +134,7 @@ private val RoundActionSize: Dp = 56.dp
 
 private val FrameBorder: Dp = 1.dp
 
-/**
- * Le contour en pointillés d'un cadre encore vide.
- *
- * Le même tracé que celui d'une valeur estimée ([DraftTextField][app.hexavore.core
- * .designsystem.component.DraftTextField]) : un trait de 1,5 dp, plus épais que la
- * bordure pleine, parce qu'un pointillé fin se lit comme un défaut de rendu et qu'il
- * doit se voir pour signaler quelque chose.
- */
+/** Le pointillé d'un cadre vide, du même trait de 1,5 dp que `DraftTextField`. */
 private fun Modifier.dashedFrame(color: Color): Modifier = drawBehind {
     val stroke = DashedStroke.toPx()
     val inset = stroke / 2f

@@ -42,8 +42,7 @@ class WeightJournalTest {
 
     @Test
     fun `une pesee datee de demain est refusee`() = runTest {
-        // On ne note rien dans le futur. Une pesee a venir dechirerait en
-        // plus la moyenne mobile, dont la fenetre finit toujours au jour dit.
+        // Pas de pesee future.
         assertFalse(recordWeight()(WeightEntry(AUJOURD_HUI.plusDays(1), 82.0)))
 
         assertEquals(emptyList<WeightEntry>(), weights.entries)
@@ -59,8 +58,7 @@ class WeightJournalTest {
 
     @Test
     fun `un poids qu aucun adulte ne pese est refuse`() = runTest {
-        // 999 kg entraient dans la courbe, puis dans le calcul de l'objectif, qui
-        // lit la derniere pesee.
+        // 999 kg n'entre pas.
         assertFalse(recordWeight()(WeightEntry(AUJOURD_HUI, 999.0)))
         assertFalse(recordWeight()(WeightEntry(AUJOURD_HUI, 10.0)))
 
@@ -69,8 +67,7 @@ class WeightJournalTest {
 
     @Test
     fun `une pesee se juge sur la taille du profil`() = runTest {
-        // 300 kg passent sans taille connue ; a 175 cm, c'est un IMC de 98. La meme
-        // regle que l'onboarding : une pesee que le profil refuserait ne s'ecrit pas.
+        // Le poids se juge sur la taille du profil.
         profiles.save(PROFIL_175_CM)
 
         assertFalse(recordWeight()(WeightEntry(AUJOURD_HUI, 300.0)))
@@ -96,8 +93,7 @@ class WeightJournalTest {
 
     @Test
     fun `retirer une pesee la sort du journal, et seulement elle`() = runTest {
-        // Une pesee tapee sur le mauvais jour restait dans la courbe, dans la pente de
-        // l'adaptation et dans le poids du calcul : il fallait tout effacer.
+        // Une pesee se retire.
         peser(AUJOURD_HUI.minusDays(2), 82.0)
         peser(AUJOURD_HUI, 91.0)
 
@@ -120,8 +116,7 @@ class WeightJournalTest {
 
     @Test
     fun `annuler ne recouvre pas une pesee notee entre-temps`() = runTest {
-        // La derniere pesee du jour gagne : celle qu'on vient de noter est plus recente
-        // que celle qu'on annule.
+        // L'annulation ne recouvre pas une pesee plus recente.
         val retiree = WeightEntry(AUJOURD_HUI, 91.0)
         peser(retiree.date, retiree.weightKg)
         DeleteWeight(weights)(retiree.date)
@@ -134,8 +129,7 @@ class WeightJournalTest {
 
     @Test
     fun `annuler ne juge pas la pesee une seconde fois`() = runTest {
-        // Elle a ete acceptee quand on l'a notee. Une taille de profil changee depuis ne
-        // doit pas faire echouer en silence le « Annuler » qu'on vient de toucher.
+        // L'annulation ignore les bornes.
         val ancienne = WeightEntry(AUJOURD_HUI.minusDays(30), 140.0)
 
         assertTrue(RestoreWeight(weights)(ancienne))
@@ -165,12 +159,8 @@ class WeightJournalTest {
     }
 
     /**
-     * **Chaque pesée a sa tendance**, la plus isolée comprise.
-     *
-     * C'était une moyenne sur sept jours, absente sous trois pesées : une pesée isolée
-     * d'il y a un mois n'en avait pas, et le tracé lissé n'existait que par fragments.
-     * La première vaut la pesée elle-même ; après un mois de silence, la tendance a
-     * presque rejoint la nouvelle pesée — l'ancienne ne disait plus rien.
+     * Chaque pesée a sa tendance, même isolée ; après un long silence, elle rejoint la
+     * nouvelle pesée.
      */
     @Test
     fun `chaque pesee a sa tendance, meme apres un long silence`() = runTest {
@@ -204,8 +194,7 @@ class WeightJournalTest {
 
     @Test
     fun `la pente reelle se lit sur la courbe`() = runTest {
-        // Trois pesees a 81 la semaine d'avant, trois a 80 celle-ci : un kilo par
-        // semaine, et c'est ce chiffre que l'adaptation comparera au cap annonce.
+        // Un kilo par semaine.
         repeat(3) { peser(AUJOURD_HUI.minusDays(7L + it), 81.0) }
         repeat(3) { peser(AUJOURD_HUI.minusDays(it.toLong()), 80.0) }
 

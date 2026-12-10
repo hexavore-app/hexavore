@@ -13,34 +13,13 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
- * Soumet un repas au modèle, résout ce qu'il propose, et dépose le brouillon.
+ * Soumet un repas au modèle, résout sa proposition et dépose le brouillon. Un seul chemin
+ * d'analyse pour l'écran d'IA et la barre du bas.
  *
- * **Sorti de l'écran d'IA le jour où un second endroit a eu la même chose à faire**:
- * la barre du bas envoie une phrase sans ouvrir d'écran, et
- * recopier ces quinze lignes aurait donné deux chemins d'analyse — donc deux sources
- * possibles, deux traitements de la photo, et un jour deux comportements.
- *
- * **La résolution est ici, et non plus à l'ouverture de l'écran de validation**.
- * Elle peut demander un second appel au fournisseur — l'étape 4,
- * qui estime ce que le catalogue ne connaît pas —, et cet appel se faisait derrière un
- * écran vide : jusqu'à une minute de noir, d'autant plus longue que le fournisseur était
- * lent, puisque c'était le même. Ici, il attend sous l'indicateur qui attendait déjà la
- * reconnaissance, et le même bouton l'annule.
- *
- * **Quatre gestes, dans cet ordre, et l'ordre compte.** La reconnaissance, la résolution,
- * la photo, le dépôt. La photo est rangée *avant* le dépôt : l'écran de validation lit
- * les deux, et les inverser lui ferait voir une proposition sans son image le temps
- * d'une recomposition. Et rien n'est rangé tant que la résolution peut encore être
- * annulée.
- *
- * **La source se déduit de l'entrée**, elle ne se demande pas. Une photo donne
- * `PHOTO_AI`, une phrase `TEXT_AI` ; laisser l'appelant la nommer aurait permis à un
- * écran de se tromper, et l'origine d'un plat est un fait,
- * pas une déclaration.
- *
- * **Rien n'est déposé quand l'analyse échoue.** L'appelant garde ce qu'il avait —
- * la phrase, la photo — car une clé refusée ne
- * doit jamais obliger à retaper.
+ * Dans l'ordre : reconnaissance, résolution (qui peut rappeler le fournisseur pour estimer,
+ * sous le même indicateur d'attente), photo, dépôt. La photo est rangée avant le dépôt, que
+ * l'écran de validation lit avec elle. La source se déduit de l'entrée. Rien n'est déposé
+ * en cas d'échec : l'appelant garde la phrase et la photo.
  */
 class AnalyseMeal(
     private val recognizer: FoodRecognizer,
@@ -49,19 +28,15 @@ class AnalyseMeal(
     private val resolve: ResolveRecognition,
 ) {
     /**
-     * @param progress ce que l'écran qui attend doit pouvoir dire : une seconde tentative
-     *   qui part, une estimation qui commence, une
-     *   attente qui dépasse [SLOW_ANALYSIS_MILLIS]. Muet par défaut.
-     * @return l'issue telle que le port la rend. Le succès a déjà été résolu et déposé
-     *   quand elle revient ; l'appelant n'a plus qu'à céder la place.
+     * @param progress ce que l'écran qui attend peut dire : une relance, une estimation,
+     *   une attente au-delà de [SLOW_ANALYSIS_MILLIS]. Muet par défaut.
+     * @return l'issue du port ; en cas de succès, le brouillon est déjà déposé.
      */
     suspend operator fun invoke(
         input: RecognitionInput,
         progress: AnalysisProgress = AnalysisProgress.Silent,
     ): RecognitionOutcome = coroutineScope {
-        // L'attente se surveille a cote de l'analyse et s'arrete avec elle, quelle que
-        // soit son issue : une annonce qui tomberait apres coup parlerait d'une attente
-        // deja finie.
+        // Surveille l'attente a cote de l'analyse, et s'arrete avec elle.
         val watch = launch {
             delay(SLOW_ANALYSIS_MILLIS)
             progress.slow()
@@ -81,9 +56,7 @@ class AnalyseMeal(
         val draft = resolve(outcome.recognition, input.source(), onEstimating = progress::estimating)
 
         // Une description seule ecarte la photo qui trainait : le depot n'a qu'un
-        // emplacement, et l'ecran de validation le lit sans savoir laquelle des deux
-        // analyses l'a rempli. L'echec de ce rangement n'annule pas l'analyse -- elle
-        // est payee, et une image manquante se corrige a l'ecran suivant.
+        // emplacement. Un echec ici n'annule pas une analyse payee.
         runCatching { stagePhoto((input as? RecognitionInput.Photo)?.jpeg) }
         pending.offer(draft)
 
@@ -92,32 +65,20 @@ class AnalyseMeal(
 }
 
 /**
- * Ce que l'analyse annonce à l'écran qui l'attend.
- *
- * **Une interface plutôt qu'un rappel par étape.** L'analyse a trois choses à dire en
- * cours de route, et trois paramètres fonctionnels côte à côte se confondent à l'appel ;
- * un objet qui les nomme ne se trompe pas de rôle. Chaque étape est muette par défaut :
- * la barre du bas et les tests n'implémentent que ce qu'ils affichent.
- *
- * **Ce qui change est la raison d'attendre, pas le fait d'attendre** :
- * l'écran garde son indicateur et change sa phrase.
+ * Ce que l'analyse annonce à l'écran qui l'attend : trois étapes nommées, muettes par
+ * défaut. L'écran garde son indicateur et change sa phrase.
  */
 interface AnalysisProgress {
     /** Le fournisseur s'est annoncé débordé, et une seconde tentative part. */
     suspend fun retrying() = Unit
 
     /**
-     * Le modèle a répondu, et l'étape 4 part : il estime ce que le catalogue ne connaît
-     * pas. Jamais appelé quand tout a été résolu — le cas courant.
+     * Le modèle a répondu et l'estimation part, pour ce que le catalogue ne connaît pas.
+     * Rarement appelé.
      */
     suspend fun estimating() = Unit
 
-    /**
-     * L'analyse dure depuis [SLOW_ANALYSIS_MILLIS], et elle continue.
-     *
-     * **Une fois par analyse**, et jamais après elle : la surveillance s'arrête avec
-     * l'issue, quelle qu'elle soit. L'écran y nomme qui fait attendre ; il n'arrête rien.
-     */
+    /** L'analyse dure depuis [SLOW_ANALYSIS_MILLIS] et continue. Une fois par analyse. */
     suspend fun slow() = Unit
 
     /** Rien à dire. */
@@ -125,34 +86,10 @@ interface AnalysisProgress {
 }
 
 /**
- * Un `503` ne se montre pas sans avoir été réessayé une fois.
- *
- * ### Pourquoi l'application attend à la place de l'utilisateur
- *
- * Les modèles gratuits les plus demandés — `gemini-3.5-flash-lite` en tête — se
- * déclarent débordés aux heures de repas, c'est-à-dire exactement quand on photographie
- * une assiette. L'embouteillage dure quelques secondes. Afficher une erreur et attendre
- * un second appui demande à quelqu'un de refaire un geste que la machine peut refaire
- * seule, et lui laisse croire que l'application est en panne.
- *
- * ### Une seule relance, et elle s'annonce
- *
- * **Une** parce que deux font attendre une quinzaine de secondes pour un service qui,
- * passé le premier échec, est probablement saturé plus que momentanément — et parce
- * qu'au deuxième refus, l'information utile est *reviens plus tard*, pas *patiente
- * encore*.
- *
- * **Elle s'annonce** par [AnalysisProgress.retrying] : une attente qu'on n'explique pas
- * se lit comme une lenteur de l'application, alors que la cause est chez le fournisseur
- * et que la dire est la moitié de ce que [docs/ia.md][ia] demande d'un message d'erreur.
- *
- * ### Ce que la relance ne coûte pas
- *
- * **Rien.** Un `503` n'est pas facturé — le fournisseur n'a rien produit —, et c'est ce
- * qui distingue ce cas de [AiError.QuotaExceeded], où repartir se paierait et échouerait
- * pareil.
- *
- * [ia]: docs/ia.md
+ * Un `503` est réessayé une fois avant d'être montré : les modèles gratuits saturent aux
+ * heures de repas, pour quelques secondes. La relance s'annonce
+ * ([AnalysisProgress.retrying]) et ne coûte rien, un `503` n'étant pas facturé (au
+ * contraire de [AiError.QuotaExceeded]).
  */
 private suspend fun FoodRecognizer.recognizeRetryingWhenBusy(
     input: RecognitionInput,

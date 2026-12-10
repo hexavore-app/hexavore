@@ -7,9 +7,7 @@ android {
     namespace = "app.hexavore.integration.reports"
 
     buildFeatures {
-        // Le rapport de plantage cite la version de l'application : c'est la premiere
-        // chose qu'on regarde en lisant une trace, et la demander a :app ferait
-        // dependre un adaptateur de ce qu'il adapte.
+        // La version dans la trace, sans dependre de :app.
         buildConfig = true
     }
 

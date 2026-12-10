@@ -16,15 +16,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * Un appareil photo, tracé.
- *
- * **`material-icons-core` n'en a pas non plus**, et c'est la troisième fois : après
- * `StarBorder` et le code-barres, la réponse ne change pas —
- * dessiner un glyphe de vingt lignes plutôt qu'ajouter `material-icons-extended`, qui
- * embarque plusieurs milliers d'icônes pour en utiliser une.
- *
- * Un corps, un objectif, et la petite bosse du viseur : trois formes, parce qu'un
- * rectangle et un cercle seuls se lisent comme un bouton d'enregistrement.
+ * Un appareil photo, tracé (même raison que [BarcodeGlyph]). Le viseur évite qu'on lise un
+ * bouton d'enregistrement.
  */
 @Composable
 fun CameraGlyph(contentDescription: String, modifier: Modifier = Modifier, size: Dp = CameraGlyphSize) {
@@ -33,8 +26,7 @@ fun CameraGlyph(contentDescription: String, modifier: Modifier = Modifier, size:
     Canvas(
         modifier = modifier
             .size(size)
-            // Un glyphe est une seule information : le lecteur d'ecran annonce
-            // l'action, pas la forme.
+            // Le lecteur d'ecran annonce l'action, pas la forme.
             .clearAndSetSemantics { this.contentDescription = contentDescription },
     ) {
         drawCamera(ink)

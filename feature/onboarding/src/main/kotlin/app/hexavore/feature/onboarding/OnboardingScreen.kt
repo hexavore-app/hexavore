@@ -65,26 +65,8 @@ internal fun OnboardingRoute(onDone: () -> Unit, viewModel: OnboardingViewModel 
 }
 
 /**
- * La permission de notification, demandée **au dernier geste de l'onboarding**.
- *
- * ### Pourquoi ici, et pas ailleurs
- *
- * Au démarrage, elle arriverait avant qu'on sache à quoi elle sert : on la refuse, et
- * Android ne la redemande plus. Plus tard, elle n'arriverait jamais — personne ne va
- * dans les réglages pour autoriser quelque chose dont il ignore l'existence.
- *
- * Ici, elle arrive **après** les cinq questions et l'écran des six objectifs : quelqu'un
- * qui vient de poser un objectif comprend ce qu'un rappel de repas viendra faire. C'est
- * le moment où la question a le plus de chances d'être lue.
- *
- * ### Elle ne bloque rien
- *
- * Accordée ou refusée, on arrive à l'accueil : `onSettled` est appelé dans les deux cas.
- * Un refus n'empêche pas d'utiliser l'application — il éteint seulement les rappels, et
- * l'écran des réglages le dira quand on y passera.
- *
- * En dessous d'Android 13, il n'y a rien à demander : le lanceur rend immédiatement, et
- * le geste ne se voit pas.
+ * La permission de notifier, demandée au dernier geste, quand un rappel de repas a un sens.
+ * Accordée ou refusée, `onSettled` mène à l'accueil. Sous Android 13, rien à demander.
  */
 @Composable
 private fun rememberNotificationRequest(onSettled: () -> Unit): () -> Unit {
@@ -103,23 +85,9 @@ private fun rememberNotificationRequest(onSettled: () -> Unit): () -> Unit {
 }
 
 /**
- * Une question par écran, barre de progression en haut.
- *
- * **Chaque étape exige ses champs**, et le refus se voit : appuyer
- * sur « Continuer » alors qu'il manque quelque chose affiche une barre qui dit **quoi**.
- * Un bouton qui ne fait rien laisse croire que l'application n'a pas reçu l'appui.
- *
- * La barre plutôt qu'un texte sous les boutons : la version discrète existait, et elle
- * était invisible. Ce qui interrompt le regard est ce qui se lit.
- *
- * **Le refus referme aussi le clavier** : un champ qu'on quitte dit
- * ce qui ne va pas sous lui, et c'est ainsi que le chiffre fautif se désigne en rouge au
- * moment où la barre en parle.
- *
- * **Le retour du système recule d'une étape**, comme le bouton « Retour ».
- * Il fermait l'application, et les réponses déjà données partaient
- * avec elle : on rouvrait sur la première question. À la première étape, il n'y a rien
- * derrière, et le système reprend la main.
+ * Une question par écran. Un « Continuer » refusé affiche une barre qui dit ce qui manque
+ * et referme le clavier (le champ fautif passe en rouge). Le retour du système recule d'une
+ * étape ; à la première, il rend la main au système.
  */
 @Composable
 internal fun OnboardingScreen(state: OnboardingUiState, actions: OnboardingActions) {
@@ -170,8 +138,7 @@ internal fun OnboardingScreen(state: OnboardingUiState, actions: OnboardingActio
                 onBlocked = {
                     focus.clearFocus()
                     scope.launch {
-                        // `dismissPrevious` implicite : une seule barre a la fois,
-                        // sinon trois appuis empilent trois messages identiques.
+                        // Une seule barre a la fois.
                         snackbarHostState.currentSnackbarData?.dismiss()
                         snackbarHostState.showSnackbar(blocked.orEmpty())
                     }
@@ -204,8 +171,7 @@ private fun Navigation(state: OnboardingUiState, actions: OnboardingActions, onB
         } else {
             NeonButton(
                 text = stringResource(R.string.onboarding_next),
-                // Le bouton indisponible reagit et **repond** : c'est lui qui
-                // declenche l'explication, pas un texte permanent.
+                // Le bouton indisponible repond par l'explication.
                 onClick = { if (state.canContinue) actions.onNext() else onBlocked() },
                 modifier = Modifier.fillMaxWidth(),
                 style = NeonButtonStyle.FILLED,
@@ -228,13 +194,8 @@ private fun Navigation(state: OnboardingUiState, actions: OnboardingActions, onB
 }
 
 /**
- * **5. Vos objectifs.** Les six chiffres, chacun avec une phrase d'explication.
- *
- * Quand un garde-fou a mordu, l'écran ne bloque pas : il affiche la date atteignable
- * et propose de s'y caler. L'interdiction pure pousse les gens à mentir sur leur poids
- * pour contourner l'outil ([docs/nutrition.md][calculs]).
- *
- * [calculs]: docs/nutrition.md
+ * **5. Tes objectifs.** Les six chiffres expliqués. Si un garde-fou a mordu, la date
+ * atteignable est proposée plutôt qu'un refus.
  */
 @Composable
 private fun ResultStep(plan: GoalPlan?, strategy: GoalStrategy?, actions: OnboardingActions) {
@@ -254,8 +215,7 @@ private fun ResultStep(plan: GoalPlan?, strategy: GoalStrategy?, actions: Onboar
                 style = NeonButtonStyle.OUTLINED,
             )
         }
-        // Le plancher a retenu tout le deficit : il n'y a pas de date a proposer, et
-        // le dire evite de chercher pourquoi la perte demandee ne change rien.
+        // Le plancher a retenu tout le deficit : pas de date a proposer, et l'ecran le dit.
         if (plan.withholdingFloorKcal != null) Pace(plan)
         if (plan.carbsBelowMinimum) Body(stringResource(R.string.onboarding_carbs_low))
 
@@ -277,13 +237,7 @@ private fun GoalLines(goal: DailyGoal, strategy: GoalStrategy?) {
     }
 }
 
-/**
- * La phrase de la barre, pour ce qui bloque.
- *
- * **Une valeur invraisemblable reprend la phrase de son champ**,
- * mot pour mot : la barre et le rouge sous le champ disent la même plage, parce qu'ils
- * la tiennent de la même fonction.
- */
+/** La phrase de la barre. Une valeur invraisemblable reprend celle de son champ. */
 @Composable
 private fun blockerMessage(blocker: OnboardingBlocker, answers: OnboardingAnswers): String = when (blocker) {
     OnboardingBlocker.DISCLAIMER -> stringResource(R.string.onboarding_blocked_disclaimer)
@@ -309,11 +263,8 @@ private val Macro.lineRes: Int
     }
 
 /**
- * La phrase qui explique un compteur, selon l'objectif.
- *
- * **Un maintien n'a ni échéance ni poids cible** — le choisir les efface. Il s'entendait
- * dire que ses calories étaient « ajustées à votre échéance », et ses protéines
- * « calculées sur votre poids cible », alors qu'elles le sont sur le poids actuel.
+ * La phrase qui explique un compteur selon l'objectif : un maintien n'a ni échéance ni
+ * poids cible.
  */
 private fun Macro.explanationRes(strategy: GoalStrategy?): Int {
     val maintaining = strategy == GoalStrategy.MAINTAIN

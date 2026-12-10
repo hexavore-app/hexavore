@@ -15,22 +15,8 @@ import kotlinx.coroutines.flow.update
 import java.time.LocalDate
 
 /**
- * Le journal, en mémoire.
- *
- * Première implémentation de [DiaryRepository], pas une béquille : l'accueil est
- * écrit contre elle avant que Room n'existe, ce qui confronte les contrats du
- * domaine à un écran réel pendant qu'ils sont encore faciles à corriger. Room la
- * remplace en changeant une ligne du module Hilt, et aucun appelant ne s'en aperçoit
- * — c'est précisément la propriété que cette classe sert à démontrer.
- *
- * Elle survit à ce remplacement : les tests d'écran continuent de s'en servir.
- *
- * **Elle porte aussi [FoodCitations]**, et pas par commodité : le compte des
- * citations se dérive des entrées de journal, donc de ce que cette classe contient
- * déjà. Il vivait dans le faux du catalogue, qui n'a pas de journal et ne pouvait
- * l'exposer qu'en carte posée à la main — un faux plus indulgent que le vrai.
- * Adossé ici, il ne peut plus mentir : y répondre
- * autrement demanderait d'ignorer les plats qu'on vient d'écrire.
+ * Le journal en mémoire, qui porte aussi [FoodCitations] : le compte se dérive des lignes,
+ * comme dans le vrai.
  */
 class InMemoryDiaryRepository(initial: List<Dish> = emptyList()) :
     DiaryRepository,
@@ -41,16 +27,8 @@ class InMemoryDiaryRepository(initial: List<Dish> = emptyList()) :
     val dishes: List<Dish> get() = state.value
 
     /**
-     * L'échec que la prochaine opération doit produire, ou `null` pour fonctionner.
-     *
-     * Room peut échouer — disque plein, base illisible — et un écran qui ne sait
-     * pas le dire affiche une journée vide à la place. Ce champ existe pour que ce
-     * cas soit **testable** : sans lui, la seule façon de l'éprouver serait de
-     * corrompre une vraie base.
-     *
-     * Il est lu à chaque appel et à chaque abonnement, et non une fois pour toutes,
-     * pour qu'un test puisse rétablir la lecture et vérifier qu'une nouvelle
-     * tentative aboutit.
+     * L'échec que la prochaine opération produira, ou `null`. Lu à chaque appel, pour qu'un
+     * test rétablisse la lecture.
      */
     var failure: Throwable? = null
 
@@ -63,13 +41,7 @@ class InMemoryDiaryRepository(initial: List<Dish> = emptyList()) :
         }
     }
 
-    /**
-     * La meme lecture, sur une plage.
-     *
-     * Le faux **filtre comme le vrai**, bornes incluses des deux cotes : le contrat
-     * porte sur cette convention, et un faux plus indulgent la laisserait diverger
-     * sans que rien ne tombe.
-     */
+    /** Bornes incluses, comme le vrai. */
     override fun observeRange(from: LocalDate, to: LocalDate): Flow<List<Dish>> {
         failure?.let { cause -> return flow { throw cause } }
         return state.asStateFlow().map { dishes ->
@@ -107,13 +79,7 @@ class InMemoryDiaryRepository(initial: List<Dish> = emptyList()) :
         }
     }
 
-    /**
-     * Compté sur les lignes réellement présentes, jamais sur une réserve à part.
-     *
-     * C'est toute la raison d'être de ce port : deux lignes du même repas qui citent
-     * la fiche comptent deux, et un plat supprimé fait redescendre le compte, parce
-     * que la source est la même que celle que le reste de la classe sert.
-     */
+    /** Compté sur les lignes réellement présentes. */
     override suspend fun count(id: FoodId): Int {
         failure?.let { throw it }
         return state.value.sumOf { dish -> dish.entries.count { it.foodId == id } }

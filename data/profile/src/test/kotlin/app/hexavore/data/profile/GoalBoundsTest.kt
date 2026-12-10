@@ -24,22 +24,10 @@ import java.time.Instant
 import java.time.LocalDate
 
 /**
- * La borne de fin d'un objectif, éprouvée là où elle est **observable**.
- *
- * Elle ne l'est pas par le contrat des ports, et c'est la découverte de ce travail.
- * Tout objectif clos par `replace` l'est à la date de début de son successeur, donc
- * les deux périodes se touchent sans trou : le `ORDER BY started_at DESC LIMIT 1` de
- * la requête rend alors le bon objectif **même si la borne est relâchée en `>=`**.
- * Vérifié en défaisant : passer la requête à `>=` laisse les 49 cas du contrat au
- * vert. Un test qui ne tombe pas quand la règle casse ne garde pas cette règle.
- *
- * Ce qui la rend observable est un objectif clos **sans successeur qui reprenne le
- * jour même**. `replace` n'en produit pas, mais une sauvegarde restaurée le fera
- * (tranche 8), et surtout la convention est **publiée** — `Goal.coversOn` est publique
- * et le KDoc du DAO l'affirme. Une règle publiée tient seule ou n'est pas une règle.
- *
- * Le pendant côté domaine est `GoalCoverageTest`, qui éprouve la même convention sur
- * `coversOn` sans passer par une base.
+ * La borne de fin d'un objectif, éprouvée sur un objectif clos **sans successeur** : sinon
+ * le `ORDER BY started_at DESC LIMIT 1` rattrape une borne relâchée en `>=`, et le contrat
+ * reste vert. Une sauvegarde restaurée peut produire ce cas. Pendant domaine :
+ * `GoalCoverageTest`.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [ROBOLECTRIC_SDK])
@@ -65,8 +53,7 @@ class GoalBoundsTest {
 
     @Test
     fun `le jour de fin d un objectif clos ne lui appartient plus`() = runBlocking {
-        // Le cas discriminant : aucun successeur ne couvre ce jour-la, donc l'ordre de
-        // tri ne peut pas rattraper une borne relachee. La reponse juste est `null`.
+        // Aucun successeur ne couvre ce jour : `null`.
         ecrireObjectifClos()
 
         assertNull(magasin.observeGoalOn(FIN).first())
@@ -74,8 +61,7 @@ class GoalBoundsTest {
 
     @Test
     fun `la veille de la fin lui appartient encore`() = runBlocking {
-        // L'autre borne du meme seuil. Sans ce cas, une requete qui ne rendrait
-        // jamais rien passerait le test precedent en ne mesurant rien.
+        // L'autre cote du seuil.
         ecrireObjectifClos()
 
         assertEquals(IDENTIFIANT, magasin.observeGoalOn(FIN.minusDays(1)).first()?.id?.value)

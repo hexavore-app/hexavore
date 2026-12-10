@@ -21,20 +21,8 @@ import org.robolectric.RobolectricTestRunner
 import java.time.LocalDate
 
 /**
- * « Effacer toutes mes données » tient-il sa promesse ?
- *
- * **C'est ici que la question se juge, et pas dans le cas d'usage.** Celui-ci compose
- * deux appels et se vérifie avec deux faux ; ce qui pouvait mentir est plus bas — la
- * liste de ce qu'on vide. L'effacement laissait jusqu'ici trois choses derrière lui :
- * l'état de l'adaptation hebdomadaire, le consentement photo, et le compteur d'appels.
- * Aucun test ne le voyait, parce qu'aucun test ne regardait les fichiers.
- *
- * Les cas portent donc sur de vraies `SharedPreferences`, sous Robolectric, et ils
- * affirment deux choses distinctes : **plus rien sur le disque**, et **plus rien dans
- * les flux** — un magasin qui garderait son `MutableStateFlow` d'avant annoncerait une
- * clé qui n'existe plus, jusqu'au prochain lancement.
- *
- * @see docs/donnees.md
+ * « Effacer toutes mes données » sur de vraies `SharedPreferences` : plus rien sur le
+ * disque, et plus rien dans les flux.
  */
 @RunWith(RobolectricTestRunner::class)
 class ErasablePreferencesTest {
@@ -45,8 +33,7 @@ class ErasablePreferencesTest {
     private val adjustmentFile = context.getSharedPreferences("erase-adjustment", Context.MODE_PRIVATE)
     private val contributionFile = context.getSharedPreferences("erase-contribution", Context.MODE_PRIVATE)
 
-    // Le chiffrement est la couture : ce qui se juge ici est ce qui reste dans les
-    // fichiers, pas la solidite d'AES. Le meme faux qu'en StoredAiCredentialsTest.
+    // Un faux chiffrement : on juge ce qui reste dans les fichiers.
     private val cipher = object : SecretCipher {
         override fun encrypt(plain: String): String = plain.reversed()
 
@@ -60,8 +47,7 @@ class ErasablePreferencesTest {
     private val notices = StoredNoticeSettings(noticeFile, dispatchers)
     private val consent = StoredPhotoConsent(aiFile, dispatchers)
 
-    // Les rappels partagent le fichier des pastilles : la meme question posee a
-    // l'utilisateur, donc le meme endroit a vider.
+    // Les rappels partagent le fichier des pastilles.
     private val reminders = StoredReminderSettings(noticeFile, dispatchers)
 
     // Le registre des ouvertures aussi, et pour la meme raison.
@@ -93,8 +79,7 @@ class ErasablePreferencesTest {
 
     @Test
     fun `l etat de l adaptation ne revient pas`() = runTest {
-        // **Un des trois oublis.** « Ne plus proposer » survivait a l'effacement, et la
-        // carte d'ajustement restait muette sur une installation qu'on croyait neuve.
+        // « Ne plus proposer » ne survit pas.
         adjustment.stop()
         adjustment.accepted(LUNDI)
 
@@ -107,8 +92,7 @@ class ErasablePreferencesTest {
 
     @Test
     fun `le consentement photo ne revient pas`() = runTest {
-        // Le deuxieme oubli, et personne ne le modelisait : quelqu'un qui repart de
-        // zero n'a rien accepte.
+        // Le consentement photo non plus.
         consent.accept()
 
         erasable.erase()
@@ -118,8 +102,7 @@ class ErasablePreferencesTest {
 
     @Test
     fun `les astuces se rallument et le registre des ouvertures repart a zero`() = runTest {
-        // Une installation neuve recommence au debut : astuces comprises, et la demande
-        // d'avis attend de nouveau sa semaine.
+        // Les astuces et la demande d'avis repartent du debut.
         openings.setEnabled(false)
         openings.write(OpeningRecord(openings = 12, ratingClosed = true))
 
@@ -131,9 +114,7 @@ class ErasablePreferencesTest {
 
     @Test
     fun `les reglages de pastilles reviennent a leur etat neuf`() = runTest {
-        // Le quatrieme oubli possible : une pastille eteinte survivrait a un
-        // effacement, et l'installation « neuve » serait muette sur ce qu'elle ne
-        // sait pas encore faire.
+        // Une pastille eteinte se rallume.
         notices.setEnabled(Notice.WEIGHT_STALE, enabled = false)
 
         erasable.erase()
@@ -143,8 +124,7 @@ class ErasablePreferencesTest {
 
     @Test
     fun `l analyse approfondie repart decochee`() = runTest {
-        // Une facon d'analyser, rangee avec les cles : quelqu'un qui repart de zero n'a
-        // pas demande que le modele interroge son catalogue.
+        // L'analyse approfondie aussi.
         deep.setEnabled(enabled = true)
 
         erasable.erase()
@@ -154,10 +134,7 @@ class ErasablePreferencesTest {
 
     @Test
     fun `aucun fichier ne garde quoi que ce soit`() = runTest {
-        // **Le cas qui couvre ce que personne n'a modelise** — le compteur d'appels
-        // d'aujourd'hui, et le reglage qu'on ajoutera l'an prochain sans penser a cette
-        // classe. Les cles sont ecrites a la main, parce que c'est exactement ce que
-        // fait un magasin qu'on n'a pas encore ecrit.
+        // Ce que personne n'a modelise part aussi : les cles sont ecrites a la main.
         aiFile.edit().putString("un_reglage_futur", "valeur").commit()
         adjustmentFile.edit().putInt("un_compteur", 12).commit()
         contributionFile.edit().putBoolean("un_drapeau", true).commit()
@@ -172,8 +149,7 @@ class ErasablePreferencesTest {
 
     @Test
     fun `effacer deux fois ne casse rien`() = runTest {
-        // Un double appui sur un bouton desactive trop tard : le second geste ne doit
-        // pas lever sur un fichier deja vide.
+        // Effacer deux fois ne leve pas.
         credentials.save(AiProvider.ANTHROPIC, CLE)
 
         erasable.erase()

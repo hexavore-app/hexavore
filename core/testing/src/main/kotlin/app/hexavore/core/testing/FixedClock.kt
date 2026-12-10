@@ -6,14 +6,8 @@ import java.time.LocalDate
 import java.time.ZoneId
 
 /**
- * Une horloge qu'on positionne où l'on veut.
- *
- * C'est elle qui rend testables les règles dont dépend la moitié de l'application :
- * la frontière de minuit, les fenêtres de sept jours, les moyennes mobiles. Sans
- * elle, ces règles ne se vérifieraient qu'en attendant l'heure qu'elles décrivent.
- *
- * [instant] est modifiable pour qu'un test puisse faire passer minuit sans
- * reconstruire tout son décor.
+ * Une horloge qu'on positionne. [instant] est modifiable, pour passer minuit sans refaire
+ * le décor.
  */
 class FixedClock(var instant: Instant, private val zone: ZoneId = ZoneId.of("Europe/Paris")) : Clock {
     override fun now(): Instant = instant
@@ -23,13 +17,7 @@ class FixedClock(var instant: Instant, private val zone: ZoneId = ZoneId.of("Eur
     override fun zone(): ZoneId = zone
 
     companion object {
-        /**
-         * Une horloge calée sur une date locale, à midi.
-         *
-         * Midi et non minuit : une horloge posée sur une frontière de journée
-         * transforme le moindre décalage de fuseau en test qui passe un jour sur
-         * deux. Les tests de frontière posent leur instant eux-mêmes, exprès.
-         */
+        /** Une horloge à midi d'une date locale, loin des frontières de journée. */
         fun atNoon(date: LocalDate, zone: ZoneId = ZoneId.of("Europe/Paris")): FixedClock =
             FixedClock(date.atTime(NOON_HOUR, 0).atZone(zone).toInstant(), zone)
 

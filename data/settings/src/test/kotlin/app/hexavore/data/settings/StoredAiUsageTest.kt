@@ -15,11 +15,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 /**
- * Le compteur, sur de vraies préférences.
- *
- * Ce qui se juge ici est **l'accumulation** — la seule promesse du port — et la
- * relecture de ce qui a été écrit, y compris quand un modèle porte un nom que personne
- * n'a validé : c'est l'utilisateur qui le saisit.
+ * Le compteur sur de vraies préférences : il accumule, et relit un nom de modèle
+ * quelconque.
  */
 @RunWith(RobolectricTestRunner::class)
 class StoredAiUsageTest {
@@ -43,8 +40,7 @@ class StoredAiUsageTest {
 
     @Test
     fun `un appel sans jetons compte quand meme`() = runTest {
-        // Le fournisseur n'a pas dit ce qu'il a compte, mais l'appel a bien eu lieu et
-        // il se paiera. Annoncer zero jeton serait pire que de n'en annoncer aucun.
+        // Un appel sans jetons connus compte quand meme.
         usage.record(AiProvider.GEMINI, "gemini-3.7-flash", usage = null)
 
         val entry = usage.observe().first().single()
@@ -55,8 +51,7 @@ class StoredAiUsageTest {
 
     @Test
     fun `chaque modele a son compte`() = runTest {
-        // Les tarifs sont attaches aux modeles : un compte agrege ne pourrait plus se
-        // convertir en argent.
+        // Un compte par modele.
         usage.record(AiProvider.ANTHROPIC, "claude-opus-5", TokenUsage(input = 10, output = 1))
         usage.record(AiProvider.ANTHROPIC, "claude-haiku-4-5", TokenUsage(input = 20, output = 2))
 
@@ -68,8 +63,7 @@ class StoredAiUsageTest {
 
     @Test
     fun `un modele au nom biscornu se relit`() = runTest {
-        // C'est l'utilisateur qui saisit le modele : rien ne garantit qu'il ressemble a
-        // ce que la table connait.
+        // Un nom de modele quelconque.
         val biscornu = "relais/local:mon-modele,v2"
         usage.record(AiProvider.COMPATIBLE, biscornu, TokenUsage(input = 5, output = 5))
 
@@ -81,8 +75,7 @@ class StoredAiUsageTest {
 
     @Test
     fun `une cle etrangere au compteur est ignoree`() = runTest {
-        // Le fichier est partage avec les cles d'API : ce qui n'est pas un compte ne
-        // doit pas se lire comme un compte.
+        // Les autres cles du fichier ne sont pas des comptes.
         preferences.edit().putString("anthropic.key", "sk-ant-de-test").apply()
         usage.record(AiProvider.ANTHROPIC, "claude-opus-5", TokenUsage(input = 1, output = 1))
 

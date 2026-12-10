@@ -15,46 +15,19 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
-/**
- * Ce que l'IA attend de l'application, et qu'aucun module ne peut savoir seul.
- *
- * @see docs/ia.md
- */
+/** Ce que l'IA attend de l'application, et qu'aucun module ne sait seul. */
 @Module
 @InstallIn(SingletonComponent::class)
 internal object AiWiringModule {
     /**
-     * Le journal réseau, **et le fait qu'il n'existe qu'en `debug`**.
-     *
-     * [docs/ia.md][ia] veut que les journaux détaillés soient compilés dans la seule
-     * variante `debug`. La variante est une propriété de l'application, pas du module
-     * d'intégration : c'est donc ici que le choix se fait, et
-     * `NetworkLog.Silent` est ce que reçoit une release.
-     *
-     * L'intercepteur de redaction s'applique quand même dans les deux cas. Il ne
-     * protège rien tant que rien ne journalise — mais le jour où quelqu'un branche un
-     * journal ici, il n'a pas à se souvenir d'expurger quoi que ce soit.
-     *
-     * [ia]: docs/ia.md
-     */
-    /**
-     * Le dépôt d'une proposition, **en un seul exemplaire**.
-     *
-     * Deux instances seraient deux dépôts, et l'écran de validation en interrogerait
-     * un que personne ne remplit. Le `@Singleton` est ce
-     * qui fait tenir la remise.
+     * Le dépôt d'une proposition, en un seul exemplaire : deux dépôts, et la validation
+     * lirait le vide.
      */
     @Provides
     @Singleton
     fun pendingProposal(): PendingProposal = InMemoryPendingProposal()
 
-    /**
-     * L'analyse, **partagee par les deux endroits qui la declenchent**.
-     *
-     * L'ecran d'IA et la barre du bas envoient la meme chose au meme port ; le cas
-     * d'usage est ce qui les empeche de diverger. Il resout aussi ce
-     * que le modele propose, estimation comprise, avant de le deposer.
-     */
+    /** L'analyse, partagée par l'écran d'IA et la barre du bas. */
     @Provides
     fun analyseMeal(
         recognizer: FoodRecognizer,
@@ -63,6 +36,7 @@ internal object AiWiringModule {
         resolve: ResolveRecognition,
     ): AnalyseMeal = AnalyseMeal(recognizer, pending, stagePhoto, resolve)
 
+    /** Le journal réseau, en `debug` seulement ; une release reçoit `NetworkLog.Silent`. */
     @Provides
     @Singleton
     fun networkLog(): NetworkLog = if (BuildConfig.DEBUG) NetworkLog { Log.d(NETWORK_TAG, it) } else NetworkLog.Silent

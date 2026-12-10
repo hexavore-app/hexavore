@@ -24,11 +24,8 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
 /**
- * La seule part de l'écran de scan qui s'éprouve sans appareil.
- *
- * L'aperçu, la permission, la lampe et le retour haptique n'ont aucun équivalent sur
- * la JVM. Ce qui reste — l'enchaînement des quatre états, et le refus de relancer une
- * recherche déjà lancée — est justement ce qui casserait sans se voir.
+ * Le scan sans appareil : l'enchaînement des états, et le refus de relancer une recherche
+ * lancée.
  */
 class ScanViewModelTest {
     @BeforeEach
@@ -48,9 +45,7 @@ class ScanViewModelTest {
 
     @Test
     fun `un produit qu Open Food Facts ignore laisse le code a l ecran`() = runTest {
-        // C'est le code lu que l'ecran affiche et que la creation reprendra : sans
-        // lui, « creer cet aliment » repartirait sans code-barres et le produit
-        // resterait un cas particulier a chaque scan.
+        // Le code lu est garde pour la creation.
         val viewModel = scanViewModel(distant = ProductSource { ProductLookup.Unknown })
 
         viewModel.onBarcode(CODE)
@@ -60,8 +55,7 @@ class ScanViewModelTest {
 
     @Test
     fun `un service injoignable ne se confond pas avec un produit absent`() = runTest {
-        // Les deux ouvrent le meme geste, et ne disent pas la meme chose : l'un
-        // affirme une absence, l'autre dit que la question reste posee.
+        // Injoignable n'est pas inconnu.
         val viewModel = scanViewModel(distant = ProductSource { ProductLookup.Unreachable })
 
         viewModel.onBarcode(CODE)
@@ -71,9 +65,7 @@ class ScanViewModelTest {
 
     @Test
     fun `un catalogue illisible aboutit a la meme porte de sortie`() = runTest {
-        // Une base qui refuse de se lire n'est pas un produit absent, mais le geste
-        // utile est le meme : creer la fiche a la main. Sans ce repli, l'exception
-        // remonterait et l'ecran resterait bloque sur « Recherche… ».
+        // Une base illisible mene a la creation, sans bloquer.
         val viewModel = scanViewModel(catalogue = InMemoryFoodCatalog(failure = true))
 
         viewModel.onBarcode(CODE)
@@ -83,9 +75,7 @@ class ScanViewModelTest {
 
     @Test
     fun `une seconde lecture pendant la recherche est ignoree`() = runTest {
-        // L'anti-rebond se tait deja apres une confirmation, mais l'ecran ne peut pas
-        // en dependre : la garde vit aussi ici, pour survivre a un changement de
-        // decodeur. Sans elle, deux codes lus coup sur coup ouvriraient deux fiches.
+        // Un second code pendant la recherche est ignore.
         val viewModel = scanViewModel(catalogue = InMemoryFoodCatalog(initial = listOf(JUS)))
         viewModel.onBarcode(CODE)
 
@@ -96,8 +86,7 @@ class ScanViewModelTest {
 
     @Test
     fun `reprendre rouvre la lecture et fait avancer la cle de reprise`() = runTest {
-        // Un compteur et non un booleen : rescanner le **meme** produit doit
-        // remarcher, et un booleen repasse a la meme valeur ne relance aucun effet.
+        // Le meme produit se rescanne.
         val viewModel = scanViewModel(distant = ProductSource { ProductLookup.Unknown })
         viewModel.onBarcode(CODE)
         val avant = viewModel.resumeKey.value

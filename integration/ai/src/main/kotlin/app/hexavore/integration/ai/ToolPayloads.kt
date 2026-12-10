@@ -12,27 +12,11 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonPrimitive
 
 /**
- * Ce qui voyage dans les deux sens : les candidats vers le modèle, son repas vers nous.
- *
- * Sorti de `Tooling.kt` quand le seuil de fonctions par fichier a mordu, et le découpage
- * suit ce que les choses sont : là-bas ce que les outils **sont** — leur nom, la forme
- * de leurs arguments —, ici ce qui **passe** par eux.
- */
-
-/**
- * Ce que l'outil de recherche répond, prêt à repartir chez le modèle.
- *
- * **Du JSON compact, sans les champs vides.** Chaque candidat coûte, multiplié par le
- * nombre de libellés d'une assiette ; un rayon absent qui partirait comme `null`
- * ajouterait une ligne par candidat pour ne rien dire.
- *
- * Les six teneurs partent telles quelles, `null` compris — là, l'absence **est** une
- * information : une fiche sans fibres connues ne doit pas être lue comme une fiche à
- * zéro fibre, et c'est la règle la plus structurante du projet.
+ * La réponse de l'outil de recherche, en JSON compact sans champs vides. Les teneurs
+ * gardent leur `null` : inconnu n'est pas zéro.
  */
 internal fun List<LabelCandidates>.asToolAnswer(): String {
-    // Hors du `buildString` : a l'interieur, le receveur est le `StringBuilder`, et
-    // `forEachIndexed` s'appliquerait a ses caracteres au lieu des groupes.
+    // Hors du `buildString`, ou `forEachIndexed` s'appliquerait aux caracteres.
     val groups = this
     return buildString {
         append("""{"resultats":[""")
@@ -61,27 +45,12 @@ private fun FoodCandidate.asJson(): String = buildString {
 
 private fun Double?.orNull(): String = this?.toString() ?: "null"
 
-/**
- * Une chaîne échappée à la main.
- *
- * Le reste du module sérialise par `kotlinx.serialization` ; ici la réponse d'outil
- * n'est pas un type mais un assemblage, et lui donner une classe sérialisable
- * demanderait quatre `@Serializable` pour un texte qu'on écrit une fois et que
- * personne ne relit en Kotlin.
- */
+/** Une chaîne échappée : la réponse est un assemblage, pas un type. */
 private fun String.quoted(): String = JsonPrimitive(this).toString()
 
 /**
- * Ce que la conversation entière a coûté.
- *
- * **Chaque tour se paie, et pour son message complet** : les fournisseurs ne gardent
- * aucun état entre deux appels, donc le dernier aller-retour renvoie l'assiette et
- * toutes les recherches qui l'ont précédée. Ne compter que lui annoncerait une fraction
- * de la facture, sur le mode qui coûte précisément le plus cher.
- *
- * **Un seul tour muet rend le total inconnu.** Une somme partielle présentée comme le
- * total serait un chiffre faux ; `null` se dit, et l'appel est alors compté sans ses
- * jetons — c'est exactement ce que le journal d'utilisation attend.
+ * Le coût de la conversation entière : chaque tour renvoie tout. Un tour sans jetons rend
+ * le total inconnu.
  */
 internal fun List<TokenUsage?>.total(): TokenUsage? {
     val connus = filterNotNull()
@@ -89,22 +58,13 @@ internal fun List<TokenUsage?>.total(): TokenUsage? {
     return TokenUsage(input = connus.sumOf { it.input }, output = connus.sumOf { it.output })
 }
 
-/**
- * Les libellés que le modèle a demandés.
- *
- * Un argument absent ou d'une autre forme rend une liste vide plutôt qu'une exception :
- * le modèle a le droit de se tromper, et une boucle qui tombe sur un argument malformé
- * coûterait toute l'analyse.
- */
+/** Les libellés demandés ; un argument malformé donne une liste vide. */
 internal fun JsonObject.requestedLabels(): List<String> =
     runCatching { this["libelles"]?.jsonArray?.map { it.jsonPrimitive.content }.orEmpty() }.getOrDefault(emptyList())
 
 /**
- * Le repas que le modèle a rendu, relié aux fiches qu'on lui avait montrées.
- *
- * **La résolution se fait ici et non plus tard**, parce que c'est ici qu'on sait ce qui
- * a été montré. Une référence que le modèle a inventée ne correspond à rien et la ligne
- * repart vers l'estimation : on ne remplit pas une ligne avec une fiche qu'on n'a pas.
+ * Le repas rendu, relié aux fiches montrées. Une référence inventée repart vers
+ * l'estimation.
  */
 internal fun parseSubmitted(arguments: JsonObject, shown: Map<String, Food>, usage: TokenUsage?): RecognitionOutcome {
     val outcome = parseRecognition(arguments.toString(), usage)
@@ -122,12 +82,8 @@ internal fun parseSubmitted(arguments: JsonObject, shown: Map<String, Food>, usa
 }
 
 /**
- * Les références choisies, indexées par libellé.
- *
- * Par le libellé et non par la position : le parseur commun écarte les lignes sans
- * quantité, donc les index ne correspondent plus une fois passé par lui. Deux lignes
- * du même libellé dans une assiette partageraient leur référence — c'est acceptable,
- * elles désignent le même aliment.
+ * Les références choisies, par libellé (le parseur écarte des lignes, les positions ne
+ * tiennent pas).
  */
 private fun JsonObject.referencesByLabel(): Map<String, String> = runCatching {
     this["items"]

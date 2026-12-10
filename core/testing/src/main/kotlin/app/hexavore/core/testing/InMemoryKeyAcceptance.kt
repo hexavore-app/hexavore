@@ -6,12 +6,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 
 /**
- * La nouvelle d'une clé acceptée, pour les cas qui la lisent ou l'écrivent.
- *
- * La même mécanique que `PendingKeyAcceptance` — un emplacement, une nouvelle qui chasse
- * la précédente — avec de quoi vérifier sans passer par le flux. Elle est recopiée ici
- * plutôt qu'empruntée parce que les modules d'écran ne voient pas `:core:common` dans
- * leurs tests : c'est la forme qu'ont déjà prise les échanges avec l'IA.
+ * La mécanique de `PendingKeyAcceptance`, recopiée car les tests des modules d'écran ne
+ * voient pas `:core:common`.
  */
 class InMemoryKeyAcceptance : KeyAcceptance {
     private val pending = MutableStateFlow<AcceptedKey?>(null)

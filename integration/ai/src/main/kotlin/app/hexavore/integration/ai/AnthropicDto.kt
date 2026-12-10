@@ -5,37 +5,21 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
 
 /**
- * Le corps d'un appel à `/v1/messages`.
- *
- * **Ni `temperature`, ni `top_p`, ni `top_k`.** [docs/ia.md][ia] prescrivait
- * `temperature = 0.2` ; les trois sont retirés des modèles Claude actuels et leur
- * présence rend un `400`. La régularité qu'on cherchait par là vient maintenant du
- * schéma de sortie, qui contraint la forme, et de l'effort, qui règle la profondeur.
- *
- * **Aucun champ `thinking` non plus**, et c'est le second écart. Le raisonnement est
- * actif par défaut ; le désactiver s'écrirait ici, et ne s'écrit pas — voir
- * [AnthropicRecognizer].
- *
- * [ia]: docs/ia.md
+ * Le corps d'un appel à `/v1/messages`. Ni `temperature`, ni `top_p`, ni `top_k` : ils
+ * rendent un `400` sur les modèles actuels. Pas de `thinking` : voir [AnthropicRecognizer].
  */
 @Serializable
 internal data class AnthropicRequest(
     val model: String,
     /**
-     * Le plafond porte sur le raisonnement **et** la réponse ensemble.
-     *
-     * C'est ce qui condamne les 1 024 jetons de [docs/ia.md][ia] : avec un raisonnement
-     * actif, une réponse d'une dizaine de lignes se fait tronquer en silence, et le
-     * JSON arrive coupé au milieu d'un libellé.
-     *
-     * [ia]: docs/ia.md
+     * Le plafond porte sur le raisonnement et la réponse : trop bas, le JSON arrive
+     * tronqué.
      */
     @SerialName("max_tokens") val maxTokens: Int,
     val system: String,
     /**
-     * `null` en mode approfondi : la sortie n'y est pas forcée, le modèle rend son
-     * repas en appelant un outil. Rien ne documente si les deux se combinent, et le
-     * silence n'est pas une confirmation.
+     * `null` en mode approfondi : rien ne dit que la sortie forcée se combine avec les
+     * outils.
      */
     @SerialName("output_config") val outputConfig: OutputConfig? = null,
     val messages: List<AnthropicMessage>,
@@ -52,14 +36,7 @@ internal data class AnthropicTool(
     @SerialName("input_schema") val inputSchema: JsonObject,
 )
 
-/**
- * Un seul appel d'outil par tour.
- *
- * `auto` laisse le modèle décider s'il appelle ou s'il répond ;
- * `disable_parallel_tool_use` lui interdit d'en appeler plusieurs à la fois. C'est la
- * forme que la documentation montre elle-même pour un aller-retour de ce genre, et
- * elle épargne la règle des résultats parallèles — qu'une erreur suffit à casser.
- */
+/** Un seul appel d'outil par tour (`disable_parallel_tool_use`). */
 @Serializable
 internal data class ToolChoice(
     val type: String = "auto",
@@ -67,45 +44,24 @@ internal data class ToolChoice(
 )
 
 /**
- * L'effort consenti, et la forme exigée de la réponse.
- *
- * L'effort est absent pour un modèle qui n'en connaît pas ([effortFor]) : le champ `null`
- * ne s'écrit pas, et le corps reste celui que ce modèle accepte.
+ * L'effort et la forme de la réponse. Sans effort pour un modèle qui n'en connaît pas
+ * ([effortFor]).
  */
 @Serializable
 internal data class OutputConfig(val effort: String?, val format: OutputFormat)
 
 /**
- * La sortie structurée : le modèle **ne peut pas** rendre autre chose que ce schéma.
- *
- * C'est un écart avec [docs/ia.md][ia], qui prescrivait un outil forcé (`tool_choice`).
- * L'outil forcé rend le JSON dans `tool_use.input`, donc par un chemin que le parseur
- * commun ne lit pas — il aurait fallu une seconde extraction pour ce seul
- * fournisseur. Ici la réponse **est** du texte, et le parseur commun la
- * lit sans rien savoir d'Anthropic.
- *
- * [ia]: docs/ia.md
+ * La sortie structurée : la réponse est du texte, lu par le parseur commun (un outil forcé
+ * la rendrait dans `tool_use.input`).
  */
 @Serializable
 internal data class OutputFormat(val type: String = "json_schema", val schema: JsonObject)
 
-/**
- * Un message du fil.
- *
- * Le contenu est du **JSON brut** et non des blocs typés : un tour venu du modèle
- * repart tel quel, et un tour qu'on fabrique passe par `asJson`. Voir `Verbatim.kt` —
- * c'est la règle, et elle a coûté une livraison.
- */
+/** Un message du fil, en JSON brut : un tour du modèle repart tel quel (voir `Verbatim.kt`). */
 @Serializable
 internal data class AnthropicMessage(val role: String, val content: List<JsonObject>)
 
-/**
- * Un bloc de contenu envoyé au modèle.
- *
- * Le discriminant de `kotlinx.serialization` est `type` par défaut, ce qui est
- * exactement le nom qu'attend l'API : les sous-types s'encodent en
- * `{"type": "text", …}` sans configuration.
- */
+/** Un bloc envoyé. Le discriminant `type` de `kotlinx.serialization` est celui de l'API. */
 @Serializable
 internal sealed interface ContentBlock
 
@@ -131,12 +87,8 @@ internal data class ImageSource(
 )
 
 /**
- * Ce que l'API rend.
- *
- * **Le contenu reste en JSON brut.** ~~Ne pas reconnaître un bloc est sans
- * conséquence~~ — ce n'était vrai que pour la lecture. Un bloc de raisonnement porte
- * une signature que l'API exige de revoir, et le décoder en [ResponseBlock] la
- * perdrait. On décode donc bloc par bloc **pour lire**, et on renvoie l'original.
+ * Ce que l'API rend, en JSON brut : un bloc de raisonnement porte une signature à renvoyer
+ * intacte. On décode [ResponseBlock] pour lire seulement.
  */
 @Serializable
 internal data class AnthropicResponse(
@@ -145,12 +97,7 @@ internal data class AnthropicResponse(
     val usage: AnthropicUsage? = null,
 )
 
-/**
- * La **lecture** d'un bloc reçu, jamais ce qu'on renvoie.
- *
- * Les champs absents d'un type de bloc donné sont facultatifs, et ceux qu'on ne nomme
- * pas sont ignorés — sans dommage, puisque l'original repart intact.
- */
+/** La lecture d'un bloc reçu, jamais ce qu'on renvoie. */
 @Serializable
 internal data class ResponseBlock(
     val type: String,

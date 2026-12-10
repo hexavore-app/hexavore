@@ -8,18 +8,11 @@ import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import java.util.concurrent.TimeUnit
 
 /**
- * Le montage HTTP, écrit **une seule fois**.
- *
- * Il vit ici plutôt que dans le module Hilt pour que le test puisse assembler
- * exactement la même pile devant un serveur local. Recopié dans le test, il aurait
- * éprouvé un client qui ressemble au vrai — et l'en-tête `User-Agent`, pourtant
- * obligatoire, aurait pu manquer en production avec un test vert.
+ * Le client HTTP, hors du module Hilt : le test monte la même pile, `User-Agent`
+ * obligatoire compris.
  */
 internal fun openFoodFactsClient(identity: ClientIdentity): OkHttpClient = OkHttpClient.Builder()
-    // Plus courts que les dix secondes par defaut d'OkHttp : la promesse de la
-    // tranche est une fiche en moins de deux secondes, et un reseau qui n'a pas
-    // repondu en cinq ne repondra pas. Dire « pas de connexion » vaut mieux que
-    // faire attendre quelqu'un debout devant un rayon.
+    // Plus courts que le defaut d'OkHttp : on attend la fiche debout devant un rayon.
     .connectTimeout(CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS)
     .readTimeout(READ_TIMEOUT_SECONDS, TimeUnit.SECONDS)
     .addInterceptor(UserAgentInterceptor(identity))
@@ -33,16 +26,8 @@ internal fun openFoodFactsApi(baseUrl: String, client: OkHttpClient): OpenFoodFa
     .create(OpenFoodFactsApi::class.java)
 
 /**
- * La même pile, pour l'écriture.
- *
- * **Une seconde fabrique et non un second client** : le client OkHttp est partagé, donc
- * l'intercepteur d'identification l'est aussi — Open Food Facts bloque les clients
- * anonymes, et une écriture qui l'oublierait échouerait sous les traits d'une panne
- * réseau.
- *
- * La `baseUrl` est ici purement formelle : l'appel porte son URL complète, parce qu'un
- * réglage peut le faire viser le bac à sable sans reconstruire quoi que ce soit.
- * Retrofit en exige une quand même.
+ * La même pile pour l'écriture (l'identification aussi : Open Food Facts bloque les
+ * anonymes). Base formelle : l'appel porte son URL.
  */
 internal fun contributionApi(baseUrl: String, client: OkHttpClient): ContributionApi = Retrofit.Builder()
     .baseUrl(baseUrl)
@@ -56,9 +41,7 @@ private const val READ_TIMEOUT_SECONDS = 5L
 private const val JSON_MEDIA_TYPE = "application/json"
 
 /**
- * `ignoreUnknownKeys` n'est pas une facilité : la fiche complète d'un produit porte
- * des centaines de clés, la requête n'en demande que sept, et le service en ajoute
- * sans prévenir. Sans cette ligne, une clé nouvelle ferait échouer le décodage de
- * **toutes** les fiches d'un coup — une panne totale pour un champ qu'on ne lit pas.
+ * `ignoreUnknownKeys` : le service ajoute des clés sans prévenir, et une seule ferait
+ * échouer toutes les fiches.
  */
 internal val LENIENT_JSON = Json { ignoreUnknownKeys = true }

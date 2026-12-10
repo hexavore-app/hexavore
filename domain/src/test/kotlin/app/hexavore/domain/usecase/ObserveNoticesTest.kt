@@ -22,12 +22,8 @@ import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
 /**
- * Ce qui mérite une pastille, et ce qui n'en mérite pas.
- *
- * **Chaque règle a deux cas et non un** : celui qui l'allume, et celui qui l'éteint.
- * Une pastille dont on n'éprouve que l'allumage peut rester allumée pour toujours sans
- * qu'aucun test ne s'en aperçoive — et c'est la seule façon de rater ce qui compte
- * vraiment, puisqu'une pastille perpétuelle est du papier peint.
+ * Ce qui mérite une pastille. Chaque règle a deux cas, l'allumage et l'extinction : une
+ * pastille perpétuelle est du papier peint.
  */
 class ObserveNoticesTest {
     private val settings = InMemoryNoticeSettings()
@@ -62,8 +58,7 @@ class ObserveNoticesTest {
 
     @Test
     fun `une cle refusee sans fournisseur actif ne dit rien de plus`() = runTest {
-        // Les deux pastilles d'IA se posent au meme endroit et demandent le meme geste :
-        // les allumer ensemble dirait deux fois la meme chose.
+        // Une seule pastille d'IA a la fois.
         rejection.note()
 
         assertFalse(Notice.AI_KEY_REJECTED in notices())
@@ -83,9 +78,7 @@ class ObserveNoticesTest {
 
     @Test
     fun `sans aucune pesee, la pastille du poids s allume`() = runTest {
-        // Celui qui n'a jamais note de poids est precisement celui a qui la courbe ne
-        // sert a rien : attendre une premiere pesee pour en reclamer une serait un
-        // silence qui ne se romprait jamais.
+        // Aucune pesee compte comme une pesee trop vieille.
         assertTrue(Notice.WEIGHT_STALE in notices())
     }
 
@@ -98,8 +91,7 @@ class ObserveNoticesTest {
 
     @Test
     fun `une pesee de six jours ne reclame rien`() = runTest {
-        // La fenetre de la moyenne mobile fait sept jours : se plaindre plus tot
-        // reclamerait une pesee dont le calcul n'a pas encore besoin.
+        // Pas avant la fenetre de sept jours.
         weights.record(WeightEntry(date = AUJOURD_HUI.minusDays(6), weightKg = 70.0))
 
         assertFalse(Notice.WEIGHT_STALE in notices())
@@ -124,15 +116,13 @@ class ObserveNoticesTest {
 
     @Test
     fun `deux journees vides ne s allument pas`() = runTest {
-        // Ce n'est pas un oubli, c'est quelqu'un qui ne note pas -- et ce n'est pas a
-        // une pastille de le lui dire.
+        // L'avant-veille vide : quelqu'un qui ne note pas, pas un oubli.
         assertFalse(Notice.YESTERDAY_EMPTY in notices())
     }
 
     @Test
     fun `une installation neuve ne reclame rien`() = runTest {
-        // Le cas le plus visible de la regle precedente : un journal entierement vide
-        // allumait la pastille des la premiere ouverture.
+        // Un journal vide n'allume rien.
         assertFalse(Notice.YESTERDAY_EMPTY in notices(), "rien a rattraper quand rien n'a jamais ete note")
     }
 
@@ -146,8 +136,7 @@ class ObserveNoticesTest {
 
     @Test
     fun `c est bien la veille qui est regardee, pas aujourd hui`() = runTest {
-        // Sans ce cas, lire le jour courant passerait les deux precedents : une
-        // journee neuve est vide elle aussi.
+        // Le jour courant ne compte pas.
         noter(AVANT_HIER)
         noter(AUJOURD_HUI)
 
@@ -182,11 +171,8 @@ class ObserveNoticesTest {
     )().first()
 
     /**
-     * Note une journee de demonstration, **avec des identifiants a elle**.
-     *
-     * `SampleDiary` numerote ses plats par l'heure et non par la date : ecrire deux
-     * journees telles quelles ecrase la premiere, et le cas qui distingue hier
-     * d'avant-hier passait alors pour la mauvaise raison.
+     * Une journee de demonstration avec ses propres identifiants : `SampleDiary` numerote
+     * par l'heure et ecraserait la premiere.
      */
     private suspend fun noter(date: LocalDate) {
         SampleDiary.day(date).forEach { diary.save(it.copy(id = DishId("$date-${it.id.value}"))) }

@@ -27,31 +27,12 @@ import java.time.LocalDate
 /**
  * Où en est la progression, à cet instant.
  *
- * ### Presque tout se dérive, très peu se range
- *
- * Les séries, les points et le compte des plats **se recalculent depuis le journal** à
- * chaque changement. C'est ce qui rend la récompense immédiate : noter un plat fait
- * monter les points dans la seconde, sans qu'aucune écriture n'ait à réussir d'abord.
- *
- * Ce que le journal ne peut pas redire — les paliers déjà pris, et les meilleurs scores
- * atteints — vient de [ProgressStore], et la lecture garde **le plus grand des deux**.
- * Un plat corrigé l'an dernier ne doit pas coûter un niveau ; sans
- * ce plancher, corriger une erreur serait puni.
- *
- * ### La fenêtre, et pourquoi elle ne ment pas
- *
- * Le journal n'est relu que sur [WINDOW_DAYS] jours. Au-delà, le calcul dérivé
- * sous-estime — une série de quatre cents jours n'entre pas dans la fenêtre — et c'est
- * précisément là que le plancher rangé reprend la main : il retient ce que la fenêtre a
- * vu quand elle le voyait encore. Lire trois ans de journal à chaque frappe pour un
- * chiffre affiché en haut de l'accueil coûterait bien plus que cette approximation.
- *
- * ### Ce que le journal contient et qu'elle ne compte pas
- *
- * **Les plats d'exemple du tour guidé.** Ils sont dans le vrai journal le temps du tour,
- * et la progression les comptait : deux paliers de découverte décernés et figés au
- * premier lancement, pour des plats que personne n'avait notés. Ce
- * qui se range ne se reprend pas, donc le tri se fait ici, avant tout calcul.
+ * Séries, points et compte des plats se recalculent depuis le journal à chaque changement :
+ * noter un plat fait monter les points dans la seconde. Ce que le journal ne peut redire
+ * (paliers pris, meilleurs scores) vient de [ProgressStore], et la lecture garde le plus
+ * grand des deux. Le journal n'est relu que sur [WINDOW_DAYS] jours ; au-delà, le plancher
+ * rangé prend le relais. Les plats d'exemple du tour guidé ne comptent pas : ce qui se
+ * range ne se reprend pas.
  */
 class ObserveProgress(
     private val diary: DiaryRepository,
@@ -84,8 +65,7 @@ class ObserveProgress(
             logging = loggingStreak(logged, today),
             perfect = perfectStreak(perfect, today),
         )
-        // Le plus grand des deux, partout : la fenetre voit un passe recent, le
-        // plancher se souvient du reste.
+        // Le plus grand des deux, partout.
         val tally = Tally(
             bestStreak = maxOf(streaks.logging, stored.bestStreak),
             dishes = dishes.size,
@@ -105,12 +85,8 @@ class ObserveProgress(
     }
 
     /**
-     * Une journée close est-elle restée dans sa fourchette ?
-     *
-     * L'objectif consulté est **celui qui valait ce jour-là**, avec
-     * sa stratégie : c'est elle qui décide de quel côté la fourchette penche, et juger
-     * une journée de perte sur la fourchette d'une prise de masse dirait l'inverse de la
-     * vérité.
+     * Une journée close est-elle restée dans sa fourchette, selon l'objectif et la
+     * stratégie de ce jour-là ?
      */
     private fun isPerfect(ofDay: List<Dish>, allGoals: List<Goal>): Boolean {
         val goal = allGoals.activeOn(ofDay.first().date) ?: return false
@@ -119,11 +95,8 @@ class ObserveProgress(
     }
 
     /**
-     * Ce que le journal vaut, en points.
-     *
-     * **Le jour en cours compte ses plats mais pas sa journée** : une journée n'est
-     * close qu'une fois passée, et payer d'avance ferait monter puis redescendre le
-     * total si le dernier repas n'était finalement pas noté.
+     * Ce que le journal vaut en points. Le jour en cours compte ses plats mais pas sa
+     * journée, qui n'est pas close.
      */
     private fun pointsOf(
         dishes: List<Dish>,
@@ -140,12 +113,8 @@ class ObserveProgress(
     }
 
     /**
-     * Les modes de saisie déjà essayés, lus dans les plats eux-mêmes.
-     *
-     * Rien à ranger : l'origine d'un plat est un fait qui ne se réécrit jamais,
-     * donc le journal sait déjà ce qui a été essayé. Un favori se
-     * reconnaît à son lien, et non à sa source — un plat rejoué porte `FAVORITE`, mais
-     * c'est celui qu'on a **enregistré** qui prouve qu'on sait le faire.
+     * Les modes de saisie déjà essayés, lus dans les plats. Un favori se reconnaît à son
+     * lien : c'est l'avoir **enregistré** qui compte.
      */
     private fun discoveries(dishes: List<Dish>): Set<Badge> = buildSet {
         if (dishes.any { it.source == EntrySource.BARCODE }) add(Badge.FIRST_SCAN)
@@ -155,16 +124,8 @@ class ObserveProgress(
     }
 
     /**
-     * Le prochain palier à tomber.
-     *
-     * **Le plus proche de ce qu'on fait déjà**, et non le premier de la liste : celui
-     * dont il manque le moins, rapporté à son seuil. Quelqu'un qui note tous les jours
-     * sans jamais tenir sa fourchette doit voir arriver sa série, pas un palier de
-     * justesse qu'il n'approche pas.
-     *
-     * La découverte en est exclue : « essayez l'appareil photo » n'est pas un objectif
-     * qui se prépare, et l'annoncer comme le prochain palier reviendrait à réclamer une
-     * dépense d'IA.
+     * Le prochain palier : celui dont il manque le moins, rapporté à son seuil. Sans la
+     * découverte, qui n'est pas un objectif et coûterait une dépense d'IA.
      */
     private fun nextBadge(tally: Tally, unlocked: Set<Badge>): Badge? = Badge.entries
         .filter { it !in unlocked && it.family != Badge.Family.DISCOVERY }
@@ -179,12 +140,7 @@ class ObserveProgress(
         }
 
     private companion object {
-        /**
-         * La profondeur de relecture du journal.
-         *
-         * Un peu plus d'un an : assez pour que le palier des 365 jours se constate sur
-         * le journal seul, et assez court pour qu'une lecture reste une lecture.
-         */
+        /** Un peu plus d'un an, pour constater le palier des 365 jours sur le journal seul. */
         const val WINDOW_DAYS = 400L
     }
 }

@@ -8,12 +8,8 @@ import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
 /**
- * Le glissement qui change de journée.
- *
- * Deux règles, et elles ne répondent pas à la même question : **où va-t-on** —
- * lendemain ou veille, et jusqu'où — et **le geste emporte-t-il**, distance ou
- * vitesse. Les séparer permet de dire que la butée du futur ne dépend pas de la force
- * du geste, ce qui est exactement le piège qu'un seul calcul aurait tendu.
+ * Le glissement : où va-t-on (borné), et le geste emporte-t-il (distance ou vitesse).
+ * Séparés : la butée ne dépend pas de la force du geste.
  */
 class DaySwipeTest {
     @Test
@@ -29,15 +25,13 @@ class DaySwipeTest {
 
     @Test
     fun `depuis aujourd hui, demain n existe pas`() {
-        // Le calendrier refuse deja d'ouvrir un jour a venir : noter un repas qu'on
-        // n'a pas pris n'aurait aucun sens, et la journee n'a rien a montrer.
+        // Pas de lendemain a aujourd'hui.
         assertNull(dayAfterSwipe(AUJOURD_HUI, AUJOURD_HUI, PLUS_VIEUX, forward = true))
     }
 
     @Test
     fun `la borne du passe est celle que le calendrier sait montrer`() {
-        // Au-dela, on se promenerait dans des journees qu'aucune pastille ne designe,
-        // sans moyen visible de revenir.
+        // Pas avant la borne du calendrier.
         assertNull(dayAfterSwipe(PLUS_VIEUX, AUJOURD_HUI, PLUS_VIEUX, forward = false))
         assertEquals(PLUS_VIEUX, dayAfterSwipe(PLUS_VIEUX.plusDays(1), AUJOURD_HUI, PLUS_VIEUX, forward = false))
     }
@@ -50,23 +44,19 @@ class DaySwipeTest {
 
     @Test
     fun `un geste vif emporte sans aller au quart`() {
-        // Sinon, remonter cinq jours demanderait de trainer la page cinq fois sur un
-        // quart de l'ecran.
+        // La vitesse seule emporte.
         assertTrue(swipeCarries(offset = -40f, velocity = -1_200f, width = LARGEUR))
     }
 
     @Test
     fun `une vitesse a contresens n emporte rien`() {
-        // Le doigt est reparti en arriere au dernier moment : il annule, il ne
-        // confirme pas. Sans cette regle, le geste le plus naturel pour se raviser
-        // serait justement celui qui valide.
+        // Une vitesse a contresens annule.
         assertFalse(swipeCarries(offset = -40f, velocity = 1_200f, width = LARGEUR))
     }
 
     @Test
     fun `un doigt pose et releve n emporte rien`() {
-        // Le cas limite : ni distance, ni sens. Un tap dans la journee ne doit pas
-        // changer de jour.
+        // Un tap ne change pas de jour.
         assertFalse(swipeCarries(offset = 0f, velocity = 0f, width = LARGEUR))
     }
 

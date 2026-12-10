@@ -10,11 +10,8 @@ import java.io.File
 import java.nio.file.Path
 
 /**
- * La génération des titres courts, sans réseau.
- *
- * Trois choses s'y jouent, et chacune coûterait cher autrement : ce qui est **déjà
- * acquis** n'est jamais redemandé, ce que le modèle rend est **rattaché par code** et
- * non par libellé, et ce qui ne raccourcit rien est **écarté** plutôt que corrigé.
+ * Les titres courts, sans réseau : rien d'acquis n'est redemandé, les titres se rattachent
+ * par code, ce qui ne raccourcit rien est écarté.
  */
 class ShortNamesTest {
     @TempDir
@@ -22,8 +19,7 @@ class ShortNamesTest {
 
     @Test
     fun `un libelle deja lisible n est jamais demande`() {
-        // « Bigorneau, cru » se lit tres bien. Payer un titre pour lui rendrait la
-        // fiche moins precise, pas plus lisible.
+        // Un libelle court n'est pas demande.
         val demandes = mutableListOf<String>()
         val names = ShortNames({ labels ->
             labels.forEach { demandes += it.code }
@@ -37,8 +33,7 @@ class ShortNamesTest {
 
     @Test
     fun `ce qui est deja ecrit n est pas redemande`() {
-        // **La propriete qui rend soixante-dix requetes supportables.** Sans elle,
-        // une coupure au trentieme lot fait tout repayer.
+        // Ce qui est acquis n'est pas redemande.
         val demandes = mutableListOf<String>()
         val names = ShortNames({ labels ->
             labels.forEach { demandes += it.code }
@@ -61,8 +56,7 @@ class ShortNamesTest {
 
     @Test
     fun `un code qu on n a pas demande est ignore`() {
-        // Un modele qui invente une cle produirait un titre qu'on ne peut rattacher
-        // a rien -- ou pire, qu'on rattacherait a la mauvaise fiche.
+        // Un code inconnu est ignore.
         val names = ShortNames({ mapOf("99999" to "Inconnu au bataillon") })
 
         assertTrue(names.generate(listOf(LONG), emptyList()).isEmpty())
@@ -70,9 +64,7 @@ class ShortNamesTest {
 
     @Test
     fun `un titre plus long que le libelle est ecarte`() {
-        // **Le libelle doit etre court**, sinon c'est la longueur maximale qui
-        // ecarte le titre et cette regle-ci n'est pas eprouvee. La campagne de
-        // defaite a trouve exactement ce defaut : le cas passait sans rien mesurer.
+        // Un titre plus long est ecarte ; le libelle est court pour isoler la regle.
         val names = ShortNames({ mapOf(JUSTE_LONG.code to TITRE_PLUS_LONG) })
 
         assertTrue(TITRE_PLUS_LONG.length <= ShortNamesCsv.MAX_LENGTH, "sinon l autre regle ferait le travail")
@@ -97,8 +89,7 @@ class ShortNamesTest {
 
     @Test
     fun `les libelles partent par lots`() {
-        // Un lot par fiche paierait la consigne trois mille fois ; un lot de mille
-        // rendrait une reponse qu'une coupure perdrait en entier.
+        // Par lots.
         val lots = mutableListOf<Int>()
         val labels = (1..5).map { LongLabel("%05d".format(it), LONG.name) }
         val names = ShortNames(
@@ -116,8 +107,7 @@ class ShortNamesTest {
 
     @Test
     fun `chaque lot est annonce avec tout ce qui est acquis`() {
-        // L'appelant reecrit le fichier entier a chaque lot. Lui passer le seul lot
-        // l'obligerait a tenir un cumul de son cote, et deux comptes divergent.
+        // `onBatch` recoit tout l'acquis.
         val labels = (1..4).map { LongLabel("%05d".format(it), LONG.name) }
         val etats = mutableListOf<Int>()
         val names = ShortNames({ batch -> batch.associate { it.code to "Court" } }, batchSize = 2)
@@ -131,8 +121,7 @@ class ShortNamesTest {
 
     @Test
     fun `un preambule n emporte pas le lot`() {
-        // Le modele a la consigne de n'ecrire que des lignes. S'il en ajoute une,
-        // perdre cinquante titres deja payes serait le pire des deux maux.
+        // Une ligne en trop est ignoree.
         val reponse = "Voici les titres :\n\n13039\tBlanc de poulet\n"
 
         assertEquals(mapOf("13039" to "Blanc de poulet"), parseShortNames(reponse))
@@ -147,8 +136,7 @@ class ShortNamesTest {
 
     @Test
     fun `un fichier absent rend une liste vide, sans echouer`() {
-        // C'est l'etat de depart du depot : la passe se paie et n'a pas tourne.
-        // Echouer ici rendrait le projet inconstruisible sans cle.
+        // Un fichier absent est l'etat de depart.
         assertTrue(ShortNamesCsv.read(File(directory.toFile(), "absent.csv"), NAMES).isEmpty())
     }
 
@@ -164,8 +152,7 @@ class ShortNamesTest {
 
     @Test
     fun `le fichier est ecrit trie par code`() {
-        // Une generation reprise ajoute ses lignes au milieu plutot qu'a la fin :
-        // une relecture voit ce qui a change, pas un fichier reordonne.
+        // Ecrit trie par code.
         val file = File(directory.toFile(), "short-names.csv")
         ShortNamesCsv.write(file, listOf(CiqualShortName(AUTRE.code, "Riz cuit"), CiqualShortName(LONG.code, "Poulet")))
 
@@ -183,10 +170,7 @@ class ShortNamesTest {
 
     @Test
     fun `un titre plus long que son libelle arrete l import`() {
-        // Le modele est cense l'ecarter ; une correction a la main peut le
-        // reintroduire, et c'est ici qu'on l'attrape. Le libelle est court a
-        // dessein : sinon c'est la longueur maximale qui refuserait, et cette
-        // regle-ci ne serait pas eprouvee.
+        // Un titre plus long, corrige a la main, est refuse a la lecture.
         val file = write("${JUSTE_LONG.code},$TITRE_PLUS_LONG")
 
         assertThrows<IllegalStateException> { ShortNamesCsv.read(file, NAMES) }
@@ -194,8 +178,7 @@ class ShortNamesTest {
 
     @Test
     fun `deux titres pour un meme code arretent l import`() {
-        // Ils se departageraient par l'ordre des lignes, c'est-a-dire par hasard --
-        // et corriger le mauvais des deux ne changerait rien a l'ecran.
+        // Deux titres pour un code sont refuses.
         val file = write("${LONG.code},Blanc de poulet", "${LONG.code},Poulet au four")
 
         assertThrows<IllegalStateException> { ShortNamesCsv.read(file, NAMES) }
@@ -203,9 +186,7 @@ class ShortNamesTest {
 
     @Test
     fun `un titre du fichier qui contient une virgule traverse entier`() {
-        // Le CSV se coupe sur la **premiere** virgule seulement : « Poulet, blanc »
-        // est un titre parfaitement legitime, et un split complet en ferait deux
-        // colonnes -- donc une erreur de format sur une ligne correcte.
+        // Coupe sur la premiere virgule.
         val file = write("${LONG.code},Poulet, blanc au four")
 
         assertEquals("Poulet, blanc au four", ShortNamesCsv.read(file, NAMES).single().shortName)
@@ -213,9 +194,7 @@ class ShortNamesTest {
 
     @Test
     fun `un titre de plus de quarante caracteres arrete l import`() {
-        // Distinct du cas precedent : celui-la est plus court que son libelle, donc
-        // seule la longueur maximale peut le refuser. Il se tronquerait dans une
-        // liste, et un titre tronque ne vaut pas mieux que le libelle qu'il remplace.
+        // Trop long : refuse.
         val trop = "T".repeat(ShortNamesCsv.MAX_LENGTH + 1)
         check(trop.length < LONG.name.length) { "sinon c'est l'autre regle qui refuserait" }
 
@@ -260,10 +239,8 @@ class ShortNamesTest {
         val AUTRE = LongLabel("36005", "Riz blanc, cuit a l'eau, non sale, avec matiere grasse ajoutee")
 
         /**
-         * Trente-deux caractères : assez pour qu'on demande un titre, assez court
-         * pour qu'un titre de trente-quatre le dépasse **sans** franchir la longueur
-         * maximale. C'est la seule fixture qui isole la règle « plus court que
-         * l'original » de la règle « pas plus de quarante caractères ».
+         * Trente-deux caractères : un titre de trente-quatre le dépasse sans franchir
+         * quarante.
          */
         val JUSTE_LONG = LongLabel("09104", "Riz blanc, cuit, sans sel ajoute")
         const val TITRE_PLUS_LONG = "Riz blanc cuit sans sel ni matiere"

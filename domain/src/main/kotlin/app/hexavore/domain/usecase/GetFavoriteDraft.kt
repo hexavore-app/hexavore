@@ -12,29 +12,12 @@ import app.hexavore.domain.food.FoodLookup
 import app.hexavore.domain.identity.IdGenerator
 
 /**
- * Rejoue un plat favori sous la forme que l'écran de validation manipule.
+ * Rejoue un plat favori pour l'écran de validation.
  *
- * **C'est ici que le favori tient sa promesse de modèle vivant.** Une ligne qui cite
- * une fiche est reconstruite depuis la fiche **courante**, ramenée à la quantité du
- * favori : corriger les valeurs de ses flocons corrige tous les petits-déjeuners à
- * venir, ce que [docs/donnees.md][modele] demandait.
- *
- * **Une fiche disparue ne fait pas disparaître la ligne.** Les valeurs enregistrées
- * avec le favori servent alors de repli, et la ligne rejoue ce qu'elle valait au jour
- * de l'enregistrement. Refuser la ligne, ou rejouer un plat amputé sans le dire,
- * seraient deux façons de perdre un favori pour un aliment supprimé.
- *
- * Le brouillon porte le lien vers son favori : c'est lui qui allume l'étoile, et il
- * tombera à la première ligne touchée. **Il en porte aussi le nom**,
- * qui devient le titre du plat : c'est déjà le nom que l'utilisateur
- * a choisi pour ce contenu.
- *
- * **Le brouillon est fabriqué par [CreateDraft] et non ici.** C'est elle qui sait sur
- * quel jour un brouillon s'écrit — celui qu'on regarde, sinon aujourd'hui —, et le
- * favori le datait d'aujourd'hui pour avoir bâti le sien à la main. Rejouer un plat
- * depuis la veille l'enregistrait alors sur le jour courant, en silence.
- *
- * [modele]: docs/donnees.md
+ * Une ligne qui cite une fiche est reconstruite depuis la fiche **courante** : corriger ses
+ * flocons corrige les petits-déjeuners à venir. Une fiche disparue laisse les valeurs
+ * enregistrées en repli. Le brouillon porte le lien et le nom du favori, et c'est
+ * [CreateDraft] qui le date (le jour regardé).
  */
 class GetFavoriteDraft(
     private val favorites: FavoriteDishes,
@@ -48,13 +31,7 @@ class GetFavoriteDraft(
 
         val lines = favorite.components.map { it.toLine(DraftLineId(ids.next()), lookUp(it)) }
 
-        // Composer son plat depuis ses favoris, c'est le composer soi-meme : il n'y a
-        // rien de devine ici, donc rien qui merite une pastille a part.
-        //
-        // **Le favori donne son nom au plat.** « Flocons du matin » est deja le nom
-        // que l'utilisateur a choisi pour ce contenu ; le rejouer sous « Petit-dejeuner »
-        // perdrait ce qu'il avait ecrit, et la liste des plats ne dirait plus lequel de
-        // ses modeles il a rejoue.
+        // Manuel : rien n'y est devine. Le favori donne son nom au plat.
         return create(EntrySource.MANUAL, lines).copy(favoriteId = favorite.id, title = favorite.name)
     }
 
@@ -64,12 +41,8 @@ class GetFavoriteDraft(
 }
 
 /**
- * Une ligne de brouillon, depuis la fiche vivante ou depuis les valeurs figées.
- *
- * Avec fiche : la ligne naît d'elle, puis `measured` la ramène à la quantité du
- * favori — ce qui recalcule les six valeurs sur les teneurs **actuelles**. Sans fiche :
- * les valeurs du favori sont posées telles quelles, et la référence de recalcul est
- * reconstruite depuis elles, exactement comme pour un plat relu.
+ * Une ligne depuis la fiche vivante, ramenée à la quantité du favori, ou depuis les valeurs
+ * figées.
  */
 private fun FavoriteComponent.toLine(id: DraftLineId, food: Food?): DraftLine = when (food) {
     null -> DraftLine(

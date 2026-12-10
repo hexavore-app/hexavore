@@ -10,17 +10,8 @@ import org.robolectric.annotation.Config
 import java.io.File
 
 /**
- * La copie du catalogue, et l'état où elle laissait la recherche morte.
- *
- * Un fichier de zéro octet s'ouvre sans broncher : SQLite y lit une base vide. Tant que
- * la condition de recopie ne regardait que l'existence du fichier, cet état ne se
- * réparait **jamais** — chaque recherche répondait « catalogue illisible », et
- * réinstaller était le seul recours.
- *
- * On l'a vu sous Android 11, où un plantage a emporté le processus pendant la première
- * copie. La cause du plantage est corrigée ailleurs ; ce test tient l'autre moitié, qui
- * est que l'application sache se remettre d'une copie ratée, quelle qu'en soit la
- * raison.
+ * La copie du catalogue se refait quand le fichier est vide : SQLite ouvre un fichier de
+ * zéro octet comme une base vide, et la recherche restait morte (vu sous Android 11).
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [ROBOLECTRIC_SDK])
@@ -57,13 +48,7 @@ class CiqualCopyTest {
     }
 
     private companion object {
-        /**
-         * Le nom que porte la copie, recopie ici a dessein.
-         *
-         * Le lire depuis la classe testee ferait passer les deux tests meme si le nom
-         * changeait de forme : ce fichier dit **ou** le test va poser son fichier vide,
-         * et c'est une affirmation, pas un emprunt.
-         */
+        /** Ecrit en dur : le test affirme le nom, il ne l'emprunte pas. */
         const val FICHIER = "ciqual-2025-11-03-r8.db"
 
         /** Un rayon qui existe dans toutes les editions, pour feuilleter sans chercher. */

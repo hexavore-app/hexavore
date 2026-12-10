@@ -8,15 +8,9 @@ import retrofit2.http.POST
 import retrofit2.http.Url
 
 /**
- * L'unique point d'entrée qu'Anthropic nous demande.
- *
- * **L'URL est un paramètre et non une base figée.** Retrofit fixe son `baseUrl` à la
- * construction, alors que la nôtre est un réglage : l'utilisateur peut la changer
- * pour passer par un relais. Un `Retrofit` reconstruit à chaque appel aurait fait le
- * même travail en jetant le pool de connexions à chaque analyse.
- *
- * `anthropic-version` est déclaré ici plutôt que dans un intercepteur : il est propre
- * à ce fournisseur, et l'intercepteur est partagé par les six.
+ * L'API d'Anthropic. L'URL est un paramètre (l'utilisateur peut passer par un relais) :
+ * reconstruire `Retrofit` jetterait le pool de connexions. `anthropic-version` est propre à
+ * ce fournisseur.
  */
 internal interface AnthropicApi {
     @Headers("anthropic-version: $ANTHROPIC_VERSION")

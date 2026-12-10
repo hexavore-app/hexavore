@@ -16,22 +16,13 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 /**
- * Le catalogue de versions, vu depuis un plugin de convention.
- *
- * Les accesseurs `libs.versions.compileSdk` ne sont pas generes ici : ils
- * n'existent que dans les scripts du build principal. La lecture passe donc par
- * l'extension, ce qui ne change rien a la regle — le catalogue reste la seule
- * source de verite, et aucun numero n'est ecrit dans ce repertoire.
+ * Le catalogue de versions, lu par l'extension : les accesseurs `libs.*` n'existent que
+ * dans les scripts.
  */
 private val Project.libs: VersionCatalog
     get() = extensions.getByType<VersionCatalogsExtension>().named("libs")
 
-/**
- * Une version du catalogue.
- *
- * Echoue avec le nom manquant plutot qu'avec un `NoSuchElementException` : une
- * faute de frappe dans un alias se lit alors dans le message d'erreur.
- */
+/** Une version du catalogue ; un alias inconnu echoue en se nommant. */
 internal fun Project.catalogVersion(alias: String): String = libs
     .findVersion(alias)
     .orElseThrow { GradleException("Version '$alias' absente de gradle/libs.versions.toml.") }
@@ -42,29 +33,12 @@ internal fun Project.catalogLibrary(alias: String): Provider<MinimalExternalModu
     .findLibrary(alias)
     .orElseThrow { GradleException("Bibliotheque '$alias' absente de gradle/libs.versions.toml.") }
 
-/**
- * Les coordonnees d'un BOM, sous la forme que `platform()` accepte.
- *
- * Dans un `build.gradle.kts`, `platform(libs.androidx.compose.bom)` prend le
- * fournisseur du catalogue directement ; l'extension qui le permet appartient au
- * DSL des scripts et n'existe pas dans un fichier `.kt` ordinaire. On resout donc
- * le fournisseur ici — a la configuration, ou le catalogue est deja lu — et on
- * passe une notation. Le numero de version reste dans le catalogue.
- */
+/** Les coordonnees d'un BOM pour `platform()`, resolues ici (hors DSL des scripts). */
 internal fun Project.catalogPlatform(alias: String): String = catalogLibrary(alias).get().let {
     "${it.module.group}:${it.module.name}:${it.versionConstraint.requiredVersion}"
 }
 
-/**
- * Ce que tout module Android du projet partage.
- *
- * C'est le bloc qui etait recopie a l'identique dans cinq `build.gradle.kts`. Une
- * divergence entre deux copies ne se voyait qu'en compilant celle qui avait
- * diverge : `compileSdk` n'apparait donc plus qu'ici.
- *
- * Le parametre est le `CommonExtension` et non `LibraryExtension` : application et
- * bibliotheque partagent exactement cette configuration-la, et rien de plus.
- */
+/** Ce que tout module Android partage. */
 internal fun Project.configureAndroidCommon(extension: CommonExtension<*, *, *, *, *, *>) {
     val jvm = catalogVersion("jvmToolchain")
 
@@ -79,19 +53,9 @@ internal fun Project.configureAndroidCommon(extension: CommonExtension<*, *, *, 
             sourceCompatibility = JavaVersion.toVersion(jvm)
             targetCompatibility = JavaVersion.toVersion(jvm)
 
-            // Le désucrage de la bibliothèque standard, pour tout module Android.
-            //
-            // **Android n'a pas le `java.time` qu'on compile.** Celui de l'API 26 s'arrête
-            // à Java 8 ; les ajouts de Java 9 n'arrivent qu'à l'API 31. Un appel comme
-            // `LocalTime.ofInstant` compile, passe toute l'analyse statique, et lève un
-            // `NoSuchMethodError` sur un téléphone sous Android 11 — c'est arrivé,
-            // et rien dans le dépôt ne pouvait l'attraper :
-            // `NewApi` ne regarde pas `:domain`, qui est du Kotlin pur.
-            //
-            // D8 réécrit désormais ces appels vers une implémentation embarquée. Le
-            // désucrage porte sur **tout ce qui est dexé**, donc sur les modules JVM
-            // comme sur les autres : c'est ce qui en fait un garde-fou et non un
-            // rappel.
+            // Le désucrage, pour tout module : `java.time` de l'API 26 s'arrête à Java 8.
+            // `LocalTime.ofInstant` compile et plante sous Android 11, et `NewApi` ne
+            // regarde pas `:domain`.
             isCoreLibraryDesugaringEnabled = true
         }
     }
@@ -100,21 +64,13 @@ internal fun Project.configureAndroidCommon(extension: CommonExtension<*, *, *, 
         add("coreLibraryDesugaring", catalogLibrary("desugar-jdk-libs"))
     }
 
-    // Sur la tache plutot que sur l'extension Kotlin : la meme ligne vaut alors
-    // pour un module Android comme pour un module JVM, et il n'y a qu'un endroit
-    // ou le niveau de bytecode se decide.
+    // Sur la tache : la meme ligne vaut pour Android et pour la JVM.
     tasks.withType<KotlinCompile>().configureEach {
         compilerOptions.jvmTarget.set(JvmTarget.fromTarget(jvm))
     }
 }
 
-/**
- * JUnit 5 comme plateforme de test.
- *
- * `:core:database` y ajoute le moteur *vintage* pour `MigrationTestHelper`, qui est
- * une regle JUnit 4. Les deux moteurs cohabitent sous cette
- * meme plateforme : la ligne ci-dessous reste vraie pour lui aussi.
- */
+/** JUnit 5. `:core:database` y ajoute le moteur vintage pour `MigrationTestHelper`. */
 internal fun Project.configureTestPlatform() {
     tasks.withType<Test>().configureEach {
         useJUnitPlatform()

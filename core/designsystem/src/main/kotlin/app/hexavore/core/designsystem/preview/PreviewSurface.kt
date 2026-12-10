@@ -14,11 +14,8 @@ import app.hexavore.core.designsystem.theme.NeonTheme
 import app.hexavore.core.designsystem.theme.Spacing
 
 /**
- * Cadre commun des aperçus : le thème, le fond de l'application, les marges.
- *
- * Un aperçu qui oublie [NeonTheme] plante à l'ouverture plutôt que d'afficher un
- * composant faux : les locaux de composition n'ont pas de valeur par défaut, et
- * c'est voulu.
+ * Cadre commun des aperçus. Sans [NeonTheme], un aperçu plante : les locaux de composition
+ * n'ont pas de défaut, exprès.
  */
 @Composable
 internal fun PreviewSurface(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable ColumnScope.() -> Unit) {

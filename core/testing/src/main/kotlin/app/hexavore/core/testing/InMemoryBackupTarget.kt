@@ -6,12 +6,8 @@ import app.hexavore.domain.backup.BackupTarget
 import java.time.Instant
 
 /**
- * Un endroit où des sauvegardes s'empilent, en mémoire.
- *
- * **Il rend les fichiers du plus récent au plus ancien**, comme le port l'exige et
- * comme le stockage interne le fait. Un faux qui rendrait l'ordre d'écriture aurait
- * laissé passer une rotation qui supprime les mauvais fichiers : c'est exactement le
- * défaut du faux plus indulgent que le vrai.
+ * Des sauvegardes empilées en mémoire, rendues du plus récent au plus ancien comme l'exige
+ * le port : sinon une rotation fautive passerait.
  */
 class InMemoryBackupTarget(var failing: Boolean = false) : BackupTarget {
     private val files = mutableMapOf<String, Pair<BackupFile, ByteArray>>()

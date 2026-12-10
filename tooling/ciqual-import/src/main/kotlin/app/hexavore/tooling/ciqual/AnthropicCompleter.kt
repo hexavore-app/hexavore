@@ -6,18 +6,11 @@ import com.anthropic.client.okhttp.AnthropicOkHttpClient
 import com.anthropic.models.messages.MessageCreateParams
 
 /**
- * L'estimation des teneurs manquantes, demandée à Claude.
+ * L'estimation des teneurs manquantes, demandée à Claude : le seul chiffre de modèle qui
+ * entre au catalogue, dans ses propres colonnes et avec sa provenance. La clé est passée à
+ * l'invocation, écrite nulle part.
  *
- * **Le seul endroit du projet où un modèle produit un chiffre qui entrera au
- * catalogue.** Ailleurs, une estimation ne
- * devient jamais une fiche ; cette passe est l'exception assumée :
- * ici l'estimation entre, mais elle entre dans ses **propres colonnes**, et chaque
- * valeur porte sa provenance jusqu'à l'écran.
- *
- * Hors de l'application, comme les titres courts, et pour les mêmes raisons. La clé
- * est passée à l'invocation de la tâche et n'est écrite nulle part.
- *
- * @param model l'identifiant du modèle. Relevé, jamais écrit de mémoire.
+ * @param model l'identifiant du modèle, relevé, jamais écrit de mémoire.
  */
 internal class AnthropicCompleter(
     apiKey: String,
@@ -43,12 +36,8 @@ internal class AnthropicCompleter(
         const val MAX_TOKENS = 8_000L
 
         /**
-         * La consigne, et son insistance sur le droit de se taire.
-         *
-         * C'est la même que celle du repli d'estimation : une
-         * omission se corrige à la main, un chiffre inventé passe inaperçu. Ici
-         * davantage encore — ces valeurs entrent au catalogue et se retrouveront dans
-         * un journal alimentaire.
+         * La consigne, qui insiste sur le droit de se taire : un chiffre inventé passe
+         * inaperçu.
          */
         val SYSTEM_PROMPT =
             """
@@ -82,17 +71,9 @@ internal class AnthropicCompleter(
 }
 
 /**
- * La réponse, relue sans croire le modèle sur parole.
- *
- * Trois champs séparés par des tabulations ; toute ligne qui n'en porte pas deux est
- * ignorée, ce qui absorbe un préambule ou un commentaire ajouté malgré la consigne.
- * Un nom de teneur inconnu est écarté ici plutôt que plus loin : c'est le seul endroit
- * qui sache que la chaîne devait désigner une [Macro].
- *
- * Ce qui n'est pas absorbé ici l'est par [Completions] : les couples qu'on n'a pas
- * demandés, et les valeurs hors des bornes physiques.
- *
- * Hors de la classe pour être éprouvable sans réseau.
+ * La réponse, sans croire le modèle : trois champs par ligne, le reste ignoré, une teneur
+ * inconnue écartée. [Completions] filtre ensuite les couples non demandés et les valeurs
+ * hors bornes.
  */
 internal fun parseCompletions(answer: String): Map<Pair<String, Macro>, Double> = answer
     .lineSequence()

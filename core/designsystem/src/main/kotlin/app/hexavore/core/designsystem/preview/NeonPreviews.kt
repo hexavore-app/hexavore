@@ -4,13 +4,8 @@ import android.content.res.Configuration
 import androidx.compose.ui.tooling.preview.Preview
 
 /**
- * Les trois aperçus que doit exposer tout composant qui affiche du texte.
- *
- * Le troisième n'est pas un luxe : c'est celui qui révèle les hauteurs fixes et
- * les libellés tronqués, et c'est aussi celui qu'on oublie de regarder si chaque
- * composant doit le déclarer lui-même.
- *
- * @see docs/interface.md
+ * Les trois aperçus de tout composant qui affiche du texte. Le troisième révèle les
+ * hauteurs fixes et les libellés tronqués.
  */
 @Preview(name = "Sombre", uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Preview(name = "Clair", uiMode = Configuration.UI_MODE_NIGHT_NO)

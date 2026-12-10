@@ -15,19 +15,9 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 
 /**
- * Le catalogue d'aliments : sept ports, deux adaptateurs.
- *
- * Six des sept liaisons désignent la **même instance** : `RoomFoodCatalog` porte
- * `@Singleton` et son constructeur est injecté, donc Hilt le construit lui-même. Le
- * fournir ici en plus créerait un cycle — une liaison qui se demanderait elle-même.
- *
- * Que six ports partagent un adaptateur ne les rend pas superflus : c'est du côté
- * des **appelants** que la séparation paie. L'écran de recherche ne voit que
- * [FoodSearch] et [RecentFoods], le formulaire d'aliment personnel que
- * [FoodStore], et `LogDish` que [FoodUsage] — chacun se teste avec ce qu'il
- * utilise, pas avec quinze méthodes dont il ignore l'existence.
- *
- * @see docs/architecture.md
+ * Le catalogue : sept ports, deux adaptateurs. `RoomFoodCatalog` est `@Singleton` à
+ * constructeur injecté : le fournir ici ferait un cycle. Les ports séparés servent les
+ * appelants.
  */
 @Module
 @InstallIn(SingletonComponent::class)
@@ -38,10 +28,7 @@ object FoodModule {
     @Provides
     fun foodLookup(catalog: RoomFoodCatalog): FoodLookup = catalog
 
-    /**
-     * Le seul port du catalogue qui ne vienne pas de la même classe : voir
-     * [RoomBarcodeLookup].
-     */
+    /** Le seul port du catalogue d'une autre classe : [RoomBarcodeLookup]. */
     @Provides
     fun barcodeLookup(lookup: RoomBarcodeLookup): BarcodeLookup = lookup
 

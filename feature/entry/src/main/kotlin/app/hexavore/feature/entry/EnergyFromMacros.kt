@@ -17,25 +17,16 @@ import app.hexavore.domain.nutrition.energyProposal
 import kotlin.math.roundToInt
 
 /**
- * Le calcul de l'énergie que l'écran **propose**, et le geste qui l'accepte.
- *
- * Corriger les macros d'une ligne laissait l'énergie inchangée — et c'est elle qui
- * décide si la ligne est enregistrable. Le calcul du règlement UE 1169/2011 la déduit
- * des quatre autres, mais il ne s'impose jamais : c'est une pastille à toucher, pas
- * un champ qui se remplit tout seul. Un écran qui écrirait dans un champ que
- * quelqu'un vient de remplir ferait exactement ce que `edited` existe pour empêcher.
- *
- * La règle elle-même vit dans le domaine ([app.hexavore.domain.nutrition.energyProposal]) :
- * ce fichier ne fait que la montrer et la rendre saisissable.
+ * L'énergie que l'écran propose à partir des macros (règlement UE 1169/2011), en pastille à
+ * toucher : elle ne s'écrit jamais seule dans un champ. La règle est dans le domaine
+ * ([app.hexavore.domain.nutrition.energyProposal]).
  */
 @Composable
 internal fun EnergyProposalRow(line: EntryFormLine, actions: EntryActions) {
     val proposal = line.energyProposal ?: return
     val kcal = proposal.kcal.roundToInt()
 
-    // Le libelle dit d'ou vient le chiffre ; la description dit ce que l'appui va
-    // faire. Les deux sont necessaires : « 297 kcal » annonce a TalkBack ne laisse
-    // pas deviner qu'il **remplace** ce qui est deja dans le champ.
+    // La description dit que l'appui remplace la valeur du champ.
     val spoken = stringResource(R.string.entry_energy_proposal_a11y, kcal)
 
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
@@ -45,9 +36,7 @@ internal fun EnergyProposalRow(line: EntryFormLine, actions: EntryActions) {
             modifier = Modifier.semantics { contentDescription = spoken },
         )
         if (proposal.withoutFiber) {
-            // La valeur est minoree d'au plus deux kilocalories par gramme de fibres
-            // ignore. Une valeur minoree qui s'annonce debloque la ligne ; la meme
-            // valeur silencieuse serait un chiffre invente de plus.
+            // La valeur est minoree (fibres ignorees), et le dit.
             Text(
                 text = stringResource(R.string.entry_energy_without_fiber),
                 style = MaterialTheme.typography.labelSmall,
@@ -62,33 +51,16 @@ internal val EntryFormLine.energyProposal: EnergyProposal?
     get() = toDraftLine().values.energyProposal
 
 /**
- * La même ligne, son énergie remplacée par le calcul.
- *
- * **Trois gestes en un, et aucun n'est facultatif.**
- *
- * La valeur est écrite arrondie à l'entier, comme les six champs le sont partout
- * ailleurs : ce qui est affiché est ce qui sera enregistré.
- *
- * Elle est marquée `edited`, parce qu'elle est exactement ce que ce marqueur décrit —
- * une valeur que l'utilisateur a voulue. Elle cesse donc de suivre la quantité, ce qui
- * est le seul comportement cohérent : les macros dont elle se déduit ne la suivent
- * déjà plus.
- *
- * Et [EntryFormLine.revision] avance, sans quoi **rien ne se verrait**. Un champ de
- * saisie tient son propre texte et ne relit sa valeur initiale qu'à la première
- * composition : le brouillon porterait la nouvelle énergie pendant
- * que le champ afficherait l'ancienne. C'est le défaut qui s'est produit trois fois
- * dans cette tranche, toujours sous la même forme — la donnée était juste, l'écran ne
- * la montrait pas.
+ * La même ligne, l'énergie remplacée par le calcul : arrondie à l'entier, marquée `edited`
+ * (elle cesse de suivre la quantité), et [EntryFormLine.revision] avance, sans quoi le
+ * champ, qui tient son texte, afficherait l'ancienne valeur.
  */
 internal fun EntryFormLine.withComputedEnergy(): EntryFormLine {
     val proposal = energyProposal ?: return this
     return copy(
         macros = macros + (Macro.CALORIES to proposal.kcal.roundToInt().toString()),
         edited = edited + Macro.CALORIES,
-        // Si l'energie venait d'une fiche completee, elle n'en vient plus : c'est
-        // l'utilisateur qui vient de la vouloir, et le contour en pointilles doit
-        // tomber avec la marque.
+        // Elle ne vient plus d'une fiche completee : le pointille tombe.
         estimated = estimated - Macro.CALORIES,
         revision = revision + 1,
     )

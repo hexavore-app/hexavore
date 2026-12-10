@@ -3,35 +3,16 @@ package app.hexavore.core.database
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-// Ecrites plutot que posees dans l'appel : les bornes d'une migration sont ce qu'on
-// verifie en premier quand une chaine ne s'applique pas, et un litteral au milieu
-// d'une liste de supertypes ne se voit pas.
 private const val FROM_VERSION = 4
 private const val TO_VERSION = 5
 
 /**
- * Version 4 → 5 : les plats favoris, et le lien qui les relie au journal.
+ * Version 4 → 5 : les plats favoris, et `dish.favorite_id`.
  *
- * Deux tables neuves, et une colonne sur `dish` — `favorite_id`, qui dit de quel favori
- * un plat a été rejoué. C'est elle qui rallume l'étoile en rouvrant un plat, et elle
- * seule qui rend « ce plat est un favori » vérifiable.
- *
- * **`dish` est recréée, et c'est le point délicat de cette migration.** Ajouter une
- * colonne se fait bien en `ALTER TABLE ADD COLUMN`, mais pas une **clé étrangère** :
- * SQLite ne sait pas en ajouter une après coup. Or `dish` est référencée par
- * `food_entry` en `CASCADE`, et supprimer une table pour la recréer casserait ce lien
- * si les contraintes étaient actives pendant l'opération.
- *
- * Room exécute ses migrations avec `PRAGMA foreign_keys = FALSE`, puis rétablit et
- * lance `foreign_key_check`. C'est ce qui rend le `DROP` / `RENAME` sûr ici : pendant
- * la migration, `food_entry` référence un nom de table, et ce nom existe de nouveau à
- * la fin. **Le test de la cascade `dish → food_entry` couvre déjà ce cas** et tombe si
- * l'ordre est modifié — c'est lui qui garde la propriété, pas ce commentaire.
- *
- * **Aucun favori n'est inventé.** Une base migrée n'en a pas, et c'est exact : ils se
- * créent à l'étoile, un par un.
- *
- * @see docs/donnees.md
+ * `dish` est recréée : SQLite n'ajoute pas de clé étrangère après coup. Room migre avec
+ * `PRAGMA foreign_keys = FALSE` puis lance `foreign_key_check`, ce qui rend le `DROP` /
+ * `RENAME` sûr pour `food_entry` (en `CASCADE`). Le test de cascade `dish → food_entry`
+ * garde cette propriété.
  */
 internal object Migration4To5 : Migration(FROM_VERSION, TO_VERSION) {
     override fun migrate(db: SupportSQLiteDatabase) {
@@ -52,8 +33,7 @@ internal object Migration4To5 : Migration(FROM_VERSION, TO_VERSION) {
             )
             """.trimIndent(),
         )
-        // L'unicite porte sur le nom normalise : « Petit-dej » et « petit dej » ne se
-        // distinguent pas dans une liste, donc la base les refuse.
+        // L'unicite porte sur le nom normalise.
         execSQL(
             "CREATE UNIQUE INDEX IF NOT EXISTS `index_favorite_dish_name_search` ON `favorite_dish` (`name_search`)",
         )
@@ -107,11 +87,8 @@ internal object Migration4To5 : Migration(FROM_VERSION, TO_VERSION) {
             """.trimIndent(),
         )
 
-        // Les colonnes sont nommees une a une plutot que par un SELECT * : c'est ce
-        // qui fait echouer la migration si le schema d'origine n'est pas celui qu'on
-        // croit, au lieu de decaler silencieusement une valeur d'une colonne. Aucun
-        // plat existant ne vient d'un favori -- il n'y en avait pas -- donc la
-        // colonne neuve reste nulle, et c'est exact.
+        // Colonnes nommees une a une : un schema inattendu echoue au lieu de decaler une
+        // valeur.
         execSQL(
             """
             INSERT INTO `dish_new` (`id`, `date`, `source`, `logged_at`, `created_at`, `updated_at`)
@@ -122,8 +99,8 @@ internal object Migration4To5 : Migration(FROM_VERSION, TO_VERSION) {
         execSQL("DROP TABLE `dish`")
         execSQL("ALTER TABLE `dish_new` RENAME TO `dish`")
 
-        // Les index ne survivent pas au renommage d'une table neuve. Celui sur
-        // (date, logged_at) porte la lecture la plus frequente de l'application.
+        // Les index ne survivent pas a la recreation ; (date, logged_at) porte la lecture
+        // la plus frequente.
         execSQL("CREATE INDEX IF NOT EXISTS `index_dish_date_logged_at` ON `dish` (`date`, `logged_at`)")
         execSQL("CREATE INDEX IF NOT EXISTS `index_dish_favorite_id` ON `dish` (`favorite_id`)")
     }

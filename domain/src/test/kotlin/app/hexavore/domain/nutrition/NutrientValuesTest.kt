@@ -6,12 +6,8 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 /**
- * Le recalcul à la quantité, et le piège de la tranche appliqué à l'endroit où il
- * est le plus facile à commettre.
- *
- * Multiplier une valeur inconnue est la faute qui ne se voit pas : `(fiber ?: 0.0) *
- * facteur` compile, produit des nombres plausibles, et transforme un aliment dont
- * les fibres n'ont pas été mesurées en un aliment sans fibres.
+ * Le recalcul à la quantité : une valeur inconnue le reste. `(fiber ?: 0.0) * facteur`
+ * compile et ment.
  */
 class NutrientValuesTest {
     @Test
@@ -37,8 +33,7 @@ class NutrientValuesTest {
 
     @Test
     fun `une teneur nulle reste nulle, parce que c est une mesure`() {
-        // Zero n'est pas inconnu : l'huile d'olive contient reellement zero gramme
-        // de glucides, et ce zero doit survivre a la multiplication.
+        // Zero n'est pas inconnu.
         val huile = NutrientValues(kcal = 899.0, carbs = 0.0)
 
         assertEquals(0.0, huile.per(10.0).carbs)
@@ -53,8 +48,7 @@ class NutrientValuesTest {
 
     @Test
     fun `sans energie il n y a pas de ligne de journal`() {
-        // Une ligne de journal exige une energie. En inventer une ici serait ecrire
-        // un chiffre que personne n'a donne.
+        // Pas d'energie, pas de ligne de journal.
         assertNull(NutrientValues(protein = 17.0).toMacros())
     }
 

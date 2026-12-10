@@ -10,16 +10,8 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 /**
- * Les étapes 2 et 3 de [docs/aliments.md][sources] : ce qu'on fait d'une liste de candidats.
- *
- * Les libellés sont ceux de la table de l'ANSES, et le chorizo n'est pas une
- * plaisanterie : c'est ce que `LIKE '%riz%'` ramène, et c'est exactement le candidat
- * que le ×0,8 des produits de marque doit écarter.
- *
- * Ce que valent les seuils eux-mêmes se juge ailleurs — `MatchVerdictTest` pour les
- * bornes, `FoodRankingTest` pour l'échelle. Ici on tient ce que le résolveur en fait.
- *
- * [sources]: docs/aliments.md
+ * Les étapes 2 et 3 de la résolution : ce qu'on fait d'une liste de candidats. Le chorizo
+ * est ce que `LIKE '%riz%'` ramène, et ce que le ×0,8 des marques doit écarter.
  */
 class LabelMatchTest {
     @Test
@@ -52,9 +44,7 @@ class LabelMatchTest {
 
     @Test
     fun `une alternative qu on refuserait comme correspondance n est pas proposee`() {
-        // Le seuil des alternatives est celui de la decision, et
-        // non un second ecrit a cote. Le chorizo est sous 0,40 — le proposer
-        // remplirait la liste de bruit.
+        // Le seuil des alternatives est celui de la decision.
         val rendu = matchFor(listOf(RIZ_BLANC_CUIT, RIZ_COMPLET_CRU, CHORIZO), "riz")
 
         assertEquals(listOf(RIZ_COMPLET_CRU), rendu.alternatives)
@@ -78,9 +68,7 @@ class LabelMatchTest {
 
     @Test
     fun `le classement est refait ici, quel que soit l ordre recu`() {
-        // Les deux implementations de la recherche n'ordonnent pas pareil — la vraie
-        // par FoodRanking, le faux par usage puis longueur du nom. S'appuyer sur
-        // l'ordre recu ferait du resolveur une regle qui change avec l'implementation.
+        // Le resolveur ne depend pas de l'ordre recu.
         val rendu = matchFor(listOf(RIZ_ROND_CRU, RIZ_BLANC_CUIT), "riz")
 
         assertEquals(RIZ_BLANC_CUIT, rendu.food)

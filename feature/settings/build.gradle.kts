@@ -5,10 +5,7 @@ plugins {
 android {
     namespace = "app.hexavore.feature.settings"
 
-    // La version qu'affiche « A propos ». Lue dans le catalogue de versions,
-    // comme celle des traces de plantage de :integration:reports : il n'y a ainsi qu'un
-    // endroit ou la monter, et l'ecran ne peut pas annoncer une version que l'APK ne
-    // porte pas.
+    // La version d'« A propos », lue dans le catalogue.
     buildFeatures {
         buildConfig = true
     }

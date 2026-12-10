@@ -6,12 +6,8 @@ import androidx.compose.ui.graphics.lerp
 import app.hexavore.domain.nutrition.Macro
 
 /**
- * Les trois déclinaisons d'une teinte de macro.
- *
- * Seule [base] est écrite à la main. Les deux autres sont dérivées par programme :
- * une déclinaison écrite à la main dérive de sa base dès la première retouche, et
- * plus rien ne garantit que la lueur des protéines soit à la même intensité que
- * celle des lipides.
+ * Les trois déclinaisons d'une teinte de macro. Seule [base] est écrite ; les autres sont
+ * dérivées, pour que toutes les lueurs aient la même intensité.
  */
 @Immutable
 data class MacroPalette(
@@ -24,10 +20,8 @@ data class MacroPalette(
 )
 
 /**
- * La palette complète, pour un thème donné.
- *
- * C'est la seule source de vérité chromatique du projet. Une couleur écrite
- * ailleurs est un défaut, vérifié par la règle detekt `HardcodedColor`.
+ * La palette d'un thème, seule source chromatique du projet (règle detekt
+ * `HardcodedColor`).
  */
 @Immutable
 data class MacroColorScheme(
@@ -50,12 +44,8 @@ data class MacroColorScheme(
 }
 
 /**
- * Les six teintes de référence, telles qu'écrites dans docs/interface.md.
- *
- * Le violet clair des sucres est **dérivé** de celui des glucides : les sucres en
- * sont un sous-ensemble, et cette parenté doit se voir sans légende. C'est ce qui
- * fait comprendre d'un coup d'œil que la barre des sucres est une sous-graduation
- * de celle des glucides.
+ * Les six teintes de référence. Le violet clair des sucres dérive de celui des glucides,
+ * dont ils sont une part.
  */
 private object MacroBaseColors {
     val Calories = Color(0xFF00E5FF)
@@ -72,12 +62,7 @@ private const val GLOW_ALPHA = 0.35f
 /** Perte de saturation de l'état non atteint. */
 private const val MUTED_SATURATION_LOSS = 0.60f
 
-/**
- * Assombrissement des macros en thème clair.
- *
- * Sans lui, un néon conçu pour ressortir sur un fond presque noir passe sous le
- * seuil de contraste sur un fond blanc.
- */
+/** Assombrissement en thème clair, pour le contraste sur fond blanc. */
 private const val LIGHT_THEME_DARKENING = 0.25f
 
 internal fun macroColorScheme(dark: Boolean): MacroColorScheme = MacroColorScheme(
@@ -110,8 +95,7 @@ internal fun Color.desaturate(amount: Float): Color = mapSaturation { it * (1f -
 /** Ajoute [amount] de saturation. Sert à marquer un dépassement d'objectif. */
 internal fun Color.saturate(amount: Float): Color = mapSaturation { it + (1f - it) * amount }
 
-// Les nombres qui suivent sont les constantes de la conversion RVB / TSL, pas des
-// valeurs de style : les nommer ne les rendrait pas plus lisibles que la formule.
+// Les constantes de la conversion RVB / TSL.
 @Suppress("MagicNumber")
 private fun Color.mapSaturation(transform: (Float) -> Float): Color {
     val highest = maxOf(red, green, blue)

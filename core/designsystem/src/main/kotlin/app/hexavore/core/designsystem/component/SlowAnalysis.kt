@@ -17,13 +17,12 @@ import app.hexavore.core.designsystem.theme.Spacing
 import app.hexavore.domain.ai.AiProvider
 
 /**
- * Qui fait attendre, tel que la note le nomme.
+ * Qui fait attendre.
  *
- * @property provider le nom du fournisseur, « Google Gemini » ; vide quand la
- *   configuration n'a pas pu être relue, et la note dit alors « L'IA ».
- * @property free vrai pour un palier gratuit. C'est lui, et lui seul, dont les demandes
- *   passent après celles qu'on paie : dire « c'est le prix de la gratuité » à quelqu'un
- *   qui paie sa clé serait faux.
+ * @property provider le nom du fournisseur ; vide si la configuration est illisible
+ *   (« L'IA »).
+ * @property free vrai pour un palier gratuit, dont les demandes passent après celles qu'on
+ *   paie.
  */
 @Immutable
 data class SlowAnalysis(val provider: String, val free: Boolean) {
@@ -35,25 +34,10 @@ data class SlowAnalysis(val provider: String, val free: Boolean) {
 }
 
 /**
- * La note qui paraît quand l'IA prend plus de dix secondes.
- *
- * ### Ce qu'elle répond
- *
- * La question qu'on se pose devant une attente qui s'allonge : **est-ce que ça marche ?**
- * Avec une clé gratuite, la réponse est presque toujours oui — les demandes gratuites
- * passent après les autres, et c'est le prix de la gratuité. La note le dit, nomme le
- * fournisseur, et précise que l'analyse continue : on n'a rien à faire, et surtout pas à
- * tout refermer en perdant sa photo.
- *
- * ### Pourquoi discrète
- *
- * Elle ne remplace ni l'indicateur ni « Annuler », et elle n'est pas une erreur : un fond
- * de carte en retrait, un petit texte. Partagée par l'écran d'IA et la barre du bas,
- * comme les messages d'erreur ([aiErrorMessage]) : deux endroits qui attendent la même
- * chose doivent le dire de la même façon.
- *
- * **Annoncée au lecteur d'écran** quand elle paraît, poliment : elle arrive sans qu'on ait
- * rien touché, et une phrase qui apparaît en silence n'existe pas pour qui ne la voit pas.
+ * La note qui paraît quand l'IA dépasse dix secondes : ça marche, l'analyse continue, et
+ * pour une clé gratuite c'est le prix de la gratuité. Discrète, elle ne remplace ni
+ * l'indicateur ni « Annuler ». Partagée par l'écran d'IA et la barre du bas, et annoncée
+ * poliment au lecteur d'écran.
  */
 @Composable
 fun SlowAnalysisNote(slow: SlowAnalysis, modifier: Modifier = Modifier) {

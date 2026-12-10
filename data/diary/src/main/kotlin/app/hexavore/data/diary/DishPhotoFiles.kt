@@ -19,30 +19,15 @@ import javax.inject.Singleton
 /**
  * Les photos des plats, dans un dossier de l'application.
  *
- * **`filesDir` et non `cacheDir`.** Le cache est ce que le système vide quand le
- * stockage manque, et une photo que l'utilisateur a choisi de garder n'a pas à
- * disparaître sans qu'il l'ait demandé. C'est l'écart avec le dossier de capture de
- * `:feature:capture`, qui lui est bien un cache : une photo en route vers un modèle ne
- * survit pas à sa lecture.
+ * `filesDir` et non `cacheDir`, que le système vide quand le stockage manque. Le nom du
+ * fichier est l'identifiant du plat : base et disque ne peuvent pas se désaccorder, et une
+ * restauration retrouve ses photos. Un identifiant qui n'est pas un nom de fichier
+ * (sauvegarde réparée à la main) n'a pas de photo : on n'écrit jamais hors du dossier.
  *
- * **Le nom du fichier est l'identifiant du plat**, et c'est ce qui rend la base et le
- * disque impossibles à désaccorder : aucune colonne ne peut annoncer une photo absente,
- * aucun fichier ne peut se rattacher au mauvais plat. Une restauration qui ramène les
- * mêmes identifiants retrouve donc les mêmes photos, sans que rien n'ait à les apparier.
- *
- * **Un identifiant qui ne serait pas un nom de fichier n'a pas de photo.** Ceux du
- * projet sont des UUID, mais une sauvegarde se répare à la main ([docs/donnees.md][donnees]) et
- * rien n'empêche d'y écrire autre chose. Refuser est la seule réponse qui ne puisse pas
- * écrire hors du dossier.
- *
- * [donnees]: docs/donnees.md
  * @see app.hexavore.domain.diary.DishPhotos
  */
 @Singleton
-// Onze methodes, et le seuil en tolere onze : cette classe porte deux ports, comme
-// RoomProfileStore en porte trois. La separation existe pour que les appelants ne
-// dependent que de ce qu'ils utilisent, pas pour forcer deux objets -- deux
-// adaptateurs sur le meme dossier auraient deux fois la meme regle de chemin.
+// Deux ports sur le meme dossier, comme l'adaptateur porte une seule regle de chemin.
 @Suppress("TooManyFunctions")
 class DishPhotoFiles @Inject constructor(
     @ApplicationContext private val context: Context,
@@ -51,16 +36,10 @@ class DishPhotoFiles @Inject constructor(
     PhotoBytes {
     private val folder: File by lazy { File(context.filesDir, DIRECTORY) }
 
-    // La carte est tenue en memoire et reecrite apres chaque ecriture : l'accueil s'y
-    // abonne, et un systeme de fichiers ne sait pas notifier.
+    // La carte est tenue en memoire : un systeme de fichiers ne notifie pas.
     private val kept = MutableStateFlow(emptyMap<DishId, PhotoFile>())
 
-    /**
-     * Le dossier n'est lu qu'au premier abonnement.
-     *
-     * Le lire à la construction ferait une lecture disque dans le graphe Hilt, donc au
-     * démarrage, pour un écran que l'utilisateur n'a peut-être pas ouvert.
-     */
+    /** Le dossier n'est lu qu'au premier abonnement, pas au démarrage. */
     override fun observeKept(): Flow<Map<DishId, PhotoFile>> =
         kept.onSubscription { withContext(dispatchers.io) { kept.value = folder.keptPhotos() } }
 
@@ -73,8 +52,7 @@ class DishPhotoFiles @Inject constructor(
     }
 
     override suspend fun of(photo: PhotoFile): ByteArray? = withContext(dispatchers.io) {
-        // Le chemin vient de ce meme port : il est dans notre dossier, ou il n'existe
-        // plus. Rien a valider de plus, et une lecture qui echoue rend null.
+        // Le chemin vient de ce port. Une lecture qui echoue rend null.
         runCatching { File(photo.path).takeIf { it.exists() }?.readBytes() }.getOrNull()
     }
 
@@ -90,15 +68,8 @@ class DishPhotoFiles @Inject constructor(
     }
 
     /**
-     * Le rangement est un **renommage**, et la recopie n'est qu'un repli.
-     *
-     * Les deux fichiers sont dans le même dossier, donc sur le même volume : le
-     * renommage est atomique et ne relit pas deux cents kilo-octets. Le repli couvre le
-     * cas où le système le refuse quand même.
-     *
-     * Sans rien de déposé, rien ne se passe. C'est ce qui permet à l'écran de validation
-     * d'appeler ce verbe sans distinguer les plats qui arrivent avec une image de ceux
-     * qui arrivent sans.
+     * Le rangement est un renommage (même volume, atomique), la recopie un repli. Sans
+     * dépôt, rien ne se passe.
      */
     override suspend fun attach(dish: DishId) {
         withContext(dispatchers.io) {
@@ -131,8 +102,7 @@ class DishPhotoFiles @Inject constructor(
     override suspend fun sweep(known: Set<DishId>) {
         withContext(dispatchers.io) {
             val names = known.mapTo(mutableSetOf()) { it.value + EXTENSION }
-            // Le brouillon n'est pas une orpheline : il attend un plat qui n'existe pas
-            // encore, et c'est l'ouverture du prochain brouillon qui l'ecarte.
+            // Le brouillon n'est pas orphelin : il attend son plat.
             folder.photoFiles().filterNot { it.name in names }.forEach { it.delete() }
             kept.value = folder.keptPhotos()
         }
@@ -148,10 +118,8 @@ class DishPhotoFiles @Inject constructor(
 private fun File.draft(): File = File(this, DRAFT)
 
 /**
- * Le fichier d'un plat, ou `null` si son identifiant n'est pas un nom de fichier.
- *
- * C'est la garde qui empêche d'écrire hors du dossier, et elle porte sur l'identifiant
- * plutôt que sur le chemin : un `..` refusé ici ne peut plus être construit ailleurs.
+ * Le fichier d'un plat, ou `null` si l'identifiant n'est pas un nom de fichier : la garde
+ * contre un `..`.
  */
 private fun File.photoOf(dish: DishId): File? =
     if (SAFE_NAME.matches(dish.value)) File(this, dish.value + EXTENSION) else null
@@ -160,12 +128,7 @@ private fun File.photoOf(dish: DishId): File? =
 private fun File.photoFiles(): List<File> =
     listFiles().orEmpty().filter { it.name != DRAFT && it.name.endsWith(EXTENSION) }
 
-/**
- * Ce que le dossier contient, sous la forme que l'accueil attend.
- *
- * Quelques centaines d'entrées de nom de fichier, relues après chaque écriture : moins
- * cher qu'une colonne de plus à tenir d'accord avec le disque.
- */
+/** Ce que le dossier contient, relu après chaque écriture. */
 private fun File.keptPhotos(): Map<DishId, PhotoFile> =
     photoFiles().associate { DishId(it.name.removeSuffix(EXTENSION)) to PhotoFile(it.path) }
 

@@ -6,10 +6,7 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
-/**
- * Un champ d'entiers refuse la virgule, et le dit tant que le chiffre qui suit peut en
- * être la suite.
- */
+/** Un champ d'entiers refuse la virgule, et le dit tant que la suite peut être une décimale. */
 class WholeNumberFieldTest {
     @Test
     fun `le champ d entiers refuse la virgule comme le point`() {

@@ -41,11 +41,8 @@ import app.hexavore.domain.ai.AiProvider
 import app.hexavore.domain.ai.ProviderStatus
 
 /**
- * L'écran des fournisseurs, branché sur le graphe d'injection.
- *
- * **Une clé acceptée referme l'écran**, et la confirmation s'affiche sur celui où l'on
- * revient : l'écran qu'on quitte n'a pas le temps de dire quoi que ce soit, et une boîte
- * à fermer avant de partir aurait fait un appui de plus pour une bonne nouvelle.
+ * L'écran des fournisseurs. Une clé acceptée le referme ; la confirmation s'affiche sur
+ * l'écran où l'on revient.
  */
 @Composable
 internal fun AiSettingsRoute(
@@ -58,9 +55,7 @@ internal fun AiSettingsRoute(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val modesState by modes.uiState.collectAsStateWithLifecycle()
 
-    // La nouvelle est consommee **avant** la navigation : revenir sur l'ecran ne doit
-    // pas repartir vers le hub, et c'est la forme que le projet donne deja a
-    // `analysed` sur l'ecran d'IA.
+    // Consommee avant la navigation : un retour ne doit pas repartir.
     if (state.validated) {
         LaunchedEffect(Unit) {
             viewModel.onValidationShown()
@@ -88,14 +83,8 @@ internal fun AiSettingsRoute(
 }
 
 /**
- * Une carte par fournisseur, une seule dépliée.
- *
- * **La phrase d'introduction n'est pas décorative.** [docs/ia.md][ia] veut que
- * l'application dise clairement où partent les données et qu'elle n'affirme rien à la
- * place du fournisseur. Elle est ici plutôt que dans un dialogue de première
- * utilisation parce que c'est ici qu'on décide de brancher quelque chose.
- *
- * [ia]: docs/ia.md
+ * Une carte par fournisseur, une seule dépliée, sous une introduction qui dit où partent
+ * les données.
  */
 @Composable
 internal fun AiSettingsScreen(
@@ -143,32 +132,15 @@ internal fun AiSettingsScreen(
 
             UsageCounter(state.usage)
 
-            // De l'air sous la derniere carte : le clavier remonte le contenu, et un
-            // bouton colle au bord bas se manque.
+            // De l'air sous la derniere carte.
             Spacer(modifier = Modifier.padding(bottom = Spacing.xl))
         }
     }
 }
 
 /**
- * Ce que personne ne lit dans un paragraphe : **c'est gratuit**.
- *
- * ### Pourquoi une carte, et pourquoi en gras
- *
- * Quelqu'un qui découvre l'écran des fournisseurs ne compare pas des modèles : il se
- * demande si la fonctionnalité va lui coûter de l'argent, et la réponse décide s'il
- * configure une clé ou s'il referme l'écran. Cette réponse était
- * noyée dans une phrase d'introduction qui parlait d'abord de vie privée.
- *
- * Elle est donc **seule dans une carte**, en gras, et elle nomme le fournisseur
- * concerné — une promesse de gratuité qui ne dit pas de qui elle parle n'est pas
- * vérifiable.
- *
- * ### Ce qu'elle ne promet pas
- *
- * Ni l'illimité, ni la pérennité. Le palier gratuit de Google a des quotas, et Google
- * peut le fermer : la carte dit ce qui est vrai aujourd'hui, et le jour où ce ne le
- * serait plus, `AiProvider.free` change d'un mot et la carte disparaît.
+ * « C'est gratuit », seul dans une carte, en nommant le fournisseur. Elle disparaît si
+ * `AiProvider.free` change.
  */
 @Composable
 private fun FreeTierBanner() {
@@ -210,8 +182,7 @@ private fun ProviderCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                // Une carte en reserve ne se deplie pas : il n'y a rien a y saisir
-                // tant que le fournisseur n'a pas ete eprouve sur un vrai compte.
+                // Une carte en reserve ne se deplie pas.
                 .then(if (row.suspended) Modifier else Modifier.clickable { actions.onOpen(row.provider) })
                 .alpha(if (row.suspended) SUSPENDED_ALPHA else 1f)
                 .padding(Spacing.cardPadding),
@@ -227,17 +198,8 @@ private fun ProviderCard(
 }
 
 /**
- * Le nom, ce qu'on en met en avant, et où il en est.
- *
- * **« Bientôt disponible » remplace un paragraphe.** Une carte en réserve expliquait en
- * trois lignes pourquoi elle n'était pas proposée ; ce texte occupait plus de place que
- * les cartes qui, elles, servent à quelque chose. La raison n'a pas disparu — elle est
- * dans [AiProvider][app.hexavore.domain.ai.AiProvider], à l'endroit où quelqu'un qui se
- * demande *pourquoi* ira la lire. L'écran, lui, dit ce que l'utilisateur peut faire :
- * rien, pour l'instant.
- *
- * La carte est en outre **estompée**. C'est une propriété de disponibilité, et le
- * projet la signale par la forme autant que par les mots.
+ * Le nom, l'étoile s'il est recommandé, et « Bientôt disponible » pour une carte en
+ * réserve, estompée. La raison est dans [AiProvider][app.hexavore.domain.ai.AiProvider].
  */
 @Composable
 private fun ProviderHeader(row: ProviderRow) {
@@ -257,13 +219,7 @@ private fun ProviderHeader(row: ProviderRow) {
     }
 }
 
-/**
- * L'étoile de celui qu'on met en avant.
- *
- * **Une forme et un mot, pas une couleur seule** : c'est la règle du projet pour toute
- * propriété qui doit se lire, et un liseré coloré ne dirait rien à qui ne distingue pas
- * cette couleur-là.
- */
+/** L'étoile du recommandé : une forme et un mot. */
 @Composable
 private fun RecommendedBadge(modifier: Modifier = Modifier) {
     Row(
@@ -297,25 +253,12 @@ private val ProviderRow.statusRes: Int
         else -> R.string.ai_not_configured
     }
 
-/**
- * Ce qu'une carte en réserve garde de son encre.
- *
- * Assez pour rester lisible — on doit pouvoir constater que le fournisseur existe —
- * et assez peu pour que l'œil ne s'y arrête pas en cherchant où coller sa clé.
- */
+/** Lisible, mais en retrait. */
 private const val SUSPENDED_ALPHA = 0.45f
 
 /**
- * L'analyse approfondie : plus lente, plus précise, et décochée par défaut.
- *
- * **Au-dessus du compteur et sous les fournisseurs.** C'est une façon d'analyser, donc
- * elle appartient à ce qu'on vient régler ici — mais elle n'a de sens qu'une fois une
- * clé branchée, d'où sa place après les cartes.
- *
- * **Grisée sans être éteinte** quand le fournisseur actif ne sait pas appeler d'outils.
- * L'éteindre à la bascule ferait perdre un choix que personne n'a défait ; la griser
- * dit ce qui se passe, et le réglage reprend effet dès qu'on rebranche un fournisseur
- * capable.
+ * L'analyse approfondie : une carte qui dit si le fournisseur actif sait appeler des
+ * outils. Elle se fait alors d'office.
  */
 @Composable
 private fun DeepAnalysisCard(available: Boolean) {

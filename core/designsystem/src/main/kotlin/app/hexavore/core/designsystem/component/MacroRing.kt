@@ -34,20 +34,12 @@ import app.hexavore.core.designsystem.theme.saturate
 import app.hexavore.domain.nutrition.Macro
 
 /**
- * L'anneau de progression d'une macro.
+ * L'anneau de progression d'une macro. La lueur croît avec l'avancement. Un dépassement
+ * n'est ni rouge ni commenté : une donnée, pas un jugement.
  *
- * La lueur croît avec l'avancement : l'anneau s'allume à mesure qu'on approche de
- * l'objectif. C'est la seule récompense visuelle de l'application, et elle suffit.
- * Un dépassement ne bascule pas en rouge et n'affiche aucun message : c'est une
- * donnée, pas un jugement.
- *
- * @param progress avancement, où 1 vaut l'objectif atteint. Au-delà de 1, un second
- *   arc plus fin se superpose.
- * @param contentDescription phrase lue par TalkBack. Quand elle est fournie,
- *   l'anneau devient un nœud d'accessibilité unique : une phrase utile plutôt que
- *   « barre de progression, 61 % » suivie du contenu du centre.
- *
- * @see docs/interface.md
+ * @param progress avancement, 1 à l'objectif. Au-delà, un second arc plus fin se superpose.
+ * @param contentDescription la phrase de TalkBack ; fournie, l'anneau devient un nœud
+ *   unique.
  */
 @Composable
 fun MacroRing(
@@ -143,11 +135,8 @@ private fun DrawScope.drawProgress(palette: MacroPalette, progress: Float, strok
 }
 
 /**
- * Lueur portée, obtenue par empilement d'arcs élargis.
- *
- * Un vrai flou passerait par `Modifier.blur`, indisponible avant Android 12, ou par
- * un `BlurMaskFilter` ignoré par l'accélération matérielle avant Android 9. Le
- * dégradé en escalier rend le même service sur tout le parc visé.
+ * La lueur par arcs empilés : `Modifier.blur` manque avant Android 12, `BlurMaskFilter`
+ * n'est pas accéléré avant Android 9.
  */
 private fun DrawScope.drawGlow(palette: MacroPalette, filled: Float, sweep: Float, strokeWidth: Float) {
     if (palette.glow.alpha == 0f) return

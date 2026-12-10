@@ -17,14 +17,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import app.hexavore.core.designsystem.R as DesignSystem
 
-/**
- * Les rappels : un port, un adaptateur, et les trois cas d'usage qui l'encadrent.
- *
- * **Choisir replanifie, et c'est le cas d'usage qui le tient**.
- * Laisser l'écran écrire le réglage puis appeler le planificateur aurait donné deux
- * gestes à ne pas oublier ; le jour où un second écran règle un rappel, il en oublierait
- * un.
- */
+/** Les rappels. Choisir replanifie, dans le cas d'usage. */
 @Module
 @InstallIn(SingletonComponent::class)
 object ReminderModule {
@@ -34,12 +27,7 @@ object ReminderModule {
     @Provides
     fun postedReminders(tray: NotificationTray): PostedReminders = tray
 
-    /**
-     * Le signe et la teinte des notifications.
-     *
-     * Ils vivent dans le design system, dont `:integration:reminders` ne depend pas :
-     * c'est `:app` qui assemble les deux, comme pour le rejeu du tour.
-     */
+    /** L'icone et la teinte, du design system, assemblees ici. */
     @Provides
     fun notificationLook(): NotificationLook = NotificationLook(
         icon = DesignSystem.drawable.ic_notification,

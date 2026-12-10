@@ -24,15 +24,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 
-/**
- * Enregistrer un plat favori, et le rejouer.
- *
- * Deux règles se croisent, et les deux sont invisibles quand elles cassent. Un favori
- * est un **modèle vivant** : rejouer « mes flocons du matin » doit refléter la fiche
- * courante, sans quoi corriger un aliment ne corrigerait jamais les plats qui le
- * citent. Et son nom est **unique** : deux « Petit-déj » dans une liste ne se
- * distinguent plus, et choisir devient un pari.
- */
+/** Enregistrer et rejouer un plat favori : un **modèle vivant**, sous un nom **unique**. */
 class FavoriteDishTest {
     @Test
     fun `un brouillon devient un favori, avec son nom nettoye`() = runTest {
@@ -46,9 +38,7 @@ class FavoriteDishTest {
 
     @Test
     fun `un nom deja pris est une reponse, pas une panne`() = runTest {
-        // L'ecran la traduit en phrase et laisse le champ ouvert. Une exception aurait
-        // oblige a distinguer, dans un runCatching, ce qui se corrige de ce qui se
-        // reessaie.
+        // Un nom pris est une reponse, pas une exception.
         saveFavorite(brouillon(ligne("a")), "Petit-déj")
 
         val second = saveFavorite(brouillon(ligne("b")), "petit dej")
@@ -70,17 +60,14 @@ class FavoriteDishTest {
 
     @Test
     fun `un favori sans ligne enregistrable est refuse`() = runTest {
-        // Il ne rejouerait rien. C'est une erreur d'appelant, pas une reponse a
-        // afficher : l'ecran n'offre l'etoile que sur un brouillon complet.
+        // Sans ligne complete, erreur d'appelant.
         assertThrows<IllegalArgumentException> { saveFavorite(brouillon(), "Vide") }
         assertThrows<IllegalArgumentException> { saveFavorite(brouillon(ligne("a")), "   ") }
     }
 
     @Test
     fun `rejouer un favori reflete la fiche courante`() = runTest {
-        // Le coeur de la promesse : corriger ses flocons corrige tous les
-        // petits-dejeuners a venir. Un favori qui figerait ses valeurs ne le ferait
-        // pas, et rien ne le dirait.
+        // Corriger ses flocons corrige les petits-dejeuners a venir.
         catalogue.save(FLOCONS)
         val id = (saveFavorite(brouillon(ligneDeFiche()), "Petit-déj") as FavoriteOutcome.Saved).id
 
@@ -94,10 +81,7 @@ class FavoriteDishTest {
 
     @Test
     fun `une ligne corrigee a la main garde ses valeurs au rejeu`() = runTest {
-        // Le modele vivant est une bonne regle tant que la fiche dit vrai. Celui qui a
-        // complete lui-meme les valeurs d'un aliment mal renseigne -- la feta, les
-        // capres, une ligne proposee par un modele -- a dit le contraire, et rejouer
-        // la fiche lui reprendrait son travail sans prevenir.
+        // Une ligne corrigee a la main garde sa correction.
         catalogue.save(FLOCONS)
         val corrigee = ligneDeFiche().copy(
             values = ligneDeFiche().values.copy(kcal = 250.0),
@@ -112,8 +96,7 @@ class FavoriteDishTest {
 
     @Test
     fun `une ligne corrigee ne suit plus la fiche`() = runTest {
-        // La contrepartie, et elle est voulue : la ligne s'est deliee. Corriger la
-        // fiche ne la rattrape plus, parce qu'elle ne la cite plus.
+        // Deliee, elle ne suit plus la fiche.
         catalogue.save(FLOCONS)
         val corrigee = ligneDeFiche().copy(
             values = ligneDeFiche().values.copy(kcal = 250.0),
@@ -129,9 +112,7 @@ class FavoriteDishTest {
 
     @Test
     fun `rejouer un favori dont la fiche a disparu garde la ligne`() = runTest {
-        // Les valeurs enregistrees avec le favori prennent le relais. Refuser la
-        // ligne, ou rejouer un plat ampute sans le dire, seraient deux facons de
-        // perdre un favori pour un aliment supprime.
+        // Fiche supprimee : les valeurs enregistrees prennent le relais.
         catalogue.save(FLOCONS)
         val id = (saveFavorite(brouillon(ligneDeFiche()), "Petit-déj") as FavoriteOutcome.Saved).id
 
@@ -145,9 +126,7 @@ class FavoriteDishTest {
 
     @Test
     fun `un favori rejoue donne son nom au plat`() = runTest {
-        // « Flocons du matin » est deja le nom que l'utilisateur a choisi pour ce
-        // contenu : le rejouer sous « Petit-dejeuner » perdrait ce qu'il a ecrit, et
-        // la liste des plats ne dirait plus lequel de ses modeles il a rejoue.
+        // Le favori donne son nom au plat.
         val id = (saveFavorite(brouillon(ligne("a")), "Flocons du matin") as FavoriteOutcome.Saved).id
 
         assertEquals("Flocons du matin", getFavoriteDraft(id)!!.title)
@@ -155,8 +134,7 @@ class FavoriteDishTest {
 
     @Test
     fun `le titre du plat se propose tel quel`() = runTest {
-        // C'est le nom que l'utilisateur a sous les yeux depuis l'accueil, et celui
-        // qu'il reconnaitra dans sa liste de modeles.
+        // Le titre du plat est le nom propose.
         assertEquals("Déjeuner", proposer("Déjeuner"))
     }
 
@@ -178,8 +156,6 @@ class FavoriteDishTest {
 
     @Test
     fun `un titre vide ne propose rien`() = runTest {
-        // Un plat sans titre n'existe pas -- il porterait le nom de son moment -- mais
-        // proposer « 2 » tout court serait pire que de ne rien proposer.
         assertEquals("", proposer("   "))
     }
 
@@ -196,8 +172,7 @@ class FavoriteDishTest {
 
     @Test
     fun `les plats qui citaient le favori le perdent`() = runTest {
-        // Pas de repercussion en chaine : leurs lignes ne bougent pas d'un gramme.
-        // Ce qui tombe est la provenance, qui n'est plus verifiable.
+        // Les plats perdent leur lien, pas leurs lignes.
         val id = (saveFavorite(brouillon(ligne("a")), "Petit-déj") as FavoriteOutcome.Saved).id
         val plat = LogDish(diary, catalogue, favoris, clock, ids)(brouillon(ligne("a"), favoriteId = id))
 
@@ -232,8 +207,7 @@ class FavoriteDishTest {
         assertEquals(id, rejoue.favoriteId, "c'est lui qui allume l etoile")
         assertNull(rejoue.dishId, "rejouer compose un plat neuf, il n en modifie aucun")
         assertEquals(JOUR, rejoue.date)
-        // Composer son plat depuis ses favoris, c est le composer soi-meme : rien n y
-        // est devine, donc rien n y merite la pastille d une autre source.
+        // Rejouer un favori, c'est composer soi-meme.
         assertEquals(EntrySource.MANUAL, rejoue.source)
     }
 
@@ -255,8 +229,7 @@ class FavoriteDishTest {
 
     @Test
     fun `deux rejeux du meme favori font deux plats distincts`() = runTest {
-        // Les composants ne portent ni identifiant de ligne ni identifiant d'entree :
-        // les trainer aurait fait ecrire le second plat par-dessus le premier.
+        // Deux rejeux font deux plats.
         val id = (saveFavorite(brouillon(ligne("a")), "Petit-déj") as FavoriteOutcome.Saved).id
         val logDish = LogDish(diary, catalogue, favoris, clock, ids)
 

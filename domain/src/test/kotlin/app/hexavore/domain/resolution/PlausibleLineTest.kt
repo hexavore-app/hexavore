@@ -6,11 +6,8 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 /**
- * Les deux invraisemblances vues à l'usage, et ce qui leur ressemble sans en être.
- *
- * Ce fichier ne juge pas la valeur du seuil, qui est un choix.
- * Il tient les deux frontières qui, si elles bougeaient, feraient signaler du juste :
- * **zéro n'est pas un poids suspect**, et **une valeur inconnue n'est pas un zéro**.
+ * Les deux invraisemblances vues à l'usage. Zéro n'est pas un poids suspect, et une valeur
+ * inconnue n'est pas un zéro.
  */
 class PlausibleLineTest {
     @Test
@@ -27,8 +24,7 @@ class PlausibleLineTest {
 
     @Test
     fun `zero n est pas un poids suspect, c est un poids absent`() {
-        // L'ecran de validation reclame le chiffre manquant : le marquer  estime  en
-        // plus ne dirait rien de nouveau, et brouillerait ce que la marque signale.
+        // L'ecran reclame deja le chiffre manquant.
         assertFalse(PlausibleLine.suspiciousWeight(0.0))
     }
 
@@ -46,8 +42,7 @@ class PlausibleLineTest {
 
     @Test
     fun `un tableau inconnu n est pas un tableau vide`() {
-        // `null` se voit a l'ecran, qui designe le champ manquant ; zero se lit comme
-        // une mesure. Confondre les deux ferait signaler tout ce que le modele ignore.
+        // `null` se voit comme un manque ; zero se lit comme une mesure.
         assertFalse(PlausibleLine.emptyValues(NutrientValues()))
     }
 }

@@ -29,15 +29,7 @@ import org.junit.jupiter.api.Test
 import java.time.LocalDate
 import java.time.ZoneOffset
 
-/**
- * La progression vue de l'accueil, et **le palier qui ne se fête qu'une fois**.
- *
- * C'est le seul cas qui vaille ici, et il vient de l'usage : l'animation se rejouait à
- * chaque aller-retour vers l'écran de progression. Le flux s'arrête
- * quand on quitte l'accueil et repart quand on y revient ; sa première émission
- * repassait par la file, et la gerbe recommençait pour un palier obtenu la semaine
- * d'avant.
- */
+/** Un palier ne se fête qu'une fois, même si le flux repart au retour sur l'accueil. */
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class HomeProgressViewModelTest {
     private val dispatcher = UnconfinedTestDispatcher()
@@ -63,8 +55,7 @@ internal class HomeProgressViewModelTest {
 
     @Test
     fun `un palier deja fete ne revient pas quand l ecran est rouvert`() = runTest {
-        // Ce qui se passe en allant voir l'ecran de progression et en revenant : le flux
-        // s'arrete faute d'observateur, puis repart avec une premiere emission.
+        // Le flux s'arrete et repart.
         val viewModel = viewModel()
         val premiere = backgroundScope.launch { viewModel.uiState.collect { } }
         advanceUntilIdle()
@@ -81,9 +72,8 @@ internal class HomeProgressViewModelTest {
 
     @Test
     fun `une animation interrompue ne se rejoue pas non plus`() = runTest {
-        // Le cas exact du defaut : on navigue **pendant** la gerbe, donc `onCelebrated`
-        // n'est jamais appele. La file ne doit pas se remplir une seconde fois pour
-        // autant -- ce qui compte est qu'un palier ne passe qu'une fois.
+        // On navigue pendant la gerbe : `onCelebrated` n'est jamais appele, et la file ne
+        // se remplit pas deux fois.
         val viewModel = viewModel()
         val premiere = backgroundScope.launch { viewModel.uiState.collect { } }
         advanceUntilIdle()

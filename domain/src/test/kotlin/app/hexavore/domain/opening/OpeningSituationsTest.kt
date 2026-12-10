@@ -15,12 +15,7 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
-/**
- * Ce que l'ouverture sait de l'application, relu des ports.
- *
- * Un port en panne vaut la réponse prudente : un message manqué n'est rien, une
- * ouverture qui plante l'accueil serait tout.
- */
+/** Ce que l'ouverture sait de l'application. Un port en panne vaut la réponse prudente. */
 class OpeningSituationsTest {
     @Test
     fun `chaque port dit sa part`() = runTest {

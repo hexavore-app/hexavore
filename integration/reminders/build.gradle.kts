@@ -14,8 +14,7 @@ dependencies {
     // Ce module implemente un port declare par le domaine : la fleche remonte.
     api(projects.domain)
 
-    // Le travail planifie, et l'injection dans un worker. `hilt-work` a son propre
-    // processeur : celui de Hilt ne connait pas `@HiltWorker`.
+    // `hilt-work` a son propre processeur : celui de Hilt ne connait pas `@HiltWorker`.
     implementation(libs.androidx.work.runtime)
     implementation(libs.androidx.hilt.work)
     ksp(libs.androidx.hilt.compiler)

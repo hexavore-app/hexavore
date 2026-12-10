@@ -6,36 +6,19 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 
 /**
- * Une fiche d'aliment : ce qu'on peut réutiliser d'une saisie à l'autre.
+ * Une fiche d'aliment : CIQUAL **copiée** à la première consommation, Open Food Facts en
+ * cache, ou personnelle.
  *
- * Catalogue unifié des trois provenances — un aliment CIQUAL **copié** la première
- * fois qu'il est réellement consommé, un produit Open Food Facts mis en cache, un
- * aliment créé à la main. Copier les 3 484 lignes de CIQUAL à l'installation
- * gonflerait la base, les sauvegardes et la recherche avec 99 % de contenu jamais
- * utilisé ([docs/donnees.md][modele]).
- *
- * **Cette table ne calcule rien.** Une entrée de journal fige ses macros à
- * l'enregistrement et ne les relit jamais d'ici : modifier une
- * fiche ne peut donc pas réécrire le passé, et c'est vérifié par un test. Le lien
- * `food_entry.food_id` sert à la provenance et au ré-ajout, pas au calcul.
- *
- * **`null` signifie inconnu, jamais zéro**, pour les huit teneurs. La distinction
- * descend jusqu'ici parce que c'est la couche où elle se perdrait sans bruit : un
- * `NOT NULL DEFAULT 0` sur `fiber_100` transformerait 70 aliments sans mesure en
- * 70 aliments sans fibres.
- *
- * [modele]: docs/donnees.md
+ * Cette table ne calcule rien : le journal fige ses macros et ne les relit jamais d'ici.
+ * Pour les huit teneurs, **`null` signifie inconnu, jamais zéro**.
  */
 @Entity(
     tableName = "food",
     indices = [
-        // Unique, et c'est SQLite qui le rend partiel : deux NULL n'y sont jamais
-        // egaux, donc autant d'aliments personnels sans reference que voulu, mais un
-        // seul par code CIQUAL et un seul par code-barres. Le double scan d'un meme
-        // produit ne peut pas creer de doublon.
+        // Unique, et partiel en pratique : SQLite ne tient jamais deux NULL pour egaux. Un
+        // seul par code, autant de fiches personnelles que voulu.
         Index(value = ["source", "source_ref"], unique = true),
-        // « Recents » lit les vingt derniers usages, et rien d'autre ne trie sur
-        // cette colonne.
+        // Pour « Recents ».
         Index(value = ["last_used_at"]),
     ],
 )
@@ -51,15 +34,7 @@ data class FoodEntity(
     val sourceRef: String?,
     @ColumnInfo(name = "name")
     val name: String,
-    /**
-     * Le nom sous sa forme cherchable — accents retirés, ligatures défaites,
-     * minuscules.
-     *
-     * Stockée et non calculée à la lecture : la recherche compare une saisie
-     * normalisée à cette colonne, et normaliser 600 noms à chaque frappe pour
-     * respecter un budget de 150 ms serait le seul endroit du parcours à le
-     * dépenser sans raison.
-     */
+    /** Le nom sous forme cherchable, stocké pour ne pas normaliser à chaque frappe. */
     @ColumnInfo(name = "name_search")
     val nameSearch: String,
     @ColumnInfo(name = "brand")
@@ -84,22 +59,12 @@ data class FoodEntity(
     /** Quantité proposée à l'ouverture de la fiche. `null` vaut 100 g. */
     @ColumnInfo(name = "default_serving_g")
     val defaultServingG: Double?,
-    /**
-     * `null` veut dire **on ne sait pas**, et pas « solide ».
-     *
-     * `docs/donnees.md` l'annonçait non nullable. Trois états valent mieux que deux pour la
-     * même raison que sur les huit teneurs : rien ne dit d'un aliment de la table de
-     * l'ANSES s'il est liquide, et un `0` par défaut l'affirmerait.
-     */
+    /** `null` : on ne sait pas. Aucun lecteur pour l'instant. */
     @ColumnInfo(name = "is_liquid")
     val isLiquid: Boolean?,
     /**
-     * Quand la fiche a été récupérée d'Open Food Facts. `null` pour les autres
-     * provenances, qui ne se périment pas.
-     *
-     * Écrite avant d'avoir un lecteur, par exception :
-     * un instant qu'on n'a pas noté ne se retrouve pas, et sans elle toutes les fiches
-     * mises en cache avant le rafraîchissement de la tranche 6 seraient sans âge.
+     * Quand la fiche a été récupérée d'Open Food Facts, `null` sinon. Aucun lecteur pour
+     * l'instant : un instant non noté ne se retrouve pas.
      */
     @ColumnInfo(name = "fetched_at")
     val fetchedAt: Long?,

@@ -15,12 +15,8 @@ import java.sql.Connection
 import java.sql.DriverManager
 
 /**
- * Ce que la base générée doit savoir faire, éprouvé sur la base elle-même.
- *
- * Ces tests ne portent pas sur du code Kotlin mais sur un fichier SQLite : c'est
- * lui qui part dans l'APK, et c'est de lui que dépendent les deux critères de fin
- * de tranche — « creme brulee » trouve « crème brûlée », et `null` ne se confond
- * jamais avec `0`.
+ * La base générée, éprouvée sur le fichier SQLite lui-même : la recherche sans accents, et
+ * `null` jamais `0`.
  */
 class CiqualDatabaseWriterTest {
     @TempDir
@@ -28,8 +24,7 @@ class CiqualDatabaseWriterTest {
 
     @Test
     fun `creme brulee trouve creme brulee`() {
-        // Le critere de fin de tranche, verifie de bout en bout : normalisation a
-        // l'ecriture, normalisation a la lecture, et le tokenizer entre les deux.
+        // « creme brulee » trouve « crème brûlée ».
         val results = write(CREME, POMME).use { it.search("creme brulee") }
 
         assertEquals(listOf("Crème brûlée"), results)
@@ -44,9 +39,7 @@ class CiqualDatabaseWriterTest {
 
     @Test
     fun `un mot du milieu suffit`() {
-        // FTS indexe des mots, pas des prefixes de libelle : « brulee » seul doit
-        // rendre la creme, sans quoi il faudrait taper les libelles CIQUAL depuis
-        // leur premier mot.
+        // Un mot seul suffit.
         val results = write(CREME, POMME).use { it.search("brulee") }
 
         assertEquals(listOf("Crème brûlée"), results)
@@ -54,9 +47,7 @@ class CiqualDatabaseWriterTest {
 
     @Test
     fun `une valeur inconnue reste NULL et jamais zero`() {
-        // Le piege de la tranche, tenu jusque dans la colonne SQL. Un 0.0 ici
-        // remonterait en « 0 g de fibres » a l'ecran, ce que personne ne pourrait
-        // distinguer d'une mesure.
+        // L'inconnu reste `NULL` dans la colonne.
         write(POMME).use { connection ->
             assertNull(connection.nutrient("13039", Nutrient.FIBER))
             assertEquals(54.0, connection.nutrient("13039", Nutrient.KCAL))
@@ -70,10 +61,7 @@ class CiqualDatabaseWriterTest {
 
     @Test
     fun `l index designe la meme ligne que le catalogue`() {
-        // Le docid de l'index sans contenu et le rowid du catalogue sont attribues
-        // separement : s'ils divergeaient, une recherche rendrait le bon nombre de
-        // resultats avec les mauvais aliments. C'est le genre d'erreur qu'on ne
-        // voit qu'en lisant les noms.
+        // Le docid de l'index et le rowid designent la meme fiche.
         write(CREME, POMME, THE).use { connection ->
             assertEquals(listOf("Thé infusé"), connection.search("the"))
             assertEquals(listOf("Pomme, chair et peau, crue"), connection.search("pomme"))
@@ -101,9 +89,7 @@ class CiqualDatabaseWriterTest {
 
     @Test
     fun `le rayon est ecrit sous le nom de l enumeration du domaine`() {
-        // Et non sous un entier : la base est lue par une version de l'application
-        // qui n'est pas forcement celle qui l'a ecrite, et une renumerotation
-        // rangerait les poissons dans les desserts sans que rien ne le dise.
+        // Le rayon s'ecrit par son nom.
         write(POMME, CREME).use { connection ->
             assertEquals("FRUITS", connection.category("13039"))
             assertEquals("PRODUITS_LAITIERS", connection.category("39213"))
@@ -112,16 +98,13 @@ class CiqualDatabaseWriterTest {
 
     @Test
     fun `un aliment sans rayon garde une colonne nulle`() {
-        // Comme pour les teneurs : l'absence est une reponse. Une chaine vide ou un
-        // rayon par defaut le ferait sortir sous une pastille au hasard.
+        // Sans rayon : `NULL`.
         write(THE).use { assertNull(it.category("18066"), "un the n'a aucun des huit rayons") }
     }
 
     @Test
     fun `le titre court est ecrit a cote du libelle, sans le remplacer`() {
-        // Le libelle d'origine ne bouge jamais : c'est lui qui relie la fiche a sa
-        // source, et c'est sur lui que la recherche compare. Le titre court est une
-        // seconde colonne, jamais une reecriture de la premiere.
+        // Le titre court est une seconde colonne ; le libelle ne bouge pas.
         val titre = CiqualShortName("13039", "Pomme crue")
 
         write(foods = listOf(POMME), shortNames = listOf(titre)).use { connection ->
@@ -132,17 +115,13 @@ class CiqualDatabaseWriterTest {
 
     @Test
     fun `un aliment sans titre court garde une colonne nulle`() {
-        // L'absence est une reponse : « le libelle se lit tres bien tel quel », et
-        // non « pas encore traite ». Une chaine vide obligerait chaque lecture a
-        // distinguer les deux.
+        // Sans titre court : `NULL`.
         write(POMME, CREME).use { assertNull(it.shortName("13039"), "aucun titre n'a ete ecrit pour elle") }
     }
 
     @Test
     fun `le titre court d un aliment ne deborde pas sur un autre`() {
-        // Les titres sont lies par code, pas par position : une liaison
-        // positionnelle collerait le titre de la pomme sur la creme des que l'ordre
-        // des deux listes differerait.
+        // Les titres sont lies par code.
         val titre = CiqualShortName("39213", "Creme brulee")
 
         write(foods = listOf(POMME, CREME), shortNames = listOf(titre)).use { connection ->
@@ -153,9 +132,7 @@ class CiqualDatabaseWriterTest {
 
     @Test
     fun `une teneur completee va dans sa propre colonne, jamais dans celle de la mesure`() {
-        // **La regle qui commande toute cette passe.** Melees, un nouvel import de la
-        // table de l'ANSES ecraserait les completions -- ou pire, les prendrait pour
-        // des mesures.
+        // Les completions dans leurs propres colonnes.
         val completion = CiqualCompletion("13039", Macro.FIBER, 2.4)
 
         write(foods = listOf(POMME), completions = listOf(completion)).use { connection ->
@@ -166,15 +143,13 @@ class CiqualDatabaseWriterTest {
 
     @Test
     fun `sans completion, les colonnes d estimation restent nulles`() {
-        // `NULL` veut dire « rien n'a ete complete », et c'est le cas de 91 % de la
-        // table. Un zero y affirmerait qu'un modele a repondu zero.
+        // Sans completion : `NULL`.
         write(POMME, CREME).use { assertNull(it.estimatedNutrient("13039", Nutrient.KCAL)) }
     }
 
     @Test
     fun `la completion d un aliment ne deborde pas sur un autre`() {
-        // Liees par code **et** par teneur : une liaison positionnelle collerait
-        // l'estimation de la pomme sur la creme des que l'ordre differerait.
+        // Liees par code et par teneur.
         val completion = CiqualCompletion("39213", Macro.CALORIES, 300.0)
 
         write(foods = listOf(POMME, CREME), completions = listOf(completion)).use { connection ->
@@ -185,8 +160,7 @@ class CiqualDatabaseWriterTest {
 
     @Test
     fun `chaque completion va dans la colonne de sa propre teneur`() {
-        // Sans ce cas, une liaison qui ecrirait toutes les valeurs dans la premiere
-        // colonne passerait les trois precedents.
+        // Chaque teneur dans sa colonne.
         val completions = listOf(
             CiqualCompletion("13039", Macro.CALORIES, 52.0),
             CiqualCompletion("13039", Macro.FIBER, 2.4),
@@ -217,8 +191,7 @@ class CiqualDatabaseWriterTest {
         write(POMME).use { connection ->
             assertEquals("Pomme, chair et peau, crue", connection.name("13039", FR))
             assertEquals("Apple, flesh and skin, raw", connection.name("13039", EN))
-            // Un seul jeu de teneurs pour les deux : c'est ce que la separation des deux
-            // tables garantit, et une colonne par langue ne l'aurait pas garanti.
+            // Un seul jeu de teneurs pour les deux langues.
             assertEquals(1, connection.count("ciqual_food"))
             assertEquals(2, connection.count("ciqual_name"))
         }
@@ -226,9 +199,7 @@ class CiqualDatabaseWriterTest {
 
     @Test
     fun `un mot anglais ne trouve que la ligne anglaise`() {
-        // Le defaut que la clause `language` evite : l'index est commun, donc sans elle
-        // « apple » rendrait aussi la ligne francaise, et la liste montrerait deux fois le
-        // meme aliment.
+        // La clause `language` filtre l'index commun.
         write(POMME, CREME).use { connection ->
             assertEquals(listOf("Apple, flesh and skin, raw"), connection.search("apple", EN))
             assertTrue(connection.search("apple", FR).isEmpty(), "aucune ligne francaise ne dit apple")
@@ -259,8 +230,7 @@ class CiqualDatabaseWriterTest {
 
     @Test
     fun `un titre court ecrit en francais ne s attache pas a la ligne anglaise`() {
-        // La passe de raccourcissement n'a tourne qu'en francais. Attacher son resultat aux
-        // deux langues aurait fait apparaitre « Pomme crue » sous un libelle anglais.
+        // Les titres courts ne valent que pour leur langue.
         val titres = listOf(CiqualShortName("13039", "Pomme crue"))
 
         write(foods = listOf(POMME), shortNames = titres).use { connection ->
@@ -292,9 +262,7 @@ class CiqualDatabaseWriterTest {
 
     @Test
     fun `un nom courant trouve sa fiche meme absent du libelle`() {
-        // « Thé infusé » ne dit pas « chaud ». La recherche par mots ne rend que ce que
-        // l'index contient : sans le nom courant dans le document, le classement n'aurait
-        // jamais l'occasion de le peser.
+        // Le nom courant entre dans l'index.
         val noms = listOf(CiqualCommonName("18066", "the infuse chaud"))
 
         write(foods = listOf(THE, POMME), commonNames = noms).use { connection ->
@@ -305,8 +273,7 @@ class CiqualDatabaseWriterTest {
 
     @Test
     fun `un nom courant francais ne s attache pas a la ligne anglaise`() {
-        // « pomme » trouve la pomme en francais. En anglais, la meme fiche ne doit pas
-        // repondre a un mot francais : chaque langue a sa table.
+        // Chaque langue a ses noms courants.
         val noms = mapOf(ContentLanguage.FRENCH to listOf(CiqualCommonName("13039", "pomme a croquer")))
 
         write(foods = listOf(POMME), commonNamesByLanguage = noms).use { connection ->
@@ -335,8 +302,7 @@ class CiqualDatabaseWriterTest {
         commonNamesByLanguage: Map<ContentLanguage, List<CiqualCommonName>> = mapOf(FR to commonNames),
     ): Connection {
         val file = File(directory.toFile(), "ciqual.db")
-        // Les titres courts passes sont ceux du francais : c'est la langue des decors de
-        // ce fichier, et la seule dont la passe a reellement tourne.
+        // Les titres courts du francais.
         CiqualDatabaseWriter(file).write(
             foods,
             servings,
@@ -347,13 +313,7 @@ class CiqualDatabaseWriterTest {
         return DriverManager.getConnection("jdbc:sqlite:${file.absolutePath}")
     }
 
-    /**
-     * La recherche, dans une langue.
-     *
-     * **L'index est commun aux deux langues**, donc la clause `language` n'est pas
-     * decorative : sans elle, chercher « apple » rendrait aussi la ligne francaise de la
-     * pomme, et une liste de resultats montrerait deux fois le meme aliment.
-     */
+    /** La recherche dans une langue (l'index est commun). */
     private fun Connection.search(query: String, language: ContentLanguage = FR): List<String> {
         val sql =
             """
@@ -459,8 +419,7 @@ class CiqualDatabaseWriterTest {
                 groupName = "fruits",
                 englishGroupName = "fruits",
                 category = FoodCategory.FRUITS,
-                // Pas de fibres : l'inconnu est l'absence de cle, pas une valeur.
-                // Les lipides, eux, sont mesures a zero.
+                // Pas de fibres : inconnues. Lipides : zero mesure.
                 nutrients = mapOf(Nutrient.KCAL to 54.0, Nutrient.FAT to 0.0),
             )
 

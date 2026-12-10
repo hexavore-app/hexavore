@@ -10,27 +10,19 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 /**
- * Ce qu'un doigt désigne sur la figure, et où se pose ce qui la commente.
- *
- * **Toucher un triangle est un geste que rien n'annonce**, et c'est pour cela qu'il a
- * droit à une cible généreuse : les six secteurs se partagent tout le disque, lettres
- * comprises. Ce que ces cas défendent est qu'un appui désigne toujours la macro qu'on
- * croit viser, et que la bulle ne recouvre jamais ce qu'elle explique.
+ * Ce qu'un doigt désigne sur la figure, et où se pose la bulle : un appui désigne la macro
+ * visée, et la bulle ne recouvre pas ce qu'elle explique.
  */
 class MacroHexagonTouchTest {
     @Test
     fun `le haut designe les calories, le bas les glucides`() {
-        // L'ordre de toute l'application : calories en haut, puis sens horaire. Il
-        // sert de second canal la ou un libelle ne tient pas, et ne renseigne que
-        // s'il est le meme partout.
+        // Calories en haut, puis sens horaire.
         assertEquals(Macro.CALORIES, macroAt(Offset(100f, 40f), CENTRE, REACH))
         assertEquals(Macro.CARBS, macroAt(Offset(100f, 160f), CENTRE, REACH))
     }
 
     @Test
     fun `les quatre obliques se distinguent`() {
-        // Protéines en haut a droite, fibres en bas a droite, lipides en haut a
-        // gauche, sucres en bas a gauche.
         assertEquals(Macro.PROTEIN, macroAt(pointAt(CENTRE, 40f, 30f), CENTRE, REACH))
         assertEquals(Macro.FIBER, macroAt(pointAt(CENTRE, 40f, 330f), CENTRE, REACH))
         assertEquals(Macro.FAT, macroAt(pointAt(CENTRE, 40f, 150f), CENTRE, REACH))
@@ -39,23 +31,20 @@ class MacroHexagonTouchTest {
 
     @Test
     fun `la frontiere entre deux quartiers ne laisse pas de trou`() {
-        // Trente degres separent deux axes de leur frontiere commune : de part et
-        // d'autre, chacun des deux voisins, et jamais rien.
+        // Chaque cote d'une frontiere appartient a un voisin.
         assertEquals(Macro.CALORIES, macroAt(pointAt(CENTRE, 40f, 61f), CENTRE, REACH))
         assertEquals(Macro.PROTEIN, macroAt(pointAt(CENTRE, 40f, 59f), CENTRE, REACH))
     }
 
     @Test
     fun `au-dela de la portee, l appui ne designe personne`() {
-        // C'est ce qui permet a un appui a cote de fermer : sans cette borne, un
-        // ecran entier se partagerait en six secteurs et plus rien ne serait « hors ».
+        // Au-dela, un appui ferme.
         assertNull(macroAt(pointAt(CENTRE, REACH + 1f, 90f), CENTRE, REACH))
     }
 
     @Test
     fun `la lettre appartient a sa macro`() {
-        // Les lettres sont posees hors du contour : viser un « F » est la facon la
-        // plus naturelle de designer les fibres, et le triangle exact la refuserait.
+        // Viser la lettre designe la macro.
         val lettre = pointAt(CENTRE, REACH * 0.95f, 330f)
 
         assertEquals(Macro.FIBER, macroAt(lettre, CENTRE, REACH))
@@ -63,16 +52,13 @@ class MacroHexagonTouchTest {
 
     @Test
     fun `un appui au centre designe quelqu un`() {
-        // Les six pointes s'y touchent : l'angle y est instable, mais repondre rien
-        // du tout se lirait comme un appui rate.
+        // Le centre repond quelque chose.
         assertTrue(macroAt(CENTRE, CENTRE, REACH) != null)
     }
 
     @Test
     fun `le point vise est dans le quartier, du bon cote du centre`() {
-        // Ce que la pointe de la bulle designe. Dans la figure -- une pointe qui
-        // aboutirait hors du contour semblerait montrer la lettre -- et du cote de sa
-        // macro, sans quoi la bulle se poserait systematiquement du mauvais cote.
+        // L'ancre est dans la figure, du cote de sa macro.
         val figure = Rect(0f, 0f, 200f, 173f)
 
         assertTrue(figure.macroAnchor(Macro.CALORIES).y < figure.center.y, "les calories sont en haut")
@@ -82,9 +68,7 @@ class MacroHexagonTouchTest {
 
     @Test
     fun `la bulle se pose sous la figure`() {
-        // La regle qui porte tout le reste, et la seule qui reste apres l'appareil :
-        // une bulle qui recouvrirait la figure ferait disparaitre la surbrillance et
-        // l'extinction au moment precis ou on vient de les demander.
+        // La bulle se pose sous la figure.
         val spot = bubbleSpot(CENTRE.x, BAS, BULLE, ZONE, MARGE, POINTE)
 
         assertEquals((BAS + MARGE).toInt(), spot.offset.y)
@@ -92,8 +76,6 @@ class MacroHexagonTouchTest {
 
     @Test
     fun `la bulle se centre sur le quartier quand elle a la place`() {
-        // Le cas ordinaire, celui qu'on voit neuf fois sur dix : rien ne bute, et la
-        // bulle est posee sous le quartier et non a cote.
         val spot = bubbleSpot(CENTRE.x, BAS, BULLE, ZONE, MARGE, POINTE)
 
         assertEquals((CENTRE.x - BULLE.width / 2f).toInt(), spot.offset.x)
@@ -101,8 +83,7 @@ class MacroHexagonTouchTest {
 
     @Test
     fun `la bulle ne sort pas du conteneur en largeur`() {
-        // Un quartier de bord tire la bulle vers l'exterieur : c'est le corps qui
-        // s'arrete, jamais l'ecran qui s'agrandit.
+        // Au bord, le corps s'arrete.
         val spot = bubbleSpot(ZONE.width - 2f, BAS, BULLE, ZONE, MARGE, POINTE)
 
         assertTrue(spot.offset.x >= 0, "la bulle sort a gauche")
@@ -111,9 +92,7 @@ class MacroHexagonTouchTest {
 
     @Test
     fun `une figure basse ne pousse pas la bulle hors du conteneur`() {
-        // Le cas qui a change la regle : une bulle haute posee sous une figure qui
-        // descend bas remonte jusqu'a tenir. Elle recouvre alors le bas de la figure
-        // -- il n'y a pas d'autre issue -- mais elle reste entiere et lisible.
+        // Une bulle haute remonte jusqu'a tenir, entiere.
         val spot = bubbleSpot(CENTRE.x, ZONE.height - 10f, BULLE, ZONE, MARGE, POINTE)
 
         assertEquals(ZONE.height - BULLE.height, spot.offset.y)
@@ -121,10 +100,7 @@ class MacroHexagonTouchTest {
 
     @Test
     fun `la pointe continue de designer quand le corps bute`() {
-        // Les deux se desolidarisent, et c'est le but : une bulle recentree sur sa
-        // pointe sortirait de l'ecran, une pointe recentree sur la bulle designerait
-        // le mauvais quartier. L'ancrage est choisi la ou le corps bute et ou la
-        // pointe, elle, a encore de la course -- sinon le cas n'eprouve rien.
+        // Corps et pointe se desolidarisent quand le corps bute.
         val spot = bubbleSpot(170f, BAS, BULLE, ZONE, MARGE, POINTE)
 
         assertEquals(ZONE.width - BULLE.width, spot.offset.x, "le corps devait buter sur le bord droit")
@@ -134,8 +110,7 @@ class MacroHexagonTouchTest {
 
     @Test
     fun `la pointe reste dans la bulle, loin des angles`() {
-        // Une pointe posee sur un angle arrondi ne tient a rien, et une pointe hors
-        // de la bulle flotte toute seule.
+        // La pointe reste dans la bulle, hors des angles.
         val spot = bubbleSpot(0f, BAS, BULLE, ZONE, MARGE, POINTE)
 
         assertTrue(spot.tailX >= POINTE, "la pointe touche l angle gauche")
@@ -144,8 +119,7 @@ class MacroHexagonTouchTest {
 
     @Test
     fun `une bulle plus grande que la zone reste posee a l origine`() {
-        // Cas limite d'un tres gros caractere : mieux vaut une bulle rognee en bas
-        // qu'une bulle posee a une coordonnee negative, invisible en entier.
+        // Trop grande : rognee en bas plutot que placee hors de l'ecran.
         val enorme = IntSize(ZONE.width + 100, ZONE.height + 100)
         val spot = bubbleSpot(CENTRE.x, BAS, enorme, ZONE, MARGE, POINTE)
 

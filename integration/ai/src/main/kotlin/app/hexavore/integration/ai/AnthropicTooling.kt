@@ -12,35 +12,11 @@ import kotlinx.serialization.json.JsonObject
 import retrofit2.Response
 
 /**
- * La boucle d'outillage, côté Anthropic.
- *
- * ### Ce que la boucle fait, tour par tour
- *
- * On envoie l'assiette avec deux outils déclarés. Le modèle appelle [TOOL_SEARCH] avec
- * les libellés qu'il a lus, on lui répond ce que le catalogue propose, il recommence
- * s'il veut affiner, puis il appelle [TOOL_SUBMIT] avec son repas. Le JSON arrive dans
- * les arguments de ce dernier appel.
- *
- * ### Les quatre façons d'en sortir
- *
- * - **Il rend le repas** : c'est le cas nominal, et le seul qui produise des lignes.
- * - **Il répond en texte** au lieu d'appeler l'outil de réponse. On ne devine pas :
- *   c'est un échec, et l'appelant retombera sur l'analyse ordinaire.
- * - **Les tours sont épuisés.** Trois recherches sans conclure veut dire qu'il tourne
- *   en rond ; continuer coûterait sans rien promettre.
- * - **Le réseau ou le fournisseur casse.** Traduit comme partout ailleurs.
- *
- * ### Ce qui s'accumule
- *
- * `shown` retient les fiches montrées, indexées par référence. C'est ce qui évite un
- * port de relecture : quand le modèle désigne un code, la fiche est déjà là. Une
- * référence qu'il aurait inventée n'y figure pas, et la ligne repart vers l'estimation.
- *
- * `rounds` retient ce que chaque tour a coûté. Le fournisseur ne garde aucun état, donc
- * le dernier aller-retour renvoie l'assiette et les recherches qui l'ont précédée : ne
- * compter que lui annoncerait une fraction de la facture.
- *
- * @see docs/aliments.md
+ * La boucle d'outillage côté Anthropic. Le modèle appelle [TOOL_SEARCH], puis [TOOL_SUBMIT]
+ * avec son repas. Une réponse en texte ou des tours épuisés sont un échec : l'appelant
+ * retombe sur l'analyse ordinaire. `shown` garde les fiches montrées (une référence
+ * inventée part à l'estimation) ; `rounds` cumule le coût de chaque tour (le fournisseur ne
+ * garde aucun état).
  */
 internal suspend fun AnthropicApi.deepRecognize(
     input: RecognitionInput,
@@ -52,8 +28,7 @@ internal suspend fun AnthropicApi.deepRecognize(
     val shown = mutableMapOf<String, Food>()
     val rounds = mutableListOf<TokenUsage?>()
 
-    // Un tour de plus que le nombre de recherches autorisees : le dernier sert a
-    // conclure, sinon trois recherches ne laisseraient aucune occasion de repondre.
+    // Un tour de plus que les recherches, pour conclure.
     repeat(TOOL_ROUNDS + 1) {
         val response = messages(
             configuration.endpoint(),
@@ -68,8 +43,7 @@ internal suspend fun AnthropicApi.deepRecognize(
                 val groups = catalogue.candidatesFor(turn.labels)
                 groups.forEach { group -> group.candidates.forEach { shown[it.reference] = it.food } }
 
-                // Tel quel : ses blocs de raisonnement portent une signature que
-                // l'API exige de revoir, et qu'aucun de nos types ne nomme.
+                // Tel quel : ses blocs de raisonnement portent une signature.
                 messages += AnthropicMessage(role = "assistant", content = turn.content)
                 messages += AnthropicMessage(
                     role = "user",
@@ -80,17 +54,11 @@ internal suspend fun AnthropicApi.deepRecognize(
             }
         }
     }
-    // Trois recherches sans conclure veut dire qu'il tourne en rond ; continuer
-    // couterait sans rien promettre.
+    // Trois recherches sans conclure : on arrete.
     return RecognitionOutcome.Failed(AiError.NothingRecognized)
 }
 
-/**
- * Ce qu'un tour a produit : soit une recherche à satisfaire, soit une issue.
- *
- * Sorti de la boucle quand le seuil de sorties a mordu, et le découpage suit ce que les
- * choses sont : la boucle dit **combien de fois**, ceci dit **ce qui vient d'arriver**.
- */
+/** Ce qu'un tour a produit : une recherche à satisfaire, ou une issue. */
 private sealed interface Turn {
     data class Searching(val labels: List<String>, val callId: String, val content: List<JsonObject>) : Turn
 
@@ -100,12 +68,7 @@ private sealed interface Turn {
 private fun Response<AnthropicResponse>.asTurn(shown: Map<String, Food>, billed: TokenUsage?): Turn =
     body()?.asTurn(shown, billed) ?: Turn.Done(RecognitionOutcome.Failed(toolFailure()))
 
-/**
- * Ce que ce tour a donne.
- *
- * Un `when` et non des sorties anticipees : les quatre cas se lisent alors cote a cote,
- * et c'est ce qui rend evident qu'aucun n'est oublie.
- */
+/** Ce que ce tour a donne. */
 private fun AnthropicResponse.asTurn(shown: Map<String, Food>, billed: TokenUsage?): Turn {
     val call = content.mapNotNull { it.asResponseBlock() }.firstOrNull { it.type == TOOL_USE_BLOCK }
     val arguments = call?.input
@@ -118,13 +81,7 @@ private fun AnthropicResponse.asTurn(shown: Map<String, Food>, billed: TokenUsag
     }
 }
 
-/**
- * La requête d'un tour : les deux outils, et **aucun forçage de sortie**.
- *
- * `output_config` est absent, contrairement au chemin ordinaire. Ce n'est pas un oubli
- * — voir `Tooling.kt` : rien ne dit que le forçage se combine avec l'outillage, et la
- * réponse arrive de toute façon par un appel d'outil.
- */
+/** La requête d'un tour : les deux outils, sans `output_config`. */
 private fun AiConfiguration.toolRequest(messages: List<AnthropicMessage>, prompt: SystemPrompt) = AnthropicRequest(
     model = model,
     maxTokens = TOOL_MAX_TOKENS,
@@ -137,23 +94,12 @@ private fun AiConfiguration.toolRequest(messages: List<AnthropicMessage>, prompt
     toolChoice = ToolChoice(),
 )
 
-/**
- * L'échec d'un tour.
- *
- * Un corps nul sur une réponse réussie est illisible ; sinon c'est le code qui parle,
- * traduit comme partout ailleurs dans ce module.
- */
+/** L'échec d'un tour : corps nul illisible, sinon le code. */
 private fun Response<AnthropicResponse>.toolFailure(): AiError = if (isSuccessful) AiError.Unparseable else toAiError()
 
 private const val TOOL_USE_BLOCK = "tool_use"
 
-/**
- * Plus large que le chemin ordinaire.
- *
- * Une boucle accumule : l'assiette, les candidats de chaque recherche et le
- * raisonnement de chaque tour tiennent dans le même plafond. Le tronquer ferait arriver le JSON
- * du repas coupé au milieu d'un libellé, après avoir payé trois allers-retours.
- */
+/** Plus large que le chemin ordinaire : une boucle accumule dans le même plafond. */
 private const val TOOL_MAX_TOKENS = 8192
 
 private const val SEARCH_DESCRIPTION =

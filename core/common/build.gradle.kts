@@ -8,14 +8,12 @@ android {
 }
 
 dependencies {
-    // api : ce module implemente des ports declares par le domaine, et ses
-    // liaisons Hilt exposent ces types-la.
+    // api : les liaisons Hilt exposent les ports du domaine.
     api(projects.domain)
 
     implementation(libs.kotlinx.coroutines.core)
 
-    // Le jour regarde a deux implementations -- celle-ci et le faux de :core:testing --
-    // et un seul jeu de cas les eprouve toutes les deux.
+    // Un jeu de cas pour les deux implementations du jour.
     testImplementation(projects.core.testing)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.junit.jupiter)

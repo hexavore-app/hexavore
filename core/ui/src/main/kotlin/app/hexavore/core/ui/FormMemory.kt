@@ -5,25 +5,11 @@ import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
 
 /**
- * Ce qu'une saisie garde pour survivre à la mort du processus.
+ * Ce qu'une saisie garde pour survivre à la mort du processus (fréquente pendant la prise
+ * de photo), dans le `SavedStateHandle` du `ViewModel`.
  *
- * Android tue volontiers une application en arrière-plan — pendant que l'appareil photo
- * du système est ouvert, c'est presque la règle — puis la recrée sur l'écran qu'on avait
- * quitté. Le `ViewModel`, lui, ne survit pas : sans cette mémoire, l'écran repartait de
- * ce que sa route lui donnait, et la saisie était perdue — une proposition d'IA payée
- * comprise, qui ne se rejoue pas.
- *
- * **Dans le `SavedStateHandle` du `ViewModel`**, et pas dans celui de l'entrée de pile :
- * ce sont deux objets différents. C'est celui-là qu'Android range avec
- * l'écran et rend à sa recréation.
- *
- * **Quelques kilo-octets, jamais une image.** Android plafonne ce qu'une application garde
- * pour ses écrans, et le dépasser fait tout perdre : une photo se range dans un fichier,
- * et seul son chemin passe ici.
- *
- * **Une mémoire illisible ne vaut rien**, et c'est la règle qui la rend sûre : un état
- * écrit par une autre version, ou abîmé, fait repartir l'écran de sa route plutôt que de
- * le faire tomber à la réouverture.
+ * Quelques kilo-octets, jamais une image : Android plafonne cet état. Une mémoire illisible
+ * (abîmée, autre version) fait repartir l'écran de sa route.
  */
 class FormMemory<T>(
     private val handle: SavedStateHandle,
@@ -45,10 +31,7 @@ class FormMemory<T>(
     }
 
     private companion object {
-        /**
-         * Un champ inconnu ne rend pas la mémoire illisible : c'est la seule différence
-         * qu'une version suivante peut lui faire, et elle ne retire rien.
-         */
+        /** Un champ inconnu ne rend pas la memoire illisible. */
         val FORMAT = Json { ignoreUnknownKeys = true }
     }
 }

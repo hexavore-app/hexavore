@@ -11,19 +11,9 @@ import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
 /**
- * Ce que **les deux** implémentations du jour regardé doivent tenir.
- *
- * Le port a un vrai — [CurrentSelectedDay], qui normalise contre l'horloge — et un
- * faux, `InMemorySelectedDay`, qui normalise contre une date qu'on lui donne. Rien ne
- * les éprouvait ensemble, et le faux acceptait de ne pas normaliser du tout : sa date
- * du jour était facultative. C'est la configuration exacte que les contrats
- * empêchent — un faux plus indulgent que le vrai, des tests écrits contre le faux — et
- * qui avait déjà coûté quatre défauts livrés.
- *
- * Ce jeu est écrit une fois et exécuté deux fois.
- *
- * **Ce qu'il ne prouve pas.** Que quoi que ce soit à l'écran suive ce flux, ni que le
- * bouton d'ajout écrive bien sur le jour rendu : c'est le rôle de `DraftDayTest`.
+ * Ce que le vrai ([CurrentSelectedDay]) et le faux (`InMemorySelectedDay`) doivent tenir,
+ * pour que le faux ne soit pas plus indulgent. Que le bouton d'ajout écrive sur ce jour est
+ * le rôle de `DraftDayTest`.
  */
 abstract class SelectedDayContract {
     protected abstract fun jour(): SelectedDay
@@ -44,9 +34,7 @@ abstract class SelectedDayContract {
 
     @Test
     fun `choisir aujourd hui range null, et non sa date`() {
-        // La regle structurante : sans elle, un ecran laisse ouvert pendant la nuit
-        // continuerait d'afficher la veille jusqu'a ce que quelqu'un touche une
-        // pastille. `null` veut dire aujourd'hui, quel que soit le jour qu'il est.
+        // `null` veut dire aujourd'hui, quel que soit le jour.
         val jour = jour()
 
         jour.select(AUJOURD_HUI)
@@ -66,8 +54,7 @@ abstract class SelectedDayContract {
 
     @Test
     fun `le flux porte la meme valeur que la lecture immediate`() = runBlocking {
-        // Deux facons de lire, et rien ne garantissait qu'elles disent la meme chose :
-        // l'ecran observe le flux, `CreateDraft` lit sans suspendre.
+        // Le flux et la lecture directe disent la meme chose.
         val jour = jour()
         jour.select(MARDI)
 

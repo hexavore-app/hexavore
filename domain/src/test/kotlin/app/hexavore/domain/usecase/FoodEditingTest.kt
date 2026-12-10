@@ -25,14 +25,8 @@ import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
 /**
- * **Modifier un aliment ne change pas les entrées déjà enregistrées.**
- *
- * Une ligne de journal fige ses valeurs : on modifie la fiche, et le journal ne
- * bouge pas.
- *
- * Un journal alimentaire est un registre d'événements. Sans cette règle, un fabricant
- * qui reformule son produit réécrirait un journal vieux de six mois, et supprimer un
- * aliment amputerait l'historique.
+ * **Modifier un aliment ne change pas les entrées déjà enregistrées** : le journal fige ses
+ * valeurs.
  */
 class FoodEditingTest {
     private val diary = InMemoryDiaryRepository()
@@ -89,9 +83,7 @@ class FoodEditingTest {
 
     @Test
     fun `enregistrer un plat verse sa fiche au catalogue et note l usage`() = runTest {
-        // Un aliment de la table de l'ANSES n'entre au catalogue que le jour ou il
-        // est vraiment mange : copier 3 484 lignes a l'installation gonflerait la
-        // base et la recherche avec 99 % de contenu jamais utilise.
+        // Une fiche de l'ANSES n'entre au catalogue qu'une fois mangee.
         val catalogueVide = InMemoryFoodCatalog()
         val logDish = LogDish(diary, catalogueVide, favoris, clock, ids)
 
@@ -129,8 +121,7 @@ class FoodEditingTest {
 
     @Test
     fun `une fiche deja connue n est pas ecrasee par un plat qui la cite`() = runTest {
-        // Le brouillon ouvert depuis dix minutes porte encore l'ancienne version.
-        // L'enregistrer ne doit pas defaire la correction faite entre-temps.
+        // Un brouillon ouvert avant la correction ne la defait pas.
         saveCustomFood(CustomFoodDraft(id = PATES.id, name = PATES.name, per100g = NutrientValues(kcal = 320.0)))
 
         logDish(brouillonDe(PATES))

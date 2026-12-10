@@ -6,32 +6,21 @@ import org.gradle.kotlin.dsl.dependencies
 import org.gradle.kotlin.dsl.project
 
 /**
- * `hexavore.android.feature` — un module d'ecran.
- *
- * Il apporte ce que tout `:feature` a par definition : le domaine, le design
- * system, Compose, le cycle de vie et Hilt. Ce sont les dependances qui decoulent
- * de ce qu'est un ecran, pas des choix propres a l'un d'eux.
- *
- * Ce qui n'y figure **pas** est aussi voulu : aucun adaptateur. Un `:feature` ne
- * voit que des cas d'usage, jamais un depot concret ni un type Room. Un module qui
- * en aurait besoin devrait l'ecrire lui-meme, donc se faire remarquer en revue.
- * Voir docs/architecture.md.
+ * `hexavore.android.feature` : domaine, design system, Compose, cycle de vie, Hilt. Aucun
+ * adaptateur : un `:feature` ne voit que des cas d'usage.
  */
 class AndroidFeatureConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
         with(target) {
             pluginManager.apply("hexavore.android.library.compose")
             pluginManager.apply("hexavore.android.hilt")
-            // Chaque :feature declare sa propre destination, sous la forme d'une
-            // data class @Serializable. C'est ce plugin qui lui fabrique un
-            // serialiseur, donc ce qui rend la route typee plutot qu'une chaine.
+            // Les routes sont des data class @Serializable.
             pluginManager.apply("org.jetbrains.kotlin.plugin.serialization")
 
             dependencies {
                 "implementation"(project(":domain"))
                 "implementation"(project(":core:designsystem"))
-                // La memoire d'une saisie a travers la mort du processus : tout
-                // ecran qui a un formulaire en a besoin, et la regle n'est ecrite qu'une fois.
+                // La memoire d'une saisie a travers la mort du processus.
                 "implementation"(project(":core:ui"))
 
                 "implementation"(platform(catalogPlatform("androidx-compose-bom")))
@@ -43,17 +32,12 @@ class AndroidFeatureConventionPlugin : Plugin<Project> {
                 "implementation"(catalogLibrary("androidx-lifecycle-viewmodel-compose"))
                 "implementation"(catalogLibrary("androidx-hilt-navigation-compose"))
                 "implementation"(catalogLibrary("androidx-navigation-compose"))
-                // Declaree explicitement : la navigation l'embarque, mais c'est
-                // notre code qui porte @Serializable, et dependre d'une transitive
-                // pour une annotation qu'on ecrit soi-meme est une dette qui se
-                // paie au premier changement de version de la navigation.
+                // Explicite : c'est notre code qui porte @Serializable.
                 "implementation"(catalogLibrary("kotlinx-serialization-core"))
 
                 "debugImplementation"(catalogLibrary("androidx-compose-ui-tooling"))
 
-                // Les fausses implementations des ports ne sont pas des bequilles
-                // de test : ce sont les premieres implementations, celles contre
-                // lesquelles un ecran est ecrit avant que la base n'existe.
+                // Les faux des ports, premieres implementations.
                 "testImplementation"(project(":core:testing"))
                 "testImplementation"(catalogLibrary("junit-jupiter"))
                 "testImplementation"(catalogLibrary("kotlinx-coroutines-test"))

@@ -26,16 +26,8 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
 /**
- * Les quatre derniers fournisseurs, devant un vrai serveur.
- *
- * Une seule classe les sert, donc un seul jeu de cas — et ce qui s'y juge est ce qui
- * **ne se voit qu'ici** : le contenu qui change de forme selon qu'il y a une image, le
- * schéma qui ne part que chez celui qui le prend, et l'URL de base saisie à la main,
- * qui est le seul endroit du projet où l'utilisateur peut écrire quelque chose que
- * personne n'a validé.
- *
- * Ce qu'ils ne revérifient pas : le parseur et le prompt, éprouvés ailleurs et
- * partagés par les six fournisseurs.
+ * Les quatre fournisseurs `chat/completions` devant un vrai serveur : le contenu qui change
+ * de forme avec une image, le schéma réservé à qui le prend, l'URL saisie à la main.
  */
 class OpenAiCompatibleRecognizerTest {
     private val server = MockWebServer()
@@ -71,9 +63,7 @@ class OpenAiCompatibleRecognizerTest {
 
     @Test
     fun `une base qui porte deja son v1 n en recoit pas un second`() = runTest {
-        // Le premier fournisseur dont l'URL se saisit vraiment a la main : les relais
-        // s'annoncent tantot avec, tantot sans. Un second `/v1` rendrait un 404 que
-        // personne ne rapporterait a cette ligne.
+        // Un `/v1` deja saisi n'est pas double.
         server.enqueue(ok(ONE_ITEM))
 
         recognize(RecognitionInput.Text("une pomme"), baseUrl = server.url("/v1").toString())
@@ -83,9 +73,7 @@ class OpenAiCompatibleRecognizerTest {
 
     @Test
     fun `une description part en chaine, pas en tableau`() = runTest {
-        // Les deux formes sont legales chez OpenAI, mais un relais compatible
-        // n'accepte parfois que la premiere -- et c'est celui-la qu'on ne peut pas
-        // tester.
+        // Une chaine sans image : certains relais n'acceptent qu'elle.
         server.enqueue(ok(ONE_ITEM))
 
         recognize(RecognitionInput.Text("un bol de riz"))
@@ -112,8 +100,7 @@ class OpenAiCompatibleRecognizerTest {
 
     @Test
     fun `la consigne systeme est un message, et le premier`() = runTest {
-        // La troisieme forme rencontree pour la meme idee : un champ chez Anthropic,
-        // un objet a part chez Gemini, un message ici.
+        // La consigne systeme est un message.
         server.enqueue(ok(ONE_ITEM))
 
         recognize(RecognitionInput.Text("une pomme"))
@@ -141,8 +128,7 @@ class OpenAiCompatibleRecognizerTest {
 
     @Test
     fun `une reponse tronquee n est pas une reponse illisible`() = runTest {
-        // `length` dit qu'il manque la fin du JSON, `content_filter` que le
-        // fournisseur a decline. Ni l'un ni l'autre n'est un defaut technique.
+        // `length` et `content_filter` ne sont pas des defauts techniques.
         assertEquals(AiError.NothingRecognized, failureOn("length"))
         assertEquals(AiError.NothingRecognized, failureOn("content_filter"))
     }
@@ -157,9 +143,7 @@ class OpenAiCompatibleRecognizerTest {
 
     @Test
     fun `ce qu un relais inconnu repond est conserve`() = runTest {
-        // D'autant plus utile ici qu'une URL saisie a la main peut atteindre
-        // n'importe quoi : la page d'erreur du service vise est la seule chose qui
-        // puisse le dire.
+        // Le 400 fourre-tout joint la reponse du service vise.
         server.enqueue(MockResponse().setResponseCode(BAD_REQUEST).setBody("""{"error":"model not found"}"""))
 
         val error = (recognize(RecognitionInput.Text("un jus")) as RecognitionOutcome.Failed).error
@@ -185,9 +169,7 @@ class OpenAiCompatibleRecognizerTest {
 
     @Test
     fun `l estimation part avec son propre prompt et son propre schema`() = runTest {
-        // L'etape 4 emprunte la meme route et la meme cle, et rien d'autre : deux
-        // questions differentes ne se posent pas avec la meme consigne, et un schema
-        // de reconnaissance ferait rendre des unites la ou on attend des macros.
+        // L'estimation : meme route et meme cle, autre consigne et autre schema.
         server.enqueue(ok(ESTIMATION))
 
         val foods = estimate(listOf("tofu fume au sesame", "sauce maison"))

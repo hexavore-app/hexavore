@@ -15,21 +15,9 @@ import retrofit2.Response
 import java.util.Base64
 
 /**
- * La même boucle, dans l'autre dialecte.
- *
- * **Les trois écarts avec Anthropic, et aucun n'a été deviné** — la forme vient de la
- * référence de `generateContent` :
- *
- * - les outils sont enveloppés dans `functionDeclarations` au lieu d'être la liste ;
- * - l'appel arrive dans une *part* (`functionCall`) et non dans un bloc typé, et sa
- *   réponse repart dans une part `functionResponse` d'un contenu de rôle `user` ;
- * - cette réponse est un **objet**, pas une chaîne : on y range le JSON analysé.
- *
- * Ce qui reste identique est tout le reste — le nombre de tours, ce qu'on accumule, les
- * quatre façons d'en sortir, et le parseur du repas rendu. C'est ce que `Tooling.kt`
- * porte, et c'est la moitié qui compte.
- *
- * @see docs/aliments.md
+ * La boucle d'outillage côté Gemini : outils dans `functionDeclarations`, appel dans une
+ * part `functionCall`, réponse dans une part `functionResponse` (un objet) de rôle `user`.
+ * Le reste vient de `Tooling.kt`.
  */
 internal suspend fun GeminiApi.deepRecognize(
     input: RecognitionInput,
@@ -55,8 +43,7 @@ internal suspend fun GeminiApi.deepRecognize(
                 val groups = catalogue.candidatesFor(turn.labels)
                 groups.forEach { group -> group.candidates.forEach { shown[it.reference] = it.food } }
 
-                // Tel quel : la signature de pensee de l'appel vit dans des champs
-                // que nos types ne nomment pas, et le modele exige de la revoir.
+                // Tel quel : la signature de pensee doit revenir.
                 contents += turn.content.asModelTurn()
                 contents += GeminiContent(
                     role = "user",
@@ -89,12 +76,7 @@ private fun Response<GeminiResponse>.asGeminiTurn(shown: Map<String, Food>, bill
     }
 }
 
-/**
- * La reponse d outil, dans une part.
- *
- * `response` est un **objet** et non une chaine, a la difference d Anthropic : le JSON
- * qu on vient d ecrire est donc reanalyse pour repartir comme structure.
- */
+/** La reponse d'outil, en objet : le JSON est reanalyse. */
 private fun List<LabelCandidates>.asFunctionResponse(name: String) = GeminiPart(
     functionResponse = GeminiFunctionResponse(
         name = name,
@@ -103,12 +85,8 @@ private fun List<LabelCandidates>.asFunctionResponse(name: String) = GeminiPart(
 )
 
 /**
- * La requête d'un tour : les deux outils, et **aucun schéma de sortie**.
- *
- * `generationConfig` est absent en entier, et pas seulement son schéma : le plafond de
- * jetons y vivait, et le porter seul dans un objet dont le reste est nul rendrait un
- * champ vide que rien n'attend. La boucle s'en passe — les modèles de Gemini ont un
- * plafond par défaut plus large que ce qu'une réponse d'outil demande.
+ * La requête d'un tour : les deux outils, sans `generationConfig` (le plafond par défaut
+ * suffit).
  */
 private fun AiConfiguration.geminiToolRequest(contents: List<JsonObject>, prompt: SystemPrompt) = GeminiRequest(
     contents = contents,

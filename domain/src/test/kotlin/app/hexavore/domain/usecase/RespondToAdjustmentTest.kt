@@ -18,21 +18,14 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
-/**
- * Les trois issues d'une suggestion.
- *
- * **Aucune suggestion n'est appliquée sans accord explicite** — c'est un critère de fin
- * de tranche, et il tient à une propriété simple : *accepter* est le
- * seul chemin qui écrit un objectif. Les deux autres cas l'affirment.
- */
+/** Les trois issues d'une suggestion : seul *accepter* écrit un objectif. */
 class RespondToAdjustmentTest {
     private val goals = InMemoryGoals(listOf(COURANT))
     private val settings = InMemoryAdjustmentSettings()
 
     @Test
     fun `accepter ouvre une version, il n en modifie aucune`() = runTest {
-        // Un objectif n'est jamais modifie en place. L'ancien recoit une date de
-        // fin, le neuf prend la journee.
+        // Une nouvelle version, jamais une modification.
         respond()(AdjustmentResponse.ACCEPT, SUGGESTION)
 
         assertEquals(2, goals.all.size)
@@ -56,8 +49,7 @@ class RespondToAdjustmentTest {
 
     @Test
     fun `le cap ne bouge pas`() = runTest {
-        // Seuls les six chiffres changent : la strategie, le poids vise et l'echeance
-        // decrivent ce qu'on veut, et l'adaptation ne le renegocie pas.
+        // Seuls les six chiffres changent.
         respond()(AdjustmentResponse.ACCEPT, SUGGESTION)
 
         val neuf = goals.all.single { it.active }
@@ -95,8 +87,7 @@ class RespondToAdjustmentTest {
 
     @Test
     fun `sans objectif courant, accepter n ecrit rien`() = runTest {
-        // L'objectif a pu etre remplace pendant que la carte etait a l'ecran. Ecrire
-        // quand meme creerait une version sortie de nulle part.
+        // L'objectif a disparu : rien n'est ecrit.
         val vide = InMemoryGoals()
 
         RespondToAdjustment(vide, settings, SequentialIdGenerator(), FixedClock.atNoon(AUJOURD_HUI))(

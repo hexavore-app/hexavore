@@ -12,18 +12,9 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * Les migrations, éprouvées sur des données et pas seulement sur un schéma.
- *
- * Le mécanisme existait avant d'avoir quoi que ce soit à migrer, et c'était tout
- * son intérêt : la première vraie migration s'y ajoute au lieu de l'inaugurer.
- *
- * Ces tests partent d'une base de version 1 **peuplée**, migrent, et relisent le
- * contenu. Vérifier que la migration ne plante pas ne prouverait rien : une
- * migration qui perd une colonne, réécrit un `NULL` en `0` ou vide une table
- * réussit parfaitement de ce point de vue.
- *
- * Ils tournent sous Robolectric et non sur un appareil : un test de migration qu'il
- * faut brancher un téléphone pour exécuter est un test qu'on n'exécute pas.
+ * Les migrations, éprouvées sur une base **peuplée** puis relue : une migration qui perd
+ * une colonne ou réécrit un `NULL` en `0` ne plante pas. Sous Robolectric, pour tourner
+ * partout.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [ROBOLECTRIC_SDK])
@@ -58,9 +49,7 @@ class MigrationTest {
 
     @Test
     fun `une valeur inconnue reste inconnue apres la migration`() {
-        // La faute qu'une recopie de table rend facile : remplir les colonnes
-        // nullables avec un defaut. Trois mois de journal deviendraient trois mois
-        // sans fibres, et rien ne le dirait.
+        // Les NULL restent NULL a la recopie.
         helper.createDatabase(TEST_DATABASE, 1).use { it.seedVersionOne() }
 
         migrate().use { database ->
@@ -74,9 +63,7 @@ class MigrationTest {
 
     @Test
     fun `une ligne d avant le catalogue ne se voit pas attribuer de provenance`() {
-        // NULL est exact : ces lignes ont ete tapees a la main, elles ne viennent
-        // d'aucune fiche. Leur en inventer une fausserait le seul usage de cette
-        // colonne, qui est de dire d'ou vient un chiffre.
+        // Les lignes anciennes n'ont pas de fiche.
         helper.createDatabase(TEST_DATABASE, 1).use { it.seedVersionOne() }
 
         migrate().use { database ->
@@ -104,9 +91,7 @@ class MigrationTest {
 
     @Test
     fun `supprimer un aliment ne supprime pas les lignes qui le citaient`() {
-        // Le pendant du precedent, et l'invariant du projet : un journal est un
-        // registre d'evenements. Supprimer un aliment personnel defait la
-        // provenance, il n'ampute pas l'historique.
+        // Supprimer un aliment defait la provenance, pas l'historique.
         helper.createDatabase(TEST_DATABASE, 1).use { it.seedVersionOne() }
 
         migrate().use { database ->
@@ -127,9 +112,8 @@ class MigrationTest {
 
     @Test
     fun `deux aliments personnels sans reference cohabitent`() {
-        // L'index unique porte sur (source, source_ref), et deux NULL ne sont jamais
-        // egaux en SQLite : c'est ce qui le rend partiel sans clause WHERE. Un seul
-        // aliment par code CIQUAL, mais autant d'aliments personnels que voulu.
+        // Deux NULL ne se heurtent pas : un par code, autant de fiches personnelles que
+        // voulu.
         helper.createDatabase(TEST_DATABASE, 1).close()
 
         migrate().use { database ->
@@ -159,10 +143,7 @@ class MigrationTest {
 
     @Test
     fun `un plat ecrit avant les titres n en recoit aucun`() {
-        // Personne n'a nomme ces plats ni choisi leur moment : l'application ne le
-        // demandait pas. Les remplir ici affirmerait un choix que personne n'a fait,
-        // et le ferait pour des mois de journal d'un coup. Leur moment se deduit de
-        // leur heure a l'affichage, ce qui est la bonne lecture dans le cas courant.
+        // Titre et moment restent NULL.
         helper.createDatabase(TEST_DATABASE, 1).use { it.seedVersionOne() }
 
         migrate().use { database ->
@@ -176,9 +157,7 @@ class MigrationTest {
 
     @Test
     fun `la migration des titres garde les lignes du plat`() {
-        // `ALTER TABLE ADD COLUMN` ne recopie pas la table, donc rien ne se perd --
-        // mais c'est la propriete qui compte, pas le moyen, et la prochaine migration
-        // de cette table pourrait, elle, recopier.
+        // Rien ne se perd, meme si la prochaine migration recopie.
         helper.createDatabase(TEST_DATABASE, 1).use { it.seedVersionOne() }
 
         migrate().use { database ->
@@ -193,8 +172,6 @@ class MigrationTest {
 
     @Test
     fun `un journal ecrit avant la tranche 4 se relit apres`() {
-        // Trois tables neuves et rien qui bouge : c'est la meilleure espece de
-        // migration, et c'est cette propriete-la qu'on eprouve.
         helper.createDatabase(TEST_DATABASE, 1).use { it.seedVersionOne() }
 
         migrate().use { database ->
@@ -209,9 +186,7 @@ class MigrationTest {
 
     @Test
     fun `la migration n invente ni profil ni objectif`() {
-        // Un profil « moyen » produirait un objectif que personne n'a demande, et les
-        // journees deja notees se retrouveraient jugees sur une regle qu'elles
-        // n'avaient pas. L'absence est la reponse exacte.
+        // Aucun profil invente.
         helper.createDatabase(TEST_DATABASE, 1).use { it.seedVersionOne() }
 
         migrate().use { database ->
@@ -223,9 +198,7 @@ class MigrationTest {
 
     @Test
     fun `deux objectifs actifs sont refuses par la base`() {
-        // Un seul objectif ouvert, tenu par un index unique et non par une convention
-        // d'ecriture. Deux NULL ne se heurtent jamais en SQLite : c'est `active_key`
-        // qui les fait entrer en collision.
+        // Deux objectifs actifs se heurtent sur `active_key`.
         helper.createDatabase(TEST_DATABASE, 1).close()
 
         migrate().use { database ->
@@ -251,9 +224,7 @@ class MigrationTest {
 
     @Test
     fun `une journee est comparee a l objectif actif ce jour-la`() {
-        // La requete que le versionnement des objectifs achete. Le 15 mai releve du premier objectif, le 15
-        // juillet du second, et la borne de fin est exclue : le 1er juin appartient
-        // au nouveau.
+        // Le 1er juin appartient au nouvel objectif.
         helper.createDatabase(TEST_DATABASE, 1).close()
 
         migrate().use { database ->
@@ -268,8 +239,7 @@ class MigrationTest {
 
     @Test
     fun `une journee anterieure au premier objectif n en a aucun`() {
-        // Et non l'objectif courant applique retroactivement : une journee notee
-        // avant qu'un objectif existe n'a rien a quoi se comparer.
+        // Avant le premier objectif, rien.
         helper.createDatabase(TEST_DATABASE, 1).close()
 
         migrate().use { database ->
@@ -309,9 +279,7 @@ class MigrationTest {
 
     @Test
     fun `un objectif ecrit avant la version 4 se relit apres, avec ses six chiffres`() {
-        // La table est recreee sans `manual_fields` : SQLite ne sait pas supprimer une
-        // colonne sous minSdk 26. Une recopie perd tout ce qu'on a oublie de nommer, et
-        // ce sont les six chiffres qui comptent -- ils ne doivent pas bouger d'un gramme.
+        // Recopie sans `manual_fields` : les six chiffres ne bougent pas.
         helper.createDatabase(TEST_DATABASE, 3).use { it.seedGoalVersionThree() }
 
         migrate().use { database ->
@@ -331,9 +299,7 @@ class MigrationTest {
 
     @Test
     fun `l objectif clos garde sa date de fin apres la recopie`() {
-        // Un objectif clos et un objectif courant : c'est la paire qui fait tomber une
-        // recopie qui aurait decale une colonne, puisque `ended_at` et `active_key`
-        // sont les deux seules a differer entre eux.
+        // Un objectif clos et un courant : un decalage de colonne se verrait.
         helper.createDatabase(TEST_DATABASE, 3).use { database ->
             database.seedGoalVersionThree(id = "g1", endedAt = "2026-06-01")
             database.seedGoalVersionThree(id = "g2", endedAt = null)
@@ -351,9 +317,7 @@ class MigrationTest {
 
     @Test
     fun `l index qui interdit deux objectifs actifs survit a la recreation de la table`() {
-        // Le piege de cette migration. Les index ne suivent pas une table renommee :
-        // les oublier laisse la migration reussir, et l'invariant « au plus un objectif
-        // actif » disparait chez ceux qui migrent, chez eux seulement.
+        // Les index sont recrees apres le renommage.
         helper.createDatabase(TEST_DATABASE, 3).use { it.seedGoalVersionThree() }
 
         migrate().use { database ->
@@ -367,8 +331,7 @@ class MigrationTest {
 
     @Test
     fun `un journal ecrit avant les favoris se relit apres`() {
-        // `dish` est recreee pour recevoir sa cle etrangere -- SQLite ne sait pas en
-        // ajouter une apres coup. Une recopie perd tout ce qu'on a oublie de nommer.
+        // `dish` recreee ne perd rien.
         helper.createDatabase(TEST_DATABASE, 1).use { it.seedVersionOne() }
 
         migrate().use { database ->
@@ -384,9 +347,7 @@ class MigrationTest {
 
     @Test
     fun `supprimer un favori delie les plats qui en venaient, sans les effacer`() {
-        // Un journal est un registre d'evenements : le modele qui a servi a composer
-        // un repas n'a pas a emporter le repas en disparaissant. C'est la meme regle
-        // que pour un aliment personnel supprime.
+        // Supprimer un favori delie les plats.
         helper.createDatabase(TEST_DATABASE, 1).use { it.seedVersionOne() }
 
         migrate().use { database ->
@@ -406,8 +367,7 @@ class MigrationTest {
 
     @Test
     fun `deux favoris ne peuvent pas porter le meme nom normalise`() {
-        // C'est l'index qui tient la regle, pas la seule discipline d'ecriture :
-        // « Petit-dej » et « petit dej » ne se distinguent pas dans une liste.
+        // L'unicite est tenue par l'index.
         helper.createDatabase(TEST_DATABASE, 1).close()
 
         migrate().use { database ->
@@ -420,9 +380,7 @@ class MigrationTest {
 
     @Test
     fun `supprimer un aliment delie le composant sans vider le favori`() {
-        // Les six valeurs enregistrees avec le composant prennent alors le relais :
-        // c'est la raison pour laquelle elles sont ecrites meme quand une fiche est
-        // citee.
+        // Les valeurs du composant prennent le relais.
         helper.createDatabase(TEST_DATABASE, 1).close()
 
         migrate().use { database ->
@@ -447,9 +405,7 @@ class MigrationTest {
 
     @Test
     fun `un aliment ecrit avant le cache garde ses valeurs et n en gagne aucune`() {
-        // Deux colonnes ajoutees par ALTER TABLE, sans recopie. Ce qu'on verifie est
-        // que les fiches existantes restent a NULL : un `0` par defaut sur is_liquid
-        // affirmerait « solide » de 3 484 aliments que personne n'a regardes.
+        // Les fiches existantes restent a NULL.
         helper.createDatabase(TEST_DATABASE, 1).close()
 
         migrate().use { database ->
@@ -467,10 +423,7 @@ class MigrationTest {
 
     @Test
     fun `l index qui interdit le doublon au double scan survit a la migration`() {
-        // Un ALTER TABLE ne touche pas les index -- mais c'est une propriete du chemin
-        // choisi, pas du resultat. Une migration future qui recopierait cette table la
-        // perdrait sans que la validation de schema le voie, et le double scan
-        // d'un meme produit ferait deux fiches.
+        // Les index de `food` survivent.
         helper.createDatabase(TEST_DATABASE, 1).close()
 
         migrate().use { database ->
@@ -483,10 +436,7 @@ class MigrationTest {
 
     @Test
     fun `un aliment personnel et un produit en cache partagent un code-barres`() {
-        // On cree la fiche hors ligne, on rescanne connecte : les deux existent, et
-        // l'index unique porte sur le couple (source, source_ref), donc les laisse
-        // cohabiter. C'est ce que `byBarcode` departage, en donnant la main a celle
-        // que l'utilisateur a saisie.
+        // Une fiche personnelle et un produit en cache cohabitent sous le meme code.
         helper.createDatabase(TEST_DATABASE, 1).close()
 
         migrate().use { database ->
@@ -499,11 +449,7 @@ class MigrationTest {
 
     @Test
     fun `une base migree n a aucune progression, et c est exact`() {
-        // Une base existante porte peut-etre des mois de journal ; la progression
-        // qu'elle vaut se recalcule au premier affichage, depuis les plats eux-memes.
-        // Ecrire ici des valeurs deduites referait ce calcul dans un endroit qui n'a
-        // ni les objectifs versionnes ni la regle de la journee parfaite -- donc le
-        // referait faux.
+        // Rien n'est rempli.
         helper.createDatabase(TEST_DATABASE, 1).use { it.seedVersionOne() }
 
         migrate().use { database ->
@@ -514,9 +460,7 @@ class MigrationTest {
 
     @Test
     fun `un palier ne se range qu une fois, et garde sa date`() {
-        // C'est ce qui empeche l'ecran d'annoncer que la serie de cent jours a ete
-        // obtenue ce matin. La clef primaire porte la regle ; le DAO l'applique avec
-        // un IGNORE, et ce cas verifie que la table le permet.
+        // La cle primaire tient un palier unique.
         helper.createDatabase(TEST_DATABASE, 1).close()
 
         migrate().use { database ->
@@ -533,9 +477,7 @@ class MigrationTest {
 
     @Test
     fun `effacer les donnees emporte la progression`() {
-        // « Effacer mes donnees » qui laisserait les paliers en place rendrait une
-        // application a moitie neuve, ou l'on repart de zero avec le niveau de
-        // quelqu'un d'autre.
+        // L'effacement emporte la progression.
         helper.createDatabase(TEST_DATABASE, 1).close()
 
         migrate().use { database ->
@@ -551,9 +493,8 @@ class MigrationTest {
 
     @Test
     fun `un ancien niveau d activite se traduit en metier et en seances`() {
-        // La traduction est choisie sur le **facteur** : « modere » valait 1,55, et
-        // « debout + trois seances » vaut exactement 1,55. L'objectif calcule ne bouge
-        // donc pas.
+        // La traduction garde le facteur : « modere » (1,55) devient « debout + trois
+        // seances » (1,55).
         helper.createDatabase(TEST_DATABASE, BEFORE_ACTIVITY_SPLIT).use { it.seedProfile(level = "MODERATE") }
 
         migrate().use { database ->
@@ -567,9 +508,8 @@ class MigrationTest {
 
     @Test
     fun `chaque ancien niveau trouve son couple`() {
-        // Les cinq d'un coup, et **cinq lignes plutot que cinq migrations** : une base
-        // ne se recree pas apres avoir ete migree, et la cle primaire de `profile`
-        // porte sur l'identifiant -- rien n'interdit d'en ecrire cinq le temps d'un cas.
+        // Cinq lignes plutot que cinq migrations : une base ne se recree pas apres
+        // migration.
         val attendus = mapOf(
             "SEDENTARY" to ("DESK" to 0),
             "LIGHT" to ("DESK" to 3),
@@ -607,14 +547,7 @@ class MigrationTest {
 
     // --- Outillage ------------------------------------------------------------
 
-    /**
-     * `validateDroppedTables = true` : une table oubliée dans une migration future
-     * doit faire échouer ce test, pas survivre en silence.
-     *
-     * L'opérateur d'étalement copie le tableau ; sur une chaîne qui compte une
-     * migration, l'argument de performance ne s'applique pas, et l'API de Room
-     * n'offre pas d'autre voie.
-     */
+    /** `validateDroppedTables = true` : une table oubliée fait échouer le test. */
     @Suppress("SpreadOperator")
     private fun migrate(): SupportSQLiteDatabase = helper.runMigrationsAndValidate(
         TEST_DATABASE,
@@ -624,11 +557,8 @@ class MigrationTest {
     )
 
     /**
-     * Un profil, ecrit comme les versions anterieures a 9 l'ecrivaient.
-     *
-     * **Depuis la version 8 et non la 1** : la table `profile` n'existe qu'a partir de
-     * la 4, et une base v1 n'a nulle part ou l'ecrire. Les cas qui parlent du journal
-     * partent de la 1, parce que lui existe depuis toujours.
+     * Un profil ecrit comme avant la version 9, depuis la version 8 (la table n'existe qu'a
+     * partir de la 4).
      */
     private fun SupportSQLiteDatabase.seedProfile(level: String, id: String = "singleton") {
         execSQL(
@@ -709,18 +639,14 @@ class MigrationTest {
                 kcal, protein_g, carb_g, sugar_g, fat_g, fiber_g, created_at
             ) VALUES (?, ?, ?, ?, 'CALCULATED', 'LOSE', 80.0, '2027-02-08', ?, 144.0, 312.0, 63.0, 70.0, 35.0, 1000)
             """.trimIndent(),
-            // `active_key` vaut 1 tant que l'objectif court, l'identifiant une fois
-            // clos : c'est ce qui fait entrer deux objectifs actifs en collision.
+            // `active_key` : 1 tant qu'il court, l'identifiant une fois clos.
             arrayOf(id, startedAt, endedAt, if (endedAt == null) "1" else id, kcal),
         )
     }
 
     /**
-     * Un objectif tel que la **version 3** l'écrivait, `manual_fields` compris.
-     *
-     * Deux compteurs y sont déclarés fixés à la main. C'est le seul état que la colonne
-     * ait jamais pu prendre en base, et c'est celui sur lequel la migration 3 → 4 doit
-     * être éprouvée : une base vide traverserait n'importe quelle recopie.
+     * Un objectif de version 3, `manual_fields` compris : une base vide traverserait
+     * n'importe quelle recopie.
      */
     private fun SupportSQLiteDatabase.seedGoalVersionThree(id: String = "g1", endedAt: String? = null) {
         execSQL(
@@ -786,14 +712,8 @@ class MigrationTest {
     }
 }
 
-/**
- * Version d'Android simulée par Robolectric.
- *
- * Choisie parmi celles que la version de Robolectric embarque, et non alignée sur
- * `compileSdk` : ce test porte sur SQLite et sur le schéma, pas sur une API dont la
- * version importerait.
- */
 /** La derniere version qui portait un niveau d'activite unique. */
 private const val BEFORE_ACTIVITY_SPLIT = 8
 
+/** Une version embarquée par Robolectric : le test porte sur SQLite, pas sur une API. */
 internal const val ROBOLECTRIC_SDK = 33

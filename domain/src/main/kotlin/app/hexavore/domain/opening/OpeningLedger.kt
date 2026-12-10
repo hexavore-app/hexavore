@@ -4,12 +4,8 @@ import kotlinx.coroutines.flow.Flow
 import java.time.Instant
 
 /**
- * Ce que l'application retient de ses ouvertures, pour espacer ce qu'elle y dit.
- *
- * **Rien de personnel, et rien qui sorte.** Un compte, un instant, les astuces déjà
- * vues, et ce qu'on a répondu à la demande d'avis : de quoi ne pas répéter, ni insister.
- * Le fichier est celui des pastilles et du tour — l'état de ce que l'écran a déjà dit —,
- * et un effacement complet le vide avec le reste.
+ * Ce que l'application retient de ses ouvertures, pour espacer ses messages. Rien de
+ * personnel ; un effacement complet le vide.
  */
 interface OpeningLedger {
     suspend fun read(): OpeningRecord
@@ -18,15 +14,13 @@ interface OpeningLedger {
 }
 
 /**
- * Le registre, tel qu'il est lu et réécrit à chaque passage de l'accueil.
- *
- * @property openings combien d'ouvertures ont été comptées ([OpeningRules.ABSENCE]).
- * @property lastSeenAt la dernière fois que l'accueil a paru ou s'est effacé : c'est
- *   d'elle que se mesure l'absence qui fait une ouverture.
- * @property lastMessageAt l'ouverture où le dernier message a paru.
- * @property tipsShown les astuces déjà montrées : chacune ne paraît qu'une fois.
- * @property ratingClosed vrai quand la demande d'avis ne reviendra plus.
- * @property ratingAfter l'ouverture avant laquelle elle ne revient pas, après « Plus tard ».
+ * @property openings les ouvertures comptées ([OpeningRules.ABSENCE]).
+ * @property lastSeenAt le dernier passage de l'accueil, d'où se mesure l'absence.
+ * @property lastMessageAt l'ouverture du dernier message.
+ * @property tipsShown les astuces déjà montrées, une fois chacune.
+ * @property ratingClosed la demande d'avis ne reviendra plus.
+ * @property ratingAfter l'ouverture avant laquelle elle ne revient pas, après « Plus
+ *   tard ».
  */
 data class OpeningRecord(
     val openings: Int = 0,
@@ -38,12 +32,8 @@ data class OpeningRecord(
 )
 
 /**
- * Les astuces sont-elles allumées ?
- *
- * **Un réglage à part du registre**, parce qu'il se change de deux endroits — la boîte
- * d'une astuce, et l'écran des notifications — quand le registre ne s'écrit que depuis
- * l'accueil. Allumées par défaut : une astuce éteinte d'office ne serait découverte par
- * personne.
+ * Les astuces sont-elles allumées ? Par défaut oui. À part du registre : elles se règlent
+ * de deux endroits.
  */
 interface TipSettings {
     fun observe(): Flow<Boolean>

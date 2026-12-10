@@ -5,14 +5,9 @@ import org.jlleitschuh.gradle.ktlint.KtlintExtension
 
 plugins {
     base
-    // Aucun de ces quatre n'est applique par un module directement : ce sont les
-    // plugins de convention de build-logic qui s'en chargent. Ils restent declares
-    // ici parce que `apply false` fait une chose de plus que rien -- il les pose
-    // sur le chemin de classes du build racine, le seul que voient detekt et
-    // ktlint, appliques ci-dessous par cross-configuration. Sans cette ligne,
-    // ktlint cherche `com.android.build.gradle.BaseExtension` dans un chargeur de
-    // classes qui ne l'a pas, et le build echoue sur un nom de classe sans dire
-    // d'ou il vient.
+    // Appliques par les conventions, mais declares ici : `apply false` les pose sur le
+    // chemin du build racine, que detekt et ktlint utilisent. Sans eux, ktlint ne trouve
+    // pas `BaseExtension`.
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.android.library) apply false
     alias(libs.plugins.kotlin.android) apply false
@@ -26,18 +21,14 @@ plugins {
     alias(libs.plugins.kover)
 }
 
-// L'analyse statique reste posee par cross-configuration, et c'est un choix.
-// Un plugin `hexavore.quality` serait plus idiomatique, mais il s'appliquerait
-// module par module : oublier de l'appeler desactiverait silencieusement detekt
-// sur un module entier, sans qu'aucun build n'echoue pour le signaler. Ici,
-// l'oubli est impossible.
+// L'analyse statique par cross-configuration : un plugin a appliquer module par module
+// pourrait s'oublier en silence.
 subprojects {
     apply(plugin = rootProject.libs.plugins.detekt.get().pluginId)
     apply(plugin = rootProject.libs.plugins.ktlint.get().pluginId)
     apply(plugin = rootProject.libs.plugins.kover.get().pluginId)
 
-    // La couverture ne mesure que les tests JVM, et du debug seulement : le release
-    // rejoue les memes tests sur le meme code.
+    // La couverture des tests JVM, en debug seulement.
     pluginManager.withPlugin("org.jetbrains.kotlin.jvm") { coverageVariant("jvm") }
     pluginManager.withPlugin("com.android.library") { coverageVariant("debug") }
     pluginManager.withPlugin("com.android.application") { coverageVariant("debug") }
@@ -45,18 +36,14 @@ subprojects {
     extensions.configure<DetektExtension> {
         buildUponDefaultConfig = true
         parallel = true
-        // Le premier fichier porte les reglages communs ; le second, quand il
-        // existe, n'active ou ne desactive que ce qui est propre au module.
-        // Un filtre par chemin (includes / excludes) aurait fait la meme chose
-        // en apparence, mais les motifs glob de detekt se comportent mal sur
-        // les separateurs Windows.
+        // Le reglage commun, puis celui du module s'il existe (pas de filtre par chemin :
+        // les globs de detekt butent sur Windows).
         config.setFrom(rootProject.files("config/detekt/detekt.yml") + moduleDetektConfig())
     }
 
     extensions.configure<KtlintExtension> {
         version.set(rootProject.libs.versions.ktlint.get())
-        // Les rapports de ktlint dans le repertoire de build suffisent ; on ne
-        // veut pas d'un formatage automatique silencieux pendant un `check`.
+        // Pas de formatage automatique silencieux pendant `check`.
         outputToConsole.set(true)
     }
 
@@ -67,12 +54,8 @@ subprojects {
     tasks.withType<Detekt>().configureEach {
         jvmTarget = rootProject.libs.versions.jvmToolchain.get()
 
-        // La tache detekt par defaut ne regarde que src/main et src/test. Verifie
-        // sur ce projet : un `Color(0x...)` ecrit en src/debug passait l'analyse
-        // sans un mot. Ce n'est pas une hypothese de configuration, c'est la
-        // difference entre un jeu de sources analyse et un jeu de sources qui ne
-        // l'est pas -- et deplacer du code d'un repertoire a l'autre ne doit pas
-        // le faire sortir de la revue automatique.
+        // Tout `src`, pas seulement main et test : du code en src/debug echappait a
+        // l'analyse.
         setSource(files("src"))
         include("**/*.kt", "**/*.kts")
         exclude("**/build/**")
@@ -87,12 +70,7 @@ subprojects {
     }
 }
 
-/**
- * Reglages detekt propres a un module, le cas echeant.
- *
- * `:domain` interdit les imports Android ; `:core:designsystem` est le seul
- * endroit ou une couleur a le droit d'etre ecrite.
- */
+/** Les réglages detekt d'un module, s'il en a. */
 fun Project.moduleDetektConfig(): ConfigurableFileCollection {
     val overlay =
         when (path) {
@@ -111,8 +89,8 @@ fun Project.coverageVariant(source: String) {
     }
 }
 
-// Le rapport commun : `./gradlew :koverHtmlReportHexavore`. Ni les faux de
-// `:core:testing` ni l'outil d'import CIQUAL n'entrent dans un APK.
+// Le rapport commun : `./gradlew :koverHtmlReportHexavore`. Ni les faux de `:core:testing`
+// ni l'import CIQUAL n'entrent dans un APK.
 dependencies {
     subprojects
         .filter { it.buildFile.exists() && it.path !in setOf(":core:testing", ":tooling:ciqual-import") }
@@ -125,8 +103,7 @@ kover {
         filters {
             excludes {
                 androidGeneratedClasses()
-                // Le code que Hilt, Room et Compose ecrivent a notre place, le cablage
-                // Hilt (verifie a la compilation), et la galerie, qui n'existe qu'en debug.
+                // Le code genere, le cablage Hilt, et la galerie de debug.
                 classes(
                     "app.hexavore.di.*",
                     "app.hexavore.*.di.*",
@@ -145,8 +122,8 @@ kover {
                 annotatedBy("androidx.compose.ui.tooling.preview.Preview")
             }
         }
-        // Le plancher de l'ensemble, un peu sous ce qui est atteint ; celui du domaine
-        // est dans son propre script. Le relever quand la couverture monte.
+        // Le plancher de l'ensemble, un peu sous l'atteint ; celui du domaine est dans son
+        // script.
         variant("hexavore") {
             verify {
                 rule { minBound(42) }
@@ -155,10 +132,7 @@ kover {
     }
 }
 
-// build-logic est un build inclus : sans ces liens explicites, sa verification ne
-// tournerait jamais. Une regle detekt non testee est une regle qu'on croit active,
-// et un plugin de convention non verifie est une regle de build qu'on croit
-// appliquee.
+// build-logic est un build inclus : sans ces liens, sa verification ne tournerait jamais.
 tasks.named("check") {
     dependsOn(":koverVerifyHexavore")
     dependsOn(gradle.includedBuild("build-logic").task(":detekt-rules:check"))

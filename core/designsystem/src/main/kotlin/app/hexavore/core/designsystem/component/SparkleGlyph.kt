@@ -15,19 +15,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * Deux étincelles : le signe de ce qui est **proposé par un modèle**.
- *
- * **`material-icons-core` n'en a pas**, et c'est la quatrième fois — après `StarBorder`,
- * le code-barres et l'appareil photo, la réponse ne change pas :
- * vingt lignes de tracé plutôt que `material-icons-extended`, qui embarque plusieurs
- * milliers d'icônes pour en utiliser une.
- *
- * **Deux étincelles et non une étoile.** Une étoile à cinq branches est déjà prise par
- * les favoris, et une seule étincelle se lit comme une décoration ; deux, de tailles
- * différentes, sont devenues le signe usuel de ce qu'une machine a produit.
- *
- * Chaque étincelle est un losange à côtés creusés : quatre pointes fines, obtenues en
- * tirant les côtés vers le centre plutôt qu'en traçant huit segments.
+ * Deux étincelles : ce qui est **proposé par un modèle**. Tracé, comme [BarcodeGlyph]. Deux
+ * et non une étoile, prise par les favoris.
  */
 @Composable
 fun SparkleGlyph(contentDescription: String, modifier: Modifier = Modifier, size: Dp = SparkleGlyphSize) {
@@ -36,8 +25,7 @@ fun SparkleGlyph(contentDescription: String, modifier: Modifier = Modifier, size
     Canvas(
         modifier = modifier
             .size(size)
-            // Un glyphe est une seule information : le lecteur d'ecran annonce
-            // l'action, pas la forme.
+            // Le lecteur d'ecran annonce l'action, pas la forme.
             .clearAndSetSemantics { this.contentDescription = contentDescription },
     ) {
         drawSparkles(ink)
@@ -53,11 +41,8 @@ private fun DrawScope.drawSparkles(ink: Color) {
 }
 
 /**
- * Une étincelle à quatre pointes.
- *
- * Les quatre sommets sont sur les axes, à [radius] du centre ; entre eux, le chemin
- * passe par un point de contrôle **proche du centre**, ce qui creuse les côtés et
- * affine les pointes. Un losange aux côtés droits donnerait un cerf-volant.
+ * Une étincelle à quatre pointes : les points de contrôle près du centre creusent les
+ * côtés.
  */
 private fun sparkle(centre: Offset, radius: Float): Path = Path().apply {
     val waist = radius * WAIST

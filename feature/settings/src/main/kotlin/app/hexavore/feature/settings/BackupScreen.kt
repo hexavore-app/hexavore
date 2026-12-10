@@ -39,29 +39,15 @@ import java.time.format.FormatStyle
 import java.util.Locale
 
 /**
- * La sauvegarde locale : emporter ses données, les remettre, ou tout effacer.
- *
- * **C'est la garantie de réversibilité du projet** ([docs/donnees.md][donnees]) : un format
- * ouvert et un export qui fonctionne valent mieux que toutes les promesses de
- * non-enfermement. L'écran ne parle pas encore de Google Drive — il attend que le local
- * soit complet, et ce qu'il propose ici n'a besoin d'aucun compte.
- *
- * **Les trois gestes sur le même écran, et le dernier en dessous.** Effacer n'est pas
- * une variante d'exporter ; il est séparé par un bouton de contour et un dialogue qui
- * demande d'écrire un mot. La proximité est voulue malgré tout : quelqu'un qui veut
- * partir doit voir l'export juste au-dessus du bouton qui détruit.
- *
- * [donnees]: docs/donnees.md
+ * La sauvegarde locale : emporter ses données, les remettre, ou tout effacer. Effacer est
+ * en dessous, sous un bouton de contour et un mot à écrire, juste sous l'export.
  */
 @Composable
 internal fun BackupRoute(onClose: () -> Unit, viewModel: BackupViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
-    // **Les octets attendent le document, jamais l'inverse.** `onExport` les produit
-    // puis rappelle ce bloc avec le `Uri` que le systeme vient de rendre : ce qui est
-    // ecrit decrit donc l'instant de la demande, et non celui ou l'utilisateur a fini
-    // de parcourir ses dossiers.
+    // La capture precede le choix du document : on ecrit l'etat de la demande.
     val createDocument = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(BACKUP_MIME)) { uri ->
         uri?.let { chosen -> viewModel.onExport { writeDocument(context, chosen) } }
     }
@@ -90,8 +76,7 @@ private fun BackupScreen(
     onMessageShown: () -> Unit,
     onClose: () -> Unit,
 ) {
-    // Une seule boite a la fois, et un seul etat pour le dire : trois booleens auraient
-    // laisse croire qu'on peut en ouvrir deux.
+    // Une seule boite a la fois.
     var asking by rememberSaveable { mutableStateOf<BackupAsk?>(null) }
     val snackbar = remember { SnackbarHostState() }
     val message = state.message?.let { wording(it) }
@@ -146,12 +131,8 @@ private fun BackupScreen(
 }
 
 /**
- * Les gestes, dans l'ordre où l'on veut les rencontrer : emporter, remettre, revenir en
- * arrière, effacer.
- *
- * **Le retour en arrière ne paraît qu'après une restauration** :
- * c'est elle qui laisse la copie, et un bouton qui n'aurait rien à remettre ne se
- * montre pas. Juste sous la restauration, parce que c'est elle qu'il défait.
+ * Les gestes dans l'ordre : emporter, remettre, revenir en arrière (seulement après une
+ * restauration), effacer.
  */
 @Composable
 private fun BackupCards(
@@ -194,13 +175,7 @@ private fun BackupCards(
 /** Les trois boîtes qui gardent les gestes qui remplacent ou détruisent : une à la fois. */
 internal enum class BackupAsk { RESTORE, UNDO, ERASE }
 
-/**
- * La boîte qui garde le geste demandé.
- *
- * Sortie du corps de l'écran quand le seuil de longueur a mordu, et le découpage suit
- * ce que les choses sont : au-dessus, la page et ses cartes ; ici, ce qui s'interpose
- * entre un doigt et une donnée qui disparaît.
- */
+/** La boîte qui garde le geste demandé. */
 @Composable
 private fun BackupConfirmation(ask: BackupAsk, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     when (ask) {
@@ -229,14 +204,7 @@ private fun ActionCard(title: String, body: String, action: String, enabled: Boo
     }
 }
 
-/**
- * Le geste destructeur, et il ne ressemble pas aux deux autres.
- *
- * Un bouton de contour dans les couleurs d'erreur plutôt qu'un bouton plein : la forme
- * dit ce que le libellé dit, et les trois cartes ne se traversent plus du regard comme
- * trois variantes du même geste. C'est la même grammaire que le reste de l'application,
- * où une propriété se signale par une **forme** et pas seulement par une couleur.
- */
+/** Le geste destructeur, en contour aux couleurs d'erreur : une forme différente. */
 @Composable
 private fun EraseCard(enabled: Boolean, onClick: () -> Unit) {
     Card(modifier = Modifier.fillMaxWidth()) {
@@ -264,13 +232,7 @@ private fun EraseCard(enabled: Boolean, onClick: () -> Unit) {
     }
 }
 
-/**
- * Ce que le compte rendu dit, en toutes lettres.
- *
- * La mise en mots vit ici et non dans le `ViewModel` : chaque issue a sa phrase, et
- * ranger des chaînes traduites dans un modèle les rendrait insensibles à la langue de
- * l'appareil.
- */
+/** La phrase de chaque issue, choisie par l'écran. */
 @Composable
 private fun wording(message: BackupMessage): String = when (message) {
     is BackupMessage.Exported -> exportedText(message.sizeBytes)
@@ -283,38 +245,16 @@ private fun wording(message: BackupMessage): String = when (message) {
     BackupMessage.Erased -> stringResource(R.string.backup_erased)
 }
 
-/**
- * Le type que le sélecteur propose d'abord.
- *
- * Une archive, depuis que les photos voyagent avec le journal. Le déclarer pour ce qu'il
- * est évite qu'une application de fichiers renomme le document.
- */
+/** Une archive zip. */
 private const val BACKUP_MIME = "application/zip"
 
-/**
- * Le format d'avant, encore acceptable à l'ouverture.
- *
- * Un export écrit quand le journal voyageait seul est un gzip nu. Il se relit, et le
- * sélecteur ne doit pas le griser pour autant.
- */
+/** L'ancien format, gzip nu, encore accepté. */
 private const val LEGACY_MIME = "application/gzip"
 
-/**
- * Le second type accepté à l'ouverture, et il est nécessaire.
- *
- * Bien des fournisseurs de documents — les pièces jointes de courriel, certains nuages
- * — annoncent `application/octet-stream` pour tout. Filtrer strictement rendrait la
- * sauvegarde grisée et impossible à choisir, sans dire pourquoi.
- */
+/** Beaucoup de fournisseurs annoncent `application/octet-stream` pour tout. */
 private const val ANY_MIME = "application/octet-stream"
 
-/**
- * « Exporté, 84 Ko », ou « Exporté, 214,1 Mo ».
- *
- * Deux libellés parce que la taille a changé d'ordre de grandeur le jour où les photos
- * sont entrées dans l'archive : un journal seul pèse quelques dizaines de kilo-octets,
- * une année de photos deux cents mégaoctets, et « 214 072 Ko » ne se lit pas.
- */
+/** La taille, en Ko ou en Mo. */
 @Composable
 private fun exportedText(bytes: Long): String = when {
     bytes < BYTES_PER_MIB -> stringResource(R.string.backup_exported, bytes / BYTES_PER_KIB)

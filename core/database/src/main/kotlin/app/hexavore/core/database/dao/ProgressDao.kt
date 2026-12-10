@@ -9,11 +9,7 @@ import app.hexavore.core.database.entity.ProgressEntity
 import app.hexavore.core.database.entity.UnlockedBadgeEntity
 import kotlinx.coroutines.flow.Flow
 
-/**
- * La progression : ses trois planchers, et les paliers franchis.
- *
- * @see docs/donnees.md
- */
+/** La progression : trois planchers et les paliers franchis. */
 @Dao
 interface ProgressDao {
     @Query("SELECT * FROM progress WHERE id = :id")
@@ -26,11 +22,8 @@ interface ProgressDao {
     suspend fun upsert(progress: ProgressEntity)
 
     /**
-     * Range un palier, et **ne touche pas à celui qui y est déjà**.
-     *
-     * `IGNORE` et non `REPLACE` : la date d'un palier est celle du jour où il est tombé.
-     * Un `REPLACE` la réécrirait à chaque relevé, et l'écran finirait par annoncer que
-     * la série de cent jours a été obtenue ce matin.
+     * Range un palier sans toucher à celui qui y est : `IGNORE` garde la date où il est
+     * tombé.
      */
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun unlock(badge: UnlockedBadgeEntity)

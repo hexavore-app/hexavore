@@ -10,26 +10,9 @@ import kotlinx.coroutines.flow.first
 import java.time.LocalDate
 
 /**
- * Ce rappel a-t-il encore quelque chose à dire ?
- *
- * **La question se pose au moment de sonner, pas au moment de planifier.** Un rappel
- * placé la veille à minuit ne peut pas savoir ce qui sera noté à midi ; c'est en
- * arrivant qu'il regarde, et qu'il se tait le plus souvent.
- *
- * C'est la contrepartie qui rend ces notifications tenables. Un
- * rappel qui sonne tous les jours à la même heure quoi qu'on fasse devient prévisible,
- * donc ignoré, puis coupé au niveau du système — et l'on perd alors le canal entier, y
- * compris celui qui aurait servi.
- *
- * **Trois raisons de se taire**, et elles se lisent dans l'ordre du coût :
- *
- * 1. Le rappel est éteint dans les réglages.
- * 2. Le repas qu'il couvre est **déjà noté** — c'est [MealMoment] qui le dit, celui-là
- *    même qui nomme les plats de l'accueil, donc rien de neuf à
- *    décider et rien qui puisse diverger de ce qui est affiché.
- * 3. Pour la série : la journée est déjà notée — il n'y a plus rien en danger — ou
- *    aucune série ne court, auquel cas il réclamerait une saisie à quelqu'un qui n'a
- *    rien commencé.
+ * Ce rappel a-t-il encore quelque chose à dire ? Décidé au moment de sonner : il se tait
+ * s'il est éteint, si le repas qu'il couvre est noté (au sens de [MealMoment], comme
+ * l'accueil), ou pour la série si la journée est notée ou qu'aucune série ne court.
  */
 class ShouldRemind(
     private val diary: DiaryRepository,
@@ -43,24 +26,13 @@ class ShouldRemind(
         val dishes = diary.observeDay(today).first()
 
         return when (val moment = reminder.moment) {
-            // `momentIn` est celui que l'accueil affiche : le moment ecrit sur le plat
-            // s'il y en a un, son heure sinon. Refaire la regle ici aurait donne un
-            // rappel qui se tait pour un plat que l'ecran nomme autrement.
+            // `momentIn`, celui que l'accueil affiche.
             null -> dishes.isEmpty() && hasStreak(today)
             else -> dishes.none { it.momentIn(clock.zone()) == moment }
         }
     }
 
-    /**
-     * Une série court-elle ?
-     *
-     * **Lue sur les jours clos**, et non sur aujourd'hui : c'est justement parce
-     * qu'aujourd'hui est vide que ce rappel existe. Une fenêtre courte suffit — il
-     * s'agit de savoir s'il y a quelque chose à perdre, pas de compter jusqu'où.
-     *
-     * Comptée depuis aujourd'hui, comme celle que l'accueil affiche : une veille vide
-     * l'a déjà cassée, et un plat noté ce soir n'en garderait rien.
-     */
+    /** Une série court-elle, sur les jours clos ? Une fenêtre courte suffit. */
     private suspend fun hasStreak(today: LocalDate): Boolean {
         val from = today.minusDays(STREAK_LOOKBACK)
         val logged = diary.observeRange(from, today.minusDays(1)).first().map { it.date }.toSet()

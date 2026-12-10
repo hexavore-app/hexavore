@@ -18,15 +18,13 @@ import org.junit.jupiter.api.Test
 import java.time.Instant
 
 /**
- * L'ordre — catalogue d'abord, réseau ensuite — est la fonctionnalité, pas un détail
- * d'implémentation. C'est lui qui rend le deuxième scan instantané et disponible en
- * mode avion, et c'est lui que ces cas éprouvent.
+ * Catalogue d'abord, réseau ensuite : c'est l'ordre qui rend le second scan instantané et
+ * hors ligne.
  */
 class LookupBarcodeTest {
     @Test
     fun `un produit deja en cache ne fait aucun appel reseau`() = runTest {
-        // La promesse « le deuxieme scan est instantane et marche en mode avion ». La
-        // source distante refuse tout : si elle est consultee, le cas tombe.
+        // La source distante refuse tout : si elle est consultee, le cas tombe.
         val catalogue = InMemoryFoodCatalog(initial = listOf(JUS_EN_CACHE))
         val reseau = SourceComptee(ProductLookup.Unreachable)
 
@@ -49,9 +47,7 @@ class LookupBarcodeTest {
 
     @Test
     fun `le second scan du meme produit ne repasse pas par le reseau`() = runTest {
-        // Le parcours entier, en deux appels : c'est ce que fait quelqu'un qui scanne
-        // le meme yaourt deux matins de suite. Un test qui ne jouerait que le premier
-        // appel laisserait passer un cache qui n'ecrit rien.
+        // Deux scans du meme produit : le second ne doit pas toucher le reseau.
         val catalogue = InMemoryFoodCatalog()
         val reseau = SourceComptee(ProductLookup.Found(JUS_PUBLIE))
         val lookup = lookup(catalogue, reseau)
@@ -64,9 +60,7 @@ class LookupBarcodeTest {
 
     @Test
     fun `la date de recuperation traverse la mise en cache`() = runTest {
-        // Elle est posee par le module qui interroge le service -- lui seul sait quand
-        // il l'a fait -- et ce cas verifie qu'elle survit a l'ecriture. Sans elle, le
-        // rafraichissement de la tranche 6 n'aurait aucun age a comparer.
+        // La date de recuperation survit a l'ecriture.
         val catalogue = InMemoryFoodCatalog()
 
         lookup(catalogue, SourceComptee(ProductLookup.Found(JUS_PUBLIE)))(CODE)
@@ -76,8 +70,7 @@ class LookupBarcodeTest {
 
     @Test
     fun `un produit scanne n entre pas dans les recents`() = runTest {
-        // « Recents » dit ce qu'on mange, pas ce qu'on a regarde. Un produit repose
-        // sur l'etagere aussi souvent qu'il finit dans un plat.
+        // Scanne n'est pas mange : rien dans « Recents ».
         val catalogue = InMemoryFoodCatalog()
 
         lookup(catalogue, SourceComptee(ProductLookup.Found(JUS_PUBLIE)))(CODE)
@@ -87,9 +80,7 @@ class LookupBarcodeTest {
 
     @Test
     fun `la fiche rendue est celle du catalogue, avec son identifiant definitif`() = runTest {
-        // Celle que le service publie porte un identifiant provisoire. Rendre
-        // celui-la ferait ecrire une entree de journal qui designe une fiche absente,
-        // et la base la refuserait -- au moment de l'enregistrement, pas du scan.
+        // La fiche rendue porte l'identifiant range, pas le provisoire.
         val catalogue = InMemoryFoodCatalog()
         val lookup = lookup(catalogue, SourceComptee(ProductLookup.Found(JUS_PUBLIE)))
 
@@ -110,8 +101,7 @@ class LookupBarcodeTest {
 
     @Test
     fun `un service injoignable se distingue d un produit absent`() = runTest {
-        // Les deux invitent a creer l'aliment a la main, mais l'un dit que la question
-        // reste posee. Les confondre annoncerait une absence qu'on n'a pas verifiee.
+        // « Introuvable » et « injoignable » ne se confondent pas.
         val catalogue = InMemoryFoodCatalog()
 
         val trouve = lookup(catalogue, SourceComptee(ProductLookup.Unreachable))(CODE)

@@ -13,13 +13,7 @@ import app.hexavore.core.designsystem.component.MacroQuarter
 import app.hexavore.core.designsystem.theme.Spacing
 import app.hexavore.domain.nutrition.Macro
 
-/**
- * Les trois cas que l'hexagone doit savoir montrer.
- *
- * Dans un fichier à part et non dans `GallerySections` : la figure est assez
- * grande pour mériter sa propre section, et le fichier des sections était déjà à
- * la limite de fonctions que detekt tolère.
- */
+/** Les trois cas que l'hexagone doit savoir montrer. */
 @Composable
 internal fun HexagonSection() = GallerySection(R.string.gallery_section_hexagon) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.xl)) {
@@ -35,8 +29,7 @@ internal fun HexagonSection() = GallerySection(R.string.gallery_section_hexagon)
             ),
         )
 
-        // Les sucres depassent le plafond de representation : leur arete doit
-        // apparaitre en dents de scie, et l'hexagone cible doit avoir retreci.
+        // Les sucres depassent le plafond : arete en dents de scie, hexagone cible retreci.
         HexagonCase(
             captionRes = R.string.gallery_hexagon_over,
             quarters = mapOf(

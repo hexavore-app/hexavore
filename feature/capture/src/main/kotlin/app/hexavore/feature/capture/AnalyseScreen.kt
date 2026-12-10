@@ -59,9 +59,8 @@ internal fun AnalyseRoute(
 
     ShootOnArrival(shoot, capture)
 
-    // La proposition est deposee : l'ecran cede la place. `onNavigated` referme le
-    // drapeau, sans quoi revenir corriger une phrase repartirait aussitot vers une
-    // validation dont le depot est vide.
+    // La proposition est deposee : on part. `onNavigated` referme le drapeau, sinon un
+    // retour repartirait vers un depot vide.
     LaunchedEffect(state.analysed) {
         if (state.analysed) {
             viewModel.onNavigated()
@@ -86,16 +85,9 @@ internal fun AnalyseRoute(
 }
 
 /**
- * L'appareil photo s'ouvre tout seul quand c'est par lui qu'on est venu.
- *
- * **Une fois par arrivée, et pas une de plus**. Le déclencheur du
- * système rend la main à cet écran, qui se recompose : sans ce garde-fou, l'appareil
- * photo se rouvrirait sur sa propre sortie et on ne quitterait plus la boucle qu'en
- * appuyant sur « retour ». Le drapeau survit à la rotation, parce que la rotation est
- * exactement le cas où l'écran se reconstruit sans qu'on soit arrivé une seconde fois.
- *
- * Il tient compte du retour de l'appareil, quel qu'il soit : une photo annulée laisse
- * le cadre vide, et c'est un écran utilisable — on reprend une photo, ou on décrit.
+ * Ouvre l'appareil photo une fois par arrivée. Le drapeau survit à la rotation, qui
+ * reconstruit l'écran sans nouvelle arrivée. Une photo annulée laisse le cadre vide,
+ * utilisable.
  */
 @Composable
 private fun ShootOnArrival(shoot: Boolean, capture: MealCapture) {
@@ -109,17 +101,8 @@ private fun ShootOnArrival(shoot: Boolean, capture: MealCapture) {
 }
 
 /**
- * Un cadre pour l'image, un cadre pour le texte, un bouton en bas.
- *
- * **Un seul écran pour les deux modes**. « Photographier » et
- * « Décrire » étaient deux modales qui ne différaient que par ce qu'elles envoyaient :
- * même reconnaissance, même dépôt, mêmes erreurs, même sortie. Ici, une photo, une
- * phrase, ou les deux — et le bouton s'allume dès que l'un des deux existe.
- *
- * **L'ordre dit ce qui est facultatif.** L'image est en haut parce que c'est elle
- * qu'on prend d'abord quand on en prend une ; le texte la précise en dessous, et
- * décrit tout seul quand il n'y a pas d'image. Son libellé change selon le cas : un
- * champ qui demande « décrivez votre repas » sous une photo ferait tout retaper.
+ * Un cadre pour l'image, un pour le texte, un bouton en bas. Le libellé du texte change
+ * selon qu'il y a une photo (il la précise) ou non (il décrit le repas).
  */
 @Composable
 internal fun AnalyseScreen(state: AnalyseUiState, capture: MealCapture, actions: AnalyseActions) {
@@ -143,8 +126,7 @@ internal fun AnalyseScreen(state: AnalyseUiState, capture: MealCapture, actions:
                 .fillMaxSize()
                 .padding(padding)
                 .padding(Spacing.screenMargin)
-                // Le clavier reduit la place : sans defilement, le bouton d'analyse
-                // passerait dessous des qu'on ecrit sur trois lignes.
+                // Defilement : le clavier pousserait le bouton dehors.
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
@@ -164,11 +146,8 @@ internal fun AnalyseScreen(state: AnalyseUiState, capture: MealCapture, actions:
                 modifier = Modifier.fillMaxWidth(),
                 minLines = TEXT_LINES,
                 maxLines = TEXT_LINES,
-                // **La touche du clavier ferme, elle ne saute pas de ligne.** Un champ
-                // de plusieurs lignes garde d'ordinaire le retour a la ligne, et c'est
-                // juste pour un texte qu'on redige ; ici on precise une photo en une
-                // phrase, et la touche servait a se retrouver coince sous un clavier
-                // qu'aucun geste evident ne referme.
+                // La touche du clavier ferme le clavier, au lieu d'un retour a la ligne qui
+                // y laissait coince.
                 imeAction = ImeAction.Done,
                 onImeAction = { keyboard?.hide() },
             )
@@ -186,11 +165,7 @@ internal fun AnalyseScreen(state: AnalyseUiState, capture: MealCapture, actions:
     }
 }
 
-/**
- * Le bouton d'analyse, et **l'annulation qui coupe vraiment**.
- *
- * C'est une question d'argent autant que de patience : une requête abandonnée qu'on laisse courir se paie quand même.
- */
+/** Le bouton d'analyse et l'annulation, qui coupe vraiment la requête (elle se paierait). */
 @Composable
 private fun Analysis(state: AnalyseUiState, onAnalyse: () -> Unit, onCancel: () -> Unit) {
     if (state.analysing) {
@@ -200,8 +175,7 @@ private fun Analysis(state: AnalyseUiState, onAnalyse: () -> Unit, onCancel: () 
             verticalAlignment = Alignment.CenterVertically,
         ) {
             CircularProgressIndicator(modifier = Modifier.padding(Spacing.xs))
-            // Le meme emplacement pour les trois phrases, et non une ligne de plus : ce
-            // qui change est la raison d'attendre, pas le fait d'attendre.
+            // Le meme emplacement pour les trois phrases d'attente.
             Text(
                 text = stringResource(
                     when {
@@ -215,8 +189,7 @@ private fun Analysis(state: AnalyseUiState, onAnalyse: () -> Unit, onCancel: () 
             )
             TextButton(onClick = onCancel) { Text(stringResource(R.string.analyse_cancel)) }
         }
-        // Sous l'indicateur et non a sa place : elle ne dit pas ce qu'on attend, elle
-        // dit que c'est normal d'attendre.
+        // Sous l'indicateur : elle dit que l'attente est normale.
         state.slow?.let { SlowAnalysisNote(it) }
         return
     }
@@ -230,14 +203,7 @@ private fun Analysis(state: AnalyseUiState, onAnalyse: () -> Unit, onCancel: () 
     )
 }
 
-/**
- * L'échec, et la porte de sortie.
- *
- * Ce qui a été saisi reste : réessayer ne redemande ni de ressortir le téléphone
- * au-dessus d'une assiette qu'on est peut-être en train de manger, ni de retaper une
- * phrase. Et la saisie manuelle est offerte, parce qu'un fournisseur en panne ne doit
- * pas empêcher de noter son repas.
- */
+/** L'échec : la saisie reste, et la saisie manuelle est offerte. */
 @Composable
 private fun Failure(state: AnalyseUiState, onManual: () -> Unit) {
     val error = state.error ?: return
@@ -254,16 +220,8 @@ private fun Failure(state: AnalyseUiState, onManual: () -> Unit) {
 }
 
 /**
- * Ce qui se dit **une fois**, avant que la première photo parte.
- *
- * [docs/ia.md][ia] § Confidentialité l'exige, et exige qu'il nomme le fournisseur : « votre
- * photo part chez Mistral » se vérifie, « chez votre fournisseur » non. Refuser laisse
- * la photo en place — on peut changer d'avis sans reprendre la photo.
- *
- * **Il ne se montre que pour une photo**, jamais pour une phrase : celui qui écrit sait
- * exactement ce qu'il envoie, là où une image emporte aussi ce qui entoure l'assiette.
- *
- * [ia]: docs/ia.md
+ * L'avertissement montré une fois avant la première photo envoyée, qui nomme le
+ * fournisseur. Jamais pour une phrase. Refuser garde la photo.
  */
 @Composable
 private fun ConsentDialog(provider: String, onAccept: () -> Unit, onDecline: () -> Unit) {
@@ -284,12 +242,7 @@ private fun ConsentDialog(provider: String, onAccept: () -> Unit, onDecline: () 
     )
 }
 
-/**
- * Les gestes de l'écran, rassemblés.
- *
- * Huit rappels passés un par un feraient une signature qu'on ne lit plus, et c'est la
- * forme que le projet a déjà retenue pour l'accueil, la validation et les réglages.
- */
+/** Les gestes de l'écran, rassemblés. */
 @Immutable
 internal data class AnalyseActions(
     val onRemovePhoto: () -> Unit,
@@ -302,13 +255,7 @@ internal data class AnalyseActions(
     val onClose: () -> Unit,
 )
 
-/**
- * La hauteur du cadre d'image.
- *
- * Fixe, et c'est ce qui rend la page stable : un cadre qui prendrait la place restante
- * sauterait de taille à chaque ligne tapée, et un cadre au rapport de la photo
- * changerait de hauteur selon qu'elle est prise en portrait ou en paysage.
- */
+/** Une hauteur fixe : la page ne saute pas selon le texte ou l'orientation de la photo. */
 private val FrameHeight = 260.dp
 
 /** Assez pour une phrase de repas, pas assez pour cacher le bouton sous le clavier. */

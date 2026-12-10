@@ -6,20 +6,9 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 
 /**
- * Le profil, en **une seule ligne**.
- *
- * `id` vaut toujours `"singleton"` ([docs/donnees.md][modele]). Une table à une ligne plutôt
- * qu'un fichier de préférences : ces valeurs entrent dans un calcul, elles doivent
- * partir dans la sauvegarde avec le reste, et elles se migrent comme le reste.
- *
- * **La date de naissance est stockée, jamais l'âge.** Un âge se périme en silence :
- * l'objectif calculé un 3 janvier resterait celui d'une personne d'un an plus jeune,
- * indéfiniment, et rien dans l'interface ne le dirait.
- *
- * Le poids n'est pas ici : il change, on veut sa tendance, et il vit donc dans
+ * Le profil, en une ligne (`id = "singleton"`) : il entre dans un calcul, part dans la
+ * sauvegarde et se migre. La date de naissance est stockée, jamais l'âge. Le poids vit dans
  * `weight_entry`.
- *
- * [modele]: docs/donnees.md
  */
 @Entity(tableName = "profile")
 data class ProfileEntity(
@@ -33,14 +22,8 @@ data class ProfileEntity(
     @ColumnInfo(name = "height_cm")
     val heightCm: Double,
     /**
-     * Le métier, désormais : `DESK`, `ON_FEET` ou `PHYSICAL`.
-     *
-     * **La colonne garde son nom** alors que son contenu a changé de sens.
-     * La renommer aurait demandé de recréer la table pour un mot,
-     * et [docs/donnees.md][modele] préfère une colonne nullable à une table nouvelle, et une
-     * table nouvelle à un renommage — c'est le renommage qui casse les sauvegardes.
-     *
-     * [modele]: docs/donnees.md
+     * Le métier (`DESK`, `ON_FEET`, `PHYSICAL`), sous l'ancien nom de colonne : la renommer
+     * aurait recréé la table et cassé les sauvegardes.
      */
     @ColumnInfo(name = "activity_level")
     val activityLevel: String,
@@ -61,15 +44,8 @@ data class ProfileEntity(
 }
 
 /**
- * Une pesée.
- *
- * **`date` est unique** : une pesée par jour, la dernière remplace. Se peser trois
- * fois un matin est courant ; en garder trois donnerait trois fois plus de poids à ce
- * jour-là dans la moyenne mobile, ce qui est précisément le bruit qu'elle sert à
- * retirer.
- *
- * La date est une chaîne `ISO-8601` comme partout ailleurs dans ce schéma : elle se
- * trie lexicographiquement, se lit dans un client SQLite, et ne dépend d'aucun fuseau.
+ * Une pesée. `date` est unique : la dernière du jour remplace, sinon un jour pèserait trois
+ * fois dans la moyenne.
  */
 @Entity(tableName = "weight_entry", indices = [Index(value = ["date"], unique = true)])
 data class WeightEntryEntity(
@@ -85,21 +61,10 @@ data class WeightEntryEntity(
 )
 
 /**
- * Un objectif, **versionné**.
+ * Un objectif, **versionné** : jamais modifié en place, l'ancien reçoit `ended_at`.
  *
- * Jamais modifié en place : chaque changement crée une ligne, l'ancienne recevant
- * `ended_at`. Une journée est donc toujours comparée à l'objectif
- * qui était le sien.
- *
- * **Invariant : au plus une ligne avec `ended_at IS NULL`.** Il est tenu par l'index
- * unique ci-dessous, et non par une convention d'écriture. SQLite ne compare jamais
- * deux `NULL` comme égaux, ce qui rendrait un index sur `ended_at` seul inopérant :
- * l'index porte donc sur une **colonne calculée** qui vaut `1` pour l'objectif actif
- * et l'identifiant sinon — deux lignes actives entreraient alors en collision.
- *
- * `origin` porte à lui seul la provenance des six chiffres. La colonne `manual_fields`,
- * qui listait les compteurs figés à l'intérieur d'un objectif calculé, est partie en
- * migration 3 → 4 : le verrou par compteur est devenu un mode.
+ * Au plus une ligne active, tenu par l'index unique sur `active_key` : SQLite ne compare
+ * jamais deux `NULL` comme égaux.
  */
 @Entity(
     tableName = "goal",
@@ -117,12 +82,8 @@ data class GoalEntity(
     @ColumnInfo(name = "ended_at")
     val endedAt: String?,
     /**
-     * `1` tant que l'objectif court, l'identifiant une fois clos.
-     *
-     * Écrite plutôt que déduite : Room ne sait pas exprimer d'index partiel, et un
-     * index unique sur `ended_at` ne contraindrait rien puisque deux `NULL` ne se
-     * heurtent pas. C'est de la redondance, et elle est là pour que la base **refuse**
-     * deux objectifs actifs plutôt que pour qu'on se souvienne de ne pas les écrire.
+     * `1` tant que l'objectif court, l'identifiant une fois clos. Redondant exprès : Room
+     * n'exprime pas d'index partiel, et la base doit **refuser** deux actifs.
      */
     @ColumnInfo(name = "active_key")
     val activeKey: String,

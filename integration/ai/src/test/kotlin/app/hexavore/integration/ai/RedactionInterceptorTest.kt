@@ -12,13 +12,8 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
 /**
- * L'intercepteur devant un vrai serveur, parce que la règle a deux moitiés opposées.
- *
- * Une clé ne doit **jamais** apparaître dans ce qu'on journalise, et doit **toujours**
- * arriver au fournisseur. Un test qui ne regarde que le journal laisserait passer un
- * intercepteur qui retire l'en-tête au lieu de le masquer — l'authentification
- * échouerait, et le symptôme ressemblerait à une clé invalide, c'est-à-dire à une
- * faute de l'utilisateur.
+ * L'intercepteur devant un vrai serveur : la clé n'apparaît jamais au journal et arrive
+ * toujours au fournisseur.
  */
 class RedactionInterceptorTest {
     private val server = MockWebServer()
@@ -44,8 +39,7 @@ class RedactionInterceptorTest {
 
     @Test
     fun `la chaine de requete ne se journalise pas`() {
-        // Aucun fournisseur qu'on appelle n'y met sa cle -- et c'est precisement
-        // pourquoi personne ne verifierait ce point le jour ou l'un d'eux s'y met.
+        // La chaine de requete est masquee.
         call(path = "/v1/messages?key=$SECRET")
 
         assertFalse(recorded.single().contains(SECRET))

@@ -25,23 +25,12 @@ import app.hexavore.domain.profile.kilogramsToPounds
 import kotlin.math.abs
 
 /**
- * La carte d'ajustement, et ses **trois issues**.
+ * La carte d'ajustement et ses trois issues : *Accepter* écrit, *Ignorer* revient dans deux
+ * semaines, *Ne plus proposer* éteint l'adaptation. Ici car le journal de poids et
+ * l'accueil la portent.
  *
- * *Accepter* écrit une nouvelle version de l'objectif, *Ignorer* la fait revenir dans
- * deux semaines, *Ne plus proposer* éteint l'adaptation. Rien n'est jamais appliqué
- * sans accord.
- *
- * **Ici et non dans un module d'écran**, parce que deux écrans la portent — le journal
- * de poids et l'accueil — et qu'un `:feature` ne dépend jamais d'un autre. La recopier
- * aurait donné deux cartes qui divergent au premier mot changé.
- *
- * **Le rythme est écrit signé** — « −0,2 kg/semaine » — plutôt que raconté. « Vous
- * perdez 0,2 kg par semaine, pour 0,5 visé » se lit mieux, mais devient faux dès que
- * les deux rythmes n'ont pas le même sens : quelqu'un qui vise une prise et qui perd du
- * poids lirait « vous perdez 0,2, pour 0,5 visé » et comprendrait l'inverse.
- *
- * **Dans le système choisi** : la carte parlait en kilos juste au-dessus
- * d'une liste de pesées écrite en livres.
+ * Le rythme est écrit signé (« −0,2 kg/semaine »), dans le système choisi : raconté, il se
+ * lirait à l'envers quand les deux rythmes n'ont pas le même sens.
  */
 @Composable
 fun AdjustmentCard(
@@ -83,12 +72,7 @@ fun AdjustmentCard(
     }
 }
 
-/**
- * Les trois réponses.
- *
- * *Accepter* seul porte le bouton plein : c'est celui qui écrit, et les deux autres ne
- * font que se taire — plus ou moins longtemps.
- */
+/** Seul *Accepter*, qui écrit, porte le bouton plein. */
 @Composable
 private fun Answers(onAccept: () -> Unit, onIgnore: () -> Unit, onStop: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
@@ -105,8 +89,7 @@ private fun Answers(onAccept: () -> Unit, onIgnore: () -> Unit, onStop: () -> Un
             )
             TextButton(onClick = onIgnore) { Text(stringResource(R.string.ds_adjustment_ignore)) }
         }
-        // Sur sa propre ligne, et en retrait : c'est la seule des trois qui soit
-        // durable, et elle ne doit pas se toucher en visant « Ignorer ».
+        // Seule reponse durable : a part, pour ne pas la toucher en visant « Ignorer ».
         TextButton(onClick = onStop) {
             Text(
                 text = stringResource(R.string.ds_adjustment_stop),
@@ -118,10 +101,8 @@ private fun Answers(onAccept: () -> Unit, onIgnore: () -> Unit, onStop: () -> Un
 }
 
 /**
- * « −0,2 kg/semaine », « +0,3 kg/semaine », ou « stable » — en livres pour l'impérial.
- *
- * Le seuil de stabilité reste en kilos : c'est l'unité du calcul, et une même pesée ne
- * doit pas paraître stable dans un système et en mouvement dans l'autre.
+ * « −0,2 kg/semaine », « +0,3 kg/semaine » ou « stable ». Le seuil de stabilité reste en
+ * kilos, pour juger pareil dans les deux systèmes.
  */
 @Composable
 private fun pace(weeklyKg: Double, units: UnitSystem): String = when {
@@ -142,12 +123,7 @@ private fun question(deltaKcal: Int): String = if (deltaKcal < 0) {
     stringResource(R.string.ds_adjustment_raise, deltaKcal)
 }
 
-/**
- * En deçà, on n'écrit pas de rythme.
- *
- * Cinquante grammes par semaine affichés comme « −0,1 kg/semaine » après arrondi
- * annonceraient une tendance là où il n'y a que du bruit.
- */
+/** En deçà, pas de rythme : l'arrondi annoncerait du bruit. */
 private const val STEADY_KG_PER_WEEK = 0.05
 
 // --- Aperçu -------------------------------------------------------------------

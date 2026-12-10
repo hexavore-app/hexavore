@@ -7,15 +7,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import java.time.LocalTime
 
-/**
- * Les réglages des rappels, en mémoire.
- *
- * Première implémentation du port, comme [InMemoryAdjustmentSettings].
- *
- * **Le souvenir de la demande vit à part des réglages**, comme dans le vrai : il ne fait
- * pas partie de [ReminderSetup] parce qu'il ne se règle pas, il se constate. Un test qui
- * vérifie qu'un écran a noté la question le lit dans [asked].
- */
+/** Les rappels en mémoire. La question posée vit à part, dans [asked], comme dans le vrai. */
 class InMemoryReminderSettings(initial: ReminderSetup = ReminderSetup()) : ReminderSettings {
     private val state = MutableStateFlow(initial)
 

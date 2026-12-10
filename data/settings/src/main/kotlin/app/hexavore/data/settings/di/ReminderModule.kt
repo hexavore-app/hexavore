@@ -12,12 +12,8 @@ import javax.inject.Named
 import javax.inject.Singleton
 
 /**
- * Les quatre rappels : lesquels sonnent, et à quelle heure.
- *
- * **Le fichier des pastilles**, et non un neuvième fichier. Les deux répondent à la
- * même question de l'utilisateur — *de quoi l'application a-t-elle le droit de me
- * parler* — et l'écran des réglages les montre ensemble. Les séparer aurait fait deux
- * endroits à vider et deux à sauvegarder pour un seul réglage aux yeux de qui le règle.
+ * Les rappels, dans le fichier des pastilles : la même question, de quoi l'application peut
+ * parler.
  */
 @Module
 @InstallIn(SingletonComponent::class)

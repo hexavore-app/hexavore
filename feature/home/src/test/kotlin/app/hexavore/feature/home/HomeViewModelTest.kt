@@ -57,11 +57,7 @@ class HomeViewModelTest {
     private val dispatcher = UnconfinedTestDispatcher()
     private val jour = LocalDate.of(2026, 3, 15)
 
-    /**
-     * `viewModelScope` s'exécute sur `Dispatchers.Main`, qui n'existe pas dans une
-     * JVM nue. On le remplace ici plutôt que de le contourner : le ViewModel doit
-     * être testé tel qu'il tourne.
-     */
+    /** `Dispatchers.Main` remplacé : il n'existe pas sur une JVM nue. */
     @BeforeEach
     fun setUp() {
         Dispatchers.setMain(dispatcher)
@@ -185,9 +181,7 @@ class HomeViewModelTest {
 
     @Test
     fun `supprimer un plat retire ses lignes ensemble, et reste annulable`() = runTest(dispatcher) {
-        // L'appui long porte sur le plat, donc l'action aussi : les n lignes partent
-        // d'un coup. La barre reste offerte -- la confirmation, demandee par l'ecran,
-        // evite l'accident ; la barre rattrape le regret.
+        // Le plat entier part, et la barre permet de le remettre.
         val diary = InMemoryDiaryRepository(SampleDiary.day(jour))
         val viewModel = viewModel(diary, FixedClock.atNoon(jour))
         val plat = viewModel.uiState.filterIsInstance<HomeUiState.Content>().first().summary.dishes.first().dish
@@ -218,13 +212,7 @@ class HomeViewModelTest {
         assertNull(viewModel.pendingUndo.value)
     }
 
-    /**
-     * **Copier depuis l'appui long** : le geste qui manquait à l'accueil.
-     *
-     * L'original reste, et l'accueil aussi — on peut recopier le même plat trois matins
-     * de suite sans revenir le chercher. Le jour atteint est annoncé, parce qu'une copie
-     * atterrit sur une journée qu'on ne regarde pas.
-     */
+    /** Copier depuis l'appui long : l'original reste, le jour atteint est annoncé. */
     @Test
     fun `copier un plat le recopie ailleurs et garde l original`() = runTest(dispatcher) {
         val diary = InMemoryDiaryRepository(SampleDiary.day(jour))
@@ -255,8 +243,7 @@ class HomeViewModelTest {
 
     @Test
     fun `un echec de copie ne s annonce pas`() = runTest(dispatcher) {
-        // Dire « copie au 3 octobre » apres un echec d'ecriture serait le seul endroit
-        // de l'accueil ou l'on mentirait.
+        // Un echec ne s'annonce pas comme une copie.
         val diary = InMemoryDiaryRepository(SampleDiary.day(jour))
         val viewModel = viewModel(diary, FixedClock.atNoon(jour))
         val plat = viewModel.uiState.filterIsInstance<HomeUiState.Content>().first().summary.dishes.first().dish
@@ -270,9 +257,7 @@ class HomeViewModelTest {
 
     @Test
     fun `tant qu on ne sait pas, le mode Decrire ne s annonce pas indisponible`() = runTest(dispatcher) {
-        // La barre s'ouvrait en rouge chez quelqu'un qui a une cle : une demi-seconde
-        // de lecture du depot, et l'alerte se demente. Une alerte qui se dement
-        // apprend a ne plus lire les alertes.
+        // `null` d'abord, pas `false`.
         val viewModel = viewModel(InMemoryDiaryRepository(), FixedClock.atNoon(jour))
 
         assertNull(viewModel.aiConfigured.value)
@@ -280,8 +265,7 @@ class HomeViewModelTest {
 
     @Test
     fun `sans cle, le mode Decrire s annonce indisponible`() = runTest(dispatcher) {
-        // Visible et grise plutot que cache. L'accueil n'a besoin de rien de
-        // plus que ce booleen -- ni du fournisseur, ni du modele.
+        // Sans cle, `false`.
         val viewModel = viewModel(InMemoryDiaryRepository(), FixedClock.atNoon(jour))
 
         assertEquals(false, viewModel.aiConfigured.first())
@@ -302,8 +286,7 @@ class HomeViewModelTest {
         getDaySummary = GetDaySummary(diary, InMemoryGoals(listOf(InMemoryGoals.maintenance(jour))), clock),
         dispatchers = TestDispatchers(dispatcher),
         credentials = cles,
-        // L'adaptation hebdomadaire se tait ici : rien n'est pese, donc il n'y a ni
-        // pente ni cap annonce. Elle a ses propres cas dans :domain.
+        // L'adaptation se tait : rien n'est pese.
         adjustment = DayAdjustment(
             suggest = SuggestGoalAdjustment(
                 weights = InMemoryWeightLog(),
@@ -336,8 +319,7 @@ class HomeViewModelTest {
             ),
             copyDish = CopyDishToDate(diary, clock, SequentialIdGenerator("copie")),
         ),
-        // Sans jour choisi : l'accueil lit aujourd'hui, et c'est le `null` qu'une
-        // pastille du passe remplace par sa date.
+        // Aucun jour choisi : aujourd'hui.
         selected = InMemorySelectedDay(clock.today()),
     )
 

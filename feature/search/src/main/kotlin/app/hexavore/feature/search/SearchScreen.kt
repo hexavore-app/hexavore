@@ -51,9 +51,8 @@ internal fun SearchRoute(
     val deletion by viewModel.deletion.collectAsStateWithLifecycle()
     val remote by viewModel.remote.collectAsStateWithLifecycle()
 
-    // La fiche est versee au catalogue avant de partir : un resultat de la table de
-    // l'ANSES n'a qu'un identifiant provisoire tant qu'il n'y est pas ecrit, et
-    // l'ecran de validation ne le retrouverait pas -- il s'ouvrirait vide.
+    // La fiche est versee au catalogue avant de partir : sinon son identifiant provisoire
+    // ne designe rien.
     LaunchedEffect(picked) {
         val id = picked ?: return@LaunchedEffect
         viewModel.onPickHandled()
@@ -90,16 +89,9 @@ internal fun SearchRoute(
 }
 
 /**
- * La recherche, sans état.
- *
- * **C'est le seul point d'entrée d'une saisie**, et la saisie manuelle y est une
- * branche permanente plutôt qu'une porte à côté. Un aliment tapé à la main devient
- * une fiche : il se retrouve ensuite dans cette liste, se reprend en un tap, et sa
- * quantité recalcule ses valeurs comme celle de n'importe quel autre.
- *
- * **Le champ tient son propre texte** : faire transiter la frappe
- * par un `StateFlow` fait reculer le curseur en frappe rapide, et c'est justement
- * ici que la frappe est rapide.
+ * La recherche, sans état, seul point d'entrée d'une saisie (la saisie manuelle y est
+ * permanente). Le champ tient son texte : un aller-retour par un `StateFlow` ferait reculer
+ * le curseur.
  */
 @Composable
 internal fun SearchScreen(
@@ -120,9 +112,7 @@ internal fun SearchScreen(
         ) {
             QueryField(actions.onQueryChange)
 
-            // Le bandeau est hors du `Box` qui change d'etat : il doit rester la dans
-            // les cinq, sans quoi un filtre qui ne rend rien deviendrait impossible a
-            // defaire.
+            // Le bandeau reste dans les cinq etats.
             FilterBand(filter, actions)
 
             Box(modifier = Modifier.weight(1f)) {
@@ -140,20 +130,10 @@ internal fun SearchScreen(
     }
 }
 
-/**
- * La saisie manuelle, toujours à l'image.
- *
- * Permanente et non réservée au cas où la recherche ne rend rien : un reste de la
- * veille n'a pas de nom qu'on aurait envie de chercher, et obliger à taper deux
- * lettres pour découvrir le bouton serait un détour payé à chaque fois. Elle passe
- * en bouton plein quand la recherche n'a rien trouvé — c'est alors la seule chose à
- * faire.
- */
+/** La saisie manuelle, toujours à l'image, en bouton plein quand rien n'est trouvé. */
 @Composable
 private fun ManualEntry(state: SearchUiState, query: String, onManualEntry: (String) -> Unit) {
-    // Nommee seulement s'il y a un nom : en mode parcours, la recherche peut ne rien
-    // rendre sans qu'un seul caractere ait ete tape, et « Saisir "" a la main »
-    // proposerait de creer un aliment sans nom.
+    // Nommee seulement s'il y a un nom (un parcours de rayon n'en a pas).
     val named = state is SearchUiState.Empty && query.isNotBlank()
     NeonButton(
         text = if (named) {
@@ -169,12 +149,7 @@ private fun ManualEntry(state: SearchUiState, query: String, onManualEntry: (Str
     )
 }
 
-/**
- * Le champ, focalisé et clavier ouvert dès l'ouverture.
- *
- * C'est l'écran le plus utilisé de l'application : un tap de plus pour poser le
- * curseur serait un tap payé à chaque saisie.
- */
+/** Le champ, focalisé et clavier ouvert dès l'ouverture. */
 @Composable
 private fun QueryField(onQueryChange: (String) -> Unit) {
     var text by remember { mutableStateOf("") }
@@ -232,8 +207,7 @@ private fun FoodList(foods: List<Food>, remote: RemoteSearch, actions: SearchAct
 
 @Composable
 private fun NoResult(query: String, remote: RemoteSearch, actions: SearchActions) {
-    // Une liste et non un simple texte : la suggestion Open Food Facts se pose dessous,
-    // et c'est justement ici qu'elle sert le plus -- rien de local ne correspond.
+    // Une liste : la ligne Open Food Facts se pose dessous.
     LazyColumn(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         item {
             Text(

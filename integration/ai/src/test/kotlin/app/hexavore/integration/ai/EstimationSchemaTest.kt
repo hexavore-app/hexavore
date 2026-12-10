@@ -10,23 +10,13 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 /**
- * Ce que le schéma d'estimation **exige**, et ce qu'il autorise à ignorer.
- *
- * **Le défaut qui a motivé ces cas** : les six valeurs n'étaient pas requises, pour
- * qu'un modèle puisse se taire sur celle qu'il ne connaît pas. Le décodage contraint de
- * Gemini lit « pas dans `required` » comme « facultatif » et se tait **par défaut** —
- * un mangoustan revenait sans glucides, sans lipides et sans fibres, par le seul chemin
- * qui avait le droit de produire des chiffres.
- *
- * Un schéma ne se vérifie pas à la lecture : il part sur le réseau et c'est le
- * fournisseur qui l'applique. Ces cas sont donc ce qui reste — ils affirment sa
- * **forme**, dans les deux dialectes.
+ * La forme du schéma d'estimation, dans les deux dialectes : les six valeurs requises et
+ * nullables (Gemini tait ce qui n'est pas requis).
  */
 class EstimationSchemaTest {
     @Test
     fun `les six valeurs sont exigees, dans les deux dialectes`() {
-        // Exiger la cle est ce qui interdit le silence par omission. C'est la
-        // correction, et c'est ce cas qui tombe si on revient en arriere.
+        // Les six cles sont requises.
         listOf(true, false).forEach { strict ->
             assertEquals(SIX_ET_LE_LIBELLE, requises(strict), "dialecte strict = $strict")
         }
@@ -34,8 +24,7 @@ class EstimationSchemaTest {
 
     @Test
     fun `chaque valeur a le droit de valoir inconnu`() {
-        // Exiger les six sans autoriser `null` ferait inventer des chiffres pour
-        // satisfaire un schema -- exactement ce que le projet refuse depuis toujours.
+        // Et nullables.
         MACROS.forEach { macro ->
             assertTrue(nullable(strict = true, macro), "$macro doit accepter null chez Anthropic")
             assertTrue(nullable(strict = false, macro), "$macro doit accepter null chez Gemini")
@@ -44,9 +33,7 @@ class EstimationSchemaTest {
 
     @Test
     fun `Anthropic recoit une union de types, Gemini un drapeau`() {
-        // Deux dialectes : JSON Schema connait l'union, le sous-ensemble d'OpenAPI 3.0
-        // de Gemini ne connait que `nullable`. Envoyer la forme de l'un a l'autre fait
-        // refuser la requete, ou pire, ignorer la contrainte en silence.
+        // Union pour JSON Schema, `nullable` pour Gemini.
         assertEquals(
             listOf("number", "null"),
             champ(strict = true, "kcal")["type"]!!.jsonArray.map { it.jsonPrimitive.content },
@@ -57,16 +44,14 @@ class EstimationSchemaTest {
 
     @Test
     fun `le libelle reste une chaine, et non un nombre qui s ignore`() {
-        // C'est lui qui rattache l'estimation a la ligne qui l'a demandee : le laisser
-        // nullable rendrait des estimations orphelines.
+        // Le libelle n'est pas nullable : il rattache l'estimation a sa ligne.
         assertEquals("string", champ(strict = true, "label")["type"]!!.jsonPrimitive.content)
         assertTrue(!nullable(strict = true, "label"))
     }
 
     @Test
     fun `Gemini ne recoit jamais additionalProperties`() {
-        // Son sous-ensemble de schema ne connait pas le mot-cle et refuserait la
-        // requete entiere. C'est la premiere des deux differences entre les dialectes.
+        // Pas d'`additionalProperties` pour Gemini.
         assertTrue("additionalProperties" !in estimationSchema(strict = false).toString())
         assertTrue("additionalProperties" in estimationSchema(strict = true).toString())
     }

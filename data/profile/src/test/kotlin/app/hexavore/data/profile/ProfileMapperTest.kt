@@ -28,21 +28,9 @@ import org.robolectric.annotation.Config
 import java.time.Instant
 
 /**
- * Ce qu'une base écrite par une version plus récente ne doit pas casser.
- *
- * Cette propriété **n'appartient pas au contrat des ports** et ne peut pas y figurer :
- * les énumérations du domaine sont fermées, donc aucun appelant de `Profiles` ou de
- * `Goals` ne peut soumettre une valeur que le mapper aurait à replier. Le seul chemin
- * qui l'atteint est celui d'une base déjà écrite — une sauvegarde restaurée depuis une
- * version plus récente, ou une rétrogradation d'application.
- *
- * Les tests écrivent donc **directement l'entité**, sans passer par le port. Le repli
- * était documenté depuis la tranche 4 ; rien ne l'éprouvait, et un repli qui plante est
- * un profil inaccessible, donc une application inutilisable.
- *
- * **Chaque repli est choisi pour être le moins engageant** : sous-estimer la dépense
- * plutôt que la surestimer, et appliquer la moyenne des deux formules pour un sexe non
- * reconnu — exactement ce que « je préfère ne pas répondre » demande déjà.
+ * Ce qu'une base écrite par une version plus récente ne doit pas casser. Hors du contrat
+ * (les énumérations du domaine sont fermées) : l'entité est écrite directement. Chaque
+ * repli est le moins engageant.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [ROBOLECTRIC_SDK])
@@ -83,8 +71,7 @@ class ProfileMapperTest {
 
     @Test
     fun `un ancien niveau unique se traduit en couple`() = runBlocking {
-        // Une base migree n'en porte plus, mais un fichier bricole ou une version
-        // plus ancienne le peut : la lecture prudente vaut mieux qu'un profil refuse.
+        // Un ancien niveau unique se traduit.
         ecrireProfil(work = "MODERATE", sessions = 0)
 
         assertEquals(
@@ -110,8 +97,7 @@ class ProfileMapperTest {
 
     @Test
     fun `un profil dont toutes les enumerations sont inconnues reste lisible`() = runBlocking {
-        // Le cas qui compte vraiment : trois replis a la fois, et le profil revient
-        // quand meme. Planter ici rendrait l'application entiere inaccessible.
+        // Trois replis a la fois : le profil revient.
         ecrireProfil(sex = "MARTIEN", work = "ATHLETE_OLYMPIQUE", unitSystem = "COUDEES")
 
         val profil = magasin.observeProfile().first()!!

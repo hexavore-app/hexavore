@@ -28,26 +28,12 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
-/**
- * Les deux règles d'ergonomie de saisie (deux caractères, 120 ms), éprouvées sur le temps
- * simulé plutôt que sur un chronomètre.
- *
- * Elles ne se voient pas à l'œil : une recherche sans anti-rebond marche
- * parfaitement, elle clignote seulement. Et un seuil à trois caractères ne se
- * remarque que le jour où on cherche « riz ».
- */
+/** Le seuil de deux caractères et l'anti-rebond de 120 ms, sur le temps simulé. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class SearchViewModelTest {
     private val dispatcher = StandardTestDispatcher()
 
-    /**
-     * Deux réserves, comme la vraie.
-     *
-     * [BLE] n'est **pas** au catalogue : c'est ce que la table de l'ANSES propose
-     * sans l'avoir copié. Sans cette moitié-là, le faux ne rendait que des fiches
-     * déjà écrites — et un test écrit contre lui éprouvait un chemin que
-     * l'application n'emprunte jamais.
-     */
+    /** Deux réserves, comme le vrai : [BLE] est proposé par la table sans être copié. */
     private val catalogue = InMemoryFoodCatalog(
         initial = listOf(RIZ, RIZ_COMPLET, POMME, PATES_DE_MAMIE),
         reference = listOf(BLE),
@@ -68,8 +54,7 @@ class SearchViewModelTest {
 
     @Test
     fun `un seul caractere ne lance rien`() = runTest(dispatcher) {
-        // A un caractere, la moitie du catalogue
-        // correspondrait, et la liste serait du bruit.
+        // Un caractere ne cherche rien.
         val viewModel = collecting()
 
         viewModel.onQueryChange("r")
@@ -80,8 +65,7 @@ class SearchViewModelTest {
 
     @Test
     fun `deux caracteres suffisent`() = runTest(dispatcher) {
-        // « riz », « the », « oeuf » sont des aliments courants qu'un seuil a trois
-        // rendrait introuvables tant que le mot n'est pas fini.
+        // Deux caracteres cherchent.
         val viewModel = collecting()
 
         viewModel.onQueryChange("ri")
@@ -104,8 +88,7 @@ class SearchViewModelTest {
 
     @Test
     fun `une frappe annule la precedente`() = runTest(dispatcher) {
-        // Sans cela, taper « chocolat » lance huit recherches dont sept sont jetees,
-        // et les resultats clignotent pendant qu'on ecrit.
+        // L'anti-rebond : une seule recherche pour un mot tape.
         val viewModel = collecting()
 
         viewModel.onQueryChange("ri")
@@ -143,9 +126,7 @@ class SearchViewModelTest {
 
     @Test
     fun `un catalogue illisible se dit au lieu de rendre une liste vide`() = runTest(dispatcher) {
-        // Une liste vide est une affirmation -- « rien ne correspond » -- et non une
-        // absence de reponse. Les confondre proposerait de creer un aliment qui
-        // existe peut-etre deja.
+        // Rien ne correspond : `Empty`, pas une liste vide.
         val viewModel = collecting()
         catalogue.failure = true
 
@@ -157,9 +138,7 @@ class SearchViewModelTest {
 
     @Test
     fun `choisir un aliment de la table le verse au catalogue`() = runTest(dispatcher) {
-        // Le defaut corrige en tranche 3 : un resultat de la table de l'ANSES porte
-        // un identifiant provisoire tant qu'il n'est pas ecrit. Le rendre tel quel
-        // faisait chercher une fiche inexistante, et l'ecran de saisie s'ouvrait vide.
+        // La fiche choisie est versee au catalogue.
         val viewModel = collecting()
         viewModel.onQueryChange("ble")
         advanceUntilIdle()
@@ -174,10 +153,7 @@ class SearchViewModelTest {
 
     @Test
     fun `choisir un aliment deja copie rend l identifiant de la fiche existante`() = runTest(dispatcher) {
-        // Et non le provisoire qu'on lui presente. Le rapprochement se fait par
-        // (source, source_ref), parce que l'identifiant est justement celui qui
-        // change a chaque recherche : rendre le provisoire recopierait la fiche et
-        // remettrait ses compteurs d'usage a zero.
+        // Par (source, source_ref) : choisir deux fois ne recopie pas.
         val viewModel = collecting()
 
         viewModel.onPick(RIZ.copy(id = FoodId("provisoire")))
@@ -227,10 +203,7 @@ class SearchViewModelTest {
 
     @Test
     fun `epingler un aliment de la table allume son etoile dans les resultats`() = runTest(dispatcher) {
-        // Le defaut : un resultat de la table de l'ANSES porte un identifiant
-        // provisoire tant qu'il n'est pas verse au catalogue, et `setFavorite` sur
-        // cet identifiant ne mettait a jour aucune ligne. L'etoile ne s'allumait
-        // donc jamais sur un aliment neuf -- meme en relancant la recherche.
+        // L'etoile s'allume sur une fiche neuve.
         val viewModel = collecting()
         viewModel.onQueryChange("ble")
         advanceUntilIdle()
@@ -245,8 +218,7 @@ class SearchViewModelTest {
 
     @Test
     fun `supprimer une fiche la retire des resultats sans relancer la recherche`() = runTest(dispatcher) {
-        // Meme forme, autre geste : les resultats venaient d'une lecture unique, donc
-        // rien de ce qu'on ecrivait dans le catalogue ne les atteignait.
+        // Les resultats suivent le catalogue.
         val viewModel = collecting()
         viewModel.onQueryChange("riz")
         advanceUntilIdle()
@@ -264,8 +236,7 @@ class SearchViewModelTest {
 
     @Test
     fun `une pastille seule, champ vide, liste des aliments`() = runTest(dispatcher) {
-        // Le mode parcours. Sans lui, le bandeau ne servirait qu'a retrecir une
-        // recherche deja faite, et toucher « Fruits » sans rien taper ne ferait rien.
+        // Le mode parcours.
         val viewModel = collecting()
 
         viewModel.onToggleCategory(FoodCategory.FRUITS)
@@ -297,16 +268,13 @@ class SearchViewModelTest {
         viewModel.onToggleCategory(FoodCategory.FRUITS)
         advanceUntilIdle()
 
-        // Aucun riz n'est un fruit : la liste se vide, et c'est le filtre qui l'a
-        // videe -- pas la requete.
+        // Le filtre peut vider la liste.
         assertInstanceOf(SearchUiState.Empty::class.java, viewModel.uiState.value)
     }
 
     @Test
     fun `Mon aliment ne rend que les fiches personnelles`() = runTest(dispatcher) {
-        // Et surtout pas la fiche de la table de l'ANSES, qui n'a ete versee au
-        // catalogue par personne : proposer de la supprimer serait proposer d'effacer
-        // une reference publiee.
+        // Seule une fiche personnelle se supprime.
         val viewModel = collecting()
 
         viewModel.onToggleTrait(FoodTrait.PERSONAL)
@@ -325,8 +293,7 @@ class SearchViewModelTest {
         viewModel.onToggleTrait(FoodTrait.FAVORITE)
         advanceUntilIdle()
 
-        // La pomme est un fruit mais n'est pas epinglee : « Favori + Fruits » ne doit
-        // pas la rendre, alors que « Favori » ou « Fruits » seuls le feraient.
+        // « Favori + Fruits » : les deux.
         assertInstanceOf(SearchUiState.Empty::class.java, viewModel.uiState.value)
     }
 
@@ -346,9 +313,7 @@ class SearchViewModelTest {
 
     @Test
     fun `la recherche distante ne part pas toute seule`() = runTest(dispatcher) {
-        // La regle qui la distingue de la recherche locale : celle-ci coute un
-        // aller-retour reseau, et huit requetes pour taper « chocolat » seraient huit
-        // de trop. La ligne est offerte, elle attend qu'on la touche.
+        // Pas de recherche distante a la frappe.
         val appels = mutableListOf<String>()
         val viewModel = viewModel(
             ProductSearch { query, _ ->
@@ -377,8 +342,7 @@ class SearchViewModelTest {
 
     @Test
     fun `changer la requete retire les resultats distants`() = runTest(dispatcher) {
-        // Sans cela, des produits d'un mot qu'on vient d'effacer resteraient affiches
-        // sous la liste locale du mot suivant.
+        // Changer la requete remet la ligne a zero.
         val viewModel = viewModel(ProductSearch { _, _ -> ProductResults.Found(listOf(NUTELLA)) })
         viewModel.onQueryChange("nutella")
         viewModel.onSearchRemotely()
@@ -391,8 +355,7 @@ class SearchViewModelTest {
 
     @Test
     fun `un service injoignable le dit, sans faire disparaitre la ligne`() = runTest(dispatcher) {
-        // La ligne est offerte meme hors ligne : un test de connectivite ment, et une
-        // ligne qui disparait sans raison visible deroute plus qu'une phrase.
+        // Offerte meme hors ligne.
         val viewModel = viewModel(ProductSearch { _, _ -> ProductResults.Unreachable })
         viewModel.onQueryChange("nutella")
 
@@ -404,8 +367,7 @@ class SearchViewModelTest {
 
     @Test
     fun `une recherche distante sur un mot trop court ne part pas`() = runTest(dispatcher) {
-        // Le meme seuil que la recherche locale : un caractere ne designe rien, et le
-        // service rendrait des centaines de produits au hasard.
+        // Le meme seuil que la recherche locale.
         val appels = mutableListOf<String>()
         val viewModel = viewModel(
             ProductSearch { query, _ ->
@@ -423,27 +385,13 @@ class SearchViewModelTest {
 
     // --- Outillage ------------------------------------------------------------
 
-    /**
-     * Les citations sont un **bouchon**, et c'est la bonne division du travail.
-     *
-     * Ce que ce `ViewModel` doit prouver est qu'il demande le compte et le transmet ;
-     * que ce compte suive vraiment le journal est une propriété du port, et elle est
-     * éprouvée là où les deux implémentations tournent côte à côte — `DiaryContract`.
-     * Un faux qui se contenterait d'une carte posée à la main
-     * **à la place** d'un contrat serait le défaut d'origine.
-     */
+    /** Les citations sont un bouchon : leur lien au journal est éprouvé par `DiaryContract`. */
     private fun viewModel(
         distant: ProductSearch = ProductSearch { _, _ -> ProductResults.Unreachable },
         citations: FoodCitations = FoodCitations { 0 },
     ) = SearchViewModel(catalogue, catalogue, catalogue, citations, distant, catalogue)
 
-    /**
-     * Un `ViewModel` dont l'état est collecté.
-     *
-     * `stateIn(WhileSubscribed)` ne produit rien tant que personne n'écoute : sans
-     * cet abonnement, tous les tests verraient la valeur initiale et passeraient
-     * pour de mauvaises raisons.
-     */
+    /** Un `ViewModel` collecté : `WhileSubscribed` ne produit rien sans abonné. */
     private fun TestScope.collecting(citations: FoodCitations = FoodCitations { 0 }): SearchViewModel {
         val viewModel = viewModel(citations = citations)
         backgroundScope.collect(viewModel)

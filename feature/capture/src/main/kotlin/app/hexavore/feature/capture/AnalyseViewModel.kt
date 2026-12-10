@@ -25,98 +25,46 @@ import kotlinx.serialization.builtins.serializer
 import javax.inject.Inject
 
 /**
- * La photo réduite, dans un porteur à identité.
- *
- * **Pas un `ByteArray` nu dans l'état, et pas une `data class` autour.** Une
- * `data class` qui porte un tableau fabrique une égalité fausse — elle compare les
- * références —, donc un état qui ne se compare plus correctement et une recomposition
- * à chaque image. L'identité est justement ce qu'on veut ici : deux photos sont la
- * même quand c'est le même tableau. C'est le raisonnement de `RecognitionInput.Photo`
- * ([docs/ia.md][ia]), appliqué à l'écran qui la produit.
- *
- * [ia]: docs/ia.md
+ * La photo réduite, comparée par identité : une `data class` autour d'un tableau
+ * comparerait mal et recomposerait à chaque image.
  */
 @Stable
 internal class ReducedPhoto(val jpeg: ByteArray)
 
 /**
- * Ce que l'écran d'IA montre.
- *
- * **Une photo, une phrase, ou les deux**. Les deux modales
- * précédentes portaient deux états qui ne différaient que par ce qu'ils envoyaient ;
- * celui-ci porte les deux entrées, et c'est [analysable] qui dit quand il y a de quoi
- * analyser.
- *
- * **La photo et la phrase survivent à l'échec** : une clé refusée ou un réseau absent ne
- * doit jamais obliger à ressortir le téléphone au-dessus d'une assiette qu'on est
- * peut-être en train de manger, ni à retaper une phrase.
+ * Ce que l'écran d'IA montre : une photo, une phrase, ou les deux ([analysable]). Les deux
+ * survivent à un échec.
  */
 @Immutable
 internal data class AnalyseUiState(
     val photo: ReducedPhoto? = null,
-    /**
-     * Ce qui est écrit sous l'image.
-     *
-     * **Un seul champ pour deux rôles**, et c'est ce que la fusion des deux modales
-     * rend possible : sans photo il décrit le repas, avec photo il le précise —
-     * « l'assiette fait 24 cm », « la sauce est allégée ». L'écran change son libellé ;
-     * le modèle, lui, envoie la même chaîne au bon endroit.
-     */
+    /** Le texte : sans photo il décrit le repas, avec photo il le précise. */
     val text: String = "",
     val analysing: Boolean = false,
     /**
-     * `true` pendant la seconde tentative, quand la première s'est heurtée à un
-     * fournisseur débordé.
-     *
-     * **Il faut le dire.** Une attente qui s'allonge sans explication se lit comme une
-     * application figée, et celui qui referme l'écran perd sa photo. La phrase nomme la
-     * cause — le service est saturé — et le fait qu'on s'en occupe.
-     *
-     * Distinct de [analysing], qui reste vrai pendant toute l'opération : celui-ci ne
-     * dit pas *ça travaille* mais *ça a échoué une fois et ça repart*.
+     * `true` pendant la seconde tentative après un fournisseur saturé, pour le dire.
+     * Distinct de [analysing], vrai pendant toute l'opération.
      */
     val retrying: Boolean = false,
-    /**
-     * `true` quand le modèle a répondu et qu'il estime ce que le catalogue ne connaît pas.
-     *
-     * **Le second appel se voit désormais**, sur cet écran et non plus derrière celui de
-     * validation, qui restait noir le temps qu'il revienne. La phrase
-     * dit que l'on a avancé : l'assiette est lue, ce sont ses valeurs qu'on attend.
-     */
+    /** `true` quand le modèle a répondu et qu'on estime ce que le catalogue ne connaît pas. */
     val estimating: Boolean = false,
     /**
-     * Qui fait attendre, quand l'analyse dure depuis plus de dix secondes ; `null` sinon.
-     *
-     * **Une note, pas une étape** : elle s'ajoute sous l'indicateur
-     * sans changer sa phrase, parce qu'elle ne dit pas ce qu'on attend mais que c'est
-     * normal d'attendre. Elle retombe avec l'attente.
+     * Qui fait attendre, après dix secondes ; `null` sinon. Une note sous l'indicateur, pas
+     * une étape.
      */
     val slow: SlowAnalysis? = null,
     /** L'issue du dernier essai, quand il a échoué. Effacée dès qu'on relance. */
     val error: AiError? = null,
     /**
-     * `true` quand l'avertissement doit être montré avant d'envoyer quoi que ce soit.
-     *
-     * Distinct de [provider], qui n'est que le nom à écrire dedans : l'un dit s'il
-     * faut demander, l'autre à qui la photo partira. Les fondre en une chaîne nulle
-     * ferait porter deux sens au même champ, dont l'un — la chaîne vide — se lirait
-     * mal.
+     * `true` quand l'avertissement doit précéder l'envoi. [provider] n'est que le nom à y
+     * écrire.
      */
     val consentNeeded: Boolean = false,
-    /**
-     * Le fournisseur actif, tel que l'avertissement le nomme.
-     *
-     * Le nommer en fait une phrase **vérifiable** — « votre photo part chez Mistral »
-     * se contredit tout seul si ce n'est pas vrai, là où « chez votre fournisseur » ne
-     * se vérifie pas. Vide si rien n'est configuré, cas où l'écran dit autrement.
-     */
+    /** Le fournisseur actif, nommé par l'avertissement. Vide si rien n'est configuré. */
     val provider: String = "",
     /**
-     * `true` quand la proposition est déposée et que l'écran doit céder la place.
-     *
-     * Un drapeau plutôt qu'un événement : la navigation est un effet, et l'écran le
-     * consomme une fois. Ce que l'analyse a produit n'est pas ici — il attend dans le
-     * dépôt, parce qu'une route ne porte pas cinq lignes.
+     * `true` quand la proposition est déposée et que l'écran doit partir. Un drapeau,
+     * consommé une fois par l'écran.
      */
     val analysed: Boolean = false,
 ) {
@@ -125,21 +73,9 @@ internal data class AnalyseUiState(
 }
 
 /**
- * L'écran d'IA : de la photo ou de la phrase au dépôt des propositions.
- *
- * **Un seul modèle pour les deux entrées**. Les deux précédents —
- * photo et texte — faisaient la même chose à l'envoi près : même reconnaissance, même
- * dépôt, mêmes erreurs, même sortie. Ce qui les distinguait tenait en une ligne, et
- * cette ligne est ici.
- *
- * **Il ne voit ni caméra, ni galerie, ni `Uri`.** L'écran lui remet un JPEG déjà
- * réduit ; d'où viennent ces octets ne le regarde pas, et c'est ce qui le garde
- * vérifiable sur la JVM alors que tout ce qui l'entoure demande un appareil. C'est la
- * même division que pour le scan.
- *
- * **Annuler coupe vraiment.** C'est une
- * question d'argent autant que de patience : une requête abandonnée qu'on laisse
- * courir se paie quand même.
+ * L'écran d'IA : de la photo ou de la phrase au dépôt des propositions. Il reçoit un JPEG
+ * déjà réduit, sans caméra ni `Uri`, ce qui le garde testable sur la JVM. Annuler coupe la
+ * requête.
  */
 @HiltViewModel
 internal class AnalyseViewModel @Inject constructor(
@@ -149,11 +85,8 @@ internal class AnalyseViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle = SavedStateHandle(),
 ) : ViewModel() {
     /**
-     * La phrase en cours, gardée à travers la mort du processus.
-     *
-     * **Pas la photo** : quelques centaines de kilo-octets dépasseraient ce qu'Android garde
-     * pour un écran, et le perdre ferait tout perdre. Une photo **en cours de prise**
-     * survit déjà, par son adresse ; une photo déjà reçue se reprend.
+     * La phrase en cours, gardée à travers la mort du processus. Pas la photo : trop lourde
+     * pour l'état sauvegardé.
      */
     private val memory = FormMemory(savedStateHandle, MEMORY_KEY, String.serializer())
 
@@ -164,18 +97,15 @@ internal class AnalyseViewModel @Inject constructor(
     private var analysis: Job? = null
 
     /**
-     * Ce que l'analyse dit d'elle-même, écrit là où l'écran le lit.
-     *
-     * Une estimation qui commence met fin à la relance : si elle part, c'est que la
-     * seconde tentative a abouti, et la phrase doit dire ce qu'on attend maintenant.
+     * Ce que l'analyse annonce, écrit dans l'état. Une estimation qui commence clôt la
+     * relance.
      */
     private val progress = object : AnalysisProgress {
         override suspend fun retrying() = state.update { it.copy(retrying = true) }
 
         override suspend fun estimating() = state.update { it.copy(retrying = false, estimating = true) }
 
-        // Le fournisseur est relu au moment de le nommer : c'est celui de l'analyse en
-        // vol, puisque la configuration ne change pas de fournisseur pendant un appel.
+        // Le fournisseur relu est celui de l'appel en vol.
         override suspend fun slow() {
             val provider = runCatching { settings.current() }.getOrNull()?.provider
             state.update { it.copy(slow = SlowAnalysis.of(provider)) }
@@ -183,17 +113,13 @@ internal class AnalyseViewModel @Inject constructor(
     }
 
     fun onPhoto(jpeg: ByteArray) {
-        // Une nouvelle photo efface l'echec de la precedente : ce qui s'affichait ne
-        // se rapporte plus a ce qu'on regarde.
+        // Une nouvelle photo efface l'echec precedent.
         state.update { it.copy(photo = ReducedPhoto(jpeg), error = null) }
     }
 
     /**
-     * La photo est retirée, et le texte reste.
-     *
-     * **C'est ce qui permet de basculer d'un mode à l'autre sans quitter l'écran** :
-     * une photo mal cadrée qu'on remplace par une phrase, ou l'inverse. Sans ce geste,
-     * une photo prise par erreur obligerait à refermer l'écran pour envoyer du texte.
+     * Retire la photo et garde le texte : on passe d'un mode à l'autre sans quitter
+     * l'écran.
      */
     fun onRemovePhoto() {
         state.update { it.copy(photo = null, error = null) }
@@ -205,16 +131,8 @@ internal class AnalyseViewModel @Inject constructor(
     }
 
     /**
-     * Lance l'analyse, ou demande d'abord l'accord.
-     *
-     * **L'accord ne concerne que la photo** : c'est elle qui expose une image de son
-     * repas — et de ce qui l'entoure — à un tiers. Une phrase tapée part sans
-     * avertissement, comme avant, parce que celui qui l'écrit sait exactement ce qu'il
-     * envoie.
-     *
-     * Il est vérifié **ici** et non à l'ouverture de l'écran : c'est l'envoi qui
-     * expose la photo, pas le fait de la prendre. Quelqu'un qui cadre, réfléchit et
-     * referme n'a rien envoyé et n'avait donc rien à accepter.
+     * Lance l'analyse, ou demande d'abord l'accord, pour une photo seulement, au moment de
+     * l'envoi.
      */
     fun onAnalyse() {
         val current = state.value
@@ -246,47 +164,25 @@ internal class AnalyseViewModel @Inject constructor(
         state.update { it.copy(consentNeeded = false) }
     }
 
-    /**
-     * Coupe l'appel en vol.
-     *
-     * L'annulation traverse le `withContext` de l'adaptateur et ferme la connexion :
-     * ce qui n'est pas parti n'est pas facturé, et ce qui est parti ne sera pas attendu.
-     */
+    /** Coupe l'appel en vol : l'annulation traverse l'adaptateur et ferme la connexion. */
     fun onCancel() {
         analysis?.cancel()
         analysis = null
         state.update { it.settled() }
     }
 
-    /**
-     * Après que l'écran est parti vers la validation.
-     *
-     * Sans quoi revenir en arrière — le geste qui reprend une photo mal comprise ou
-     * corrige une phrase — repartirait aussitôt vers une validation dont le dépôt est
-     * déjà vide.
-     */
+    /** Après le départ vers la validation, pour qu'un retour ne reparte pas aussitôt. */
     fun onNavigated() {
         state.update { it.copy(analysed = false) }
     }
 
-    /**
-     * Ce qui part, et sous quelle source.
-     *
-     * **La photo l'emporte quand il y en a une**, et le texte devient sa précision :
-     * c'est le levier de justesse le moins coûteux qui existe — « l'assiette fait
-     * 24 cm » — là où une phrase seule décrit tout le repas.
-     */
+    /** Ce qui part : la photo s'il y en a une, le texte devenant sa précision. */
     private suspend fun analyse(shown: AnalyseUiState) {
         state.update { it.settled().copy(analysing = true, error = null) }
         val written = shown.text.trim()
 
-        // Rien n'entoure cet appel : une annulation doit traverser. `onCancel` a deja
-        // remis l'ecran en etat, et l'attraper ici pour ecrire un echec ferait revivre
-        // un etat que l'utilisateur vient de quitter.
-        //
-        // Le rangement de la photo, la resolution et le depot sont dans le cas d'usage,
-        // depuis que la barre du bas envoie la meme chose sans ouvrir d'ecran ;
-        // ce qu'il annonce en route passe par `progress`.
+        // Rien n'entoure cet appel : l'annulation doit traverser, et `onCancel` a deja
+        // remis l'ecran en etat.
         val outcome = when (val photo = shown.photo) {
             null -> analyseMeal(RecognitionInput.Text(written), progress)
             else -> analyseMeal(RecognitionInput.Photo(photo.jpeg, written.ifBlank { null }), progress)
@@ -309,12 +205,6 @@ internal class AnalyseViewModel @Inject constructor(
     }
 }
 
-/**
- * L'écran quand plus rien n'est en vol : ni analyse, ni relance, ni estimation, ni note.
- *
- * Un seul endroit pour ce que l'attente affiche, parce que tout retombe ensemble —
- * succès, échec ou annulation — et qu'en oublier un laisserait une phrase d'attente sous
- * un écran qui n'attend plus.
- */
+/** L'écran quand plus rien n'est en vol : tout ce qui dit l'attente retombe ensemble. */
 private fun AnalyseUiState.settled(): AnalyseUiState =
     copy(analysing = false, retrying = false, estimating = false, slow = null)

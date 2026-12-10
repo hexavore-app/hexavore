@@ -14,21 +14,9 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
- * Le déroulé du tour, et le ménage qu'il laisse derrière lui.
- *
- * ### Il commence par nettoyer
- *
- * Avant même de savoir s'il y a un tour à jouer, il reprend les plats d'exemple. Une
- * application fermée au milieu d'un tour les aurait sinon laissés dans un vrai journal,
- * et ils s'y seraient installés pour de bon.
- *
- * ### Il revient tant qu'on n'y a pas répondu
- *
- * Le souvenir se pose **à la fin**, et seulement sur les trois fins qui sont une
- * réponse : « Passer », « J'ai compris » et « Configurer ». Une
- * application fermée au milieu d'une bulle n'a rien décidé, et un tour qui disparaîtrait
- * là-dessus aurait été manqué par celui qu'il visait — la première fois est la seule où
- * il sert à quelque chose.
+ * Le déroulé du tour. Il reprend d'abord les plats d'exemple qu'un tour interrompu aurait
+ * laissés. Le souvenir ne se pose qu'aux trois fins qui répondent (« Passer », « J'ai
+ * compris », « Configurer ») : fermer l'application au milieu ne compte pas.
  */
 @HiltViewModel
 class TourViewModel @Inject constructor(
@@ -60,13 +48,7 @@ class TourViewModel @Inject constructor(
         if (suivante == null) onFinish() else current.value = suivante
     }
 
-    /**
-     * Le tour est **fini** : passé ou vu en entier, il ne reviendra pas.
-     *
-     * Le souvenir se pose, et les plats d'exemple repartent : ils n'ont rien à faire
-     * dans un vrai journal. Fermer l'application au milieu, seule fin qui ne réponde
-     * pas, laisse la question ouverte : le tour se représente au lancement suivant.
-     */
+    /** Le tour est fini : le souvenir se pose, les plats d'exemple repartent. */
     fun onFinish() {
         current.value = null
         reponduDansCeProcessus = true
@@ -76,29 +58,13 @@ class TourViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Partir poser une clé **répond** au tour : il est fini, comme passé.
-     *
-     * ~~Quelqu'un qui part poser sa clé n'a pas renoncé au tour, et le retrouvera au
-     * retour~~. À l'usage, il le retrouvait surtout au lancement
-     * suivant, depuis la première bulle et avec ses plats d'exemple — pour avoir suivi le
-     * conseil de la dernière. « Configurer » est la réponse la plus nette qui soit.
-     */
+    /** Partir poser une clé répond au tour : il est fini. */
     fun onConfigure() = onFinish()
 
     private companion object {
         /**
-         * Le tour a-t-il deja ete congedie depuis le demarrage de l'application ?
-         *
-         * **Le rejeu porte sur le lancement, pas sur l'ecran.** Sans cette memoire, le
-         * tour reparaissait a chaque fois que l'accueil se recomposait -- au retour d'un
-         * plat, des reglages, de la recherche --, et son voile ravalait l'appui suivant.
-         * Relancer l'application dix fois reste ce qu'on voulait pouvoir faire ; revoir
-         * la premiere bulle en revenant d'un ecran ne l'a jamais ete.
-         *
-         * Elle vit dans le processus et nulle part ailleurs : c'est une aide d'essai,
-         * elle n'a rien a laisser sur le telephone, et le souvenir ecrit -- celui qui
-         * compte -- continue de se poser comme avant.
+         * Le tour a-t-il ete congedie depuis le demarrage ? Le rejeu d'essai porte sur le
+         * lancement, pas sur chaque retour a l'accueil.
          */
         @Volatile
         private var reponduDansCeProcessus = false

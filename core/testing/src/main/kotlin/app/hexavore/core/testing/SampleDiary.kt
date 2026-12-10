@@ -14,18 +14,8 @@ import java.time.ZoneOffset
 private class SampleEntry(val name: String, val quantity: Double, val unit: String, val macros: Macros)
 
 /**
- * Une journée plausible, pour voir l'accueil fonctionner avant que Room n'existe.
- *
- * Deux choix délibérés, pour que la démonstration montre les cas difficiles et pas
- * seulement les faciles :
- *
- * - une ligne **sans valeur de fibres**, le cas le plus fréquent chez Open Food
- *   Facts, qui doit faire apparaître la mention « totaux minorés » ;
- * - un plat **proposé par l'IA** à côté de plats saisis à la main, pour que le
- *   contour en pointillés du badge se vérifie sur l'appareil.
- *
- * Elle disparaît de l'application dès que Room alimente le journal ; elle reste
- * utile aux tests d'écran.
+ * Une journée plausible pour les tests d'écran, avec une ligne sans fibres et un plat
+ * proposé par l'IA.
  */
 object SampleDiary {
     fun day(date: LocalDate): List<Dish> = listOf(

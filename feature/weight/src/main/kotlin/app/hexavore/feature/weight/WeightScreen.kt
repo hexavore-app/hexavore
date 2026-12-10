@@ -68,13 +68,7 @@ internal fun WeightRoute(onClose: () -> Unit) {
     )
 }
 
-/**
- * Le journal de poids : la courbe, puis les pesées.
- *
- * **La courbe d'abord, la liste ensuite**. On vient voir où l'on
- * va, pas relire trente chiffres — la liste existe pour vérifier une valeur ou en
- * corriger une, ce qui est le second usage.
- */
+/** Le journal de poids : la courbe d'abord, puis les pesées. */
 @Composable
 internal fun WeightScreen(
     state: WeightUiState,
@@ -82,12 +76,7 @@ internal fun WeightScreen(
     onRecord: (LocalDate, Double) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
-    /**
-     * La correction que l'adaptation propose, ou `null` — le cas normal.
-     *
-     * **En tête, avant la courbe** : c'est ce qu'on doit voir en
-     * arrivant, et non après avoir fait défiler trente pesées.
-     */
+    /** La correction proposée, ou `null`, en tête. */
     suggestion: AdjustmentSuggestion? = null,
     onAdjustment: (AdjustmentResponse) -> Unit = {},
     /**
@@ -96,8 +85,7 @@ internal fun WeightScreen(
     onTrendShown: (Boolean) -> Unit = {},
     removal: WeighingRemoval = WeighingRemoval(),
 ) {
-    // Garde avec l'ecran : la boite de pesee rouverte apres une recreation, avec
-    // ce qu'on y avait tape.
+    // Garde avec l'ecran.
     var recording by rememberSaveable { mutableStateOf(false) }
     val undoBar = rememberUndoBar(removal)
 
@@ -188,19 +176,14 @@ private fun Journal(state: WeightUiState.Loaded, onTrendShown: (Boolean) -> Unit
 }
 
 /**
- * Une pesée : la date, le poids, et la tendance du jour pour qui ne voit pas la courbe.
- *
- * **Un appui ouvre son menu**, qui n'a qu'une entrée : « Supprimer ».
- * L'appui long fait la même chose, parce que c'est le geste qui ouvre le menu d'un plat
- * et qu'on l'essaiera ici aussi. Corriger une valeur ne passe pas par ce menu : une
- * nouvelle pesée du même jour remplace l'ancienne.
+ * Une pesée : date, poids, tendance du jour. Un appui (ou un appui long) ouvre
+ * « Supprimer ». Une nouvelle pesée du même jour remplace l'ancienne.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun Weighing(point: TrendPoint, units: UnitSystem, onDelete: (TrendPoint) -> Unit) {
     var menuOpen by remember { mutableStateOf(false) }
-    // Dans le systeme de la ligne qu'elle lit : des livres a l'ecran ne
-    // s'annoncent pas en kilogrammes.
+    // Dans le systeme de la ligne.
     val description = when (units) {
         UnitSystem.METRIC -> stringResource(
             R.string.weight_row_smoothed_a11y,
@@ -220,16 +203,14 @@ private fun Weighing(point: TrendPoint, units: UnitSystem, onDelete: (TrendPoint
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            // Avant le noeud d'accessibilite : place apres, le clic serait efface avec le
-            // reste, et le lecteur d'ecran ne saurait plus ouvrir le menu.
+            // Avant le noeud d'accessibilite, sinon le clic est efface avec le reste.
             .combinedClickable(
                 onClickLabel = menuLabel,
                 onLongClickLabel = menuLabel,
                 onLongClick = { menuOpen = true },
                 onClick = { menuOpen = true },
             )
-            // Une ligne est un seul noeud d'accessibilite : date, poids, tendance, en
-            // une phrase plutot qu'en trois arrets.
+            // Un seul noeud par ligne.
             .clearAndSetSemantics { contentDescription = description },
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
@@ -255,12 +236,7 @@ private fun Weighing(point: TrendPoint, units: UnitSystem, onDelete: (TrendPoint
     }
 }
 
-/**
- * Une pesée, dans le système choisi.
- *
- * La conversion vient du domaine : la base garde des kilogrammes, et c'est l'affichage
- * qui change — basculer de réglage ne réécrit pas une seule pesée.
- */
+/** Une pesée dans le système choisi ; la base garde des kilogrammes. */
 @Composable
 internal fun weightLabel(kilograms: Double, units: UnitSystem): String = when (units) {
     UnitSystem.METRIC -> stringResource(R.string.weight_kg, kilograms)
@@ -280,12 +256,7 @@ private fun NothingWeighedYet() {
     }
 }
 
-/**
- * Un échec de lecture se dit.
- *
- * Il ne s'affiche pas comme un journal vide : « vous ne vous êtes jamais pesé » est
- * une affirmation, pas une absence de réponse.
- */
+/** Un échec de lecture se dit, pas un journal vide. */
 @Composable
 private fun Unreadable() {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {

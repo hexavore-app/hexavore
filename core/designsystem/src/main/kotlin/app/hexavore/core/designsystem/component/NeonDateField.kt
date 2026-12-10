@@ -36,30 +36,15 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
 /**
- * Un champ de date qui se **choisit**, jamais qui se tape.
+ * Un champ de date qui se choisit, jamais qui se tape, affiché au format local.
  *
- * Demander « AAAA-MM-JJ » au clavier fait porter à l'utilisateur un format que la
- * machine sait très bien deviner elle-même : il tape, il se trompe d'un tiret, et le
- * champ reste vide sans dire pourquoi. Une saisie qui n'accepte qu'une écriture n'est
- * pas une saisie, c'est une devinette.
+ * Lecture seule, recouvert d'une surface qui reçoit l'appui : `OutlinedTextField` en
+ * `readOnly` ne relaie pas les clics, et désactivé il se grise. La sémantique annonce un
+ * bouton.
  *
- * **Le champ est en lecture seule et la boîte le recouvre.** `OutlinedTextField` ne
- * relaie pas les clics quand il est `readOnly`, et le désactiver le grise — ce qui
- * dirait « indisponible » alors qu'il est parfaitement utilisable. Une surface
- * transparente par-dessus reçoit le tap, et la sémantique est écrite à la main pour
- * que TalkBack annonce un bouton et non un champ de texte.
- *
- * La date s'affiche dans le **format local** — « 4 mars 1991 » — et non en ISO : ce
- * qu'on relit doit se lire, l'ISO n'existe que pour le stockage.
- *
- * @param yearRange les années proposées. Une date de naissance ne se cherche pas en
- *   feuilletant les mois : la grille des années est le seul chemin praticable, et la
- *   borner évite d'en dérouler deux mille.
- * @param earliest la date la plus ancienne qu'on peut choisir, quand la première année de
- *   la grille ne suffit pas à la dire : un âge se borne au jour, pas à l'année.
- * @param opening le mois sur lequel le calendrier s'ouvre **tant que rien n'est choisi**.
- *   Sans lui, il s'ouvre sur le mois en cours, ramené dans la grille — c'est-à-dire, pour
- *   une naissance, sur la dernière année permise.
+ * @param yearRange les années proposées.
+ * @param earliest la date la plus ancienne permise, au jour près.
+ * @param opening le mois d'ouverture tant que rien n'est choisi.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -136,10 +121,8 @@ private fun DatePicker(
     onDismiss: () -> Unit,
     onPicked: (LocalDate) -> Unit,
 ) {
-    // **Seule une date choisissable se presente comme choisie**, et seul un mois de la
-    // grille s'ouvre : Material refuse un etat initial hors de ses annees, et le refuse
-    // en levant une exception. Une naissance enregistree avant que les bornes ne
-    // bougent ouvre donc le calendrier sur le mois d'ouverture, sans selection.
+    // Material leve une exception sur un etat initial hors de ses annees : une date hors
+    // bornes s'ouvre sans selection.
     val selected = initial?.takeIf { it.year in yearRange && it in allowed }
     val shown = (selected ?: opening)?.takeIf { it.year in yearRange }
 
@@ -148,9 +131,7 @@ private fun DatePicker(
         initialDisplayedMonthMillis = shown?.toUtcMillis(),
         yearRange = yearRange,
         selectableDates = object : SelectableDates {
-            // Une date de naissance dans le futur n'existe pas, et une echeance
-            // passee non plus : la borne est portee par le selecteur plutot que par
-            // un message d'erreur apres coup.
+            // La borne est portee par le selecteur.
             override fun isSelectableDate(utcTimeMillis: Long): Boolean = utcTimeMillis.toLocalDate() in allowed
 
             override fun isSelectableYear(year: Int): Boolean = year in yearRange
@@ -176,23 +157,8 @@ private fun DatePicker(
 }
 
 /**
- * La date de naissance : bornée aux âges que le calcul accepte, et **ouverte trente ans
- * en arrière**.
- *
- * ### Pourquoi le calendrier proposait 2013
- *
- * Rien n'étant choisi, il s'ouvrait sur le mois en cours, ramené dans sa grille d'années
- * — c'est-à-dire sur décembre de la dernière année permise : 2013, quand le plus jeune
- * âge accepté était treize ans. Il proposait ainsi, en premier, l'âge le moins probable
- * de tous ceux qu'il acceptait.
- *
- * Trente ans en arrière est un point de départ au milieu des âges adultes, d'où la grille
- * atteint vite tous les autres. **Ce n'est pas une valeur proposée** : le champ reste vide,
- * et « Valider » ne s'allume qu'une fois un jour touché.
- *
- * **Une seule règle pour l'onboarding et le profil.** Les deux bornaient la grille
- * chacun de leur côté, avec deux copies des mêmes constantes ; ce sont désormais celles
- * de [BodyBounds], au jour près.
+ * La date de naissance, bornée par [BodyBounds] et ouverte trente ans en arrière (sinon sur
+ * la dernière année permise, l'âge le moins probable). Rien n'est présélectionné.
  */
 @Composable
 fun BirthDateField(
@@ -220,11 +186,8 @@ fun BirthDateField(
 private const val OPENING_AGE = 30L
 
 /**
- * Le sélecteur raisonne en millisecondes **UTC**, et il faut le prendre au mot.
- *
- * Convertir dans le fuseau local ferait basculer d'un jour toute personne à l'ouest de
- * Greenwich : la date choisie le 4 mars reviendrait le 3. C'est un décalage qu'on ne
- * voit qu'en voyageant, ou qu'en habitant du mauvais côté du méridien.
+ * Le sélecteur raisonne en UTC : le fuseau local décalerait d'un jour à l'ouest de
+ * Greenwich.
  */
 private fun LocalDate.toUtcMillis(): Long = atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
 

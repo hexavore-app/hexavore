@@ -7,12 +7,8 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 /**
- * Les deux façons de combiner des pastilles, éprouvées sur la JVM.
- *
- * C'est tout l'intérêt d'avoir fait descendre la catégorie jusqu'au domaine : cette
- * règle est celle que voient la recherche, les récents et les favoris, et elle se
- * vérifie sans appareil. Un tag qui n'aurait été qu'une clause `WHERE` dans
- * l'adaptateur aurait demandé un émulateur pour éprouver « Favori + Fruits ».
+ * Les deux façons de combiner des pastilles, partagées par la recherche, les récents et les
+ * favoris.
  */
 class FoodFilterTest {
     @Test
@@ -24,8 +20,7 @@ class FoodFilterTest {
 
     @Test
     fun `deux categories se cumulent en OU`() {
-        // Et non en ET : aucun aliment n'est a la fois un fruit et un legume, donc
-        // l'intersection ne rendrait jamais rien.
+        // OU entre categories : l'intersection serait toujours vide.
         val filtre = FoodFilter(categories = setOf(FoodCategory.FRUITS, FoodCategory.LEGUMES))
 
         assertTrue(filtre.matches(POMME))
@@ -35,8 +30,7 @@ class FoodFilterTest {
 
     @Test
     fun `une qualite se pose en ET par-dessus les categories`() {
-        // « Favori + Fruits » montre les fruits epingles, pas les favoris et les
-        // fruits.
+        // ET entre categorie et trait.
         val filtre = FoodFilter(setOf(FoodCategory.FRUITS), setOf(FoodTrait.FAVORITE))
 
         assertTrue(filtre.matches(POMME.copy(favorite = true)))
@@ -55,16 +49,13 @@ class FoodFilterTest {
 
     @Test
     fun `une fiche sans rayon reste trouvable tant qu aucun rayon n est demande`() {
-        // Une huile, une soupe, un aliment personnel : leur en forcer un serait
-        // mentir sur ce qu'on trouve en tapant dessus.
         assertTrue(FoodFilter(traits = setOf(FoodTrait.PERSONAL)).matches(PATES_DE_MAMIE))
         assertFalse(FoodFilter(categories = setOf(FoodCategory.FECULENTS)).matches(PATES_DE_MAMIE))
     }
 
     @Test
     fun `un aliment personnel ne repond qu a Mon aliment`() {
-        // La decision : il ne porte aucune categorie. Consequence assumee et
-        // eprouvee ici -- des « pates de mamie » ne sortent pas sous « Feculents ».
+        // Un aliment personnel n'a pas de categorie.
         val feculents = FoodFilter(categories = setOf(FoodCategory.FECULENTS))
 
         assertFalse(feculents.matches(PATES_DE_MAMIE))

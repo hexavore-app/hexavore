@@ -11,14 +11,8 @@ import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
 /**
- * Ce que le hub a à dire quand on revient de l'écran des clés.
- *
- * **Un modèle à part** plutôt qu'un flux de plus sur celui des pastilles, que le hub
- * emprunte déjà : les pastilles décrivent un état qui dure, celui-ci porte une nouvelle
- * qu'on dit une fois. Les fondre aurait donné au même objet deux rythmes.
- *
- * L'accueil a le sien, identique : les deux modules d'écran ne se voient pas, et c'est
- * voulu.
+ * Ce que le hub dit au retour de l'écran des clés : une nouvelle, dite une fois. L'accueil
+ * a le même.
  */
 @HiltViewModel
 internal class KeyAcceptanceViewModel @Inject constructor(private val acceptance: KeyAcceptance) : ViewModel() {

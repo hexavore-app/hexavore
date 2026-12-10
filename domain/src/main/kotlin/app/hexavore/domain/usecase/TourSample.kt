@@ -10,26 +10,10 @@ import app.hexavore.domain.nutrition.Macros
 import app.hexavore.domain.time.Clock
 
 /**
- * La journée que le tour guidé montre, et qui n'a jamais eu lieu.
- *
- * ### Pourquoi de fausses données plutôt qu'un écran vide
- *
- * Un tour qui désigne un hexagone sans aires et six compteurs à zéro explique des
- * dessins vides. Ce qu'on veut montrer — *voici ce que devient une journée notée* — a
- * besoin d'une journée notée.
- *
- * ### Écrites, puis effacées
- *
- * Elles passent par le **vrai dépôt**, et c'est délibéré : l'hexagone, les compteurs,
- * la liste et l'anneau de niveau lisent tous le journal, et un jeu de données posé à
- * côté aurait demandé de doubler ce chemin-là dans chacun d'eux. Le tour montre donc
- * l'application en train de fonctionner, pas une maquette qui lui ressemble.
- *
- * Le prix est qu'il faut les reprendre, et [HideTourSample] le fait à la fin du tour —
- * y compris quand on l'abandonne en cours de route. Les identifiants sont **fixes** :
- * c'est ce qui permet de les retrouver au lancement suivant si l'application a été
- * fermée pendant le tour, plutôt que de laisser trois plats fantômes dans le journal de
- * quelqu'un.
+ * La journée d'exemple du tour guidé : trois plats écrits dans le **vrai** journal, pour
+ * que l'accueil montre une journée notée sans doubler ses chemins de lecture.
+ * [HideTourSample] les reprend ; leurs identifiants fixes permettent de les retrouver après
+ * une fermeture en plein tour.
  */
 class ShowTourSample(private val diary: DiaryRepository, private val clock: Clock) {
     suspend operator fun invoke() {
@@ -43,9 +27,7 @@ class ShowTourSample(private val diary: DiaryRepository, private val clock: Cloc
                     id = id,
                     date = today,
                     source = modele.source,
-                    // Decale d'une minute par plat : la liste s'affiche dans l'ordre ou
-                    // les plats ont ete notes, et trois plats au meme instant
-                    // s'ordonneraient au hasard des lectures.
+                    // Une minute entre les plats, pour un ordre stable.
                     loggedAt = now.plusSeconds(modele.rank * SECONDS_APART),
                     title = modele.title,
                     entries = modele.lines.mapIndexed { index, ligne ->
@@ -66,11 +48,8 @@ class ShowTourSample(private val diary: DiaryRepository, private val clock: Cloc
 }
 
 /**
- * Reprend ce que [ShowTourSample] a posé.
- *
- * **Appelée à la fin du tour et au lancement suivant**, parce qu'une application fermée
- * au milieu d'un tour laisserait sinon ces plats dans un vrai journal. Supprimer ce qui
- * n'est pas là ne coûte rien, et c'est ce qui rend l'appel sûr à répéter.
+ * Reprend ce que [ShowTourSample] a posé, à la fin du tour et au lancement suivant. Sûr à
+ * répéter.
  */
 class HideTourSample(private val diary: DiaryRepository) {
     suspend operator fun invoke() {
@@ -79,17 +58,8 @@ class HideTourSample(private val diary: DiaryRepository) {
 }
 
 /**
- * Ce plat est-il l'un de ceux que le tour a posés ?
- *
- * **La progression s'en sert pour ne pas les compter**. Ils passent
- * par le vrai journal — c'est ce qui permet au tour de montrer l'application en train de
- * fonctionner —, donc tout ce qui lit le journal les voit. L'hexagone et la liste
- * doivent les voir ; la progression, non : elle décernait « Première photo » et
- * « Première description » au premier lancement, pour un poke bowl et un porridge que
- * personne n'avait notés, et **les figeait** — les paliers pris ne se reprennent pas.
- *
- * Reconnus à leur identifiant, qui est fixe pour cette raison même : c'est déjà lui qui
- * permet de les retrouver pour les effacer au lancement suivant.
+ * Un plat du tour ? La progression les ignore, sans quoi elle figerait des paliers que
+ * personne n'a gagnés.
  */
 internal fun Dish.isTourSample(): Boolean = id.value in TOUR_DISH_IDS
 
@@ -105,15 +75,8 @@ private class TourDish(
 private class TourLine(val name: String, val grams: Double, val macros: Macros)
 
 /**
- * Trois plats, trois sources.
- *
- * **Une par geste que le tour présente** : une photo, une description, une recherche.
- * La liste de l'accueil montre ainsi les trois pastilles de provenance, et la phrase du
- * tour désigne quelque chose que l'œil trouve.
- *
- * Les chiffres sont plausibles sans prétendre à l'exactitude : ils remplissent un
- * hexagone, ils ne nourrissent personne. Les libellés ne sont pas traduits — ce sont des
- * noms d'aliments, et le catalogue ne les traduit pas davantage.
+ * Trois plats, une source chacun (photo, description, recherche) : les trois pastilles de
+ * provenance s'affichent. Chiffres plausibles, libellés non traduits.
  */
 private val TOUR_DISHES = listOf(
     TourDish(

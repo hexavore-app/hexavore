@@ -16,12 +16,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 /**
- * Le contrat, joué sur le magasin qui écrit vraiment sur le disque.
- *
- * Les préférences sont réelles ; le chiffrement, non. `SecretCipher` est la couture
- * qui rend ce choix explicite : ce que le contrat éprouve est le rangement, et le
- * rangement ne dépend pas de l'algorithme. Le `KeystoreCipher` demande un trousseau
- * matériel, donc un appareil — voir [AiCredentialsContract].
+ * Le contrat sur de vraies préférences, avec un faux chiffrement : `KeystoreCipher` demande
+ * un appareil.
  */
 @RunWith(RobolectricTestRunner::class)
 class StoredAiCredentialsTest : AiCredentialsContract() {
@@ -29,10 +25,7 @@ class StoredAiCredentialsTest : AiCredentialsContract() {
 
     @Test
     fun `une cle dont le chiffre ne s ouvre plus se lit comme absente`() = runBlocking {
-        // Le trousseau perd sa cle pour des raisons banales : sauvegarde restauree
-        // sur un autre appareil, verrou d'ecran retire. Le chiffre survit alors a la
-        // cle qui l'ouvrait. La lecture honnete est « rien ici » -- pas une chaine
-        // vide, qui ferait partir un appel voue au 401.
+        // Une cle qui ne se dechiffre plus : rien ici, pas une chaine vide.
         val illisible = ReversingCipher(readable = false)
         val magasin = view(ReversingCipher())
         magasin.save(AiProvider.ANTHROPIC, CLE)
@@ -41,9 +34,7 @@ class StoredAiCredentialsTest : AiCredentialsContract() {
 
         assertNull("un chiffre illisible ne doit pas passer pour une cle", relu.current())
         assertEquals(emptyMap<AiProvider, ProviderCredentials>(), relu.observe().first().credentials)
-        // Et l'etat affiche doit etre coherent, pas seulement la configuration
-        // derivee : sans cette ligne, l'ecran annoncerait « Utilise » a cote d'un
-        // fournisseur dont la cle ne s'ouvre plus.
+        // Et aucun fournisseur actif.
         assertNull("aucun fournisseur ne peut etre actif sans cle", relu.observe().first().active)
     }
 
@@ -59,8 +50,7 @@ class StoredAiCredentialsTest : AiCredentialsContract() {
 
     @Test
     fun `le modele et l URL ne sont pas chiffres`() = runBlocking {
-        // Chiffrer « claude-opus-5 » couterait deux dechiffrements par lecture pour
-        // proteger ce qui n'est pas un secret. Ce cas fige le partage.
+        // Seule la cle est chiffree.
         val magasin = view(ReversingCipher())
 
         magasin.save(AiProvider.ANTHROPIC, CLE)
@@ -97,11 +87,8 @@ class StoredAiCredentialsTest : AiCredentialsContract() {
 }
 
 /**
- * Un chiffrement de pacotille, qui ne prétend à rien.
- *
- * Il inverse la chaîne : assez pour que la valeur écrite ne soit pas la valeur
- * saisie — ce que deux cas vérifient — et assez pour qu'un aller-retour se referme.
- * `readable = false` reproduit un trousseau qui a perdu sa clé.
+ * Inverse la chaîne : le stocké diffère du saisi, et l'aller-retour se referme. `readable =
+ * false` imite un trousseau qui a perdu sa clé.
  */
 private class ReversingCipher(private val readable: Boolean = true) : SecretCipher {
     override fun encrypt(plain: String): String = plain.reversed()

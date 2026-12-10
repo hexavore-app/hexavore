@@ -5,12 +5,8 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Test
 
 /**
- * La fuite la plus banale qui existe, et la seule ligne qui la ferme.
- *
- * L'intercepteur de redaction couvre le réseau. Il ne couvre pas un
- * `Log.d(configuration.toString())`, ni le message d'une exception qui embarque la
- * configuration, ni un rapport de plantage — c'est-à-dire les chemins par lesquels une
- * clé fuit vraiment, parce que personne ne les a écrits exprès.
+ * La clé ne sort pas par `toString()` : l'intercepteur protège le réseau, pas un journal ni
+ * un rapport de plantage.
  */
 class ApiKeyTest {
     @Test
@@ -20,8 +16,7 @@ class ApiKeyTest {
 
     @Test
     fun `la configuration qui la porte ne l imprime pas non plus`() {
-        // C'est le cas qui compte : personne n'ecrit ApiKey.toString() a la main,
-        // mais le toString() genere d'une data class part dans un journal tout seul.
+        // Le `toString()` genere d'une data class part seul dans un journal.
         val configuration = AiConfiguration(
             provider = AiProvider.ANTHROPIC,
             apiKey = ApiKey(SECRET),

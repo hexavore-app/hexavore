@@ -13,14 +13,8 @@ import org.robolectric.annotation.Config
 import java.time.Instant
 
 /**
- * Le même contrat, joué sur Room.
- *
- * Le côté que rien n'éprouvait depuis ce module : `RoomDiaryRepository` n'avait aucun
- * test, et ce qui passe par lui sans passer par le faux — une transaction, une
- * cascade, un `ORDER BY`, un `REAL` qui peut être `NULL` — n'était vérifié nulle part.
- *
- * Sous Robolectric, donc sans appareil : un test qu'il faut brancher un téléphone pour
- * exécuter est un test qu'on n'exécute pas.
+ * Le contrat joué sur Room, sous Robolectric : transaction, cascade, `ORDER BY`, `REAL`
+ * nullable.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [ROBOLECTRIC_SDK])
@@ -45,8 +39,7 @@ class RoomDiaryRepositoryTest : DiaryContract() {
                 clock = FixedClock(MAINTENANT),
             ),
             citations = RoomFoodCitations(base.foodCitationsDao()),
-            // La cle etrangere de food_entry.food_id refuse une citation vers rien :
-            // la fiche doit exister avant le plat qui la cite.
+            // La fiche doit exister avant le plat qui la cite.
             givenFood = { base.foodDao().upsert(fiche(it)) },
         )
     }
@@ -82,11 +75,5 @@ class RoomDiaryRepositoryTest : DiaryContract() {
     }
 }
 
-/**
- * Version d'Android simulée par Robolectric.
- *
- * Choisie parmi celles que la version de Robolectric embarque, et non alignée sur
- * `compileSdk` : ces tests portent sur SQLite et sur des flux, pas sur une API dont la
- * version importerait.
- */
+/** Une version embarquée par Robolectric : ces tests portent sur SQLite, pas sur une API. */
 internal const val ROBOLECTRIC_SDK = 33

@@ -14,12 +14,8 @@ import java.io.File
 import java.time.Instant
 
 /**
- * La première implémentation de `BackupTarget`, sur de vrais fichiers.
- *
- * **L'ordre est ce qui compte le plus ici.** La rotation supprime « ce qui dépasse »
- * après avoir listé, et une liste rendue dans l'ordre d'écriture — ou dans celui du
- * système de fichiers, qui n'en promet aucun — ferait supprimer les sauvegardes les
- * plus récentes en croyant retirer les plus vieilles.
+ * `BackupTarget` sur de vrais fichiers. L'ordre compte le plus : la rotation supprime ce
+ * qui dépasse.
  */
 class InternalBackupTargetTest {
     @TempDir
@@ -66,8 +62,7 @@ class InternalBackupTargetTest {
 
     @Test
     fun `le nom porte la date, sans deux-points`() = runBlocking {
-        // Un fichier exporte finit sur une cle, un Nextcloud, un Windows -- et les
-        // deux-points d'une heure ISO y sont interdits.
+        // Pas de deux-points dans le nom.
         val ecrit = cible.write(CONTENU, LUNDI)
 
         assertEquals("hexavore-2026-08-17T10-00-00.json.gz", ecrit.name)
@@ -76,8 +71,7 @@ class InternalBackupTargetTest {
 
     @Test
     fun `l ordre des noms est l ordre du temps`() = runBlocking {
-        // C'est ce qui permet de relire un repertoire a l'oeil, et de reconnaitre la
-        // derniere sauvegarde sans lire les dates de fichier.
+        // Le nom dit la date.
         cible.write(CONTENU, LUNDI)
         cible.write(CONTENU, LUNDI.plusSeconds(JOUR))
 

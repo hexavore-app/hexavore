@@ -18,13 +18,8 @@ data class FavoriteWithComponents(
 )
 
 /**
- * Accès aux plats favoris.
- *
- * Les composants remontent avec leur favori et sont **triés à la lecture** par le
- * mapper : `@Relation` ne garantit aucun ordre, et une liste de lignes qui se
- * réordonne d'un rejeu à l'autre déroute sans jamais produire d'erreur.
- *
- * @see docs/donnees.md
+ * Les plats favoris. Les composants sont triés à la lecture par le mapper : `@Relation` ne
+ * garantit aucun ordre.
  */
 @Dao
 interface FavoriteDishDao {
@@ -38,23 +33,13 @@ interface FavoriteDishDao {
     suspend fun byId(id: String): FavoriteWithComponents?
 
     /**
-     * Un autre favori porte-t-il déjà ce nom ?
-     *
-     * La comparaison porte sur le nom **normalisé**, et `:excluding` laisse un favori
-     * se renommer sans entrer en collision avec lui-même. `IS NOT` plutôt que `<>` :
-     * en SQLite, `id <> NULL` ne vaut jamais vrai, donc une création — où l'exclusion
-     * est nulle — n'aurait comparé aucune ligne et n'aurait jamais rien trouvé.
+     * Un autre favori porte-t-il ce nom normalisé ? `IS NOT` et non `<>` : `id <> NULL`
+     * n'est jamais vrai, et une création ne trouverait rien.
      */
     @Query("SELECT EXISTS(SELECT 1 FROM favorite_dish WHERE name_search = :nameSearch AND id IS NOT :excluding)")
     suspend fun nameTaken(nameSearch: String, excluding: String?): Boolean
 
-    /**
-     * Écrit un favori et **remplace** entièrement ses composants, en une transaction.
-     *
-     * Les composants sont supprimés avant d'être réécrits plutôt que mis à jour :
-     * renommer un favori en retirant une ligne laisserait sinon l'ancienne en place,
-     * à une position que plus rien n'occupe.
-     */
+    /** Écrit un favori et remplace ses composants, en une transaction. */
     @Transaction
     suspend fun save(favorite: FavoriteDishEntity, components: List<FavoriteComponentEntity>) {
         upsert(favorite)
@@ -78,16 +63,8 @@ interface FavoriteDishDao {
     suspend fun markUsed(id: String)
 
     /**
-     * Détache les plats déjà enregistrés qui citaient ce favori.
-     *
-     * **Ici et non dans `DiaryDao`**, bien que la requête écrive dans `dish` : ce
-     * qu'elle répond est une question sur le **favori** — que deviennent ceux qui le
-     * citaient quand il change. Le seuil de fonctions a forcé le choix ; il tombait
-     * juste.
-     *
-     * Un `UPDATE` et non une relecture suivie de réécritures : ce qui change est une
-     * colonne, les lignes des plats ne sont pas touchées, et la base fait le travail
-     * en une passe quel qu'en soit le nombre.
+     * Détache les plats qui citaient ce favori, en un `UPDATE`. Ici parce que la question
+     * porte sur le favori.
      */
     @Query("UPDATE dish SET favorite_id = NULL WHERE favorite_id = :favorite")
     suspend fun unlinkFromDishes(favorite: String)

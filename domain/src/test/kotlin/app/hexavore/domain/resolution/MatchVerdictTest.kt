@@ -4,13 +4,8 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
 /**
- * Les deux bornes de [docs/aliments.md][sources], et de quel côté elles tombent.
- *
- * Ce que la valeur des seuils vaut se juge ailleurs — sur de vraies fiches, dans
- * `FoodRankingTest`. Ici on ne tient qu'une chose : une confiance **égale** au seuil
- * appartient au verdict du haut, et pas à celui du bas.
- *
- * [sources]: docs/aliments.md
+ * Les deux bornes de la résolution : une confiance **égale** au seuil appartient au verdict
+ * du haut.
  */
 class MatchVerdictTest {
     @Test

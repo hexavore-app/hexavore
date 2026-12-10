@@ -12,12 +12,7 @@ import app.hexavore.domain.profile.implausibleMeasure
 import app.hexavore.domain.usecase.GoalPlan
 import java.time.LocalDate
 
-/**
- * Les cinq étapes, dans l'ordre.
- *
- * Une énumération plutôt qu'un entier : « étape 3 » ne dit rien à la lecture, et un
- * décalage d'indice se corrigerait en silence sur le mauvais écran.
- */
+/** Les cinq étapes, dans l'ordre. */
 enum class OnboardingStep {
     /** Nom, la figure des six compteurs, et l'avertissement à accepter. */
     WELCOME,
@@ -43,14 +38,8 @@ enum class OnboardingStep {
 }
 
 /**
- * Ce qui manque pour franchir l'étape courante — ou ce qui ne tient pas.
- *
- * Une énumération et non un booléen : un bouton qui refuse sans dire pourquoi est
- * exactement le défaut qu'on corrige. C'est l'écran qui traduit en phrase — `:feature`
- * connaît les ressources, l'état non.
- *
- * [AGE], [HEIGHT], [WEIGHT] et [TARGET] ne disent pas qu'il manque quelque chose, mais
- * qu'une valeur sort de ce qu'un corps peut être.
+ * Ce qui manque pour franchir l'étape, ou ce qui ne tient pas ([AGE], [HEIGHT], [WEIGHT],
+ * [TARGET] : une valeur hors de ce qu'un corps peut être). L'écran en fait une phrase.
  */
 enum class OnboardingBlocker {
     DISCLAIMER,
@@ -64,11 +53,8 @@ enum class OnboardingBlocker {
 }
 
 /**
- * Ce que l'utilisateur a répondu jusqu'ici.
- *
- * **Tout est nullable, et rien n'est pré-rempli d'une valeur plausible.** Un poids par
- * défaut à 70 kg serait accepté par distraction, et l'objectif calculé serait celui de
- * quelqu'un d'autre.
+ * Les réponses. Tout est nullable et rien n'est prérempli : un défaut serait accepté par
+ * distraction.
  */
 @Immutable
 data class OnboardingAnswers(
@@ -77,13 +63,7 @@ data class OnboardingAnswers(
     val sex: Sex? = null,
     val heightCm: Double? = null,
     val currentWeightKg: Double? = null,
-    /**
-     * Le métier, et le sport qui s'y ajoute.
-     *
-     * Le métier est la seule des deux réponses qui bloque : chacun en a un, même « assis
-     * toute la journée ». Les séances valent zéro tant qu'on n'y touche pas, et zéro est
-     * une réponse — la plus fréquente.
-     */
+    /** Le métier, seul obligatoire des deux ; zéro séance est une réponse. */
     val work: WorkActivity? = null,
     val sessions: WeeklySessions = WeeklySessions.NONE,
     val strategy: GoalStrategy? = null,
@@ -95,11 +75,8 @@ data class OnboardingAnswers(
         get() = birthDate != null && sex != null && heightCm != null && currentWeightKg != null
 
     /**
-     * Le maintien n'a ni poids cible ni échéance : il n'y a rien à atteindre.
-     *
-     * Les deux autres stratégies les demandent — sans quoi l'écart calorique vaudrait
-     * zéro, et « perdre du poids » produirait un objectif de maintien portant une
-     * étiquette qui ment.
+     * Le maintien n'a ni poids cible ni échéance ; les deux autres stratégies les
+     * demandent.
      */
     val objectiveComplete: Boolean
         get() = when (strategy) {
@@ -109,11 +86,8 @@ data class OnboardingAnswers(
         }
 
     /**
-     * Ce que le poids visé a de faux pour la stratégie choisie, ou `null`.
-     *
-     * Un poids du mauvais côté, sous le seuil de la maigreur, ou au-delà de ce que ce
-     * corps peut peser. Calculé ici plutôt que dans l'écran : le
-     * `ViewModel` refuse d'avancer sur la même réponse que celle que le champ affiche.
+     * Ce que le poids visé a de faux pour la stratégie, ou `null`. Calculé ici, pour
+     * l'écran et le `ViewModel`.
      */
     val targetProblem: TargetProblem?
         get() {
@@ -128,21 +102,10 @@ data class OnboardingAnswers(
         }
 }
 
-/**
- * L'état de l'écran d'onboarding.
- *
- * [plan] est recalculé à chaque réponse : c'est ce qui permet à l'écran de résultat de
- * suivre sans qu'un second calcul existe quelque part.
- */
+/** L'état de l'onboarding. [plan] est recalculé à chaque réponse. */
 @Immutable
 data class OnboardingUiState(
-    /**
-     * La journée de l'horloge, portée par l'état plutôt que relue par l'écran.
-     *
-     * Les trois pastilles d'échéance et les bornes du sélecteur de date en dépendent.
-     * Un `LocalDate.now()` dans une composable serait la seule lecture d'horloge non
-     * injectée du projet, et elle rendrait ces écrans invérifiables.
-     */
+    /** Aujourd'hui, venu de l'état : les pastilles et les bornes de date en dépendent. */
     val today: LocalDate,
     val step: OnboardingStep = OnboardingStep.WELCOME,
     val answers: OnboardingAnswers = OnboardingAnswers(),
@@ -151,15 +114,8 @@ data class OnboardingUiState(
     val failed: Boolean = false,
 ) {
     /**
-     * Ce qui manque ici, ou `null` si l'étape est franchissable.
-     *
-     * **Chaque étape exige ses champs**, sans bouton « Passer » : un objectif calculé sur
-     * des valeurs par défaut est l'objectif de quelqu'un d'autre, affiché avec l'autorité
-     * d'un chiffre personnel.
-     *
-     * Une seule règle, lue à deux endroits : le `ViewModel` refuse d'avancer, l'écran
-     * s'en sert pour dire quoi. Les deux interrogent cette propriété, donc ils ne
-     * peuvent pas diverger.
+     * Ce qui manque ici, ou `null`. Aucun « Passer ». Une seule règle, lue par le
+     * `ViewModel` (refuser) et l'écran (dire quoi).
      */
     val blocker: OnboardingBlocker?
         get() = when (step) {
@@ -173,13 +129,7 @@ data class OnboardingUiState(
     val canContinue: Boolean get() = blocker == null
 }
 
-/**
- * L'étape « Vous » : rien ne doit manquer, puis tout doit tenir.
- *
- * **Dans cet ordre** : une taille absente n'est pas invraisemblable, elle manque — et
- * « renseignez votre taille » dit mieux ce qu'il faut faire qu'une plage de poids
- * jugée sur rien.
- */
+/** L'étape « Toi » : ce qui manque d'abord, puis ce qui ne tient pas. */
 private fun OnboardingAnswers.identityBlocker(today: LocalDate): OnboardingBlocker? = if (!identityComplete) {
     OnboardingBlocker.IDENTITY
 } else {
@@ -192,11 +142,8 @@ private fun OnboardingAnswers.identityBlocker(today: LocalDate): OnboardingBlock
 }
 
 /**
- * L'étape « Objectif » : le poids visé se juge **avant** ce qui manque.
- *
- * Quelqu'un déjà au seuil de la maigreur qui choisit « Perdre » n'a pas de poids visé à
- * compléter : lui demander « un poids cible et une échéance » l'enverrait remplir un
- * champ qui ne pourra jamais aboutir.
+ * L'étape « Objectif » : le poids visé se juge avant ce qui manque (sinon on demanderait un
+ * champ impossible à remplir).
  */
 private fun OnboardingAnswers.objectiveBlocker(): OnboardingBlocker? = when {
     targetProblem != null -> OnboardingBlocker.TARGET

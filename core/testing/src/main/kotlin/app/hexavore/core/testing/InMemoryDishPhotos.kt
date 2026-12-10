@@ -11,21 +11,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * Les photos des plats, en mémoire.
- *
- * **Aucun fichier**, mais la même mécanique : un emplacement de dépôt unique, un
- * rangement par identifiant de plat, et un balayage qui ne regarde que ce qui est rangé.
- * C'est là que sont toutes les règles éprouvables ; l'adaptateur réel n'ajoute que des
- * appels au système de fichiers.
- *
- * Les chemins sont inventés et n'ouvrent rien. Ils servent à vérifier qu'une photo est
- * bien celle d'un plat, jamais à lire quoi que ce soit : ce port désigne un fichier, il
- * ne le lit pas.
+ * Les photos des plats en mémoire, avec la même mécanique que l'adaptateur (un dépôt
+ * unique, un rangement par plat, un balayage). Les chemins sont inventés et n'ouvrent rien.
  */
-// Onze methodes, et le seuil en tolere onze : ce faux implemente deux ports a lui
-// seul, comme l'adaptateur qu'il remplace. Le decouper en deux classes obligerait
-// chaque decor a en construire deux et a les tenir d'accord -- une photo rangee dans
-// l'un devrait se lire dans l'autre.
+// Deux ports en une classe, comme l'adaptateur : une photo rangee dans l'un se lit dans
+// l'autre.
 @Suppress("TooManyFunctions")
 class InMemoryDishPhotos :
     DishPhotos,
@@ -77,12 +67,7 @@ class InMemoryDishPhotos :
         kept.value = kept.value.filterKeys { it in known }
     }
 
-    /**
-     * Un poids inventé mais cohérent : un octet par photo.
-     *
-     * Ce que l'écran des réglages en fait est d'afficher deux nombres ; ce qu'un cas
-     * peut en vérifier est qu'ils bougent quand on efface, et cela suffit.
-     */
+    /** Un octet par photo : il suffit que le poids bouge quand on efface. */
     override suspend fun weight(): PhotoWeight = PhotoWeight(count = kept.value.size, bytes = kept.value.size.toLong())
 }
 

@@ -26,29 +26,14 @@ import java.time.LocalDate
 import kotlin.math.roundToInt
 
 /**
- * Ce que l'adaptation hebdomadaire a à proposer, s'il y a lieu.
+ * Ce que l'adaptation hebdomadaire propose, s'il y a lieu. Elle n'écrit rien
+ * ([RespondToAdjustment] le fait). Le silence est la norme ; il faut :
  *
- * **Elle ne modifie jamais rien toute seule** ([docs/nutrition.md][calculs]). Ce cas d'usage
- * calcule et se tait ; c'est [RespondToAdjustment] qui écrit, et seulement après un
- * appui.
- *
- * Toutes les conditions doivent être réunies, et **le silence est le cas normal** :
- *
- * 1. l'adaptation n'a pas été désactivée, et rien n'a été répondu depuis deux semaines ;
- * 2. au moins dix des quatorze derniers jours portent une saisie ;
- * 3. l'objectif annonce une trajectoire — sans poids cible ni échéance, il n'y a rien à
- *    quoi comparer ;
- * 4. l'écart entre le rythme annoncé et le rythme réel dépasse 0,15 kg par semaine
- *    **deux semaines de suite et dans le même sens** ;
- * 5. la correction retenue, garde-fous compris, ne s'annule pas et ne change pas de sens.
- *
- * **La signature s'écarte de [docs/architecture.md][archi]**, qui prévoyait une lecture unique de
- * trois dépôts. Un flux, parce que la carte paraît et disparaît sur deux écrans à la
- * fois ; cinq sources, parce que la correction repasse par les garde-fous et qu'ils
- * demandent la dépense — donc le profil — et parce qu'un refus doit se rappeler.
- *
- * [calculs]: docs/nutrition.md
- * [archi]: docs/architecture.md
+ * 1. l'adaptation active, et aucune réponse depuis deux semaines ;
+ * 2. au moins dix des quatorze derniers jours notés ;
+ * 3. un objectif avec poids cible et échéance ;
+ * 4. un écart de plus de 0,15 kg par semaine, deux semaines de suite dans le même sens ;
+ * 5. une correction, garde-fous compris, non nulle et dans le bon sens.
  */
 class SuggestGoalAdjustment(
     private val weights: WeightLog,
@@ -59,11 +44,8 @@ class SuggestGoalAdjustment(
     private val clock: Clock,
 ) {
     /**
-     * `null` tant qu'il n'y a rien à dire, ce qui est presque toujours.
-     *
-     * Le jour est lu **une fois**, à l'abonnement, et sert autant à borner la lecture du
-     * journal qu'à juger les fenêtres : deux lectures d'horloge se contrediraient à
-     * cheval sur minuit, et la fenêtre d'adhérence ne couvrirait plus la plage lue.
+     * `null` tant qu'il n'y a rien à dire. Le jour est lu une fois, pour que lecture et
+     * fenêtres s'accordent à minuit.
      */
     operator fun invoke(): Flow<AdjustmentSuggestion?> {
         val today = clock.today()
@@ -89,14 +71,7 @@ class SuggestGoalAdjustment(
         val setup: AdjustmentSetup,
     )
 
-    /**
-     * Ce dont la correction a besoin, quand les trois existent.
-     *
-     * Séparé du **droit de parler** — l'interrupteur, le silence, l'adhérence — parce
-     * que ce sont deux questions : l'une demande si l'on doit se taire, l'autre si l'on
-     * a de quoi dire quelque chose. Mêlées en une condition, elles formaient une
-     * disjonction de quatre termes qu'on ne relit pas.
-     */
+    /** Ce dont la correction a besoin, séparé du droit de parler. */
     private data class Ingredients(val goal: Goal, val profile: UserProfile, val aim: WeightAim)
 
     private fun Facts.ingredients(): Ingredients? {
@@ -118,24 +93,9 @@ class SuggestGoalAdjustment(
     }
 
     /**
-     * L'objectif corrigé, tel qu'il serait écrit.
-     *
-     * La correction repasse par **tous** les garde-fous et par la répartition, comme un
-     * objectif calculé : une suggestion qui annoncerait un chiffre puis en écrirait un
-     * autre ferait mentir la carte, et un plancher calorique franchi en douce serait
-     * exactement ce que les garde-fous existent pour empêcher.
-     *
-     * `null` si la correction retenue s'annule — proposer de changer de zéro kcal
-     * demanderait un geste pour ne rien faire.
-     *
-     * **`null` aussi si elle part à rebours**. Les bornes se
-     * recalculent sur la dépense du jour, pas sur celle du jour où l'objectif a été
-     * posé : un objectif réglé sur la borne des 25 % quand on pesait un peu moins se
-     * retrouve **sous** la borne d'aujourd'hui, et le garde-fou y ramenait la
-     * correction — « augmenter l'objectif de 7 kcal » à quelqu'un dont le poids ne
-     * bouge pas sous un objectif de perte. Un garde-fou réduit l'ambition jusqu'à
-     * l'annuler, jamais au-delà : la même propriété que [GoalSafetyPolicy], tenue sur
-     * l'ajustement.
+     * L'objectif corrigé, garde-fous et répartition compris : la carte annonce ce qui sera
+     * écrit. `null` si la correction s'annule, ou si les garde-fous la retournent (les
+     * bornes suivent la dépense du jour).
      */
     private fun propose(facts: Facts, ingredients: Ingredients, gapKgPerWeek: Double): AdjustmentSuggestion? {
         val (goal, profile, aim) = ingredients
@@ -150,9 +110,7 @@ class SuggestGoalAdjustment(
             sex = profile.sex,
             from = facts.today,
         )
-        // Arrondi avant la repartition, comme dans CalculateDailyGoal : c'est ce
-        // chiffre que la carte annonce, et une repartition calculee sur 2 524,7 kcal
-        // ne retomberait pas sur les 2 525 annonces.
+        // Arrondi avant la repartition, comme CalculateDailyGoal.
         val kcal = (tdee + budget.dailyDeltaKcal).roundToInt().toDouble()
 
         return AdjustmentSuggestion(

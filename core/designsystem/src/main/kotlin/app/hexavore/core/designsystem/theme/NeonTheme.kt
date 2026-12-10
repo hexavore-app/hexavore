@@ -27,15 +27,9 @@ import androidx.compose.ui.unit.sp
 import app.hexavore.core.designsystem.R
 
 /**
- * Le thème de l'application : schéma Material 3, typographie, formes, et les
- * jetons qui n'existent pas dans Material.
- *
- * Le parti pris est un néon **fonctionnel** : la lumière hiérarchise l'information,
- * elle ne décore pas. Trois règles en découlent, visibles dans le code : une seule
- * chose brille par zone, le fond reste sombre et neutre, une couleur porte un sens
- * et un seul.
- *
- * @see docs/interface.md
+ * Le thème : schéma Material 3, typographie, formes, et les jetons propres au projet. Un
+ * néon fonctionnel : une seule chose brille par zone, le fond reste sombre et neutre, une
+ * couleur a un seul sens.
  */
 @Composable
 fun NeonTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
@@ -69,37 +63,22 @@ object NeonTheme {
         get() = LocalMotion.current
 
     /**
-     * L'or d'une journée tenue de bout en bout.
-     *
-     * **La seule teinte hors des six et de Material**, et elle ne désigne pas une
-     * donnée : elle récompense. C'est ce qui la distingue de ce que la règle ci-dessous
-     * interdit — une septième couleur qui dirait un septième nutriment ferait de la
-     * teinte un canal ambigu, alors que celle-ci ne se pose jamais à côté des six pour
-     * être comparée à elles.
-     *
-     * L'anneau fermé seul ne suffisait pas : il se distinguait d'un anneau brisé par un
-     * détail de tracé, à vingt millimètres de diamètre, dans un bandeau de sept jours.
-     * Ce qui se veut exceptionnel doit se voir sans être cherché.
+     * L'or d'une journée parfaite : seule teinte hors des six et de Material, parce qu'elle
+     * récompense sans désigner de donnée.
      */
     val gold: Color
         @Composable @ReadOnlyComposable
         get() = LocalGold.current
 }
 
-// Il n'y a volontairement pas de rôle de couleur au-delà de Material 3, des six
-// macros et de l'or. L'estimation IA, candidate sérieuse à une teinte de plus, se
-// signale par la forme — voir SourceBadge. L'or fait
-// exception parce qu'il ne dit aucune donnée : il récompense une journée tenue, ne se
-// compare jamais aux six, et la forme seule n'y suffisait pas.
+// Aucun role de couleur au-dela de Material 3, des six macros et de l'or. L'estimation se
+// signale par la forme (SourceBadge).
 
 // --- Fonds et surfaces -------------------------------------------------------
 
 /**
- * Les fonds d'un thème.
- *
- * Le noir pur est écarté : il crée des bords durs autour des lueurs et provoque du
- * smearing sur les dalles OLED au défilement. `#08080C` conserve l'économie
- * d'énergie sans les artefacts.
+ * Les fonds d'un thème. Pas de noir pur : bords durs autour des lueurs et traînées sur
+ * OLED.
  */
 @Immutable
 private data class Surfaces(
@@ -123,9 +102,7 @@ private val DarkSurfaces =
         error = Color(0xFFFF5C7A),
     )
 
-// Thème clair fourni mais secondaire : l'application est pensée pour le sombre.
-// Les deux fonds viennent de la documentation ; les surfaces intermédiaires en sont
-// déduites pour conserver la même hiérarchie de profondeur.
+// Theme clair secondaire ; ses surfaces intermediaires gardent la hierarchie du sombre.
 private val LightSurfaces =
     Surfaces(
         background = Color(0xFFFAFAFC),
@@ -140,15 +117,8 @@ private val LightSurfaces =
 private fun surfaces(dark: Boolean): Surfaces = if (dark) DarkSurfaces else LightSurfaces
 
 /**
- * Le voile posé sur une image qu'on ne maîtrise pas — l'aperçu du scan aujourd'hui,
- * la photo de l'écran d'IA demain.
- *
- * **Sombre dans les deux thèmes, et c'est un choix.** Un panneau posé sur une image
- * n'a pas de fond dont hériter : il apporte le sien. Le thème clair se contente
- * d'assombrir les teintes de 25 %, ce qui suffit à un trait mais pas à du texte — le
- * cyan des calories tombe alors à 2,8:1 sur du blanc, très en dessous du AA que la
- * charte exige. Sur ce voile, il en tient 6,7:1 quel que soit le thème, et le néon
- * reste l'élément clair de la paire comme docs/interface.md le pose.
+ * Le voile sur une image qu'on ne maîtrise pas, sombre dans les deux thèmes : en thème
+ * clair, le cyan tomberait à 2,8:1 sur du blanc ; sur ce voile, il tient 6,7:1.
  */
 internal val ScrimBackground: Color = DarkSurfaces.surface.copy(alpha = SCRIM_ALPHA)
 
@@ -156,29 +126,17 @@ internal val ScrimBackground: Color = DarkSurfaces.surface.copy(alpha = SCRIM_AL
 internal val ScrimInk: Color = DarkSurfaces.onSurface
 
 /**
- * Opacité du voile.
- *
- * Ce n'est pas une affaire de contraste — à 0,85 le texte tenait déjà 10:1 sur le
- * pire des fonds — mais de **bruit** : ce qui traverse un voile trop transparent est
- * une image de caméra, et sa texture passe sous les lettres là où elle ne les efface
- * pas. Ce qu'on gagne à laisser deviner l'image sous un panneau de trois lignes ne
- * vaut pas ce qu'on perd à lire par-dessus un rayon de supermarché.
+ * Opaque pour le bruit plus que le contraste : la texture de l'image passerait sous les
+ * lettres.
  */
 private const val SCRIM_ALPHA = 0.92f
 
-/**
- * Le schéma Material 3, dérivé de la palette plutôt que réécrit.
- *
- * Les teintes ne sont pas recopiées ici : elles viennent de [macroColorScheme], qui
- * reste la seule source de vérité chromatique.
- */
+/** Le schéma Material 3, dérivé de [macroColorScheme]. */
 private fun neonColorScheme(dark: Boolean): ColorScheme {
     val macros = macroColorScheme(dark)
     val fonds = surfaces(dark)
 
-    // Jamais de texte foncé sur un aplat néon : illisible en extérieur, et le néon
-    // doit rester l'élément clair de la paire. Ces rôles ne servent donc qu'aux
-    // composants Material qu'on n'utilise pas en aplat plein.
+    // Jamais de texte fonce sur un aplat neon.
     val onAccent = if (dark) fonds.background else fonds.surface
     val base = if (dark) darkColorScheme() else lightColorScheme()
 
@@ -207,24 +165,14 @@ private fun neonColorScheme(dark: Boolean): ColorScheme {
 // --- Typographie -------------------------------------------------------------
 
 /**
- * Chiffres tabulaires.
- *
- * Sans eux, un total qui passe de 1 199 à 1 200 fait sauter la mise en page. Le
- * défaut est discret, mais il se produit à chaque saisie, c'est-à-dire dix fois
- * par jour.
+ * Chiffres tabulaires : un total qui passe de 1 199 à 1 200 ne fait pas sauter la mise en
+ * page.
  */
 private const val TABULAR_FIGURES = "tnum"
 
 private const val LINE_HEIGHT_RATIO = 1.3f
 
-/**
- * Une graisse d'Inter, obtenue en fixant l'axe `wght` de la police variable.
- *
- * L'API des axes variables est encore marquée expérimentale par Compose. L'adhésion
- * est déclarée ici et nulle part ailleurs : c'est le seul endroit du projet qui
- * touche à la police, donc le jour où la signature change, il y a un fichier à
- * corriger.
- */
+/** Une graisse d'Inter, par l'axe `wght` : l'API expérimentale n'est utilisée qu'ici. */
 @OptIn(ExperimentalTextApi::class)
 private fun interFont(weight: FontWeight, axis: Int) = Font(
     resId = R.font.inter_variable,
@@ -254,9 +202,7 @@ private fun TextStyle.withInter(): TextStyle = copy(fontFamily = InterFontFamily
 
 private val MaterialDefaults = Typography()
 
-// Les six styles de docs/interface.md sont posés sur les emplacements
-// Material correspondants ; les autres héritent simplement d'Inter, pour qu'un
-// composant Material tiers ne fasse pas apparaître une seconde police.
+// Les six styles sur leurs emplacements Material ; les autres heritent d'Inter.
 private val NeonTypography =
     Typography(
         displayLarge = neonStyle(48, FontWeight.Bold),
@@ -311,12 +257,7 @@ object Radius {
     val pill = RoundedCornerShape(percent = 50)
 }
 
-/**
- * Cible tactile minimale.
- *
- * Elle vaut aussi pour les pastilles du calendrier, qui mesurent 44 dp à l'œil :
- * la zone tactile déborde le visuel plutôt que l'inverse.
- */
+/** Cible tactile minimale, plus grande que le visuel au besoin (pastilles du calendrier). */
 object TouchTarget {
     val min: Dp = 48.dp
 }
@@ -339,13 +280,7 @@ private val LocalMacroColors =
 
 private val LocalMotion = staticCompositionLocalOf { Motion.Standard }
 
-/**
- * L'or des deux thèmes.
- *
- * Plus clair sur fond sombre, plus profond sur fond clair : c'est le même or, et il doit
- * se lire comme tel des deux côtés. Un jaune unique virait au citron la nuit et
- * disparaissait dans le blanc le jour.
- */
+/** L'or, plus clair sur fond sombre, plus profond sur fond clair. */
 private val DarkGold = Color(0xFFFFD24A)
 private val LightGold = Color(0xFFB8860B)
 

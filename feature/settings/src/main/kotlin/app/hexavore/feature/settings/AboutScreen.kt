@@ -29,27 +29,10 @@ import app.hexavore.core.designsystem.theme.Spacing
 import app.hexavore.core.designsystem.R as DesignStrings
 
 /**
- * Ce qu'est l'application, et ce qu'elle doit à d'autres.
- *
- * ### Pourquoi l'écran existe enfin
- *
- * Il était annoncé depuis la conception, et différé « parce qu'il n'ouvrirait rien ».
- * Il ouvre au moins quatre choses que la publication exige, et qu'aucun autre écran ne
- * portait :
- *
- * - **la politique de confidentialité**, que Google Play veut atteignable depuis
- *   l'application elle-même, et pas seulement depuis la fiche du Store ;
- * - **l'avertissement médical**, accepté une fois à l'onboarding puis introuvable ;
- * - **la provenance des données** : la Licence Ouverte de l'Anses demande de nommer la
- *   source, l'ODbL d'Open Food Facts de dire que la base en contient ;
- * - **les licences** de ce que l'APK embarque, dont une MIT qui demande que son texte
- *   accompagne chaque copie.
- *
- * ### Ce qui n'y est pas
- *
- * Aucun texte de licence long : la GPL, l'OFL et l'Apache 2.0 se lisent à leur adresse,
- * écrite en toutes lettres. La MIT fait exception parce qu'elle tient en trois
- * paragraphes et qu'elle exige d'être reproduite.
+ * Ce qu'est l'application et ce qu'elle doit à d'autres : la politique de confidentialité
+ * (Google Play la veut atteignable dans l'application), l'avertissement médical, la
+ * provenance des données (Licence Ouverte de l'Anses, ODbL d'Open Food Facts), les licences
+ * de l'APK. Seule la MIT est reproduite : elle l'exige.
  */
 @Composable
 internal fun AboutRoute(onClose: () -> Unit) {
@@ -81,9 +64,7 @@ internal fun AboutScreen(version: String, onClose: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(Spacing.betweenCards),
         ) {
             Identity(version)
-            // La premiere carte, et non la derniere : c'est la seule que la publication
-            // exige de trouver ici, et quelqu'un qui ouvre cet ecran pour elle ne doit pas
-            // avoir a la chercher sous les licences.
+            // La confidentialite en premier.
             LinkCard(
                 title = stringResource(R.string.about_privacy_title),
                 address = politique,
@@ -118,12 +99,7 @@ private fun Identity(version: String) {
     }
 }
 
-/**
- * L'avertissement médical, **le même** que celui de l'onboarding.
- *
- * Il vit dans le design system pour cette raison : accepté une fois au premier écran,
- * il doit pouvoir se relire mot pour mot ensuite.
- */
+/** L'avertissement médical, le même mot pour mot que celui de l'onboarding. */
 @Composable
 private fun Disclaimer() {
     Card(modifier = Modifier.fillMaxWidth()) {
@@ -141,13 +117,7 @@ private fun Disclaimer() {
     }
 }
 
-/**
- * D'où viennent les valeurs nutritionnelles.
- *
- * **Les deux formulations sont celles que les licences demandent**, et non un
- * remerciement : la Licence Ouverte veut la source et sa date — l'édition 2025 —,
- * l'ODbL veut qu'il soit dit que l'application contient des informations de la base.
- */
+/** D'où viennent les valeurs, dans les formulations que les licences demandent. */
 @Composable
 private fun Sources(onOpen: (String) -> Unit) {
     Intertitle(stringResource(R.string.about_sources_title))
@@ -163,13 +133,7 @@ private fun Sources(onOpen: (String) -> Unit) {
     ) { onOpen(OFF_URL) }
 }
 
-/**
- * Sous quelles licences tout cela est publié.
- *
- * **La liste suit ce que l'APK embarque**, pas ce que le dépôt compile : les outils de
- * test et de construction n'y figurent pas. Le jour où une bibliothèque entre ou sort,
- * c'est ici qu'elle se déclare.
- */
+/** Les licences de ce que l'APK embarque. Une bibliothèque qui entre ou sort se déclare ici. */
 @Composable
 private fun Licences(onOpen: (String) -> Unit) {
     val context = LocalContext.current
@@ -210,12 +174,7 @@ private fun Licences(onOpen: (String) -> Unit) {
     )
 }
 
-/**
- * Un intertitre, annoncé comme tel au lecteur d'écran.
- *
- * Plus petit que le `SectionTitle` du profil, qui titre un écran entier : ici, il sépare
- * deux groupes de cartes dans la même page.
- */
+/** Un intertitre, annoncé comme tel. */
 @Composable
 private fun Intertitle(text: String) {
     Text(

@@ -50,9 +50,7 @@ class LogDishTest {
 
     @Test
     fun `un titre non ecrit ne s enregistre pas, le moment si`() = runTest {
-        // L'ecran montre pourtant « Dejeuner » dans son champ : ce qui est propose
-        // n'est pas ce qui est saisi. L'ecrire ici figerait des mots francais dans la
-        // base pour un plat que personne n'a nomme.
+        // Le libelle propose n'est pas une saisie.
         logDish(brouillon(ligne("a"), moment = MealMoment.LUNCH))
 
         val plat = diary.dishes.single()
@@ -69,10 +67,8 @@ class LogDishTest {
 
     @Test
     fun `une fiche deja au catalogue est citee sous son identifiant range`() = runTest {
-        // Le defaut qui rendait un plat de l'IA inenregistrable. Un resultat de
-        // recherche porte un identifiant **provisoire** ; si la fiche est deja au
-        // catalogue, elle y garde le sien, et une entree qui citerait le provisoire
-        // designerait une fiche absente -- ce que la base refuse.
+        // Une fiche deja au catalogue y garde son identifiant ; l'entree le cite, pas le
+        // provisoire.
         val rangee = ciqual(id = "f-riz-range", ref = "9104")
         catalogue.save(rangee)
         val provisoire = ciqual(id = "provisoire-1", ref = "9104")
@@ -84,8 +80,6 @@ class LogDishTest {
 
     @Test
     fun `une fiche inconnue garde l identifiant qu elle portait`() = runTest {
-        // Le cas courant : la fiche entre au catalogue sous l'identifiant que la
-        // ligne connait, et il n'y a rien a reconcilier.
         val fiche = ciqual(id = "f-poulet", ref = "36001")
 
         logDish(brouillon(ligne("a", fiche = fiche)))
@@ -97,16 +91,14 @@ class LogDishTest {
     fun `chaque ligne recoit un identifiant du generateur`() = runTest {
         val id = logDish(brouillon(ligne("a"), ligne("b")))
 
-        // Le plat d'abord, puis ses lignes : ce que le test verifie n'est pas
-        // l'ordre lui-meme, c'est que rien ne vienne du hasard ambiant.
+        // Les identifiants viennent du generateur, pas du hasard.
         assertEquals("id-1", id.value)
         assertEquals(listOf("id-2", "id-3"), diary.dishes.single().entries.map { it.id.value })
     }
 
     @Test
     fun `l heure vient de l horloge et non de la journee du brouillon`() = runTest {
-        // Un diner note a 0 h 30 appartient a la veille : la journee et l'instant ne
-        // se deduisent pas l'un de l'autre, et c'est pour ca que les deux existent.
+        // Un diner note a 0 h 30 appartient a la veille.
         logDish(brouillon(ligne("a"), date = JOUR.minusDays(1)))
 
         val plat = diary.dishes.single()

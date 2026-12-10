@@ -44,17 +44,9 @@ import app.hexavore.core.designsystem.theme.TouchTarget
 import app.hexavore.domain.nutrition.Macro
 
 /**
- * Le bouton du projet : bordure et texte en teinte néon, lueur externe au repos.
- *
- * Un seul bouton [NeonButtonStyle.FILLED] par écran. La règle n'est pas esthétique :
- * c'est elle qui empêche l'inflation visuelle, où trois boutons se disputent
- * l'attention et où plus aucun ne l'obtient.
- *
- * Le fond de la variante pleine reste sombre et teinté plutôt que néon plein : un
- * aplat néon imposerait du texte foncé par-dessus, ce que la charte interdit —
- * illisible en extérieur, et le néon doit rester l'élément clair de la paire.
- *
- * @see docs/interface.md
+ * Le bouton du projet : bordure et texte néon, lueur au repos. Un seul
+ * [NeonButtonStyle.FILLED] par écran. Le fond plein reste sombre teinté : un aplat néon
+ * imposerait du texte foncé.
  */
 @Composable
 fun NeonButton(
@@ -76,8 +68,7 @@ fun NeonButton(
         if (availability == NeonButtonAvailability.AVAILABLE) palette.base else palette.muted
     val pressSpec = tween<Float>(durationMillis = durationMillis, easing = Motion.PressEasing)
     val scale by animateFloatAsState(
-        // Un bouton indisponible réagit quand même : c'est la seule chose qui dise
-        // à l'utilisateur que son appui a été reçu, avant l'explication qui suit.
+        // Un bouton indisponible reagit quand meme a l'appui.
         targetValue = if (pressed && clickable) PRESSED_SCALE else 1f,
         animationSpec = pressSpec,
         label = "echelle du bouton",
@@ -131,35 +122,18 @@ enum class NeonButtonStyle {
     FILLED,
 }
 
-/**
- * Ce que le bouton accepte, et ce qu'il en montre.
- *
- * Deux façons d'être éteint, et elles ne disent pas la même chose. Le cas qui
- * manquait est [UNAVAILABLE] : un bouton grisé mais qui répond, parce qu'un appui
- * sans le moindre retour laisse croire que l'application n'a rien reçu. C'est
- * le cas des modes IA sans clé configurée —
- * « visible mais grisé ; un tap ouvre une explication courte ».
- */
+/** Ce que le bouton accepte et montre : deux façons d'être éteint. */
 enum class NeonButtonAvailability {
     /** Utilisable. Teinte pleine, lueur au repos. */
     AVAILABLE,
 
     /**
-     * Momentanément indisponible, mais l'appui est reçu et doit expliquer pourquoi.
-     *
-     * Grisé et sans lueur au repos, il réagit néanmoins à l'appui — réduction
-     * d'échelle et lueur brève — puis appelle `onClick`, à qui il revient de dire
-     * ce qui manque. Masquer le bouton laisserait croire que la fonctionnalité
-     * n'existe pas ; le rendre inerte laisse croire que l'appareil ne répond plus.
+     * Indisponible : grisé, sans lueur, mais l'appui réagit et appelle `onClick`, qui
+     * explique ce qui manque (un mode d'IA sans clé).
      */
     UNAVAILABLE,
 
-    /**
-     * Inerte. Aucune réaction, et le lecteur d'écran l'annonce désactivé.
-     *
-     * Pour ce qui n'a rien à expliquer : une action déjà en cours, un formulaire
-     * incomplet dont le manque est visible ailleurs à l'écran.
-     */
+    /** Inerte : aucune réaction, annoncé désactivé. Quand rien n'est à expliquer. */
     DISABLED,
 }
 
@@ -174,13 +148,7 @@ private const val FILLED_TOP_ALPHA = 0.28f
 private const val FILLED_BOTTOM_ALPHA = 0.12f
 private const val GLOW_LAYERS = 3
 
-/**
- * Intensité de la lueur visée.
- *
- * Un bouton indisponible n'a pas de lueur au repos — c'est ce qui le distingue —
- * mais il en émet une à l'appui, parce qu'un appui sans retour ne se distingue pas
- * d'une application figée.
- */
+/** Pas de lueur au repos quand il est indisponible, mais une à l'appui. */
 private fun glowTarget(availability: NeonButtonAvailability, pressed: Boolean): Float = when {
     availability == NeonButtonAvailability.DISABLED -> 0f
     pressed -> PRESSED_GLOW

@@ -23,15 +23,7 @@ import org.junit.jupiter.api.Test
 import java.time.Instant
 import java.time.LocalDate
 
-/**
- * Le calendrier, et la règle qui fait tout son intérêt.
- *
- * **Une journée sans saisie n'est jamais une journée à zéro.** C'est un critère de fin
- * de tranche, et la seule façon de le tenir sans compter sur la vigilance de chaque
- * écran est de ne produire aucune ligne : l'absence **est** la neutralité. Une liste
- * de trente jours dont vingt à zéro afficherait vingt jours de jeûne parfait au
- * premier écran qui oublierait la distinction.
- */
+/** Le calendrier : une journée sans saisie n'a pas d'entrée, jamais une ligne à zéro. */
 class GetCalendarTest {
     private val diary = InMemoryDiaryRepository()
 
@@ -47,8 +39,7 @@ class GetCalendarTest {
 
     @Test
     fun `un jour a zero kilocalorie a bien une ligne`() = runTest {
-        // Zero n'est pas rien : quelqu'un a note un cafe noir. Le confondre avec une
-        // journee vide effacerait une saisie reelle.
+        // Zero n'est pas rien : un cafe noir.
         diary.setContent(listOf(repas(LUNDI, kcal = 0.0)))
 
         val jours = calendrier(LUNDI, LUNDI)
@@ -66,9 +57,7 @@ class GetCalendarTest {
 
     @Test
     fun `un total minore le reste`() = runTest {
-        // La distinction que « aucun SUM en SQL » existe pour preserver : une ligne
-        // sans fibres rend le total incomplet, et le calendrier doit le savoir comme
-        // l'accueil le sait.
+        // Une ligne sans fibres rend le total incomplet.
         diary.setContent(listOf(repas(LUNDI, kcal = 500.0, fiber = null)))
 
         assertFalse(calendrier(LUNDI, LUNDI).single().totals.fiber.complete)
@@ -101,8 +90,7 @@ class GetCalendarTest {
 
     @Test
     fun `chaque jour porte l objectif qui valait ce jour-la`() = runTest {
-        // Sans cela, changer d'objectif repeindrait tout le mois ecoule en
-        // depassement. C'est la raison d'etre des objectifs versionnes.
+        // Chaque jour se compare a l'objectif de ce jour-la.
         val ancien = objectif("v1", debut = LUNDI, fin = MERCREDI, kcal = 2500.0)
         val nouveau = objectif("v2", debut = MERCREDI, kcal = 2000.0)
         diary.setContent(listOf(repas(LUNDI, kcal = 100.0), repas(MERCREDI, kcal = 200.0, id = "d2")))
@@ -115,14 +103,7 @@ class GetCalendarTest {
 
     @Test
     fun `le jour du remplacement releve du nouveau, quel que soit l ordre donne`() = runTest {
-        // La liste est donnee dans le desordre : c'est la lecture qui la trie par date
-        // de debut decroissante, comme le fait la requete. Ce cas verifie ce tri.
-        //
-        // **Il ne verifie pas la convention de borne** -- debut inclus, fin exclue --
-        // et c'est la campagne de defaite qui l'a montre : reecrire la condition avec
-        // une fin incluse ne fait rien tomber ici, parce que le tri rend de toute
-        // facon le plus recent qui couvre. La convention est eprouvee la ou elle vit,
-        // sur `Goal.coversOn`, dans `GoalCoverageTest`.
+        // Verifie le tri ; la borne de fin est eprouvee dans `GoalCoverageTest`.
         val ancien = objectif("v1", debut = LUNDI, fin = MERCREDI, kcal = 2500.0)
         val nouveau = objectif("v2", debut = MERCREDI, kcal = 2000.0)
         diary.setContent(listOf(repas(MERCREDI, kcal = 200.0)))
@@ -134,8 +115,7 @@ class GetCalendarTest {
 
     @Test
     fun `une journee anterieure au premier objectif n en porte aucun`() = runTest {
-        // Elle a bien des apports, mais rien a quoi les comparer : lui appliquer
-        // l'objectif d'aujourd'hui serait la juger sur une regle qu'elle n'avait pas.
+        // Avant le premier objectif, rien a comparer.
         val tardif = objectif("v1", debut = LUNDI.plusDays(5), kcal = 2000.0)
         diary.setContent(listOf(repas(LUNDI, kcal = 100.0)))
 

@@ -1,24 +1,9 @@
 package app.hexavore.domain.nutrition
 
 /**
- * Six teneurs dont **aucune** n'est obligatoire, énergie comprise.
- *
- * C'est ce qui la distingue de [Macros], où l'énergie est acquise parce qu'une ligne
- * de journal ne peut pas exister sans elle. Ici on décrit ce qu'on *sait* d'un
- * aliment ou d'une ligne en cours de saisie, et une fiche peut n'avoir aucune
- * énergie déterminée : 143 aliments de CIQUAL sont dans ce cas, et ce ne sont pas
- * des rebuts — la feta, les câpres, la canneberge, le pruneau cuit.
- *
- * Sans ce type, choisir la feta dans la recherche donnerait une ligne **vide** :
- * `Macros` n'accepte pas une énergie absente, donc les protéines et les lipides
- * connus partiraient avec elle. Ils sont conservés, et c'est l'énergie seule qui
- * reste à compléter.
- *
- * `null` signifie inconnu, jamais zéro. Toutes les opérations d'ici le respectent :
- * une valeur absente reste absente, elle ne devient pas zéro parce qu'on a
- * multiplié.
- *
- * @see docs/aliments.md
+ * Six teneurs dont **aucune** n'est obligatoire, énergie comprise : 143 aliments CIQUAL
+ * n'ont pas d'énergie (feta, câpres), et leurs autres valeurs doivent survivre. `null` veut
+ * dire inconnu, et le reste à travers toutes les opérations.
  */
 data class NutrientValues(
     val kcal: Double? = null,
@@ -52,12 +37,8 @@ data class NutrientValues(
     val empty: Boolean get() = Macro.entries.all { this[it] == null }
 
     /**
-     * Ce que [grams] grammes apportent, si ces valeurs sont données pour 100 g.
-     *
-     * **Une valeur inconnue le reste.** C'est le point le plus facile à trahir de
-     * toute la chaîne : `(fiber ?: 0.0) * facteur` compilerait, produirait des
-     * nombres plausibles, et transformerait 70 aliments sans mesure de fibres en
-     * 70 aliments sans fibres. Il n'y a pas de multiplication d'un inconnu.
+     * Ce que [grams] grammes apportent, pour des valeurs données pour 100 g. Une valeur
+     * inconnue le reste.
      */
     fun per(grams: Double): NutrientValues {
         val factor = grams / REFERENCE_GRAMS
@@ -71,13 +52,7 @@ data class NutrientValues(
         )
     }
 
-    /**
-     * Ces valeurs sous la forme qu'une ligne de journal exige, ou `null`.
-     *
-     * `null` quand l'énergie manque : une ligne de journal sans énergie n'est pas
-     * enregistrable, et lui en inventer une serait écrire un chiffre que personne
-     * n'a donné.
-     */
+    /** Ces valeurs comme ligne de journal, ou `null` si l'énergie manque. */
     fun toMacros(): Macros? = kcal?.let {
         Macros(kcal = it, protein = protein, carbs = carbs, sugars = sugars, fat = fat, fiber = fiber)
     }

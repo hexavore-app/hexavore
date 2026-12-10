@@ -11,16 +11,8 @@ import kotlinx.serialization.Serializable
 data object HomeDestination
 
 /**
- * Les sorties de l'accueil, en un seul objet.
- *
- * **Des sorties et non des destinations** : le module ne sait pas vers quoi il envoie,
- * ce qui lui évite de dépendre de `:feature:entry`, de `:feature:capture`, de
- * `:feature:onboarding` ni de `:feature:settings`. C'est `:app` qui relie, parce que
- * c'est lui qui assemble.
- *
- * Rassemblées le jour où les quatre modes de saisie ont été là : huit rappels passés
- * un par un font une signature qu'on ne lit plus, et c'est la forme que le projet a
- * déjà retenue pour [HomeActions].
+ * Les sorties de l'accueil, que `:app` relie : le module ne dépend d'aucun autre
+ * `:feature`.
  */
 @Immutable
 data class HomeRoutes(
@@ -29,12 +21,8 @@ data class HomeRoutes(
     val onAnalyse: () -> Unit,
     val onShoot: () -> Unit,
     /**
-     * Vers la validation, quand la barre du bas vient d'obtenir une proposition.
-     *
-     * **L'accueil devient un écran de capture**, et il lui faut donc
-     * la sortie que les quatre autres avaient déjà. Elle ne porte rien : ce que le
-     * modèle a proposé attend dans le dépôt, parce qu'une route ne transporte pas cinq
-     * lignes.
+     * Vers la validation, quand la barre du bas a obtenu une proposition (elle attend dans
+     * le dépôt).
      */
     val onProposal: () -> Unit,
     val onEditDish: (DishId) -> Unit,
@@ -48,12 +36,8 @@ data class HomeRoutes(
 )
 
 /**
- * Declare l'accueil dans un graphe.
- *
- * **Une seule destination**, depuis que l'ecran Journee a disparu : l'accueil porte
- * une date, et se promener dans l'historique ne navigue plus. C'est ce qui permet au
- * calendrier de rester a l'ecran pendant qu'on remonte le temps -- un second ecran
- * l'aurait laisse derriere lui.
+ * Declare l'accueil. Une seule destination : il porte une date, et changer de jour ne
+ * navigue pas.
  */
 fun NavGraphBuilder.homeScreen(routes: HomeRoutes) {
     composable<HomeDestination> { HomeRoute(routes = routes) }

@@ -6,16 +6,8 @@ import app.hexavore.domain.diary.MealMoment
 import java.time.LocalDate
 
 /**
- * Ce que l'écran de validation peut déclencher.
- *
- * Un objet plutôt que six paramètres : une composable sans état expose ses
- * événements en paramètres, mais des lambdas transmises de main en main sur trois
- * niveaux rendent chaque signature illisible et chaque ajout coûteux. Regroupées,
- * elles se transmettent d'un mot et ne changent plus la forme des fonctions qui les
- * traversent.
- *
- * [Immutable] parce qu'aucun de ces champs ne change après construction : Compose
- * peut alors sauter la recomposition des sous-arbres qui ne reçoivent que ça.
+ * Ce que l'écran de validation peut déclencher, en un objet plutôt qu'en lambdas passées
+ * sur trois niveaux. [Immutable] : Compose peut sauter les sous-arbres.
  */
 @Immutable
 internal data class EntryActions(
@@ -24,25 +16,13 @@ internal data class EntryActions(
     val onAddFood: () -> Unit,
     val onRemoveLine: (DraftLineId) -> Unit,
     val onSave: () -> Unit,
-    /**
-     * Met le plat en favori sous ce nom.
-     *
-     * Le nom vient de l'écran parce que c'est lui qui le fait saisir ; un nom déjà
-     * pris revient dans l'état, pas en valeur de retour.
-     */
     /** Le titre du plat vient d'être écrit. */
     val onTitle: (String) -> Unit,
     /** Une pastille de moment a été touchée : elle remplace le titre. */
     val onMoment: (MealMoment) -> Unit,
     /** La boîte de nom s'ouvre : l'écran donne le titre, le modèle cherche un nom libre. */
     val onNaming: (String, (String, Int) -> String) -> Unit,
-    /**
-     * Signale une proposition d'IA incorrecte.
-     *
-     * **Seulement sur un plat proposé par un modèle** : il n'y a rien à signaler d'une
-     * saisie qu'on a faite soi-même, et un bouton présent partout ne désignerait plus
-     * rien.
-     */
+    /** Signale une proposition d'IA incorrecte. Seulement sur un plat proposé par un modèle. */
     val onReport: (subject: String, body: String) -> Unit,
     /** Recopier ce plat sur un autre jour. L'original reste, et l'écran aussi. */
     val onCopyTo: (LocalDate) -> Unit,
@@ -54,14 +34,11 @@ internal data class EntryActions(
     val onDelete: () -> Unit,
     /** La boîte de nom se referme sans rien enregistrer. */
     val onDismissNaming: () -> Unit,
+    /** Met le plat en favori sous ce nom. Un nom pris revient dans l'etat. */
     val onFavorite: (String) -> Unit,
     /** Éteindre l'étoile **supprime** le favori : c'est le seul chemin pour l'ôter. */
     val onUnfavorite: () -> Unit,
-    /**
-     * L'image retiree. Elle n'efface le fichier qu'a l'enregistrement.
-     *
-     * Retirer la photo ; la prendre et la choisir sont les deux autres gestes.
-     */
+    /** Retire l'image. Le fichier ne part qu'a l'enregistrement. */
     val onRemovePhoto: () -> Unit,
     /** Ouvre l'appareil photo du systeme. Ce qu'il rend part directement au modele. */
     val onShootPhoto: () -> Unit,

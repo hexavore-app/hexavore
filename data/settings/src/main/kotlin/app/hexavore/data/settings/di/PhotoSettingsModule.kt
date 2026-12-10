@@ -14,15 +14,9 @@ import javax.inject.Named
 import javax.inject.Singleton
 
 /**
- * Le réglage des photos, dans son propre fichier.
- *
- * **Pas celui des réglages d'IA**, alors que c'est l'analyse par photo qui en produit le
- * plus : le scan en produit aussi, et effacer ses clés d'IA n'a aucune raison de faire
- * réapparaître des photos qu'on avait décidé de ne plus garder.
- *
- * **Pas dans la liste des fichiers qu'« Effacer toutes mes données » vide**, pour la
- * même raison que l'apparence : c'est un réglage d'appareil, et le geste efface des
- * données. Les photos, elles, sont des données, et `EraseEverything` les emporte.
+ * Le réglage des photos, dans son propre fichier : effacer ses clés d'IA n'y touche pas, et
+ * « Effacer toutes mes données » non plus (réglage d'appareil ; les photos, elles,
+ * partent).
  */
 @Module
 @InstallIn(SingletonComponent::class)

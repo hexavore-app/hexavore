@@ -93,12 +93,7 @@ class EntryViewModelTest {
     private val catalogue = InMemoryFoodCatalog()
     private val ids = SequentialIdGenerator()
 
-    /**
-     * Une seule fabrique, donc un seul jour regarde.
-     *
-     * Trois instances distinctes pouvaient se contredire sans que rien ne le dise --
-     * et c'est exactement la forme du defaut que ce correctif repare ailleurs.
-     */
+    /** Une seule fabrique, donc un seul jour regarde. */
     private val create = CreateDraft(clock, ids, InMemorySelectedDay(clock.today()))
 
     /** Un objectif de maintien : le restant se compte par rapport à lui. */
@@ -127,8 +122,7 @@ class EntryViewModelTest {
 
     @Test
     fun `l ecran accepte plusieurs lignes des le depart`() = runTest(dispatcher) {
-        // Le piege central du projet : ecrit pour une ligne, cet ecran serait a
-        // reecrire a chaque nouveau mode de saisie.
+        // Plusieurs lignes, sans rien savoir de la provenance.
         val viewModel = viewModel()
 
         ajouterAliment(viewModel, RIZ)
@@ -140,9 +134,7 @@ class EntryViewModelTest {
 
     @Test
     fun `un aliment choisi arrive prerempli, avec sa reference`() = runTest(dispatcher) {
-        // Le defaut : la ligne s ajoutait vide, ou pas du tout. Elle doit porter le
-        // nom, la quantite et les valeurs de la fiche -- et sa reference, sans quoi
-        // la quantite ne recalculerait rien.
+        // La ligne ajoutee porte la fiche et sa reference.
         val viewModel = viewModel()
 
         ajouterAliment(viewModel, RIZ)
@@ -156,8 +148,7 @@ class EntryViewModelTest {
 
     @Test
     fun `les valeurs s affichent en grammes entiers`() = runTest(dispatcher) {
-        // Personne ne compte les demi-grammes, et ce qui est affiche est ce qui sera
-        // enregistre : l arrondi a lieu a l aller, pas seulement a l ecran.
+        // Arrondi a l'aller.
         val viewModel = viewModel()
 
         ajouterAliment(viewModel, POMME)
@@ -194,8 +185,7 @@ class EntryViewModelTest {
 
     @Test
     fun `une seule ligne incomplete suffit a bloquer l enregistrement`() = runTest(dispatcher) {
-        // Enregistrer silencieusement une ligne a moitie remplie serait ecrire une
-        // donnee que personne n'a saisie.
+        // Une ligne incomplete ne s'enregistre pas.
         val viewModel = viewModel()
         val premiere = viewModel.content().form.lines.single().id
         remplir(viewModel, premiere)
@@ -221,8 +211,7 @@ class EntryViewModelTest {
 
     @Test
     fun `sans titre ecrit, le plat s enregistre avec le moment de l heure`() = runTest(dispatcher) {
-        // L'horloge des cas est a midi : le champ montre « Dejeuner », rien n'est
-        // tape, et rien ne s'ecrit -- ce qui est propose n'est pas ce qui est saisi.
+        // Le titre propose ne s'ecrit pas.
         val viewModel = viewModel()
         remplir(viewModel, viewModel.content().form.lines.single().id)
 
@@ -246,8 +235,7 @@ class EntryViewModelTest {
 
     @Test
     fun `une pastille de moment efface le titre ecrit`() = runTest(dispatcher) {
-        // Sans cela, le nom affiche ne changerait pas et la pastille semblerait sans
-        // effet : c'est le geste de quelqu'un qui dit « c'etait le diner ».
+        // Une pastille remplace le titre.
         val viewModel = viewModel()
         remplir(viewModel, viewModel.content().form.lines.single().id)
         viewModel.onTitle("Poke bowl")
@@ -262,11 +250,8 @@ class EntryViewModelTest {
 
     @Test
     fun `la boite de nom propose le titre du plat`() = runTest(dispatcher) {
-        // **L'ecran reste observe pendant le geste**, et ce n'est pas un detail : un
-        // nom propose qui n'entrerait pas dans le `combine` ne recalculerait pas
-        // l'etat, et la boite ne s'ouvrirait jamais. Relire l'etat par une nouvelle
-        // collecte masquerait exactement ce defaut -- elle relance le flux, qui lit
-        // alors la valeur courante.
+        // L'etat reste observe pendant le geste : une nouvelle collecte masquerait un nom
+        // absent du `combine`.
         val viewModel = viewModel()
         remplir(viewModel, viewModel.content().form.lines.single().id)
         val observation = backgroundScope.launch { viewModel.uiState.collect { } }
@@ -297,11 +282,7 @@ class EntryViewModelTest {
 
     @Test
     fun `modifier un favori enregistre, meme apres avoir touche une ligne`() = runTest(dispatcher) {
-        // **Le cas qui echouait a tous les coups**. Le lien qu'un brouillon porte
-        // vers son favori tombe des qu'une ligne bouge -- ce qui est juste pour un
-        // plat rejoue, et faux ici : toucher une ligne *est* le geste qu'on vient faire.
-        // L'ecran repondait « ecriture non aboutie » a quiconque modifiait quoi que ce
-        // soit, c'est-a-dire a tout le monde.
+        // Modifier un favori enregistre : l'identifiant vient de la route.
         val premier = viewModel()
         remplir(premier, premier.content().form.lines.single().id)
         premier.favorite.propose("Flocons") { nom, rang -> "$nom $rang" }
@@ -358,9 +339,7 @@ class EntryViewModelTest {
 
     @Test
     fun `un nom deja pris laisse la boite ouverte et le dit`() = runTest(dispatcher) {
-        // Un nom pris est une reponse, pas une panne. La boite reste ouverte
-        // avec le nom refuse dedans, ce qui permet de le corriger plutot que de tout
-        // retaper.
+        // Un nom pris laisse la boite ouverte.
         val premier = viewModel()
         remplir(premier, premier.content().form.lines.single().id)
         premier.favorite.save("Déjeuner")
@@ -419,12 +398,8 @@ class EntryViewModelTest {
     }
 
     /**
-     * Une journée qui ne se lit pas encore ne retient pas l'écran.
-     *
-     * Elle se lisait après le brouillon, et l'écran restait vide jusqu'à ce qu'elle
-     * réponde : une demi-seconde de noir à chaque ouverture, avec ou sans IA. Le délai
-     * est en temps virtuel : sans la correction, l'écran ne s'ouvre jamais, et le test
-     * tombe au lieu d'attendre.
+     * Le brouillon paraît sans attendre la journée (temps virtuel : sans la correction,
+     * l'écran ne s'ouvrirait jamais).
      */
     @Test
     fun `le brouillon parait sans attendre la journee`() = runTest(dispatcher) {
@@ -469,9 +444,7 @@ class EntryViewModelTest {
 
     @Test
     fun `une proposition ouvre autant de lignes que le modele en a rendues`() = runTest(dispatcher) {
-        // Le chemin que quatre livraisons attendaient, vu depuis l'ecran : la modale
-        // depose, la route ne porte qu'un drapeau, et l'ecran recoit un brouillon
-        // comme il en recoit depuis la tranche 2.
+        // Une proposition deposee arrive en brouillon.
         runBlocking { catalogue.save(RIZ) }
         deposer(item("riz", 1.0), item("tofu fume", 80.0))
 
@@ -479,15 +452,13 @@ class EntryViewModelTest {
 
         assertEquals(listOf(RIZ.name, "tofu fume"), state.form.lines.map { it.name })
         assertEquals(EntrySource.TEXT_AI, state.form.source)
-        // La marque traverse le formulaire : sans elle, une supposition s'afficherait
-        // avec la meme autorite qu'un aliment choisi.
+        // La marque de suggestion traverse le formulaire.
         assertNotNull(state.form.lines.first().suggestion, "une ligne proposee doit le dire")
     }
 
     @Test
     fun `une proposition deja reprise ne se rejoue pas`() = runTest(dispatcher) {
-        // Revenir sur la validation par le bouton « retour » ne doit pas ressusciter
-        // un plat qu'on vient d'enregistrer, ni le dedoubler.
+        // Une proposition enregistree ne revient pas.
         deposer(item("riz", 1.0))
         viewModel(proposal = true).content()
 
@@ -523,12 +494,7 @@ class EntryViewModelTest {
         assertEquals(EntrySource.MANUAL, relu.form.source)
     }
 
-    /**
-     * **Choisir une image la montre tout de suite**, sans attendre l'enregistrement.
-     *
-     * C'est ce qui distingue le geste d'une promesse : le depot est ecrit, l'ecran le
-     * relit, et la vignette remplace le cadre en pointilles.
-     */
+    /** Une image choisie s'affiche tout de suite. */
     @Test
     fun `choisir une image la depose et l affiche`() = runTest(dispatcher) {
         val viewModel = viewModel()
@@ -540,13 +506,7 @@ class EntryViewModelTest {
         assertEquals(1, viewModel.content().photoRevision)
     }
 
-    /**
-     * Deux choix de suite **changent deux fois** la revision.
-     *
-     * Le depot n'a qu'un emplacement : la seconde image porte le meme chemin que la
-     * premiere, et le composant qui l'affiche memorise son decodage par chemin. Sans un
-     * compteur qui avance a chaque choix, la photo precedente restait a l'ecran.
-     */
+    /** Chaque choix fait avancer la révision (même chemin, décodage mémorisé). */
     @Test
     fun `chaque image choisie fait avancer la revision`() = runTest(dispatcher) {
         val viewModel = viewModel()
@@ -559,13 +519,7 @@ class EntryViewModelTest {
         assertEquals(2, viewModel.content().photoRevision)
     }
 
-    /**
-     * Retirer puis choisir **garde la nouvelle**.
-     *
-     * Le cas qui casserait en silence : le souvenir d'avoir retire l'image survivait au
-     * choix suivant, et l'enregistrement jetait la neuve en croyant obeir a la
-     * suppression.
-     */
+    /** Retirer puis choisir garde la nouvelle image. */
     @Test
     fun `retirer puis choisir une image la garde a l enregistrement`() = runTest(dispatcher) {
         val viewModel = viewModel()
@@ -581,14 +535,7 @@ class EntryViewModelTest {
         assertNotNull(photos.photos[plat], "l image choisie apres un retrait doit survivre")
     }
 
-    /**
-     * Une image rendue **pendant l'ouverture** reste.
-     *
-     * Quand Android tue Hexavore pendant la prise de vue, la photo revient à un écran
-     * recréé, dont le brouillon est encore en train de s'ouvrir — et ouvrir un
-     * brouillon neuf vide le dépôt. Déposée d'abord, l'image était jetée juste après.
-     * Le dépôt de ce cas retient son vidage le temps que l'image arrive.
-     */
+    /** Une image rendue pendant l'ouverture reste. */
     @Test
     fun `une image rendue pendant l ouverture n est pas jetee`() = runTest(dispatcher) {
         val depot = DepotRetenu(photos)
@@ -605,8 +552,7 @@ class EntryViewModelTest {
 
     @Test
     fun `une saisie neuve intacte se quitte sans question`() = runTest(dispatcher) {
-        // Elle s'ouvre sur une ligne vierge : demander confirmation pour quitter un
-        // formulaire vide serait une question sans objet.
+        // Un formulaire vide ne demande rien.
         assertFalse(viewModel().content().unsaved)
     }
 
@@ -621,8 +567,7 @@ class EntryViewModelTest {
 
     @Test
     fun `une proposition intacte se perdrait, elle ne se rejoue pas`() = runTest(dispatcher) {
-        // Le cas qui a fait poser la question : un glissement depuis le bord emportait
-        // ce qu'un modele venait de proposer, et la proposition est deja reprise.
+        // Une proposition non enregistree demande.
         deposer(item("riz", 1.0))
 
         assertTrue(viewModel(proposal = true).content().unsaved)
@@ -658,8 +603,7 @@ class EntryViewModelTest {
 
     @Test
     fun `le favori qu on corrige ne demande que s il a change`() = runTest(dispatcher) {
-        // Le favori n'a pas d'identifiant de plat, comme une saisie neuve : sans la
-        // distinction, ses lignes deja remplies feraient demander a chaque sortie.
+        // Un favori intact ne demande rien.
         val premier = viewModel()
         remplir(premier, premier.content().form.lines.single().id)
         premier.favorite.propose("Flocons") { nom, rang -> "$nom $rang" }
@@ -679,8 +623,7 @@ class EntryViewModelTest {
 
     @Test
     fun `une saisie en cours survit a la mort du processus`() = runTest(dispatcher) {
-        // Android tue l'application en arriere-plan, puis recree l'ecran avec ce qu'il
-        // avait range. Le texte revient tel qu'il etait tape, virgule pendante comprise.
+        // Le texte revient tel que tape.
         val handle = route()
         val avant = viewModel(handle = handle)
         val id = avant.content().form.lines.single().id
@@ -695,8 +638,7 @@ class EntryViewModelTest {
 
     @Test
     fun `une proposition d IA survit a la mort du processus, alors qu elle ne se rejoue pas`() = runTest(dispatcher) {
-        // Le depot des propositions se vide a la premiere lecture : sans memoire, l'ecran
-        // recree disait « plus disponible », et le repas paye etait perdu.
+        // La proposition survit a la mort du processus.
         runBlocking { catalogue.save(RIZ) }
         deposer(item("riz", 1.0), item("tofu fume", 80.0))
         val handle = route(proposal = true)
@@ -736,8 +678,7 @@ class EntryViewModelTest {
 
     @Test
     fun `un plat relu garde ce qu il etait a l ouverture`() = runTest(dispatcher) {
-        // Sans le formulaire d'ouverture, la question « quitter perd-il quelque chose ? »
-        // n'aurait plus de point de comparaison apres la recreation.
+        // Le formulaire d'ouverture aussi.
         val neuf = viewModel()
         remplir(neuf, neuf.content().form.lines.single().id)
         neuf.onSave()
@@ -764,8 +705,7 @@ class EntryViewModelTest {
 
     @Test
     fun `un repas enregistre ne revient pas`() = runTest(dispatcher) {
-        // Ecrit, il n'a plus rien a rendre : le garder ferait reparaitre un repas deja
-        // note si l'ecran etait recree avant de se fermer.
+        // Ecrit, il n'est plus garde.
         val handle = route()
         val avant = viewModel(handle = handle)
         remplir(avant, avant.content().form.lines.single().id)
@@ -812,10 +752,7 @@ class EntryViewModelTest {
 
     @Test
     fun `un produit scanne ouvre un plat marque code-barres`() = runTest {
-        // L'argument de route est lu par le `ViewModel`, et c'est la moitie que le
-        // domaine ne couvre pas : `ScannedFoodTest` eprouve la regle, celui-ci
-        // eprouve qu'elle est **atteinte**. C'est exactement la qu'une saisie
-        // s'etait perdue -- un argument que personne ne lisait.
+        // L'argument du scan est bien lu.
         runBlocking { catalogue.save(RIZ) }
 
         val etat = viewModel(scannedFoodId = RIZ.id.value).content()
@@ -825,12 +762,8 @@ class EntryViewModelTest {
     }
 
     /**
-     * Ce que fait l'écran quand la recherche lui rend une fiche.
-     *
-     * C'est le `ViewModel` qu'on appelle et non un `SavedStateHandle` qu'on remplit :
-     * celui d'un `ViewModel` et celui d'une entrée de pile sont deux objets
-     * différents, et le premier n'a jamais vu ce que le second recevait. Un test qui
-     * écrivait dans le handle passait, pendant que l'écran ne faisait rien.
+     * Ce que fait l'écran quand la recherche rend une fiche : appeler le `ViewModel`, pas
+     * remplir son `SavedStateHandle`.
      */
     private fun ajouterAliment(viewModel: EntryViewModel, food: Food = RIZ) {
         runBlocking { catalogue.save(food) }
@@ -846,8 +779,8 @@ class EntryViewModelTest {
         editingFavorite: Boolean = false,
         depot: DishPhotos = photos,
         /**
-         * Le `SavedStateHandle` de l'écran. Le passer à un second `ViewModel`, c'est ce
-         * qu'Android fait en recréant l'écran après avoir tué le processus.
+         * Le `SavedStateHandle` de l'écran ; le passer à un second `ViewModel` imite une
+         * recréation.
          */
         handle: SavedStateHandle = route(dishId, favoriteId, scannedFoodId, proposal, editingFavorite),
         objectifs: Goals = goals,
@@ -916,18 +849,12 @@ class EntryViewModelTest {
     /** Le dépôt des propositions, partagé entre l'analyse qui dépose et l'écran qui reprend. */
     private val pending = InMemoryPendingProposal()
 
-    /**
-     * Ce que l'analyse aurait déposé : la reconnaissance, **déjà résolue**.
-     *
-     * La résolution n'est plus l'affaire de cet écran ; la rejouer ici donne au décor le
-     * brouillon que l'application lui remettrait, sans qu'il ait d'estimateur à appeler.
-     */
+    /** Ce que l'analyse aurait déposé, déjà résolu. */
     private suspend fun deposer(vararg items: RecognizedItem) {
         val resolution = ResolveRecognition(
             ResolveFoodLabel(catalogue, FixedLanguage()),
             create,
-            // Aucun repli : ces cas ne parlent pas de l'etape 4, et un estimateur
-            // qui repondrait remplirait des lignes qu'ils veulent vides.
+            // Aucun repli : ces cas veulent des lignes vides.
             estimate = { EstimationOutcome.Estimated(emptyList()) },
             // Le francais : les libelles des decors de ce fichier le sont.
             languages = FixedLanguage(),
@@ -969,12 +896,7 @@ class EntryViewModelTest {
     }
 }
 
-/**
- * Un dépôt dont le vidage attend qu'on le relâche.
- *
- * L'ouverture d'un brouillon neuf s'y arrête, comme sur un téléphone où l'image prise
- * revient pendant que l'écran recréé s'ouvre encore.
- */
+/** Un dépôt dont le vidage attend qu'on le relâche. */
 private class DepotRetenu(private val depot: DishPhotos) : DishPhotos by depot {
     private val porte = CompletableDeferred<Unit>()
 

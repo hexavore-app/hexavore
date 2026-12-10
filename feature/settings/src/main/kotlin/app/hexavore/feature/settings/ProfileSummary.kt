@@ -12,15 +12,7 @@ import app.hexavore.domain.profile.centimetresToFeetAndInches
 import app.hexavore.domain.profile.kilogramsToPounds
 import kotlin.math.roundToInt
 
-/**
- * Ce qu'on voit en arrivant : son profil, son objectif, ses six compteurs — **en
- * lecture**.
- *
- * Aucun champ, aucune bordure, aucun bouton par ligne. Un écran de
- * réglages dont tout est saisissable en permanence invite à corriger ce qu'on venait
- * seulement relire, et ne laisse aucun moment où l'on puisse simplement vérifier un
- * chiffre. Le crayon, en tête d'écran, est la seule porte.
- */
+/** Le profil, l'objectif et les six compteurs, en lecture : le crayon est la seule porte. */
 @Composable
 internal fun ProfileSummary(state: ProfileUiState) {
     val form = state.form
@@ -39,8 +31,7 @@ internal fun ProfileSummary(state: ProfileUiState) {
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             SectionTitle(stringResource(R.string.profile_objective_title))
             ReadLine(line(R.string.profile_label_strategy, form.strategy?.let { stringResource(it.labelRes) }))
-            // Le maintien n'a ni cible ni echeance : afficher deux lignes « non
-            // renseigne » ferait passer pour un oubli ce qui est la reponse exacte.
+            // Le maintien n'a ni cible ni echeance.
             if (form.strategy != null && form.strategy != GoalStrategy.MAINTAIN) {
                 ReadLine(line(R.string.profile_label_target, form.targetWeightKg?.let { poids(it, state.units) }))
                 ReadLine(line(R.string.profile_label_horizon, form.targetDate?.formatLong()))
@@ -49,8 +40,7 @@ internal fun ProfileSummary(state: ProfileUiState) {
 
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             SectionTitle(stringResource(R.string.profile_counters_title))
-            // D'ou viennent ces six chiffres est une information a part entiere : elle
-            // dit si corriger sa taille les deplacera.
+            // L'origine des chiffres dit si corriger sa taille les deplacera.
             Body(
                 stringResource(
                     if (form.manual) R.string.profile_mode_manual else R.string.profile_mode_calculated,
@@ -88,12 +78,7 @@ private fun line(labelRes: Int, value: String?): String = stringResource(
     value ?: stringResource(R.string.profile_value_unknown),
 )
 
-/**
- * Une taille, dans le systeme choisi.
- *
- * La conversion vient du domaine, comme celle des champs de saisie : deux copies de
- * 2,54 auraient diverge le jour ou l une d elles gagne une decimale.
- */
+/** Une taille, dans le systeme choisi, convertie par le domaine. */
 @Composable
 private fun taille(value: Double, units: UnitSystem): String = when (units) {
     UnitSystem.METRIC -> stringResource(R.string.profile_value_cm, formatDecimal(value))

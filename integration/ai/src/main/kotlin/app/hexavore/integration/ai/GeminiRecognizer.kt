@@ -16,21 +16,9 @@ import java.net.SocketTimeoutException
 import java.util.Base64
 
 /**
- * Google Gemini — le deuxième fournisseur, et la preuve que le prix annoncé tient.
- *
- * Une classe, une entrée d'énumération, une branche dans le `when` de la fabrique :
- * les trois étapes de [docs/ia.md][ia], et rien d'autre. Aucun écran n'a bougé, aucun
- * test existant n'a été retouché, et le domaine ne sait toujours pas qu'il existe
- * plus d'un fournisseur.
- *
- * **Ce qu'il ne partage pas avec Anthropic** : le modèle voyage dans l'URL, la clé
- * dans un autre en-tête, la consigne système dans un champ à part, et le schéma
- * n'accepte pas `additionalProperties`. **Ce qu'il partage** : le prompt, le schéma de
- * réponse, le parseur, l'intercepteur de redaction, la traduction des codes HTTP et
- * la pile HTTP entière. C'est le partage qu'on obtient en préférant
- * la sortie structurée à un outil forcé.
- *
- * [ia]: docs/ia.md
+ * Google Gemini. Diffère d'Anthropic : modèle dans l'URL, clé dans un autre en-tête,
+ * consigne à part, schéma sans `additionalProperties`. Partage le prompt, le schéma, le
+ * parseur, la pile HTTP.
  */
 internal class GeminiRecognizer(
     private val api: GeminiApi,
@@ -48,8 +36,7 @@ internal class GeminiRecognizer(
                     )
                     .toGeminiOutcome()
             } catch (timeout: SocketTimeoutException) {
-                // Avant IOException, dont elle herite : le meme ordre que chez
-                // Anthropic, et pour la meme raison.
+                // Avant `IOException`, dont elle herite.
                 timeout.reducedTo(AiError.Timeout)
             } catch (offline: IOException) {
                 offline.reducedTo(AiError.NoNetwork)
@@ -106,13 +93,7 @@ private fun Response<GeminiResponse>.toGeminiEstimation(): EstimationOutcome {
     }
 }
 
-/**
- * `…/v1beta/models/{modèle}:generateContent`.
- *
- * Le modèle est encodé tel quel : il ne contient jamais de caractère à échapper, et le
- * `:` qui suit fait partie du chemin — c'est la convention de nommage des méthodes de
- * l'API de Google, pas un séparateur de port.
- */
+/** `…/v1beta/models/{modèle}:generateContent`. Le `:` fait partie du chemin. */
 private fun AiConfiguration.geminiEndpoint(): String =
     baseUrl.trimEnd('/') + "/v1beta/models/" + model + ":generateContent"
 
@@ -122,11 +103,7 @@ private fun AiConfiguration.geminiRequest(input: RecognitionInput, prompt: Syste
     generationConfig = GeminiGenerationConfig(responseSchema = GEMINI_SCHEMA, maxOutputTokens = GEMINI_MAX_TOKENS),
 )
 
-/**
- * L'image d'abord, la consigne ensuite — le même ordre que chez Anthropic, pour la
- * même raison : un modèle qui lit la demande avant d'avoir vu l'image la rapporte
- * moins bien à ce qu'il regarde.
- */
+/** L'image d'abord, puis la consigne. */
 private fun RecognitionInput.geminiParts(): List<GeminiPart> = when (this) {
     is RecognitionInput.Photo -> listOf(
         GeminiPart(inlineData = GeminiInlineData(data = Base64.getEncoder().encodeToString(jpeg))),
@@ -149,11 +126,8 @@ private fun Response<GeminiResponse>.toGeminiOutcome(): RecognitionOutcome {
 }
 
 /**
- * Un arrêt qui n'est pas `STOP` n'est pas une réponse illisible.
- *
- * `SAFETY`, `RECITATION`, `MAX_TOKENS` : la réponse est parfaitement lisible et ne
- * contient rien d'exploitable. C'est le même raisonnement que le refus d'Anthropic,
- * sur un champ qui porte un autre nom.
+ * Un arrêt autre que `STOP` (`SAFETY`, `RECITATION`, `MAX_TOKENS`) n'est pas une réponse
+ * illisible.
  */
 private fun GeminiCandidate.text(): String = content
     ?.asGeminiContent()
@@ -164,19 +138,11 @@ private fun GeminiCandidate.text(): String = content
 
 internal fun GeminiUsage.toDomain() = TokenUsage(input = promptTokenCount, output = candidatesTokenCount)
 
-/**
- * Les codes de Google, traduits vers les mêmes issues.
- *
- * `400` avec une clé invalide et `403` disent tous deux « la clé ne va pas » chez ce
- * fournisseur — mais `400` sert aussi à refuser un champ, donc lui seul garde le
- * corps de l'erreur. Sans quoi une requête mal formée s'annoncerait comme une clé
- * refusée, et personne ne chercherait au bon endroit.
- */
+/** Les codes de Google. `400` sert aussi à refuser un champ : il garde le corps de l'erreur. */
 internal fun Response<GeminiResponse>.geminiError(): AiError = when (code()) {
     GEMINI_UNAUTHORIZED, GEMINI_FORBIDDEN -> AiError.InvalidKey
     GEMINI_TOO_MANY_REQUESTS -> AiError.QuotaExceeded
-    // Le code que les modeles gratuits les plus demandes rendent aux heures de pointe.
-    // Il n'a rien a voir avec la cle, et il se resout en attendant.
+    // Le code des modeles gratuits aux heures de pointe : rien a voir avec la cle.
     GEMINI_UNAVAILABLE -> AiError.ProviderBusy
     else -> AiError.Server(code(), geminiDetail())
 }

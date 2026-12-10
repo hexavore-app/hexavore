@@ -6,29 +6,24 @@ plugins {
 android {
     namespace = "app.hexavore.core.database"
 
-    // Robolectric a besoin des ressources Android pour demarrer une base SQLite
-    // sur la JVM. Sans cela, le test de migration exigerait un appareil.
+    // Robolectric et les ressources Android, pour SQLite sur la JVM.
     testOptions {
         unitTests.isIncludeAndroidResources = true
     }
 
-    // Les schemas exportes deviennent des ressources du test : c'est la que
-    // MigrationTestHelper va les chercher pour comparer le schema vivant a celui
-    // qui est versionne.
+    // Les schemas exportes, ressources du test de migration.
     sourceSets.getByName("test") {
         assets.srcDir("$projectDir/schemas")
     }
 }
 
 ksp {
-    // Les schemas sont exportes et versionnes dans git : c'est eux que le test de
-    // migration compare, et sans eux une migration ne se verifie plus qu'a l'oeil.
+    // Les schemas, versionnes : le test de migration les compare.
     arg("room.schemaLocation", "$projectDir/schemas")
 }
 
 dependencies {
-    // api : le DAO et ses types font partie de ce que ce module expose a
-    // :data:diary, qui en fait la correspondance vers le domaine.
+    // api : le DAO et ses types sont exposes.
     api(libs.androidx.room.runtime)
     api(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)

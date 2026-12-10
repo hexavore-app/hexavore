@@ -28,14 +28,8 @@ import app.hexavore.core.database.entity.UnlockedBadgeEntity
 import app.hexavore.core.database.entity.WeightEntryEntity
 
 /**
- * La base locale de l'application.
- *
- * `exportSchema = true` n'est pas décoratif : c'est le schéma exporté qui sert de
- * référence au test de migration. Sans lui, une migration ne se vérifierait plus
- * qu'à l'œil, et une colonne oubliée ne se découvrirait que sur l'appareil de
- * quelqu'un.
- *
- * @see docs/donnees.md
+ * La base locale. `exportSchema = true` : le schéma exporté sert de référence aux tests de
+ * migration.
  */
 @Database(
     entities = [
@@ -53,10 +47,7 @@ import app.hexavore.core.database.entity.WeightEntryEntity
     version = HexavoreDatabase.VERSION,
     exportSchema = true,
 )
-// Onze DAO, et le seuil de detekt en tolere onze. Ce n'est pas une classe a decouper :
-// Room veut une seule `@Database`, et chaque methode n'est qu'un acces. Le projet
-// decoupe selon ce que les choses sont -- ce qu'il a fait des modules Hilt qui
-// fournissent ces DAO, deux fois -- mais la classe qui les declare n'a pas de couture.
+// Une `@Database` unique declare tous les DAO : pas de couture.
 @Suppress("TooManyFunctions")
 abstract class HexavoreDatabase : RoomDatabase() {
     abstract fun diaryDao(): DiaryDao
@@ -87,13 +78,6 @@ abstract class HexavoreDatabase : RoomDatabase() {
 
         const val NAME = "hexavore.db"
 
-        /**
-         * La chaîne de migrations.
-         *
-         * Elle existait **avant** d'être utile, et c'était tout son intérêt : la
-         * première vraie migration s'y ajoute au lieu d'inaugurer un mécanisme, et
-         * elle est validée par un test déjà écrit contre un schéma déjà versionné.
-         */
         val MIGRATIONS: List<Migration> =
             listOf(
                 Migration1To2,
@@ -109,12 +93,8 @@ abstract class HexavoreDatabase : RoomDatabase() {
         /**
          * Construit la base.
          *
-         * **`fallbackToDestructiveMigration` n'apparaît nulle part**, et ne doit
-         * jamais apparaître — pas même « le temps du développement ». Perdre le
-         * journal alimentaire de quelqu'un est une faute non rattrapable, et
-         * l'habitude prise en développement est celle qu'on emporte en production.
-         * Une migration manquante doit faire planter le build de la migration, pas
-         * effacer des données.
+         * **Jamais de `fallbackToDestructiveMigration`**, même en développement : une
+         * migration manquante doit faire échouer le build, pas effacer un journal.
          */
         fun build(context: Context): HexavoreDatabase =
             Room.databaseBuilder(context, HexavoreDatabase::class.java, NAME)

@@ -33,20 +33,9 @@ import app.hexavore.domain.language.LanguageMode
 import app.hexavore.domain.profile.UnitSystem
 
 /**
- * L'apparence de l'application.
- *
- * **La section Apparence.** Elle ouvre quatre réglages : la langue, le thème, les
- * unités et le style d'affichage. C'est la raison pour laquelle l'écran est une liste de cartes plutôt qu'un
- * interrupteur solitaire.
- *
- * **Des choix exclusifs et non un interrupteur.** Un interrupteur « sombre » ne saurait
- * pas dire « suivre le système », qui est le défaut et le comportement que l'application
- * avait avant d'être réglable. Des boutons radio disent tous les états sans qu'aucun ne
- * soit un cas particulier caché.
- *
- * **La langue est en tête**, parce que c'est elle qui décide comment les trois autres se
- * lisent — et parce que quelqu'un qui ouvre cet écran sans savoir lire ce qu'il porte
- * cherche cette ligne-là et aucune autre.
+ * L'apparence : langue (en tête, pour qui ne sait pas lire l'écran), thème, unités, style
+ * des plats. Des choix exclusifs : un interrupteur ne saurait pas dire « suivre le
+ * système ».
  */
 @Composable
 internal fun AppearanceRoute(onClose: () -> Unit, viewModel: AppearanceViewModel = hiltViewModel()) {
@@ -88,9 +77,7 @@ private fun AppearanceScreen(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(Spacing.betweenCards),
         ) {
-            // L'ordre des enumerations : un quatrieme theme, un troisieme style, une
-            // troisieme langue apparaitraient ici sans qu'une ligne d'affichage bouge, et
-            // sans libelle ils ne compileraient pas.
+            // L'ordre des enumerations ; un choix sans libelle ne compile pas.
             ChoiceSection(
                 titleRes = R.string.appearance_language_title,
                 noteRes = R.string.appearance_language_note,
@@ -127,14 +114,7 @@ private fun AppearanceScreen(
     }
 }
 
-/**
- * Un réglage : son titre, ses choix exclusifs, et la phrase qui dit ce qu'il fait.
- *
- * **Les trois réglages posent la même question et la posent pareil**, donc ils ne se
- * dessinent qu'une fois. Les recopier aurait laissé le troisième diverger du premier
- * — une carte sans note, un intervalle différent — le jour où l'un des trois apprend
- * quelque chose.
- */
+/** Un réglage : son titre, ses choix exclusifs, et la phrase qui dit ce qu'il fait. */
 @Composable
 private fun <T> ChoiceSection(
     @StringRes titleRes: Int,
@@ -174,8 +154,7 @@ private fun ChoiceRow(labelRes: Int, selected: Boolean, onSelect: () -> Unit) {
             .padding(vertical = Spacing.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // `null` : c'est la ligne entiere qui porte le geste, et un bouton cliquable a
-        // l'interieur d'une ligne cliquable annoncerait deux cibles pour une seule.
+        // `null` : la ligne entiere porte le geste.
         RadioButton(selected = selected, onClick = null)
         Text(
             text = stringResource(labelRes),
@@ -186,16 +165,9 @@ private fun ChoiceRow(labelRes: Int, selected: Boolean, onSelect: () -> Unit) {
 }
 
 /**
- * Le libellé d'un réglage de langue.
- *
- * **Chaque langue est écrite dans elle-même**, et les deux fichiers de ressources portent
- * la même chaîne : « English » et « Français », qu'on lise l'écran en anglais ou en
- * français. Quelqu'un qui cherche sa langue dans cette liste ne sait justement pas lire
- * celle qui est affichée — c'est pour ça qu'il la cherche. « Anglais » ne lui aurait servi
- * à rien.
- *
- * Une table plutôt qu'un `when` avec un `else` : une troisième langue **ne compile pas**
- * tant qu'elle n'a pas de nom à montrer.
+ * Le libellé d'une langue, écrit dans cette langue (« English », « Français ») : on la
+ * cherche justement sans lire celle affichée. Sans `else` : une langue sans nom ne compile
+ * pas.
  */
 private val LanguageMode.labelRes: Int
     get() = when (this) {
@@ -209,12 +181,7 @@ private val ContentLanguage.labelRes: Int
         ContentLanguage.FRENCH -> R.string.appearance_language_fr
     }
 
-/**
- * Le libellé d'un thème.
- *
- * Une table plutôt qu'un `when` avec un `else`, pour la raison habituelle : un quatrième
- * thème **ne compile pas** tant qu'il n'a pas de nom à montrer.
- */
+/** Le libellé d'un thème, sans `else`. */
 private val ThemeMode.labelRes: Int
     get() = when (this) {
         ThemeMode.LIGHT -> R.string.appearance_theme_light

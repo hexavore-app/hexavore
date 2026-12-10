@@ -19,12 +19,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 
-/**
- * Construction des cas d'usage de la **sauvegarde**.
- *
- * Séparé des deux autres pour la même raison qu'eux : le journal, l'objectif et la
- * sauvegarde ne se lisent pas ensemble et ne changent pas pour les mêmes raisons.
- */
+/** Les cas d'usage de la sauvegarde. */
 @Module
 @InstallIn(SingletonComponent::class)
 object BackupUseCaseModule {
@@ -35,11 +30,8 @@ object BackupUseCaseModule {
     fun createBackup(export: ExportBackup, clock: Clock): CreateBackup = CreateBackup(export, clock)
 
     /**
-     * L'archive complète, celle que l'utilisateur écrit et relit lui-même.
-     *
-     * Distincte de [exportBackup], qui ne porte que le journal et sert la copie de
-     * sécurité interne : celle-ci emporte aussi les photos, et ne passe pas par la
-     * mémoire.
+     * L'archive que l'utilisateur emporte, photos comprises et en flux. [exportBackup] ne
+     * porte que le journal, pour la copie de sécurité interne.
      */
     @Provides
     fun exportArchive(store: SnapshotStore, archive: SnapshotArchive): ExportArchive = ExportArchive(store, archive)

@@ -38,9 +38,7 @@ class DraftImpactTest {
 
     @Test
     fun `modifier un plat ne le compte pas deux fois`() = runTest {
-        // Sans le retrait, corriger un plat de 600 kcal en 700 afficherait un
-        // restant ampute de 1 300 : le chiffre le plus visible de l'ecran serait
-        // faux precisement au moment ou on relit pour corriger.
+        // Sans retrait du plat edite, le restant compterait 600 kcal en trop.
         val id = logDish(brouillon(ligne("a", kcal = 600.0)))
         val journee = getDaySummary(JOUR).first()
 
@@ -61,9 +59,7 @@ class DraftImpactTest {
 
     @Test
     fun `un trou dans une autre macro ne fausse pas le restant`() = runTest {
-        // Le restant ne parle que de calories, et les calories ne sont jamais
-        // inconnues. Une ligne sans fibres minore le cumul des fibres et rien
-        // d'autre : c'est ce qui permet a cet ecran de n'afficher qu'un chiffre.
+        // Le restant ne parle que de calories, jamais inconnues.
         logDish(brouillon(ligne("a", kcal = 600.0, fibres = null)))
         val journee = getDaySummary(JOUR).first()
 

@@ -7,27 +7,11 @@ import app.hexavore.domain.food.ProductLookup
 import app.hexavore.domain.food.ProductSource
 
 /**
- * Ce qu'un code-barres désigne : le catalogue d'abord, le réseau ensuite.
+ * Ce qu'un code-barres désigne : le catalogue d'abord, le réseau ensuite, ce qui rend le
+ * second scan instantané et hors ligne.
  *
- * **L'ordre est la fonctionnalité.** C'est lui qui tient les deux promesses de la
- * tranche — une fiche en moins de deux secondes au premier scan, et un deuxième scan
- * instantané qui marche en mode avion. Interroger le service d'abord les perdrait
- * toutes les deux, sans qu'aucun test de correspondance ne s'en aperçoive.
- *
- * **Une fiche récupérée est versée au catalogue tout de suite**, avant même qu'un plat
- * la cite. C'est un écart délibéré avec la règle des aliments de la table de l'ANSES,
- * qui n'y entrent qu'à l'enregistrement du plat : là-bas, la
- * source est embarquée et toujours disponible, ici elle est à l'autre bout d'un
- * réseau. Ne pas écrire reviendrait à redemander le même produit à chaque scan.
- *
- * **La date de récupération est posée par le module qui interroge le service**, pas
- * ici : c'est lui qui sait quand il l'a fait, et la recherche par nom l'a montré en
- * ajoutant un second chemin de récupération que ce cas d'usage ne traverse pas.
- *
- * Elle n'apparaît pas pour autant dans « Récents » : `last_used_at` reste nul tant que
- * rien n'a été mangé, et cette liste dit ce qu'on mange, pas ce qu'on a regardé.
- *
- * @see docs/aliments.md
+ * Une fiche récupérée est versée au catalogue tout de suite, sans attendre qu'un plat la
+ * cite, pour ne pas la redemander. Elle n'entre pas dans « Récents » pour autant.
  */
 class LookupBarcode(
     private val catalogue: BarcodeLookup,
@@ -38,11 +22,8 @@ class LookupBarcode(
         catalogue.byBarcode(code)?.let(ProductLookup::Found) ?: fetch(code)
 
     /**
-     * La fiche récupérée, versée au catalogue, et rendue **telle qu'elle y est**.
-     *
-     * `place` rend la fiche stockée et non celle qu'on lui passe : l'appelant récupère
-     * ainsi l'identifiant définitif, sans lequel une entrée de journal désignerait une
-     * fiche absente et la base la refuserait.
+     * La fiche récupérée, versée au catalogue et rendue telle qu'elle y est (identifiant
+     * définitif).
      */
     private suspend fun fetch(code: Barcode): ProductLookup = when (val found = products.byBarcode(code)) {
         is ProductLookup.Found -> ProductLookup.Found(store.place(found.food))

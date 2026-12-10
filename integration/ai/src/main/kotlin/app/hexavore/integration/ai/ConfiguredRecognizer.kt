@@ -21,23 +21,9 @@ import app.hexavore.domain.language.ContentLanguages
 import kotlinx.coroutines.delay
 
 /**
- * La fabrique : le seul endroit du projet qui sache qu'il existe plusieurs
- * fournisseurs.
- *
- * L'application n'injecte que `FoodRecognizer`. Aucun écran, aucun cas d'usage et
- * aucun test n'a de raison de nommer un fournisseur : le contraire serait le signal
- * que l'abstraction fuit.
- *
- * **Un `when` exhaustif plutôt qu'une carte de liaisons Hilt.** La carte serait plus
- * savante et strictement moins sûre : oublier d'y inscrire un fournisseur donne un
- * plantage à l'exécution, sur l'appareil de quelqu'un. Ici, ajouter une entrée à
- * [AiProvider] sans écrire sa classe **ne compile pas**. La vérification
- * d'exhaustivité de Kotlin fait gratuitement le travail qu'une carte demanderait de
- * se rappeler.
- *
- * **La configuration est relue à chaque appel.** Une clé corrigée s'applique donc à
- * l'analyse suivante sans rien redémarrer, et une analyse déjà partie ne change pas
- * de fournisseur en vol.
+ * La fabrique, le seul endroit qui sache qu'il existe plusieurs fournisseurs. Un `when`
+ * exhaustif plutôt qu'une carte Hilt : un fournisseur sans classe ne compile pas. La
+ * configuration est relue à chaque appel.
  */
 internal class ConfiguredRecognizer(
     private val settings: AiSettings,
@@ -58,18 +44,9 @@ internal class ConfiguredRecognizer(
     }
 
     /**
-     * L'analyse approfondie **avec repli sur l'ordinaire**.
-     *
-     * Le repli est la moitié qui compte. Une boucle d'outillage a plus de façons
-     * d'échouer qu'un aller-retour — un modèle qui répond en texte, trois tours sans
-     * conclure, un fournisseur qui refuse le champ `tools` — et aucune ne justifie de
-     * rendre l'utilisateur bredouille alors que le chemin ordinaire, lui, marche.
-     *
-     * **Le second appel se paie**, et c'est le prix assumé d'un mode qui s'annonce plus
-     * lent. Il ne se paie que sur l'échec, c'est-à-dire jamais dans le cas courant.
-     *
-     * Un échec de **réseau** ne repart pas : réessayer hors ligne coûterait une minute
-     * pour échouer deux fois de la même façon.
+     * L'analyse approfondie, avec repli sur l'ordinaire quand la boucle échoue (le second
+     * appel se paie, sur l'échec seulement). Pas de repli sur une erreur qui se
+     * reproduirait ([worthRetrying]).
      */
     private suspend fun ProviderRecognizer.analyse(
         input: RecognitionInput,
@@ -86,15 +63,8 @@ internal class ConfiguredRecognizer(
     }
 
     /**
-     * L'étape 4, routée comme le reste.
-     *
-     * **Sans configuration, aucun appel** — et surtout aucune estimation : une ligne
-     * non résolue reste alors à compléter à la main, ce qui est exactement ce qu'elle
-     * était avant. Le repli ne doit pas devenir la raison pour laquelle une clé
-     * manquante se voit.
-     *
-     * Une liste vide ne part jamais non plus : c'est le cas courant — tout a été
-     * résolu — et il ne coûte rien.
+     * L'estimation. Sans configuration ou sans libellé, aucun appel : les lignes restent à
+     * compléter à la main.
      */
     override suspend fun estimate(labels: List<String>): EstimationOutcome = when {
         labels.isEmpty() -> EstimationOutcome.Estimated(emptyList())
@@ -110,26 +80,14 @@ internal class ConfiguredRecognizer(
     }
 
     /**
-     * **Le sondage est une vraie reconnaissance**, sur une phrase minuscule.
-     *
-     * C'est ce qui le rend digne de confiance : il emprunte exactement le chemin
-     * qu'empruntera la première photo — même prompt, même schéma, même parseur, même
-     * traduction des codes. Un appel spécial, plus léger, aurait pu réussir là où
-     * l'analyse échoue, et un bouton « Tester » qui dit oui à tort est pire que pas de
-     * bouton du tout.
-     *
-     * Il utilise la configuration **du formulaire** et non celle qui est enregistrée :
-     * tester après avoir écrit reviendrait à enregistrer une clé fausse pour découvrir
-     * qu'elle est fausse.
+     * Le sondage est une vraie reconnaissance, sur une phrase minuscule : le même chemin
+     * que la première photo. Avec la configuration du formulaire, pas celle enregistrée.
      */
     override suspend fun probe(configuration: AiConfiguration): ProbeOutcome {
         val probe = RecognitionInput.Text(languages.current().probe)
         val recognizer = configuration.provider.recognizer()
 
-        // **Un fournisseur deborde ne dit rien de la cle**, et c'est pourtant ce que
-        // l'ecran afficherait : quelqu'un qui colle sa premiere cle a l'heure du repas
-        // lirait un echec pour un embouteillage. La relance est muette ici -- l'ecran
-        // est deja sur « Verification » -- la ou l'analyse l'annonce.
+        // Un fournisseur deborde ne dit rien de la cle : on relance en silence.
         var outcome = recognizer.recognize(probe, configuration)
         if (outcome.busy()) {
             delay(BUSY_RETRY_DELAY_MILLIS)
@@ -143,10 +101,8 @@ internal class ConfiguredRecognizer(
     }
 
     /**
-     * **Six entrées, quatre implémentations.** Les quatre derniers fournisseurs
-     * parlent le même protocole et ne diffèrent que par un réglage — le schéma que
-     * l'un accepte et que les autres refusent —, porté par deux instances de la même
-     * classe. C'est ici, et nulle part ailleurs, qu'on sait laquelle va à qui.
+     * Six fournisseurs, quatre implémentations : les quatre derniers parlent
+     * `chat/completions`.
      */
     private fun AiProvider.recognizer(): ProviderRecognizer = when (this) {
         AiProvider.ANTHROPIC -> providers.anthropic
@@ -157,13 +113,8 @@ internal class ConfiguredRecognizer(
 }
 
 /**
- * Ce qu'une issue d'analyse dit de la **configuration**, qui n'est pas la même
- * question.
- *
- * Une réponse illisible ou vide est un échec de l'analyse et une **réussite** du
- * sondage : le fournisseur a répondu, donc la clé est bonne et le modèle existe. Les
- * confondre ferait échouer le test pour une phrase que le modèle a mal comprise, et
- * enverrait l'utilisateur corriger une clé qui n'a rien.
+ * Ce qu'une issue dit de la configuration : une réponse illisible ou vide prouve que la clé
+ * et le modèle marchent.
  */
 private fun RecognitionOutcome.busy(): Boolean = this is RecognitionOutcome.Failed && error == AiError.ProviderBusy
 
@@ -173,17 +124,8 @@ private fun AiError.toProbe(provider: AiProvider): ProbeOutcome = when (this) {
 }
 
 /**
- * Les quatre implémentations, en un objet.
- *
- * **Le même remède que pour [AiPrompts] et les trois interfaces Retrofit**, et pour la
- * même raison : passées une par une, elles poussaient le constructeur au-delà du seuil de
- * paramètres le jour où la langue s'y est ajoutée. Le regroupement dit en outre quelque
- * chose de vrai — ce sont les quatre classes qui savent parler à un fournisseur, là où le
- * reste de ce constructeur est ce qui décide **lequel** et **comment**.
- *
- * Quatre et non six : les quatre derniers fournisseurs parlent le même protocole, et
- * `compatible` les sert tous. C'est [ConfiguredRecognizer] qui sait qui va à qui, et c'est
- * le seul endroit qui le sache.
+ * Les quatre implémentations, en un objet (seuil de paramètres). [ConfiguredRecognizer]
+ * seul sait qui va à qui.
  */
 internal data class ProviderRecognizers(
     val anthropic: ProviderRecognizer,
@@ -192,24 +134,10 @@ internal data class ProviderRecognizers(
     val compatible: ProviderRecognizer,
 )
 
-/**
- * La capacité vision, telle qu'on la connaît.
- *
- * Pour les fournisseurs dont toute la gamme lit les images, elle est **su** et non
- * détectée. Pour les autres, il faudra joindre une image minuscule au sondage, et ce
- * sera le travail de la livraison qui les apporte : l'écrire maintenant serait deviner
- * pour des fournisseurs qui n'existent pas encore.
- */
+/** La vision, connue pour les fournisseurs dont toute la gamme lit les images. */
 private fun AiProvider.reachable() = ProbeOutcome.Reachable(vision = vision == VisionSupport.ALWAYS)
 
-/**
- * Aussi court que possible : le sondage se paie, et il se paie souvent.
- *
- * **Dans la langue en vigueur**, comme le prompt qui l'accompagne. Une phrase française
- * envoyée avec une consigne anglaise est exactement le cas que le bouton **Tester** est
- * censé écarter : il éprouve le chemin réel de la première photo, et
- * un chemin qui mélange deux langues n'est pas le chemin réel.
- */
+/** Aussi court que possible (le sondage se paie), dans la langue du prompt. */
 private val ContentLanguage.probe: String
     get() = when (this) {
         ContentLanguage.FRENCH -> "un verre d'eau"
@@ -217,17 +145,8 @@ private val ContentLanguage.probe: String
     }
 
 /**
- * Ce qu'un appel a coûté, quand il a coûté quelque chose.
- *
- * **On compte ce qui est facturé, pas ce qui est tenté.** Une clé refusée, un quota
- * dépassé, un réseau absent ou un délai dépassé n'ont rien produit chez le
- * fournisseur : les compter gonflerait un chiffre dont tout l'intérêt est d'être
- * comparable à une facture.
- *
- * Une réponse **illisible ou vide**, en revanche, a été produite — donc payée —, et
- * elle est comptée sans ses jetons, que la réponse n'a pas rendus. Annoncer zéro jeton
- * serait pire que de n'en annoncer aucun : c'est la même règle que partout ailleurs
- * dans ce projet, où une valeur absente vaut *inconnu*.
+ * Ce qu'un appel a coûté. On compte ce qui est facturé : une réponse illisible ou vide
+ * l'est, sans jetons connus ; une clé refusée ou un réseau absent non.
  */
 private sealed interface Billing {
     /** Le fournisseur a répondu, et voici ce qu'il a compté — s'il l'a dit. */
@@ -247,13 +166,7 @@ private fun EstimationOutcome.billing(): Billing = when (this) {
     is EstimationOutcome.Failed -> error.billing()
 }
 
-/**
- * Un échec facturé, ou un échec gratuit.
- *
- * Seules deux issues signifient « le fournisseur a répondu » : une réponse qu'on n'a
- * pas su lire, et une réponse lisible sans rien d'exploitable. Toutes les autres
- * arrivent avant que le modèle ait travaillé.
- */
+/** Seules une réponse illisible et une réponse sans rien d'exploitable sont facturées. */
 private fun AiError.billing(): Billing = when (this) {
     AiError.Unparseable, AiError.NothingRecognized -> Billing.Billed(usage = null)
     else -> Billing.None
@@ -264,21 +177,13 @@ private suspend fun AiUsageLog.recordIfBilled(configuration: AiConfiguration, bi
 }
 
 /**
- * Une panne d'outillage vaut-elle un second essai, sans outils ?
- *
- * **Non pour ce qui se reproduira à l'identique.** Un réseau absent le restera, une clé
- * refusée le sera encore, un quota épuisé aussi : réessayer coûterait une minute pour
- * échouer deux fois de la même façon, et sur le quota, l'appel se paierait quand même.
- *
- * Oui pour tout le reste — un modèle qui a répondu en texte, trois tours sans conclure,
- * un fournisseur qui refuse le champ `tools`. Ce sont des défaillances de la **boucle**,
- * et le chemin ordinaire n'en souffre pas.
+ * Un second essai sans outils, sauf pour ce qui se reproduira (réseau, clé, quota) : seuls
+ * les échecs de la boucle se rattrapent.
  */
 private val AiError.worthRetrying: Boolean
     get() = this !is AiError.NoNetwork &&
         this !is AiError.InvalidKey &&
         this !is AiError.QuotaExceeded &&
-        // Un fournisseur debordé l'est pour les deux chemins : repartir sans outils
-        // tomberait dans le meme embouteillage. C'est `AnalyseMeal` qui attend, et lui
-        // seul -- deux relances empilees feraient quatre appels pour une assiette.
+        // Un fournisseur debordé l'est pour les deux chemins ; c'est `AnalyseMeal` qui
+        // attend.
         this !is AiError.ProviderBusy

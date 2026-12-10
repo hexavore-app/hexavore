@@ -7,18 +7,9 @@ import java.io.File
 import kotlin.math.hypot
 
 /**
- * L'icône de lancement dit la même chose que le thème, et tient où le système la montre.
- *
- * **Trois choses qu'aucun compilateur ne vérifie.** Les couleurs de l'icône sont
- * écrites deux fois — en Kotlin pour Compose, en ressources pour le système, qui lit
- * l'icône avant que Compose n'existe — et rien ne relie les deux écritures. La
- * géométrie, elle, se juge à l'œil sur un canevas de 108 alors que le système n'en
- * garantit que 66. Et la variante thématique est un second fichier qui porte le même
- * tracé, donc un second fichier qu'on oublie de corriger.
- *
- * **Les fichiers sont lus comme du texte**, et non chargés en ressources : ce qui est
- * éprouvé ici est ce qui est écrit dans le dépôt, pas ce qu'un moteur en aurait fait.
- * C'est la seule forme qui attrape une couleur corrigée d'un côté et pas de l'autre.
+ * L'icône de lancement : ses couleurs écrites en Kotlin et en ressources s'accordent, elle
+ * tient dans les 66 dp garantis sur 108, et la variante thématique porte le même tracé. Les
+ * fichiers sont lus comme du texte.
  */
 class LauncherIconTest {
     @Test
@@ -81,13 +72,7 @@ private fun corners(drawable: String): List<Pair<Float, Float>> = pathData(drawa
         .toList()
 }
 
-/**
- * Un fichier du module, lu depuis la racine du module.
- *
- * Gradle lance les tests avec le dossier du module pour répertoire courant. Le
- * message d'erreur le rappelle : une exception de fichier introuvable, ici, veut dire
- * que cette hypothèse a changé, et non que l'icône a disparu.
- */
+/** Un fichier lu depuis le dossier du module, qui est le répertoire courant des tests. */
 private fun read(path: String): String {
     val file = File(path)
     check(file.exists()) { "${file.absolutePath} est introuvable : le repertoire courant des tests a change" }

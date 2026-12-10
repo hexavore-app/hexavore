@@ -29,21 +29,12 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 /**
- * Les deux mesures du corps, saisies dans le système choisi et **rangées en métrique**.
+ * Le poids, saisi dans le système choisi et **rangé en métrique**. Partagé par le profil,
+ * l'onboarding et le journal de poids.
  *
- * **Ici et non dans chaque écran** : le profil, l'onboarding et le journal de poids
- * posent la même question, et trois copies de la conversion auraient divergé le jour où
- * l'une d'elles apprend quelque chose. C'est la leçon que ce projet a déjà payée deux
- * fois.
- *
- * **La conversion vit au bord du champ.** Le formulaire garde des kilogrammes et des
- * centimètres ; ces composables les montrent autrement et retraduisent ce qu'on tape.
- * Rien ne dérive, parce que le champ est **non contrôlé** : il ne rend
- * une valeur que si quelqu'un a frappé une touche, et un profil qu'on ouvre puis referme
- * ressort avec le chiffre exact qui y était.
- *
- * **Ce qui ne va pas se dit sous le champ** : [problem] le colore et
- * écrit la plage attendue, en chiffres et dans le système choisi.
+ * Le champ est non contrôlé : il ne rend une valeur qu'après une frappe, donc un profil
+ * ouvert puis refermé garde son chiffre exact. [problem] dit sous le champ ce qui ne va
+ * pas.
  */
 @Composable
 fun BodyWeightField(
@@ -67,13 +58,7 @@ fun BodyWeightField(
     }
 }
 
-/**
- * La taille : un champ en métrique, **deux en impérial**.
- *
- * Personne n'énonce sa taille en pouces, donc le formulaire change de forme plutôt que
- * de demander un calcul. Les deux champs se relisent ensemble : taper les pieds sans les
- * pouces donne une taille ronde, ce qui est exactement ce qu'on voulait dire.
- */
+/** La taille : un champ en métrique, deux (pieds, pouces) en impérial. */
 @Composable
 fun HeightFields(
     centimetres: Double?,
@@ -129,22 +114,15 @@ private fun FeetAndInchesFields(
 /**
  * Ce qu'un champ de mesure a à dire de sa valeur.
  *
- * @property settled `true` quand **aucune frappe de plus** ne fera rentrer la valeur dans
- *   sa plage : « 999 » ne redescendra pas en ajoutant un chiffre, et le message se dit
- *   aussitôt. `false` quand elle n'est peut-être que le début d'une valeur juste —
- *   « 17 » avant « 175 » — : il attend alors qu'on quitte le champ, faute de quoi chaque
- *   première frappe allumerait un rouge qui n'a rien à dire.
+ * @property settled `true` si aucune frappe de plus ne fera rentrer la valeur (« 999 ») :
+ *   le message se dit aussitôt. Sinon (« 17 » avant « 175 »), il attend la sortie du champ.
  */
 @Immutable
 data class FieldProblem(val text: String, val settled: Boolean)
 
 /**
- * Un champ, et ce qui ne va pas dedans, **dit au bon moment**.
- *
- * Le moment est celui de [FieldProblem.settled] : tout de suite pour ce qu'aucune frappe
- * ne corrigera, à la sortie du champ pour le reste. Le focus se lit sur la colonne et non
- * sur un champ, parce que la taille en impérial en compte deux : passer des pieds aux
- * pouces n'est pas quitter la taille.
+ * Un champ et son problème, dit selon [FieldProblem.settled]. Le focus se lit sur la
+ * colonne : passer des pieds aux pouces n'est pas quitter la taille.
  */
 @Composable
 private fun Checked(problem: FieldProblem?, modifier: Modifier, field: @Composable (flagged: Boolean) -> Unit) {
@@ -169,26 +147,16 @@ private fun Checked(problem: FieldProblem?, modifier: Modifier, field: @Composab
 private fun measureLabel(label: String, unitRes: Int): String =
     stringResource(R.string.ds_measure_label, label, stringResource(unitRes))
 
-/**
- * Deux champs, une mesure.
- *
- * Vider les deux rend `null` — la taille n'est pas renseignée. Vider **un** des deux le
- * lit comme un zéro : « 5 pieds » tout court est une taille, pas une absence.
- */
+/** Les deux vides : `null`. Un seul vide vaut zéro (« 5 pieds »). */
 private fun joined(feet: Double?, inches: Double?): Double? = when {
     feet == null && inches == null -> null
     else -> feetAndInchesToCentimetres(feet?.roundToInt() ?: 0, inches?.roundToInt() ?: 0)
 }
 
 /**
- * Un champ numérique qui refuse une frappe non numérique au lieu de la nettoyer.
- *
- * Nettoyer obligerait à réécrire le texte affiché, donc à repositionner le curseur.
- *
- * **Le texte tapé survit à la mort du processus**. La valeur gardée
- * est un nombre, et un nombre ne se souvient pas d'une virgule en attente : « 64, »
- * revenait « 64 ». Le champ garde donc aussi son texte, et le reprend s'il dit encore
- * le même nombre — [fieldText].
+ * Un champ numérique qui refuse une frappe non numérique (nettoyer déplacerait le curseur).
+ * Garde son texte à travers la mort du processus ([fieldText]) : « 64, » ne revient pas
+ * « 64 ».
  */
 @Composable
 private fun NumberField(
@@ -218,12 +186,8 @@ private fun NumberField(
 private fun Double.rounded(): Double = (this * TENTHS).roundToInt() / TENTHS
 
 /**
- * Le texte d'un champ numérique quand il se recompose de zéro : ce qui avait été tapé,
- * **s'il dit encore le même nombre** que la valeur gardée ; sinon la valeur, écrite dans
- * la langue de l'application.
- *
- * La valeur reste la vérité : un texte qui dirait autre chose qu'elle afficherait un
- * nombre que l'écran n'enregistrera pas.
+ * Le texte tapé s'il dit encore la valeur gardée, sinon la valeur dans la langue de
+ * l'application. La valeur fait foi.
  */
 fun fieldText(typed: String?, value: Double?, locale: Locale = Locale.getDefault()): String =
     if (typed != null && typed.toDecimalOrNull() == value) typed else value?.asDecimalText(locale = locale).orEmpty()

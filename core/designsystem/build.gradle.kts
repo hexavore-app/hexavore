@@ -7,19 +7,14 @@ android {
 }
 
 dependencies {
-    // Pour le seul theme de fenetre de `values/themes.xml`, dont `AppCompatActivity`
-    // exige un parent `Theme.AppCompat`. Aucune classe de ce paquet n'est
-    // utilisee ici : c'est une dependance de ressources.
+    // Une dependance de ressources : le theme de fenetre doit descendre de
+    // `Theme.AppCompat`.
     implementation(libs.androidx.appcompat)
 
-    // `WindowCompat` : le contenu sous les barres du systeme, et leurs icones qui
-    // suivent le theme de l'application. Leurs couleurs sont dans le theme de
-    // fenetre, et non plus dans `enableEdgeToEdge`, dont Android 15 rend les appels
-    // obsoletes.
+    // `WindowCompat` : le contenu sous les barres, et leurs icones.
     implementation(libs.androidx.core.ktx)
 
-    // api : le vocabulaire des macros fait partie de la signature des composants.
-    // Un module qui affiche une MacroBar doit pouvoir nommer la macro concernee.
+    // api : les macros sont dans la signature des composants.
     api(projects.domain)
 
     api(platform(libs.androidx.compose.bom))
@@ -31,14 +26,12 @@ dependencies {
 
     debugImplementation(libs.androidx.compose.ui.tooling)
 
-    // La regle de filtrage d'un champ numerique se teste sans Compose : c'est une
-    // fonction sur une chaine, et c'est elle qui decide si une saisie est possible.
+    // Le filtre des champs numeriques se teste sans Compose.
     testImplementation(libs.junit.jupiter)
     testRuntimeOnly(libs.junit.platform.launcher)
 }
 
-// `LauncherIconTest` lit les ressources du module, et un test JVM ne declare que ses
-// classes : ce qu'il lit est donc une entree de la tache, sinon Gradle le jugerait a jour.
+// Les ressources lues par `LauncherIconTest`, entree de la tache.
 tasks.withType<Test>().configureEach {
     inputs.dir("src/main/res").withPropertyName("resources").withPathSensitivity(PathSensitivity.RELATIVE)
 }

@@ -6,12 +6,8 @@ import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
 
 /**
- * `hexavore.android.library.compose` — une bibliotheque Android qui emet de
- * l'interface.
- *
- * Compose est separe de [AndroidLibraryConventionPlugin] parce que trois modules
- * sur cinq n'en ont pas besoin, et qu'activer `buildFeatures.compose` allume un
- * traitement d'annotations qu'ils paieraient pour rien.
+ * `hexavore.android.library.compose` : une bibliotheque qui emet de l'interface. A part :
+ * `buildFeatures.compose` coute aux modules qui n'en ont pas besoin.
  */
 class AndroidLibraryComposeConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {

@@ -8,12 +8,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data object OnboardingDestination
 
-/**
- * Déclare l'onboarding dans un graphe.
- *
- * Le rappel est une sortie et non une destination : le module ne sait pas vers quoi
- * il renvoie, ce qui lui évite de dépendre de `:feature:home`.
- */
+/** Déclare l'onboarding. [onDone] est une sortie : pas de dépendance à `:feature:home`. */
 fun NavGraphBuilder.onboardingScreen(onDone: () -> Unit) {
     composable<OnboardingDestination> {
         OnboardingRoute(onDone = onDone)

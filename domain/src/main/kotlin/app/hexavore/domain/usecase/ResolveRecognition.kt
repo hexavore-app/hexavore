@@ -22,32 +22,10 @@ import app.hexavore.domain.resolution.normaliseLabel
 /**
  * Ce qu'une reconnaissance devient : un brouillon, ligne par ligne.
  *
- * **C'est la jonction que quatre livraisons attendaient.** Le contrat de
- * reconnaissance, la conversion des quantités, le score de décision et la recherche de
- * candidats existaient chacun avec ses tests et **aucun appelant** ; c'est ici qu'ils
- * se chaînent, et l'écran de validation reçoit un `EntryDraft` comme il en reçoit
- * depuis la tranche 2.
- *
- * L'ordre des étapes est celui de [docs/aliments.md][sources] : identifier l'aliment
- * **d'abord**, convertir la quantité **ensuite**. Il n'est pas interchangeable — la
- * portion nommée de la fiche l'emporte sur le forfait, donc
- * convertir avant de savoir quelle fiche on vise reviendrait à appliquer le forfait à
- * tous les coups, et à se tromper d'un facteur six sur un bol de céréales.
- *
- * **Puis l'étape 4, et une seule fois pour toutes les lignes.** Ce que le catalogue
- * n'a pas rejoint part en un appel groupé au modèle, qui estime des macros pour 100 g.
- * Un appel par ligne aurait coûté cinq requêtes là où une suffit, et c'est
- * l'utilisateur qui paie.
- *
- * **Rien n'est écrit nulle part.** Résoudre est une lecture ; c'est l'enregistrement du
- * brouillon qui verse les fiches au catalogue — et une estimation n'en est pas une, ce
- * qui suffit à la tenir hors du catalogue sans règle supplémentaire.
- *
- * **Son appelant est l'analyse**, et non l'ouverture de
- * l'écran de validation : l'étape 4 est un appel au fournisseur, et elle doit attendre
- * là où l'on attend déjà le fournisseur.
- *
- * [sources]: docs/aliments.md
+ * Identifier l'aliment d'abord, convertir la quantité ensuite (la portion de la fiche
+ * l'emporte sur le forfait). Puis l'étape 4, en un appel groupé, pour ce que le catalogue
+ * n'a pas rejoint. Rien n'est écrit, et une estimation n'entre jamais au catalogue. Appelé
+ * par l'analyse, pour que l'estimation attende sous le même indicateur.
  */
 class ResolveRecognition(
     private val resolve: ResolveFoodLabel,
@@ -55,36 +33,25 @@ class ResolveRecognition(
     private val estimate: NutritionEstimator,
     private val languages: ContentLanguages,
 ) {
-    /**
-     * @param onEstimating appelé juste avant que l'étape 4 parte, **et seulement si elle
-     *   part** : l'écran qui attend dit alors ce qu'il attend.
-     */
+    /** @param onEstimating appelé juste avant l'étape 4, seulement si elle part. */
     suspend operator fun invoke(
         recognition: Recognition,
         source: EntrySource,
         onEstimating: suspend () -> Unit = {},
     ): EntryDraft {
-        // Lue une fois pour toute la reconnaissance, et passee aux lignes : les cinq
-        // lignes d'un plat viennent du meme appel et de la meme table, donc de la meme
-        // langue. La relire par ligne laisserait un plat moitie francais.
+        // Une langue pour toute la reconnaissance, sinon un plat pourrait etre moitie
+        // francais.
         val language = languages.current()
         val resolved = recognition.items.map { resolveLine(it, language) }
         return create(source, resolved.completedByEstimate(language, onEstimating))
     }
 
     /**
-     * Une ligne, telle que la résolution la rend.
-     *
-     * **Un libellé non résolu donne quand même une ligne**, avec son nom et sa
-     * quantité. L'écarter silencieusement ferait disparaître un aliment que
-     * l'utilisateur a bel et bien mangé — et il ne saurait pas lequel.
+     * Une ligne résolue. Un libellé non résolu donne quand même une ligne, avec son nom et
+     * sa quantité.
      */
     private suspend fun resolveLine(item: RecognizedItem, language: ContentLanguage): DraftLine {
-        // **Le choix du modèle l'emporte, et ne se relit pas.** Il a vu l'assiette, il
-        // a écrit le libellé, et on lui a montré ce que le catalogue propose : c'est
-        // mieux informé qu'un score de ressemblance de chaînes. Rechercher malgré tout
-        // pour comparer ferait deux juges qui se contredisent, et il faudrait alors
-        // décider lequel a tort — ce que rien ne permet de faire.
+        // Le choix du modele l'emporte, sans recherche pour le contredire.
         item.chosen?.let { return chosenLine(item, it, language) }
 
         val match = resolve(item.label)
@@ -104,26 +71,15 @@ class ResolveRecognition(
     }
 
     /**
-     * Cette ligne est-elle de celles qu'il faut aller regarder ?
-     *
-     * Un poids qui ne décrit aucune portion, ou six valeurs à zéro là où il devrait y
-     * avoir un aliment. Elle prend alors le marqueur de ce qui a été
-     * estimé — rien n'est rejeté, rien n'est corrigé, et l'œil va droit dessus.
+     * Un poids qui ne décrit aucune portion, ou six zéros : la ligne prend le marqueur de
+     * l'estimé.
      */
     private fun DraftLine.implausible(grams: Double): Boolean =
         PlausibleLine.suspiciousWeight(grams) || PlausibleLine.emptyValues(values)
 
     /**
-     * La ligne d'une fiche que le modèle a désignée.
-     *
-     * **Le verdict est `AUTOMATIC`, et sans alternatives.** Les valeurs viennent de la
-     * table de l'ANSES et non du modèle : ce n'est pas une estimation, et le marqueur
-     * pointillé mentirait. Proposer des alternatives reviendrait à signaler chaque
-     * ligne en permanence — et un signal permanent ne signale plus rien.
-     *
-     * La confiance affichée reste **celle du modèle sur son identification**, qui est
-     * ce que l'écran montre ligne par ligne. Elle ne devient pas 1 sous prétexte qu'il
-     * a choisi dans une liste : il a pu choisir le moins mauvais.
+     * La ligne d'une fiche désignée par le modèle : verdict `AUTOMATIC`, sans alternatives,
+     * valeurs de la table. La confiance reste celle du modèle sur son identification.
      */
     private fun chosenLine(item: RecognizedItem, food: Food, language: ContentLanguage): DraftLine {
         val converted = convertToGrams(item.quantity, item.unit, language, food, estimated = item.grams)
@@ -134,45 +90,30 @@ class ResolveRecognition(
                     confidence = item.confidence,
                     verdict = MatchVerdict.AUTOMATIC,
                     alternatives = emptyList(),
-                    // Meme sur une fiche choisie par le modele : une brochette a un
-                    // gramme reste une brochette a un gramme, quelle que soit la
-                    // qualite de la fiche qu'il a designee.
+                    // Meme sur une fiche choisie par le modele.
                     estimated = converted.guessed || measured.implausible(converted.grams),
                 ),
             )
     }
 
     /**
-     * Les lignes que le catalogue n'a pas rejointes, complétées par le modèle.
-     *
-     * **Un seul appel, et aucun quand tout est résolu** — le cas courant. Une liste
-     * vide ne part jamais sur le réseau : elle ne rendrait rien et se paierait.
-     *
-     * Un échec ne fait rien tomber : les lignes restent telles quelles, sans valeurs,
-     * et l'écran de validation dit déjà qu'une ligne sans énergie n'est pas
-     * enregistrable. C'est ce que [docs/aliments.md][sources] veut dire par « présentée à zéro »
-     * — à ceci près qu'un champ vide vaut **inconnu** dans ce projet, jamais zéro : un
-     * zéro affiché serait une affirmation que personne n'a faite.
-     *
-     * [sources]: docs/aliments.md
+     * Complète par le modèle les lignes sans énergie, en un seul appel, et aucun si tout
+     * est résolu. Un échec laisse les lignes vides (inconnu, jamais zéro), que l'écran
+     * signale.
      */
     private suspend fun List<DraftLine>.completedByEstimate(
         language: ContentLanguage,
         onEstimating: suspend () -> Unit,
     ): List<DraftLine> {
-        // **Toute ligne sans énergie**, et non les seules que le catalogue a refusées.
-        // Une fiche choisie par le modèle peut être vide, un verdict peut être `REVIEW`
-        // sur une fiche sans valeurs : dans les deux cas l'écran affichait « ? » et
-        // l'estimation ne partait pas. Le critère est désormais
-        // celui que l'utilisateur voit, pas celui d'un classement interne.
+        // Toute ligne sans energie, quelle que soit la raison (fiche choisie vide, verdict
+        // `REVIEW` sur une fiche sans valeurs).
         val unresolved = filter { it.values.kcal == null }
         // Une liste vide ne part jamais sur le reseau : c'est le cas courant.
         val foods = if (unresolved.isEmpty()) emptyList() else estimated(unresolved, onEstimating)
         if (foods.isEmpty()) return this
 
         val byLabel = foods.associateBy { normaliseLabel(it.label, language) }
-        // Le rang sert de filet quand les libellés ne se rejoignent pas : le modèle
-        // répond dans l'ordre où on a demandé, et il répond autant de lignes.
+        // Le rang en filet quand les libelles ne se rejoignent pas.
         val byRank = foods.takeIf { it.size == unresolved.size }
         val rank = unresolved.withIndex().associate { (index, line) -> line to index }
 
@@ -183,13 +124,7 @@ class ResolveRecognition(
         }
     }
 
-    /**
-     * L'appel de l'étape 4, **annoncé avant de partir**.
-     *
-     * L'annonce précède l'appel parce que c'est lui qu'on va attendre : la dire après
-     * reviendrait à expliquer une attente déjà passée. Elle n'a lieu
-     * que si l'appel part — une liste vide ne s'annonce pas plus qu'elle ne se paie.
-     */
+    /** L'appel de l'étape 4, annoncé avant de partir. */
     private suspend fun estimated(unresolved: List<DraftLine>, onEstimating: suspend () -> Unit): List<EstimatedFood> {
         onEstimating()
         val outcome = estimate.estimate(unresolved.map { it.name })
@@ -197,15 +132,9 @@ class ResolveRecognition(
     }
 
     /**
-     * La ligne, remplie depuis une estimation.
-     *
-     * [DraftLine.reference] est posée **avant** le recalcul : c'est elle qui permet à
-     * la quantité de rejouer la règle de trois, exactement comme pour une fiche. Sans
-     * elle, corriger « 120 g » en « 150 g » laisserait les valeurs d'origine, et
-     * personne ne comprendrait pourquoi.
-     *
-     * Aucun `foodId`, aucune fiche : c'est ce qui tient l'estimation hors du catalogue,
-     * sans qu'aucune règle n'ait à s'en souvenir à l'enregistrement.
+     * La ligne remplie depuis une estimation. [DraftLine.reference] est posée d'abord, pour
+     * que la quantité recalcule. Ni `foodId` ni fiche : l'estimation reste hors du
+     * catalogue.
      */
     private fun DraftLine.estimatedFrom(per100g: NutrientValues): DraftLine = copy(reference = per100g)
         .measured(quantity, unit)

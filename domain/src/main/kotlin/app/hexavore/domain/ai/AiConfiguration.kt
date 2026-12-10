@@ -1,23 +1,11 @@
 package app.hexavore.domain.ai
 
 /**
- * Une clé d'API, et la seule chose qu'on lui ajoute : elle refuse de s'imprimer.
+ * Une clé d'API qui refuse de s'imprimer : `toString()` rend `***`, pour qu'aucun log ni
+ * rapport de plantage ne la contienne. Seul l'en-tête HTTP lit [value].
  *
- * `toString()` rend `***`. Ce n'est pas une décoration — c'est la fuite la plus
- * banale qui existe. Une `data class` qui porte la clé fabrique un `toString()`
- * automatique, et il suffit qu'un `Log.d(config.toString())` ou qu'un message
- * d'exception traverse la pile pour que la clé de quelqu'un se retrouve dans un
- * rapport de plantage. L'intercepteur de redaction couvre le réseau ; ceci couvre
- * tout le reste.
- *
- * `value` reste accessible pour l'unique appelant qui en a besoin — l'en-tête HTTP.
- *
- * **Une `value class`, et elle ne traverse jamais Dagger** : elle arrive par
- * [AiSettings] au moment de l'appel, pas par une liaison. Le nom décoré d'un
- * `@Provides` qui prend une classe en ligne n'est pas un identifiant Java valide
- * ([docs/developpement.md][qualite] § Gradle).
- *
- * [qualite]: docs/developpement.md
+ * Une `value class` ne traverse pas Dagger (nom de `@Provides` invalide) : elle arrive par
+ * [AiSettings] à l'appel.
  */
 @JvmInline
 value class ApiKey(val value: String) {
@@ -25,15 +13,8 @@ value class ApiKey(val value: String) {
 }
 
 /**
- * Ce qu'il faut pour appeler : qui, avec quelle clé, quel modèle, et où.
- *
- * **`baseUrl` est ici plutôt que lu sur [AiProvider]**, parce que l'utilisateur peut
- * l'avoir changée. C'est ce qui rend branchables un relais, un modèle local ou un
- * fournisseur qui n'existe pas encore — l'assurance-vie du projet, dit
- * [docs/ia.md][ia]. Le défaut vient de `provider.defaultBaseUrl` au moment de la
- * saisie, pas ici.
- *
- * [ia]: docs/ia.md
+ * Ce qu'il faut pour appeler : fournisseur, clé, modèle et adresse. [baseUrl] est ici parce
+ * que l'utilisateur peut la changer (relais, modèle local).
  */
 data class AiConfiguration(
     val provider: AiProvider,
@@ -41,16 +22,8 @@ data class AiConfiguration(
     val model: String,
     val baseUrl: String,
     /**
-     * Le fournisseur sait-il appeler des outils ?
-     *
-     * **Ce n'est plus un réglage.** L'analyse approfondie était une case à cocher, et
-     * sa position « éteinte » était toujours la mauvaise : sans elle, le modèle rend
-     * des libellés que le catalogue ne rejoint pas toujours, et les lignes arrivent
-     * sans valeurs. Un interrupteur dont une position est toujours moins bonne n'est
-     * pas un choix.
-     *
-     * Le calcul se fait une fois, ici, plutôt que dans chaque reconnaisseur — trois
-     * copies d'une même condition divergent au premier fournisseur ajouté.
+     * Le fournisseur sait-il appeler des outils ? Calculé une fois ici ; ce n'est pas un
+     * réglage.
      */
     val deepAnalysis: Boolean = false,
 )

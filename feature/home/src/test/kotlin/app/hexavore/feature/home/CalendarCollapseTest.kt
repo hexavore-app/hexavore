@@ -5,19 +5,13 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
 /**
- * Ce qu'un défilement cède au repli du calendrier.
- *
- * **Deux défauts rapportés à l'usage, et un seul d'entre eux se lit ici.** Le premier
- * est une condition — quels gestes replient — et ces cas la tiennent. Le second était
- * une question de *portée* : la connexion englobait le calendrier, donc défiler dans
- * le mois déplié le refermait. Cela ne se corrige pas par une condition mais par la
- * disposition, et aucun cas ne peut le voir.
+ * Ce qu'un défilement cède au repli du calendrier. La portée du geste (pas sur le mois
+ * déplié) tient à la disposition et ne se teste pas ici.
  */
 class CalendarCollapseTest {
     @Test
     fun `deplie, un doigt qui monte est consomme par le repli`() {
-        // Consomme et non ignore : sans cela la page se deplacerait pendant que la
-        // hauteur du calendrier s'anime, et le contenu ferait un bond.
+        // Le delta est consomme.
         val doigt = Offset(0f, -30f)
 
         assertEquals(doigt, collapsingDelta(expanded = true, available = doigt))
@@ -25,8 +19,7 @@ class CalendarCollapseTest {
 
     @Test
     fun `deplie, un doigt qui descend ne replie rien`() {
-        // On remonte dans la page : refermer ce qu'on vient d'ouvrir a ce moment-la
-        // serait le contraire du geste.
+        // Un doigt qui descend ne replie pas.
         assertEquals(Offset.Zero, collapsingDelta(expanded = true, available = Offset(0f, 30f)))
     }
 
@@ -51,8 +44,7 @@ class CalendarCollapseTest {
 
     @Test
     fun `en haut de page, la traction s accumule`() {
-        // Le geste se poursuit d'un evenement a l'autre : ce qui compte est la distance
-        // parcourue, pas la vitesse d'un seul.
+        // La traction s'accumule d'un evenement a l'autre.
         val premier =
             pulledBy(previous = 0f, expanded = false, atTop = true, available = Offset(0f, 20f), byUser = true)
 
@@ -65,8 +57,7 @@ class CalendarCollapseTest {
 
     @Test
     fun `un defilement lance qui bute en haut n accumule rien`() {
-        // Sans cette regle, toute lecture rapide finirait par deplier le mois : un
-        // elan qui touche le haut rendrait exactement le meme delta qu'une traction.
+        // Un elan qui bute en haut n'est pas une traction.
         assertEquals(
             0f,
             pulledBy(previous = 40f, expanded = false, atTop = true, available = Offset(0f, 30f), byUser = false),
@@ -83,8 +74,7 @@ class CalendarCollapseTest {
 
     @Test
     fun `un doigt qui remonte efface la traction`() {
-        // Tirer a moitie, repartir vers le haut, puis tirer de nouveau ne doit pas
-        // ouvrir le mois d'un demi-geste.
+        // Repartir vers le haut remet a zero.
         assertEquals(
             0f,
             pulledBy(previous = 40f, expanded = false, atTop = true, available = Offset(0f, -10f), byUser = true),
@@ -93,9 +83,7 @@ class CalendarCollapseTest {
 
     @Test
     fun `au milieu de la page, la traction ne commence pas`() {
-        // Un doigt qui descend au milieu d'une journee chargee remonte la page, il ne
-        // demande pas un mois. C'est la position du defilement qui le dit, et non ce
-        // qu'il reste du geste : l'effet d'etirement d'Android consomme ce reste.
+        // Pas en haut de page : rien ne s'accumule.
         assertEquals(
             0f,
             pulledBy(previous = 0f, expanded = false, atTop = false, available = Offset(0f, 30f), byUser = true),

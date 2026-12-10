@@ -10,18 +10,8 @@ import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
 /**
- * Les quatre garde-fous, chacun sur ses **deux** bornes.
- *
- * Un garde-fou ne se teste pas en vérifiant qu'il existe : il se teste juste en
- * dessous et juste au-dessus de son seuil. Éprouvé d'un seul côté, un seuil peut être
- * placé n'importe où — trop haut, il ne protège de rien ; trop bas, il bride une
- * demande légitime — et rien ne le dirait.
- *
- * Les valeurs sont posées directement plutôt que dérivées d'un profil : c'est ce qui
- * permet d'isoler **un** garde-fou à la fois. Avec un profil réel, deux d'entre eux
- * mordent souvent ensemble, et le test ne dirait plus lequel.
- *
- * @see docs/nutrition.md
+ * Les quatre garde-fous, chacun éprouvé juste sous et juste au-dessus de son seuil, un à la
+ * fois (valeurs posées, pas de profil réel).
  */
 class GoalSafetyPolicyTest {
     // --- 1. Vitesse : 1 % du poids par semaine en perte, 0,5 % en prise ---------
@@ -45,8 +35,7 @@ class GoalSafetyPolicyTest {
 
     @Test
     fun `la prise est bornee deux fois plus bas que la perte`() {
-        // 0,5 % et non 1 % : prendre trop vite, c'est prendre du gras. La borne est
-        // asymetrique parce que les deux phenomenes ne le sont pas.
+        // 0,5 % en prise : prendre vite, c'est prendre du gras.
         val budget = apply(rawDeltaKcal = 600.0, tdee = 10_000.0, currentWeightKg = 80.0)
 
         assertEquals(440.0, budget.dailyDeltaKcal, TOLERANCE)
@@ -94,12 +83,7 @@ class GoalSafetyPolicyTest {
 
     @Test
     fun `le plancher d un sexe non precise est la moyenne des deux`() {
-        // 1 350, et non un repli sur le plus permissif des deux : le plancher protege
-        // d'une carence, et choisir 1 200 « au cas ou » serait choisir le moins sur.
-        //
-        // TDEE 1 700 : le plancher (-350) mord avant l'ecart de 25 % (-425). Au-dessus
-        // de 1 800, c'est l'ecart qui mordrait le premier et ce test ne dirait rien du
-        // plancher.
+        // Le plancher de 1 350 mord ici avant l'ecart de 25 %.
         val budget = apply(rawDeltaKcal = -400.0, tdee = 1_700.0, currentWeightKg = 100.0, sex = Sex.UNSPECIFIED)
 
         assertEquals(setOf(GoalGuard.FLOOR), budget.guardsApplied)
@@ -110,8 +94,7 @@ class GoalSafetyPolicyTest {
 
     @Test
     fun `sous le plancher, une perte tombe a zero au lieu de devenir une prise`() {
-        // Femme, depense de 1 000 kcal : le plancher a 1 200 remontait l'objectif
-        // de 200 kcal au-dessus de la depense, et faisait d'une perte une prise.
+        // Une depense sous le plancher ne fait pas d'une perte une prise.
         val budget = apply(rawDeltaKcal = -150.0, tdee = 1_000.0, currentWeightKg = 45.0, sex = Sex.FEMALE)
 
         assertEquals(0.0, budget.dailyDeltaKcal, TOLERANCE)
@@ -131,9 +114,7 @@ class GoalSafetyPolicyTest {
 
     @Test
     fun `sous le plancher, une prise garde ses propres bornes`() {
-        // Depense de 900 kcal : la vitesse autorise 247,5 kcal, l'ecart 225, le plafond
-        // de prise 180. Le plancher portait la prise a 300 par-dessus les trois, et la
-        // date proposee ne levait alors jamais l'alerte.
+        // Le plancher ne porte pas une prise au-dessus des trois autres bornes.
         val budget = apply(rawDeltaKcal = 600.0, tdee = 900.0, currentWeightKg = 45.0, sex = Sex.FEMALE)
 
         assertEquals(180.0, budget.dailyDeltaKcal, TOLERANCE)
@@ -142,8 +123,7 @@ class GoalSafetyPolicyTest {
 
     @Test
     fun `au-dessus du plancher, il ne retient qu une part du deficit et n annonce rien`() {
-        // Le cas ordinaire : le deficit est reduit, pas annule, et une date
-        // reste a proposer.
+        // Le deficit est reduit, pas annule.
         val budget = apply(rawDeltaKcal = -350.0, tdee = 1_500.0, currentWeightKg = 60.0, sex = Sex.FEMALE)
 
         assertEquals(-300.0, budget.dailyDeltaKcal, TOLERANCE)
@@ -173,12 +153,8 @@ class GoalSafetyPolicyTest {
 
     @Test
     fun `aucun garde-fou n augmente jamais l ambition`() {
-        // La propriete qui rend leur ordre sans importance. Un garde-fou capable de
-        // relever un deficit serait un garde-fou qui l'aggrave dans certains cas, et
-        // personne ne le verrait -- l'objectif resterait plausible.
-        //
-        // Sur trois depenses, dont deux sous le plancher d'un homme : c'est la que la
-        // propriete ne tenait pas, et un seul TDEE confortable ne pouvait pas le voir.
+        // Aucun garde-fou n'aggrave la demande, sur trois depenses dont deux sous le
+        // plancher.
         val demandes = listOf(-2_000.0, -900.0, -350.0, -10.0, 0.0, 10.0, 350.0, 900.0, 2_000.0)
         val depenses = listOf(900.0, 1_400.0, 2_400.0)
 
@@ -206,9 +182,7 @@ class GoalSafetyPolicyTest {
 
     @Test
     fun `un garde-fou qui mord propose une date atteignable`() {
-        // L'application ne refuse jamais : elle recalcule la date et la propose.
-        // L'interdiction pure pousse les gens a mentir sur leur poids pour contourner
-        // l'outil.
+        // Jamais de refus : une date recalculee.
         val budget = GoalSafetyPolicy.apply(
             rawDeltaKcal = -2_000.0,
             tdee = 2_400.0,
@@ -240,8 +214,6 @@ class GoalSafetyPolicyTest {
 
     @Test
     fun `la date proposee est arrondie au jour superieur`() {
-        // Proposer un jour trop tot reviendrait a proposer une echeance qu'on vient
-        // precisement de declarer intenable.
         val budget = GoalSafetyPolicy.apply(
             rawDeltaKcal = -5_000.0,
             tdee = 2_000.0,

@@ -21,23 +21,9 @@ import org.junit.Test
 import java.time.LocalDate
 
 /**
- * Ce que **les deux** implémentations du profil doivent tenir.
- *
- * `Profiles`, `WeightLog` et `Goals` ont chacun deux implémentations depuis la
- * tranche 4, et aucune ne les éprouvait ensemble. C'est la configuration qui a produit
- * quatre défauts livrés : un faux plus indulgent que le vrai, des tests écrits contre
- * le faux, et un chemin que l'application emprunte sans que rien ne le parcoure.
- *
- * Ce jeu est écrit une fois et exécuté deux fois — sur les faux de `:core:testing` et
- * sur `RoomProfileStore` sous Robolectric. Une propriété que le faux s'autorise à ne
- * pas tenir devient une ligne rouge à côté d'une verte.
- *
- * **Ce qu'il ne prouve pas.** Ni l'affichage, ni ce qu'un `ViewModel` fait de ces
- * flux. Il ne prouve pas non plus le repli d'une énumération inconnue à la lecture :
- * les énumérations du domaine sont fermées, donc aucun appelant du port ne peut
- * soumettre une valeur que le mapper aurait à replier. Cette propriété-là n'appartient
- * pas au contrat mais à la sérialisation, et elle est éprouvée dans
- * `ProfileMapperTest`, qui écrit directement en base.
+ * Ce que les deux implémentations de `Profiles`, `WeightLog` et `Goals` doivent tenir, joué
+ * sur les faux de `:core:testing` et sur `RoomProfileStore`. Le repli d'énumération est
+ * dans `ProfileMapperTest`.
  */
 abstract class ProfileStoreContract {
     /** Le magasin sous test, vide. Tout ce que les cas contiennent y entre par les ports. */
@@ -56,8 +42,7 @@ abstract class ProfileStoreContract {
 
         magasin.save(PROFIL)
 
-        // L'objet entier, et non trois champs choisis : ce qui se perd dans un
-        // aller-retour se perd toujours dans le champ qu'on n'a pas regarde.
+        // L'objet entier.
         assertEquals(PROFIL, magasin.observeProfile().first())
     }
 
@@ -96,9 +81,7 @@ abstract class ProfileStoreContract {
 
     @Test
     fun `deux pesees le meme jour n en font qu une, et la derniere gagne`() = runBlocking {
-        // Se peser trois fois un matin est courant. En garder trois donnerait trois
-        // fois plus de poids a ce jour-la dans la moyenne mobile, c'est-a-dire
-        // exactement le bruit qu'elle sert a retirer.
+        // Une pesee par jour.
         val magasin = store()
 
         magasin.record(WeightEntry(LUNDI, POIDS_INITIAL))
@@ -109,8 +92,7 @@ abstract class ProfileStoreContract {
 
     @Test
     fun `la derniere pesee est celle du jour le plus recent, pas la derniere ecrite`() = runBlocking {
-        // C'est elle qui sert au calcul de l'objectif. Rattraper une pesee oubliee
-        // la veille ne doit pas faire recalculer sur un poids perime.
+        // La pesee du jour le plus recent, pas la derniere ecrite.
         val magasin = store()
 
         magasin.record(WeightEntry(MERCREDI, POIDS_INITIAL))
@@ -127,8 +109,7 @@ abstract class ProfileStoreContract {
         magasin.record(WeightEntry(MERCREDI, POIDS_CORRIGE))
         magasin.record(WeightEntry(MARDI, POIDS_INTERMEDIAIRE))
 
-        // L'ordre de la courbe, et non celui d'une liste de recents : le journal de
-        // poids se lit de gauche a droite, du passe vers aujourd'hui.
+        // Du passe vers aujourd'hui.
         assertEquals(
             listOf(LUNDI, MARDI, MERCREDI),
             magasin.observeHistory().first().map { it.date },
@@ -137,9 +118,7 @@ abstract class ProfileStoreContract {
 
     @Test
     fun `le journal ne cache aucune pesee`() = runBlocking {
-        // Le port ne borne plus : la moyenne mobile a besoin de la fenetre entiere, et
-        // une limite oubliee la lui aurait amputee par la gauche -- silencieusement,
-        // en rendant une moyenne calculee sur moins de jours qu'annonce.
+        // Le port ne borne pas : la moyenne mobile veut toute la fenetre.
         val magasin = store()
         magasin.record(WeightEntry(LUNDI, POIDS_INITIAL))
         magasin.record(WeightEntry(MARDI, POIDS_INTERMEDIAIRE))
@@ -163,8 +142,7 @@ abstract class ProfileStoreContract {
 
     @Test
     fun `retirer une pesee la sort du journal, et la derniere redevient la precedente`() = runBlocking {
-        // Une pesee tapee sur le mauvais jour restait dans la courbe et dans le poids du
-        // calcul. La retirer rend la derniere d'avant, sans trou ni fantome.
+        // Retirer une pesee rend la precedente.
         val magasin = store()
         magasin.record(WeightEntry(LUNDI, POIDS_INITIAL))
         magasin.record(WeightEntry(MERCREDI, POIDS_CORRIGE))
@@ -227,8 +205,7 @@ abstract class ProfileStoreContract {
 
     @Test
     fun `le jour du remplacement appartient au nouvel objectif`() = runBlocking {
-        // Borne de fin exclue. Sans cette convention, cette journee releverait des
-        // deux objectifs et le resume dependrait de l'ordre de lecture.
+        // Borne de fin exclue.
         val magasin = store()
         magasin.replace(PREMIER)
         magasin.replace(SECOND)
@@ -255,8 +232,7 @@ abstract class ProfileStoreContract {
 
     @Test
     fun `une journee anterieure au premier objectif n en a aucun`() = runBlocking {
-        // Elle n'a rien a quoi se comparer, et lui appliquer l'objectif d'aujourd'hui
-        // serait la juger sur une regle qu'elle n'avait pas.
+        // Avant le premier objectif, rien.
         val magasin = store()
         magasin.replace(PREMIER)
 
@@ -296,12 +272,7 @@ abstract class ProfileStoreContract {
             unitSystem = UnitSystem.METRIC,
         )
 
-        /**
-         * Le même profil, corrigé sur **tous** les champs éditables.
-         *
-         * Un seul champ modifié laisserait passer un aller-retour qui en perd un
-         * autre : c'est le champ qu'on n'a pas regardé qui se perd.
-         */
+        /** Le même profil, corrigé sur tous les champs éditables. */
         val PROFIL_CORRIGE = UserProfile(
             birthDate = LocalDate.of(1990, 12, 25),
             sex = Sex.UNSPECIFIED,
@@ -331,13 +302,8 @@ abstract class ProfileStoreContract {
         )
 
         /**
-         * Un cap différent, avec ce que le premier n'a pas : une cible et une échéance.
-         *
-         * Et **saisi à la main tout en portant une cible**, ce qui n'est pas une
-         * incohérence de fixture : le poids visé et l'échéance
-         * décrivent le cap annoncé, dont le journal de poids tire sa trajectoire, sans
-         * piloter les six chiffres. C'est la combinaison la plus facile à perdre dans un
-         * aller-retour, donc celle que le contrat fait voyager.
+         * Un objectif manuel qui porte une cible et une échéance (le cap annoncé) : la
+         * combinaison la plus facile à perdre.
          */
         val SECOND = Goal(
             id = GoalId("goal-second"),
