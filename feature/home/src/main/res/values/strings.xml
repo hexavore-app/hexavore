@@ -223,9 +223,13 @@
     <string name="home_open_progress">Your progress</string>
     <string name="home_level_a11y">Level %1$d, %2$s logged in a row. %3$s. Open your progress.</string>
 
-    <!-- Ce qui passe a l'ecran quand un palier tombe. Rien a fermer : l'animation
-         passe, et on continue a noter dessous. -->
+    <!-- Ce qui passe a l'ecran quand un palier tombe ou qu'un niveau monte. Rien a
+         fermer : l'animation passe, ou un toucher la passe. -->
     <string name="home_celebration_title">Well done!</string>
+    <string name="home_celebration_level">Level %1$d!</string>
+    <string name="home_celebration_level_body">Every dish you log moves you forward.</string>
+    <!-- "Your tree grows: The nest" -->
+    <string name="home_celebration_stage">%1$s grows: %2$s</string>
     <!-- Plurals, not strings: the first golden milestone falls at one day, and read
          "1 golden days in a row". -->
     <plurals name="home_badge_streak">

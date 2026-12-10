@@ -2,7 +2,7 @@ package app.hexavore.feature.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import app.hexavore.domain.progress.Badge
+import app.hexavore.domain.progress.Achievement
 import app.hexavore.domain.progress.GrowthKind
 import app.hexavore.domain.progress.Progress
 import app.hexavore.domain.usecase.AdvanceProgress
@@ -34,17 +34,17 @@ class HomeProgressViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MILLIS), GrowthKind.PLANT)
 
     /**
-     * Les paliers qui attendent d'être fêtés : un rattrapage peut en faire tomber
-     * plusieurs.
+     * Ce qui attend d'être fêté : un rattrapage peut faire tomber plusieurs paliers, et le
+     * niveau avec.
      */
-    private val toCelebrate = MutableStateFlow<List<Badge>>(emptyList())
-    val celebrating: StateFlow<List<Badge>> = toCelebrate.asStateFlow()
+    private val toCelebrate = MutableStateFlow<List<Achievement>>(emptyList())
+    val celebrating: StateFlow<List<Achievement>> = toCelebrate.asStateFlow()
 
     /**
-     * Les paliers déjà fêtés dans cette session : le flux repart à chaque retour sur
+     * Ce qui a déjà été fêté dans cette session : le flux repart à chaque retour sur
      * l'accueil, et la gerbe se rejouait.
      */
-    private val celebrated = mutableSetOf<Badge>()
+    private val celebrated = mutableSetOf<Achievement>()
 
     val uiState: StateFlow<Progress> = observeProgress()
         .onEach { progress ->

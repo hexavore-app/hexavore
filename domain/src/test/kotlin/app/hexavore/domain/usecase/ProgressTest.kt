@@ -15,7 +15,9 @@ import app.hexavore.domain.goal.GoalId
 import app.hexavore.domain.goal.GoalOrigin
 import app.hexavore.domain.goal.GoalStrategy
 import app.hexavore.domain.nutrition.Macros
+import app.hexavore.domain.progress.Achievement
 import app.hexavore.domain.progress.Badge
+import app.hexavore.domain.progress.Level
 import app.hexavore.domain.progress.Points
 import app.hexavore.domain.progress.StoredProgress
 import app.hexavore.domain.progress.Vitality
@@ -131,9 +133,45 @@ internal class ProgressTest {
         val fallen = advance(observe().first())
         val again = advance(observe().first())
 
-        assertTrue(Badge.DISHES_10 in fallen)
+        assertTrue(Achievement.BadgeUnlocked(Badge.DISHES_10) in fallen)
         assertTrue(again.isEmpty())
         assertEquals(TODAY, store.stored.unlocked[Badge.DISHES_10])
+    }
+
+    @Test
+    fun `un niveau gagne se fete une fois, avec l'etape qui change`() = runTest {
+        val diary = InMemoryDiaryRepository((1L..3L).flatMap { dishesOn(TODAY.minusDays(it), count = 3) })
+        val observe = ObserveProgress(diary, InMemoryGoals(listOf(GOAL)), store, clock)
+        val advance = AdvanceProgress(store, clock)
+
+        val fallen = advance(observe().first())
+        val again = advance(observe().first())
+
+        assertEquals(Achievement.LevelReached(level = 2, newStage = 1), fallen.last())
+        assertTrue(again.isEmpty())
+    }
+
+    @Test
+    fun `un niveau sans nouvelle etape se fete sans elle`() = runTest {
+        val start = InMemoryProgressStore(StoredProgress(points = Level.thresholdOf(2)))
+        val diary = InMemoryDiaryRepository((1L..5L).flatMap { dishesOn(TODAY.minusDays(it), count = 3) })
+
+        val fallen =
+            AdvanceProgress(start, clock)(ObserveProgress(diary, InMemoryGoals(listOf(GOAL)), start, clock)().first())
+
+        assertEquals(Achievement.LevelReached(level = 3, newStage = null), fallen.last())
+    }
+
+    @Test
+    fun `un journal qui a maigri ne refait pas monter`() = runTest {
+        // Un plat supprime puis remis : les points ranges sont un plancher.
+        val start = InMemoryProgressStore(StoredProgress(points = Level.thresholdOf(4)))
+        val diary = InMemoryDiaryRepository((1L..3L).flatMap { dishesOn(TODAY.minusDays(it), count = 3) })
+
+        val fallen =
+            AdvanceProgress(start, clock)(ObserveProgress(diary, InMemoryGoals(listOf(GOAL)), start, clock)().first())
+
+        assertTrue(fallen.none { it is Achievement.LevelReached })
     }
 
     @Test
