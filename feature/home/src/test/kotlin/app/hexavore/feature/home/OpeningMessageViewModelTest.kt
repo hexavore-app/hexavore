@@ -1,6 +1,7 @@
 package app.hexavore.feature.home
 
 import app.hexavore.core.testing.FixedClock
+import app.hexavore.core.testing.InMemoryAppearanceSettings
 import app.hexavore.core.testing.InMemoryOpeningLedger
 import app.hexavore.domain.opening.OpeningAnswer
 import app.hexavore.domain.opening.OpeningMessage
@@ -33,14 +34,21 @@ internal class OpeningMessageViewModelTest {
     private val clock = FixedClock.atNoon(LocalDate.of(2026, 10, 25))
 
     /**
-     * Deux ouvertures comptées, la dernière il y a deux heures, la demande d'avis close :
-     * la suivante donne une astuce.
+     * Deux ouvertures comptées, la dernière il y a deux heures, la demande d'avis close et
+     * le choix de ce qui pousse déjà proposé : la suivante donne une astuce.
      */
     private val ledger = InMemoryOpeningLedger(
-        OpeningRecord(openings = 2, lastSeenAt = clock.now().minus(Duration.ofHours(2)), ratingClosed = true),
+        OpeningRecord(
+            openings = 2,
+            lastSeenAt = clock.now().minus(Duration.ofHours(2)),
+            ratingClosed = true,
+            growthOffered = true,
+        ),
     )
     private val situation = OpeningSituation(aiConfigured = false, tourSeen = true, crashPending = false)
-    private val viewModel = OpeningMessageViewModel(OpeningMessages(ledger, ledger, { situation }, clock))
+    private val viewModel = OpeningMessageViewModel(
+        OpeningMessages(ledger, ledger, { situation }, clock, InMemoryAppearanceSettings()),
+    )
 
     @BeforeEach
     fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())

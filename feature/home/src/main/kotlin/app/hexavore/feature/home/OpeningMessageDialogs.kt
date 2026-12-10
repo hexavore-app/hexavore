@@ -3,13 +3,16 @@ package app.hexavore.feature.home
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -22,12 +25,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.hexavore.core.designsystem.component.GrowthArt
 import app.hexavore.core.designsystem.theme.Spacing
 import app.hexavore.domain.opening.OpeningAnswer
 import app.hexavore.domain.opening.OpeningMessage
 import app.hexavore.domain.opening.OpeningTip
 import app.hexavore.domain.opening.STORE_LISTING
+import app.hexavore.domain.progress.GrowthKind
 import app.hexavore.domain.progress.Joker
+import app.hexavore.domain.progress.Vitality
 
 /**
  * Le message de cette ouverture, dans une boîte. Toucher à côté vaut « J'ai compris » ou
@@ -68,6 +74,63 @@ internal fun OpeningMessageHost(onConfigureAi: () -> Unit, viewModel: OpeningMes
             days = shown.frozen.size,
             onSeen = { viewModel.onAnswer(OpeningAnswer.SEEN) },
         )
+
+        is OpeningMessage.GrowthChoice -> GrowthChoiceDialog(stage = shown.stage, onAnswer = viewModel::onAnswer)
+    }
+}
+
+/**
+ * Ce qui pousse : les deux, à l'étape atteinte, et l'on touche celui qu'on veut. Refermer
+ * garde l'arbre, qui est déjà là ; le choix se refait dans l'apparence.
+ */
+@Composable
+private fun GrowthChoiceDialog(stage: Int, onAnswer: (OpeningAnswer) -> Unit) {
+    AlertDialog(
+        onDismissRequest = { onAnswer(OpeningAnswer.SEEN) },
+        title = { Text(stringResource(R.string.opening_growth_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                Text(stringResource(R.string.opening_growth_body))
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                    GrowthOption(
+                        kind = GrowthKind.PLANT,
+                        stage = stage,
+                        label = stringResource(R.string.opening_growth_plant),
+                        onClick = { onAnswer(OpeningAnswer.GROWTH_PLANT) },
+                        modifier = Modifier.weight(1f),
+                    )
+                    GrowthOption(
+                        kind = GrowthKind.CRYSTAL,
+                        stage = stage,
+                        label = stringResource(R.string.opening_growth_crystal),
+                        onClick = { onAnswer(OpeningAnswer.GROWTH_CRYSTAL) },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+        },
+        // Les deux cartes sont les reponses : pas de bouton en plus.
+        confirmButton = {},
+    )
+}
+
+/** Une carte qui se touche : le dessin, et son nom dessous. */
+@Composable
+private fun GrowthOption(kind: GrowthKind, stage: Int, label: String, onClick: () -> Unit, modifier: Modifier) {
+    OutlinedCard(onClick = onClick, modifier = modifier) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(Spacing.sm),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+        ) {
+            GrowthArt(
+                kind = kind,
+                stage = stage,
+                vitality = Vitality.FLOURISHING,
+                modifier = Modifier.fillMaxWidth().aspectRatio(1f),
+            )
+            Text(text = label, style = MaterialTheme.typography.titleSmall)
+        }
     }
 }
 

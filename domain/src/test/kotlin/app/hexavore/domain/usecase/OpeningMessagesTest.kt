@@ -1,12 +1,15 @@
 package app.hexavore.domain.usecase
 
 import app.hexavore.core.testing.FixedClock
+import app.hexavore.core.testing.InMemoryAppearanceSettings
 import app.hexavore.core.testing.InMemoryOpeningLedger
 import app.hexavore.domain.opening.OpeningAnswer
 import app.hexavore.domain.opening.OpeningMessage
+import app.hexavore.domain.opening.OpeningRecord
 import app.hexavore.domain.opening.OpeningRules
 import app.hexavore.domain.opening.OpeningSituation
 import app.hexavore.domain.opening.OpeningTip
+import app.hexavore.domain.progress.GrowthKind
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -23,9 +26,12 @@ import java.time.LocalDate
  */
 internal class OpeningMessagesTest {
     private val clock = FixedClock.atNoon(LocalDate.of(2026, 10, 25))
-    private val ledger = InMemoryOpeningLedger()
+
+    // Le choix de ce qui pousse a ses propres cas, en fin de fichier : ici il est fait.
+    private val ledger = InMemoryOpeningLedger(OpeningRecord(growthOffered = true))
     private var situation = OpeningSituation(aiConfigured = false, tourSeen = true, crashPending = false)
-    private val messages = OpeningMessages(ledger, ledger, { situation }, clock)
+    private val appearance = InMemoryAppearanceSettings()
+    private val messages = OpeningMessages(ledger, ledger, { situation }, clock, appearance)
 
     private val hier = LocalDate.of(2026, 10, 24)
     private val avantHier = hier.minusDays(1)
@@ -221,6 +227,35 @@ internal class OpeningMessagesTest {
     private suspend fun troisiemeOuverture(): OpeningMessage? {
         repeat(OpeningRules.FIRST_MESSAGE - 1) { ouvrir() }
         return ouvrir()
+    }
+
+    // --- Ce qui pousse ---------------------------------------------------------------
+
+    @Test
+    fun `le choix de ce qui pousse passe avant la demande d avis, une fois, a l etape atteinte`() = runTest {
+        ledger.record = OpeningRecord()
+        situation = situation.copy(stage = 3)
+
+        assertEquals(OpeningMessage.GrowthChoice(stage = 3), troisiemeOuverture())
+        assertEquals(OpeningMessage.Rating, List(OpeningRules.SPACING) { ouvrir() }.last())
+    }
+
+    @Test
+    fun `choisir le cristal l enregistre dans l apparence`() = runTest {
+        messages.answer(OpeningAnswer.GROWTH_CRYSTAL)
+
+        assertEquals(GrowthKind.CRYSTAL, appearance.currentGrowthKind)
+    }
+
+    @Test
+    fun `refermer le choix garde l arbre`() = runTest {
+        ledger.record = OpeningRecord()
+        troisiemeOuverture()
+
+        messages.answer(OpeningAnswer.SEEN)
+
+        assertEquals(GrowthKind.PLANT, appearance.currentGrowthKind)
+        assertTrue(ledger.record.growthOffered)
     }
 
     /** La demande d'avis a déjà eu sa réponse : la première place revient aux astuces. */

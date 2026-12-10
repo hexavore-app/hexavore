@@ -346,4 +346,10 @@
         <item quantity="one">A joker covered a day with nothing logged. You earn one every %2$d days of streak.</item>
         <item quantity="other">%1$d jokers covered %1$d days with nothing logged. You earn one every %2$d days of streak.</item>
     </plurals>
+
+    <!-- What grows with progress, offered once. Closing keeps the tree. -->
+    <string name="opening_growth_title">What grows with you?</string>
+    <string name="opening_growth_body">It grows with your level and wilts when you stop logging. You can switch any time in Settings › Appearance.</string>
+    <string name="opening_growth_plant">A tree</string>
+    <string name="opening_growth_crystal">A crystal</string>
 </resources>

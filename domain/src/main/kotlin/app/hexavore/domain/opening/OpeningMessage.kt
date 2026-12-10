@@ -3,7 +3,8 @@ package app.hexavore.domain.opening
 import java.time.LocalDate
 
 /**
- * Ce que l'accueil peut dire en s'ouvrant : une astuce ou la demande d'avis. Un message se
+ * Ce que l'accueil peut dire en s'ouvrant : une astuce, la demande d'avis, une nouvelle de
+ * la progression. Un message se
  * lit une fois et se ferme, au contraire d'une pastille. Le `when` exhaustif de l'écran
  * exige un texte pour toute nouvelle sorte.
  */
@@ -22,6 +23,12 @@ sealed interface OpeningMessage {
      * l'ouverture qui suit, sans attendre le tour des messages.
      */
     data class JokerUsed(val frozen: Set<LocalDate>) : OpeningMessage
+
+    /**
+     * Ce qui pousse : un arbre ou un cristal, proposé une fois, chacun à l'[stage] atteinte.
+     * Refermer garde l'arbre ; le choix se refait dans l'apparence.
+     */
+    data class GrowthChoice(val stage: Int) : OpeningMessage
 }
 
 /**
@@ -116,4 +123,10 @@ enum class OpeningAnswer {
 
     /** « Plus tard », ou la demande d'avis refermée sans réponse. */
     LATER,
+
+    /** L'arbre choisi parmi ce qui pousse. */
+    GROWTH_PLANT,
+
+    /** Le cristal choisi parmi ce qui pousse. */
+    GROWTH_CRYSTAL,
 }

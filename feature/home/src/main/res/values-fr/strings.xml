@@ -347,4 +347,10 @@
         <item quantity="one">Un joker a couvert une journée sans rien de noté. Tu en gagnes un tous les %2$d jours de série.</item>
         <item quantity="other">%1$d jokers ont couvert %1$d journées sans rien de noté. Tu en gagnes un tous les %2$d jours de série.</item>
     </plurals>
+
+    <!-- Ce qui pousse, proposé une fois. Refermer garde l'arbre. -->
+    <string name="opening_growth_title">Qu\'est-ce qui pousse avec toi ?</string>
+    <string name="opening_growth_body">Il grandit avec ton niveau et fane si tu arrêtes de noter. Tu pourras changer quand tu veux dans Réglages › Apparence.</string>
+    <string name="opening_growth_plant">Un arbre</string>
+    <string name="opening_growth_crystal">Un cristal</string>
 </resources>

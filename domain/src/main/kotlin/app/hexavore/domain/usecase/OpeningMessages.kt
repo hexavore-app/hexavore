@@ -1,5 +1,6 @@
 package app.hexavore.domain.usecase
 
+import app.hexavore.domain.appearance.AppearanceSettings
 import app.hexavore.domain.opening.OpeningAnswer
 import app.hexavore.domain.opening.OpeningContext
 import app.hexavore.domain.opening.OpeningLedger
@@ -9,6 +10,7 @@ import app.hexavore.domain.opening.OpeningRules
 import app.hexavore.domain.opening.OpeningSituation
 import app.hexavore.domain.opening.OpeningTip
 import app.hexavore.domain.opening.TipSettings
+import app.hexavore.domain.progress.GrowthKind
 import app.hexavore.domain.time.Clock
 import kotlinx.coroutines.flow.first
 import java.time.Duration
@@ -20,8 +22,8 @@ import java.time.Instant
  * Une ouverture est un retour sur l'accueil après [OpeningRules.ABSENCE], ou la première.
  * Aucun message avant la [OpeningRules.FIRST_MESSAGE]e, un au plus par ouverture, et
  * [OpeningRules.SPACING] ouvertures entre deux. Un joker posé s'annonce à l'ouverture qui
- * suit, hors de ce rythme. La demande d'avis passe ensuite en premier tant qu'on n'y a pas
- * répondu. Rien pendant le tour guidé ni à côté d'un rapport de plantage.
+ * suit, hors de ce rythme. Le choix de ce qui pousse passe ensuite en premier, une fois, puis
+ * la demande d'avis tant qu'on n'y a pas répondu. Rien pendant le tour guidé ni à côté d'un rapport de plantage.
  * Aucune notification ni travail de fond.
  */
 class OpeningMessages(
@@ -29,6 +31,7 @@ class OpeningMessages(
     private val tips: TipSettings,
     private val context: OpeningContext,
     private val clock: Clock,
+    private val appearance: AppearanceSettings,
 ) {
     /**
      * L'accueil vient de paraître.
@@ -67,6 +70,9 @@ class OpeningMessages(
                 val record = ledger.read()
                 ledger.write(record.copy(ratingAfter = record.openings + OpeningRules.RATING_SNOOZE))
             }
+
+            OpeningAnswer.GROWTH_PLANT -> appearance.setGrowthKind(GrowthKind.PLANT)
+            OpeningAnswer.GROWTH_CRYSTAL -> appearance.setGrowthKind(GrowthKind.CRYSTAL)
         }
     }
 
@@ -74,7 +80,13 @@ class OpeningMessages(
     private suspend fun choose(record: OpeningRecord): OpeningMessage? {
         val situation = context.current().takeIf { it.quiet } ?: return null
         return record.jokerNews(situation)
-            ?: if (record.dueForMessage()) record.rating() ?: tip(record, situation) else null
+            ?: if (record.dueForMessage()) {
+                record.growthChoice(
+                    situation,
+                ) ?: record.rating() ?: tip(record, situation)
+            } else {
+                null
+            }
     }
 
     private suspend fun tip(record: OpeningRecord, situation: OpeningSituation): OpeningMessage? {
@@ -96,6 +108,10 @@ private fun OpeningRecord.counted(now: Instant): OpeningRecord = copy(openings =
 private fun OpeningRecord.rating(): OpeningMessage? =
     OpeningMessage.Rating.takeIf { !ratingClosed && openings >= ratingAfter }
 
+/** Le choix de ce qui pousse, tant qu'il n'a pas été proposé. */
+private fun OpeningRecord.growthChoice(situation: OpeningSituation): OpeningMessage? =
+    OpeningMessage.GrowthChoice(situation.stage).takeIf { !growthOffered }
+
 /** Les jours gelés que l'on n'a pas encore annoncés. */
 private fun OpeningRecord.jokerNews(situation: OpeningSituation): OpeningMessage? = situation.frozen
     .filter { day -> jokerAnnounced == null || day > jokerAnnounced }
@@ -112,4 +128,5 @@ private fun OpeningRecord.showing(message: OpeningMessage): OpeningRecord = copy
     lastMessageAt = openings,
     tipsShown = if (message is OpeningMessage.Tip) tipsShown + message.tip else tipsShown,
     jokerAnnounced = if (message is OpeningMessage.JokerUsed) message.frozen.max() else jokerAnnounced,
+    growthOffered = growthOffered || message is OpeningMessage.GrowthChoice,
 )

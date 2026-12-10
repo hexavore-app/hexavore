@@ -40,6 +40,7 @@ class StoredOpeningLedgerTest {
             ratingClosed = true,
             ratingAfter = 27,
             jokerAnnounced = LocalDate.of(2026, 10, 24),
+            growthOffered = true,
         )
         StoredOpeningLedger(file, dispatchers).write(ecrit)
 

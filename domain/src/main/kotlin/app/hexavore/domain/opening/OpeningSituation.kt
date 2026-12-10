@@ -14,12 +14,14 @@ import java.time.LocalDate
  * @property tourSeen le tour guidé a eu lieu ; avant lui, rien.
  * @property crashPending un rapport de plantage attend : il passe en premier, seul.
  * @property frozen les jours gelés par un joker dans la série en cours.
+ * @property stage l'étape de ce qui pousse, pour montrer les deux à la même.
  */
 data class OpeningSituation(
     val aiConfigured: Boolean,
     val tourSeen: Boolean,
     val crashPending: Boolean,
     val frozen: Set<LocalDate> = emptySet(),
+    val stage: Int = 0,
 ) {
     /** Rien d'autre ne parle à cette ouverture : un message peut paraître. */
     val quiet: Boolean get() = tourSeen && !crashPending
@@ -40,10 +42,14 @@ class OpeningSituations(
     private val crashes: CrashReports,
     private val progress: ObserveProgress,
 ) : OpeningContext {
-    override suspend fun current(): OpeningSituation = OpeningSituation(
-        aiConfigured = runCatching { ai.current() != null }.getOrDefault(false),
-        tourSeen = runCatching { tour.observeSeen().first() }.getOrDefault(false),
-        crashPending = runCatching { crashes.pending() != null }.getOrDefault(false),
-        frozen = runCatching { progress().first().streaks.frozen }.getOrDefault(emptySet()),
-    )
+    override suspend fun current(): OpeningSituation {
+        val now = runCatching { progress().first() }.getOrNull()
+        return OpeningSituation(
+            aiConfigured = runCatching { ai.current() != null }.getOrDefault(false),
+            tourSeen = runCatching { tour.observeSeen().first() }.getOrDefault(false),
+            crashPending = runCatching { crashes.pending() != null }.getOrDefault(false),
+            frozen = now?.streaks?.frozen.orEmpty(),
+            stage = now?.stage ?: 0,
+        )
+    }
 }
