@@ -60,7 +60,7 @@ une promesse fausse.
 **L'écran 16:9 est plus court qu'un téléphone.** La Console exige du 16:9 ou du
 9:16 quand les appareils récents sont en 9:20 : l'AVD de tir est donc plus court
 que n'importe quel téléphone sur lequel l'application tourne. C'est ce qui oblige
-l'écran 2 à un recul calibré, et ce qu'il faut garder en tête avant de conclure
+l'écran 5 à un recul mesuré, et ce qu'il faut garder en tête avant de conclure
 qu'un écran déborde.
 
 ## Préparer la machine
@@ -80,8 +80,8 @@ quittait l'écran au lieu de refermer le clavier, puis échouait plus loin. Ni l
 réglage `show_ime_with_hard_keyboard` ni un redémarrage de Gboard n'en sortent ;
 retirer le clavier de l'AVD, puis un démarrage à froid (`-no-snapshot-load`), si.
 
-**Une clé d'IA collée dans l'application de l'AVD.** Sans clé, la 1.0.0 affiche
-en bas de l'accueil une barre rouge « Configurez l'IA pour décrire vos repas » :
+**Une clé d'IA collée dans l'application de l'AVD.** Sans clé, l'application affiche
+en bas de l'accueil une barre rouge « Active l'IA gratuite pour décrire tes repas » :
 c'est vrai pour quelqu'un qui n'en a pas, mais une fiche n'a pas à s'ouvrir sur
 un reste à faire. La clé se colle à la main dans Réglages → Intelligence
 artificielle ; aucun script n'en tape, et elle n'est jamais écrite dans le dépôt.

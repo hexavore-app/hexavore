@@ -7,10 +7,9 @@
 Sans lui, la base figee est reposee telle quelle : le selecteur de documents
 sort de la boucle, et un tir dure une minute au lieu de trois.
 
-**L'ordre raconte l'application, il n'est pas l'ordre de navigation.** Le Play
-Store ne montre que trois ou quatre vignettes dans ses resultats, et c'est
-l'hexagone -- la figure qui donne son nom a l'application -- qui doit tenir la
-premiere.
+**L'ordre est celui de la fiche, pas celui de la navigation.** Les deux ou trois
+premieres captures decident : l'IA gratuite et la simplicite d'abord, puis le jeu
+(ce qui pousse), puis la precision (l'hexagone et le reste).
 """
 
 from __future__ import annotations
@@ -76,46 +75,56 @@ def shoot(d: Driver, language: str, out: Path) -> list[Path]:
         d.wait(labels["expect"][len(shots)])
         shots.append(d.capture(out / f"{len(shots) + 1:02d}-{name}.png"))
 
-    # 1. L'accueil, hexagone rempli.
+    # 1. L'IA gratuite : l'ecran d'analyse, la photo d'une assiette et un mot pour la
+    #    preciser, juste avant « Analyser ». C'est la promesse qui ouvre la fiche.
     d.launch(fresh=True, settle=5)
+    open_analysis(d, language)
+    snap("analyse")
+
+    # 2. L'ecran de validation, atteint en ouvrant le plat du midi : celui ou
+    #    aboutissent les quatre modes de saisie. « Tu verifies, c'est note. »
+    d.launch(fresh=True, settle=4)
+    d.scroll_to_end()
+    time.sleep(0.8)
+    d.tap(LUNCH[language], exact=True, settle=2.0)
+    d.drag(EDIT_SCROLL, settle=1.2)
+    snap("validation")
+
+    # 3. Ce qui pousse : la carte en tete de la progression, ouverte par l'anneau
+    #    de niveau de l'accueil.
+    d.launch(fresh=True, settle=4)
+    d.tap(d.wait(labels["level"]), settle=2.0)
+    snap("pousse")
+
+    # 4. L'accueil, hexagone rempli.
+    d.launch(fresh=True, settle=4)
     snap("accueil")
 
-    # 2. Un quartier touche : la bulle dit les aliments qui l'ont rempli.
+    # 5. Un quartier touche : la bulle dit les aliments qui l'ont rempli.
     #
-    #    La barre pleine largeur sert de cible plutot que le triangle : c'est celle
-    #    que le lecteur d'ecran annonce, donc celle qui porte une etiquette stable.
-    #
-    #    **Les 200 pixels ne sont pas un tatonnement laisse la.** Quand la bulle
-    #    s'ouvre, l'application recale la page sur l'hexagone, et a cette position
-    #    la bulle deborde du bas d'un ecran 16:9 -- le format que la Console impose,
-    #    plus court que n'importe quel telephone recent. Ce recul est le seul qui
-    #    montre l'hexagone entier **et** la bulle entiere. Il se remesure si la
-    #    figure ou la bulle changent de hauteur.
-    d.tap(d.bring_into_view(labels["macro_bar"], low=900, high=1400), settle=1.6)
+    #    **Le quartier de l'hexagone, pas la barre.** Ouverte depuis la barre, la
+    #    bulle se pose au-dessus d'elle, donc sur l'hexagone ; ouverte depuis le
+    #    quartier, elle se pose dessous et laisse la figure entiere. L'hexagone n'a
+    #    pas de noeud d'accessibilite : on le situe entre deux libelles qui en
+    #    ont, « Afficher le mois » au-dessus et « kcal restantes » dessous. Le
+    #    quartier des fibres est en bas a droite du centre ; sa bulle ne liste que
+    #    cinq aliments, sans ligne « n autres », et tient entiere en 1080x1920.
+    d.wait(labels["month"])
+    top = d.find(labels["month"]).bounds[3]
+    bottom = d.find(labels["kcal_left"]).bounds[1]
+    centre_y = (top + bottom) // 2
+    d.tap_at(540 + FIBER_OFFSET[0], centre_y + FIBER_OFFSET[1], settle=1.6)
     fit_bubble(d, floor=bar_top(d, labels) - BAR_CLEARANCE)
     snap("quartier")
-    d.launch(fresh=True, settle=4)
 
-    # 3. La journee lue plat par plat, et les quatre boutons de saisie a droite.
-    #
-    #    **Jusqu'au bout de la page, et c'est la que la marge se voit.** La liste
-    #    defile desormais au-dela des boutons flottants : au bout, les trois plats
-    #    sont entierement lisibles, calories comprises. A mi-hauteur ils passent
-    #    encore sous la colonne, ce qui est le comportement normal d'un bouton
-    #    flottant -- ce qui ne l'etait pas, c'est qu'aucun defilement ne puisse les
-    #    en degager.
+    # 6. La journee lue plat par plat, jusqu'au bout de la page : les plats y sont
+    #    entierement lisibles, degages des boutons flottants.
+    d.launch(fresh=True, settle=4)
     d.scroll_to_end()
     time.sleep(0.8)
     snap("journee")
 
-    # 4. L'ecran de validation, atteint en ouvrant le plat du midi. C'est le meme
-    #    ecran que celui ou aboutissent les quatre modes de saisie.
-    d.tap(LUNCH[language], exact=True, settle=2.0)
-    d.drag(EDIT_SCROLL, settle=1.2)
-    snap("validation")
-    d.back(settle=1.5)
-
-    # 5. La recherche, hors ligne.
+    # 7. La recherche, hors ligne.
     d.launch(fresh=True, settle=4)
     d.tap(d.wait(labels["more_ways"]), settle=1.5)
     d.tap(labels["by_hand"], settle=2.0)
@@ -131,24 +140,10 @@ def shoot(d: Driver, language: str, out: Path) -> list[Path]:
     # met plus ou moins longtemps a se composer, et un appui parti trop tot ne
     # trouve rien.
 
-    # 6. L'IA gratuite : l'ecran d'analyse, la photo d'une assiette et un mot pour la
-    #    preciser, juste avant « Analyser ». Elle remplace le mois deplie : l'IA
-    #    gratuite est ce qu'une fiche doit dire, le mois se decouvre.
-    d.launch(fresh=True, settle=4)
-    open_analysis(d, language)
-    snap("analyse")
-
-    # 7. Le journal de poids et sa tendance.
+    # 8. Le journal de poids et sa tendance.
     d.launch(fresh=True, settle=4)
     d.tap(d.wait(labels["weight"]), settle=2.0)
     snap("poids")
-
-    # 8. Ce que l'application fait de vos donnees : un fichier, exportable et
-    #    effacable, sur l'appareil et nulle part ailleurs.
-    d.launch(fresh=True, settle=4)
-    d.tap(d.wait(labels["settings"]), settle=1.5)
-    d.tap(labels["backup"], exact=True, settle=1.8)
-    snap("donnees")
 
     return shots
 
@@ -178,6 +173,10 @@ def fit_bubble(d: Driver, *, floor: int, step: int = 100, tries: int = 12) -> in
         d.drag(step, settle=0.9)
     return seen
 
+
+# Le quartier des fibres, depuis le centre de l'hexagone : en bas a droite, la ou
+# son triangle est plein meme quand la journee l'a peu rempli.
+FIBER_OFFSET = (80, 50)
 
 # L'air laisse entre la derniere ligne de la bulle et le haut des boutons de la
 # barre du bas : la barre deborde un peu au-dessus de ses boutons.
@@ -244,7 +243,7 @@ def silence_ai_notice(d: Driver, language: str) -> None:
     d.launch(fresh=True, settle=4)
     d.tap(labels["settings"], settle=1.5)
     d.tap(notices, exact=True, settle=1.5)
-    row = d.find("IA" if language == "fr" else "No AI configured")
+    row = d.find("Pas d'IA" if language == "fr" else "No AI set up")
     # L'interrupteur est a droite de la ligne, hors de son propre libelle.
     d.tap_at(927, (row.bounds[1] + row.bounds[3]) // 2, settle=1.2)
     d.back(settle=0.8)

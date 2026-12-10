@@ -19,12 +19,19 @@ le scan d'un produit inconnu et l'analyse par IA n'en sont pas capables.
 « Illimitée » ne s'écrit qu'avec son renvoi : l'offre gratuite de Google a un
 plafond quotidien, que la description et la sixième capture disent toutes deux.
 
-**La description parle à qui l'installe.**
-Ce qu'on y gagne d'abord — noter un repas en une photo ou une phrase, une IA
-gratuite —, comment ça marche ensuite, et ce que l'application ne fait pas en
-dernier. L'ancienne ouvrait sur un constat (« la saisie coûte trop cher ») et
-décrivait des mécanismes : juste, mais écrite pour qui conçoit l'application, pas
-pour qui la cherche.
+**Ce qui se voit sans toucher décide.** La brève description et les deux ou trois
+premières captures portent l'accroche choisie (décembre 2026) : l'IA gratuite et
+la simplicité, puis le jeu, puis la précision. Les légendes disent ce qu'on y
+gagne, pas le nom de l'écran.
+
+**Google Play indexe la description complète.** Les recherches visées y sont
+écrites en clair, sans bourrage : compteur de calories, suivi et journal
+alimentaire, perdre du poids, macros et protéines. « Perdre du poids » n'y est
+qu'un objectif parmi trois, et le jeu y dit qu'il ne récompense jamais le fait
+de manger moins.
+
+**« Gratuit » reste hors du titre**, comme le veut la règle sur les métadonnées
+(titre, icône, nom du développeur). La brève description le garde.
 
 ---
 
@@ -44,54 +51,55 @@ Règles sur les métadonnées autorisent : il décrit, il ne vante pas.
 ### Brève description (80 max)
 
 ```
-Ton assiette en photo, et l'IA fait les comptes. Gratuit, sans pub ni compte.
+Ton repas en photo, l'IA compte les calories. Gratuit, sans pub ni compte.
 ```
 
 ### Description complète (4000 max)
 
 ```
-Note ce que tu manges en quelques secondes : prends ton assiette en photo, ou dis simplement ce que tu as mangé, et Hexavore fait les comptes.
+Prends ton assiette en photo : Hexavore reconnaît ce que tu manges et compte les calories, les protéines et le reste. Tu vérifies, c'est noté.
 
-Hexavore est gratuit, sans pub, sans abonnement et sans compte à créer. Il suit six repères à la fois : calories, protéines, glucides, sucres, lipides et fibres.
+Un compteur de calories gratuit, sans pub, sans abonnement et sans compte, qui te fait gagner du temps au lieu d'en prendre.
 
 UNE IA GRATUITE ET ILLIMITÉE*
 
-Prends l'assiette en photo, ou écris « deux œufs, une tartine et un jus d'orange » : l'IA reconnaît les aliments, estime les quantités, et tu n'as plus qu'à vérifier. Elle passe par Gemini, l'IA de Google, avec ton propre compte Google : une clé à récupérer une seule fois, en deux minutes, sans carte bancaire. L'appli te guide pas à pas.
+Une photo de ton assiette, ou une phrase comme « deux œufs, une tartine et un café » : l'IA trouve les aliments, estime les quantités et fait les comptes.
+
+Elle s'est trompée ? Dis-lui ce qui ne va pas, « c'était du riz complet », et elle corrige.
+
+Elle passe par Gemini, l'IA de Google, avec ton propre compte : une clé à récupérer une seule fois, en deux minutes, sans carte bancaire. L'appli te montre chaque étape. Tu préfères Claude, l'IA d'Anthropic ? Ça marche aussi.
 
 *Avec une clé Google Gemini gratuite, dans la limite quotidienne fixée par Google, bien au-delà de ce que demandent tes repas.
 
-Tu préfères Claude, l'IA d'Anthropic ? Ça marche aussi, avec ta propre clé.
+NOTE TES REPAS, REGARDE-LES POUSSER
 
-QUATRE FAÇONS DE NOTER UN REPAS
+Chaque repas noté te fait monter de niveau. Choisis ce qui grandit avec toi, un arbre-cabane ou une flèche de cristal : huit étapes, de la graine au village perché.
 
-Une photo de l'assiette, analysée par l'IA.
-Une phrase, comme tu la dirais à quelqu'un.
-Un code-barres : le produit vient d'Open Food Facts.
-Une recherche parmi 3 484 aliments, même sans connexion.
+Un jour oublié ? Ta série tient grâce aux jokers que tu gagnes en notant. Si elle casse, ton arbre fane un peu, puis reprend dès que tu reviens.
 
-Le scan et la photo demandent un téléphone avec un appareil photo.
+Ici, on récompense le fait de noter et de rester dans ta fourchette. Jamais celui de manger moins.
 
-TOUT SE CORRIGE
+SIX REPÈRES, PAS SEULEMENT LES CALORIES
 
-Tu vérifies chaque proposition avant de l'enregistrer : un aliment, une quantité ou une valeur se corrige d'un geste, et ce que l'IA a estimé est signalé. Un repas oublié ? Ajoute-le sur n'importe quel jour passé.
+Calories, protéines, glucides, sucres, lipides et fibres : un hexagone se remplit au fil de ta journée. Touche un quartier pour voir quels aliments l'ont rempli.
 
-TA JOURNÉE D'UN COUP D'ŒIL
+Quatre façons de noter un repas : la photo, la phrase, le code-barres (Open Food Facts) et la recherche parmi 3 484 aliments, même sans connexion. Tout se corrige d'un geste, et ce que l'IA a estimé est signalé.
 
-L'hexagone se remplit au fil de tes repas : un quartier par repère, et ce qu'il te reste pour la journée. Touche un quartier pour voir quels aliments l'ont rempli.
+TES OBJECTIFS, À TON RYTHME
 
-DES OBJECTIFS À TA MESURE
+Perdre du poids, le garder ou en prendre : Hexavore calcule tes calories et tes macros du jour selon ton âge, ta taille, ton activité et ton échéance. Chaque semaine, ton poids réel est comparé à la trajectoire prévue, et l'appli te propose un ajustement. C'est toi qui décides.
 
-Âge, taille, poids, activité, poids visé et échéance : Hexavore calcule tes six objectifs du jour, que tu ajustes quand tu veux. Chaque semaine, ton poids réel est comparé à la trajectoire visée, et l'appli te propose un ajustement. C'est toi qui décides.
-
-Les favoris remettent un plat habituel sans tout retaper, le calendrier montre tes bonnes journées, et le journal de poids trace ta vraie tendance.
+Les favoris remettent un plat habituel sans tout retaper, le calendrier montre tes bonnes journées, et la courbe de poids trace ta vraie tendance. Un suivi alimentaire complet, sans rien payer.
 
 TES DONNÉES RESTENT CHEZ TOI
 
-Pas de compte, pas de serveur, pas de pub, pas de pistage. Tout reste sur ton téléphone : tu l'exportes dans un fichier quand tu veux, et tu effaces tout d'un geste. Quand tu utilises l'IA, la demande part directement de ton téléphone chez le fournisseur choisi, sans passer par nous.
+Pas de compte, pas de serveur, pas de pistage. Ton journal alimentaire reste sur ton téléphone : tu l'exportes quand tu veux, tu effaces tout d'un geste. Avec l'IA, la demande part directement de ton téléphone chez Google ou Anthropic, sans passer par nous.
 
-Sans clé, le scan, la recherche et tout le reste marchent. Seules la photo et la phrase demandent l'IA.
+Sans clé, le scan, la recherche et tout le reste marchent. Seules la photo et la phrase demandent l'IA. Le scan et la photo demandent un téléphone avec un appareil photo.
 
-LIBRE, ET SOURCÉ
+Installe Hexavore, et note ton prochain repas en une photo.
+
+LIBRE ET SOURCÉ
 
 Le code est public, sous licence GPL-3.0. Hors estimations de l'IA, signalées comme telles, les valeurs nutritionnelles viennent de deux sources ouvertes, créditées dans l'appli :
 
@@ -114,52 +122,53 @@ Hexavore: calories & macros
 ### Short description (80 max)
 
 ```
-Snap your plate and the AI does the counting. Free, no ads, no account.
+Snap your meal and the AI counts the calories. Free, no ads, no account.
 ```
 
 ### Full description (4000 max)
 
 ```
-Log what you eat in seconds: snap your plate, or just say what you had, and Hexavore does the counting.
+Snap your plate: Hexavore recognises what you eat and counts the calories, the protein and the rest. You check, it's logged.
 
-Hexavore is free, with no ads, no subscription and no account to create. It tracks six things at once: calories, protein, carbs, sugars, fat and fibre.
+A calorie counter that's free, with no ads, no subscription and no account, and that saves you time instead of taking it.
 
 A FREE, UNLIMITED AI*
 
-Snap the plate, or type “two eggs, a slice of toast and an orange juice”: the AI spots the foods, estimates the amounts, and you just check. It runs on Gemini, Google's AI, with your own Google account: grab a key once, in two minutes, no card needed. The app walks you through it.
+A photo of your plate, or a sentence like "two eggs, a slice of toast and a coffee": the AI spots the foods, estimates the amounts and does the counting.
+
+Got something wrong? Tell it what's off, "it was brown rice", and it fixes it.
+
+It runs on Gemini, Google's AI, with your own account: grab a key once, in two minutes, no card needed. The app shows you every step. Prefer Claude, Anthropic's AI? That works too.
 
 *With a free Google Gemini key, within the daily limit set by Google, way beyond what your meals need.
 
-Prefer Claude, Anthropic's AI? That works too, with your own key.
+LOG YOUR MEALS, WATCH THEM GROW
 
-FOUR WAYS TO LOG A MEAL
+Every meal you log levels you up. Pick what grows with you, a treehouse or a crystal spire: eight stages, from a seed to a village in the branches.
 
-A photo of your plate, analysed by the AI.
-A sentence, the way you'd say it to a friend.
-A barcode: the product comes from Open Food Facts.
-A search across 3,484 foods, even offline.
+Missed a day? Your streak holds thanks to the jokers you earn by logging. If it breaks, your tree wilts a little, then perks up as soon as you're back.
 
-Scanning and photos need a phone with a camera.
+Here, logging and staying within your range are what get rewarded. Never eating less.
 
-FIX ANYTHING
+SIX TARGETS, NOT JUST CALORIES
 
-You check every suggestion before saving: fix a food, an amount or a value in one tap, and anything the AI estimated is flagged. Forgot a meal? Add it to any past day.
+Calories, protein, carbs, sugars, fat and fibre: a hexagon fills up as your day goes on. Tap a section to see which foods filled it.
 
-YOUR DAY AT A GLANCE
+Four ways to log a meal: a photo, a sentence, a barcode (Open Food Facts) and a search across 3,484 foods, even offline. Everything can be fixed in one tap, and anything the AI estimated is flagged.
 
-The hexagon fills up as you eat: one section per nutrient, and what you have left for the day. Tap a section to see which foods filled it.
+YOUR TARGETS, AT YOUR PACE
 
-TARGETS THAT FIT YOU
+Lose weight, keep it or gain it: Hexavore works out your daily calories and macros from your age, height, activity and deadline. Each week, your real weight is compared with the planned path, and the app suggests an adjustment. You decide.
 
-Age, height, weight, activity, target weight and deadline: Hexavore works out your six daily targets, and you can tweak them anytime. Each week, your real weight is compared with your target path and the app suggests an adjustment. You decide.
-
-Favourites bring back a usual meal without retyping it, the calendar shows your good days, and the weight log draws your real trend.
+Favourites bring back a usual meal without retyping it, the calendar shows your good days, and the weight chart draws your real trend. A complete food diary, without paying a thing.
 
 YOUR DATA STAYS WITH YOU
 
-No account, no server, no ads, no tracking. Everything stays on your phone: export it to a file whenever you like, and erase it all in one tap. When you use the AI, the request goes straight from your phone to the provider you picked, never through us.
+No account, no server, no tracking. Your food diary stays on your phone: export it whenever you like, erase it all in one tap. With the AI, the request goes straight from your phone to Google or Anthropic, never through us.
 
-Without a key, scanning, search and everything else still work. Only photos and sentences need the AI.
+Without a key, scanning, search and everything else still work. Only photos and sentences need the AI. Scanning and photos need a phone with a camera.
+
+Install Hexavore, and log your next meal with one photo.
 
 OPEN SOURCE, WITH SOURCES
 
@@ -175,12 +184,11 @@ Hexavore is a personal tracking tool. It is not a medical device and does not di
 
 ## Les deux endroits où la traduction n'est pas un décalque
 
-**« creme brulee » trouve « crème brûlée » ne se dit pas en anglais.** Les
-libellés anglais de la table CIQUAL sont sans diacritiques, et « creme » y rend
-**zéro** résultat : l'exemple qui prouve la recherche insensible aux accents en
-français ne prouverait rien. La ligne anglaise énonce donc la règle — *accents
-are ignored on both sides* — plutôt qu'un exemple qui ne marche pas. La capture
-anglaise cherche « chicken » pour la même raison.
+**La recherche montrée n'est pas la même.** Les libellés anglais de la table
+CIQUAL sont sans diacritiques : « creme » y rend **zéro** résultat. La capture
+française cherche « creme » et trouve « crème brûlée » (la recherche ignore les
+accents des deux côtés) ; l'anglaise cherche « chicken », qui montre l'étendue du
+catalogue.
 
 **« Fibres » devient « fibre » et non « fiber ».** Les 594 chaînes anglaises de
 l'application sont en anglais britannique — *favourite*, *recognised*,
@@ -205,7 +213,7 @@ prises en `en-GB` : la semaine y commence le lundi, comme en français.
 
 La règle *Contenus et services de santé* de Google Play demande à toute application de santé qui n'est pas un dispositif médical **un avertissement clair dans sa description** : elle n'est pas un dispositif médical, et elle ne diagnostique, ne traite, ne guérit ni ne prévient aucune maladie. Elle demande aussi de **rappeler de consulter un professionnel de santé** pour un avis, un diagnostic ou un traitement. Les applications de suivi nutritionnel y sont nommées. Les deux phrases closent donc les deux descriptions, et ce sont, mot pour mot, celles que l'application fait lire à l'accueil et garde dans « À propos » (`ds_medical_disclaimer`) : deux textes d'une même promesse finiraient par en dire deux.
 
-La même règle veut qu'une application qui se sert d'un capteur de l'appareil, la caméra par exemple, le dise dans sa description : c'est la ligne « Le scan et la photo demandent un téléphone équipé d'un appareil photo ».
+La même règle veut qu'une application qui se sert d'un capteur de l'appareil, la caméra par exemple, le dise dans sa description : c'est la phrase « Le scan et la photo demandent un téléphone avec un appareil photo ».
 
 ---
 

@@ -30,25 +30,24 @@ LABELS = {
         "by_hand": "Ajouter à la main",
         "search_field": "Chercher un aliment",
         # Les deux boutons de la barre du bas, qui dit ou s'arrete la page visible.
-        "bar_buttons": ["Autres façons d'ajouter", "Photographier le repas"],
+        "bar_buttons": ["Autres façons d'ajouter", "Prendre le repas en photo"],
         "month": "Afficher le mois",
-        # L'ecran d'analyse de la capture 6 : l'appareil photo de la barre du bas,
+        "kcal_left": "kcal restantes",
+        # L'ecran d'analyse de la capture 1 : l'appareil photo de la barre du bas,
         # le bouton de la galerie dans le cadre, et le champ qui precise la photo.
-        "shoot": "Photographier le repas",
+        "shoot": "Prendre le repas en photo",
         "pick": "Choisir une image",
-        "note_field": "Un détail à préciser",
-        # La barre des fibres et non celle des proteines : sa bulle ne liste que
-        # cinq aliments, sans ligne « n autres », et c'est la seule qui tienne
-        # entiere sous l'hexagone en 1080x1920. Voir shoot.py, ecran 2.
-        "macro_bar": "Fibres",
+        "note_field": "Une précision",
         "dishes": "Goûter",
         # Les boutons de la visite guidee, dans l'ordre ou elle les montre.
         "tour": ["Passer", "Plus tard", "J'ai compris"],
         # Ce qui doit etre a l'ecran avant qu'on declenche, ecran par ecran.
         "expect": [
-            "Aujourd'hui", "Fibres", "Goûter", "Enregistrer", "Saisie manuelle",
-            "La photo de votre repas", "Journal de poids", "Sauvegarde",
+            "La photo de ton repas", "Enregistrer", "Étape", "Aujourd'hui", "Fibres",
+            "Goûter", "Saisie manuelle", "Ton poids",
         ],
+        # L'anneau de niveau de l'accueil, qui ouvre la progression.
+        "level": "Ouvrir ta progression",
     },
     "en": {
         "settings": "Profile and targets",
@@ -59,18 +58,19 @@ LABELS = {
         "more_ways": "Other ways to add",
         "by_hand": "Add by hand",
         "search_field": "Search for a food",
-        "bar_buttons": ["Other ways to add", "Photograph the meal"],
+        "bar_buttons": ["Other ways to add", "Snap the meal"],
         "month": "Show the month",
-        "shoot": "Photograph the meal",
+        "kcal_left": "kcal left",
+        "shoot": "Snap the meal",
         "pick": "Choose an image",
         "note_field": "Anything to add",
-        "macro_bar": "Fibre,",
         "dishes": "Snack",
         "tour": ["Skip", "Later", "Got it"],
         "expect": [
-            "Today", "Fibre", "Snack", "Save", "Enter by hand",
-            "The photo of your meal", "Weight log", "Backup",
+            "The photo of your meal", "Save", "Stage", "Today", "Fibre",
+            "Snack", "Enter by hand", "Your weight",
         ],
+        "level": "Open your progress",
     },
 }
 
@@ -191,15 +191,16 @@ _PACKAGE = "app.hexavore.debug"
 # La photo de la capture 6 : le diner du jour visible, que la galerie de l'AVD
 # n'a pas. Elle y est poussee, nommee pour se reconnaitre, puis annoncee au MediaStore :
 # le selecteur de photos ne liste que ce qu'il a indexe.
-ANALYSIS_PHOTO = Path(__file__).resolve().parent / "photos" / "steak.jpg"
-ANALYSIS_PHOTO_ON_DEVICE = "/sdcard/Pictures/hexavore-fiche-steak.jpg"
+ANALYSIS_PHOTO = Path(__file__).resolve().parent / "photos" / "poke.jpg"
+ANALYSIS_PHOTO_ON_DEVICE = "/sdcard/Pictures/hexavore-fiche-poke.jpg"
 
 # Ce qu'on ecrit sous la photo, en ASCII : `input text` ne sait pas taper un accent.
-ANALYSIS_NOTE = {"fr": "steak de 200 g, sauce au poivre", "en": "a 200 g steak, pepper sauce"}
+# `adb input text` ne tape que de l ASCII : aucun accent ici.
+ANALYSIS_NOTE = {"fr": "petit bol, sauce dans un pot", "en": "small bowl, sauce on the side"}
 
 
 def push_analysis_photo(d: Driver) -> None:
-    """Poser la photo du diner dans la galerie de l'appareil."""
+    """Poser la photo du bol, qui n'est le plat d'aucun jour, dans la galerie de l'appareil."""
     d.run("push", str(ANALYSIS_PHOTO), ANALYSIS_PHOTO_ON_DEVICE)
     d.shell(f"am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file://{ANALYSIS_PHOTO_ON_DEVICE}")
     time.sleep(2.0)

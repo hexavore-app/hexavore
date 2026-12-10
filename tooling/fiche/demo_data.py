@@ -158,6 +158,29 @@ DINNERS = [
     [("20360", 220), ("20353", 100), ("12115", 25)],
 ]
 
+# **Les six derniers jours tiennent la fourchette** (calories et proteines, les deux
+# reperes que juge une journee doree, objectif « perdre ») : environ 1 970 kcal et
+# 115 g de proteines pour une cible de 2 150 kcal et 145 g, que la strategie
+# accepte jusqu'a 25 % en dessous. Les repas de la rotation, plus legers en
+# proteines, n'y arrivent pas : sans eux, la capture 3 affichait une serie doree
+# a zero.
+GOLDEN_DAYS = 6
+GOLDEN_MENUS = [
+    [
+        ("BREAKFAST", [("22500", 150), ("7110", 60), ("2070", 150)]),
+        ("LUNCH", [("26038", 130), ("9104", 180), ("20304", 150), ("17270", 10)]),
+        ("SNACK", [("19501", 200), ("13005", 100)]),
+        ("DINNER", [("4048", 250), ("26038", 110), ("25604", 70), ("17130", 8)]),
+    ],
+    [
+        ("BREAKFAST", [("22500", 150), ("7110", 60), ("2070", 150)]),
+        ("LUNCH", [("26181", 150), ("4048", 200), ("20030", 150), ("17270", 10)]),
+        ("SNACK", [("19501", 200), ("13005", 100)]),
+        ("DINNER", [("4048", 250), ("26038", 110), ("25604", 70), ("17130", 8)]),
+    ],
+]
+GOLDEN_SOURCES = {"BREAKFAST": "TEXT_AI", "LUNCH": "PHOTO_AI", "SNACK": "MANUAL", "DINNER": "TEXT_AI"}
+
 # L'origine de chaque repas, pour que les pastilles de la liste varient comme
 # elles varient dans un vrai journal.
 BREAKFAST_SOURCES = ["FAVORITE", "MANUAL", "TEXT_AI"]
@@ -336,8 +359,15 @@ def build(language: str, today: date) -> dict:
     for moment, source, _, template in TODAY:
         log(today, moment, template, source, 0, 1.0)
 
-    # L'historique, du plus recent au plus ancien.
-    for offset in range(1, HISTORY_DAYS + 1):
+    # La derniere semaine, dans la fourchette : la serie doree de la capture 3 se
+    # gagne par les regles de l'application, pas par un chiffre ecrit a la main.
+    for offset in range(1, GOLDEN_DAYS + 1):
+        day = today - timedelta(days=offset)
+        for moment, template in GOLDEN_MENUS[offset % len(GOLDEN_MENUS)]:
+            log(day, moment, template, GOLDEN_SOURCES[moment], offset, 1.0)
+
+    # L'historique plus ancien, du plus recent au plus ancien.
+    for offset in range(GOLDEN_DAYS + 1, HISTORY_DAYS + 1):
         day = today - timedelta(days=offset)
         scale = rng.uniform(0.88, 1.08)
         log(day, "BREAKFAST", rng.choice(BREAKFASTS), rng.choice(BREAKFAST_SOURCES), offset, scale)
