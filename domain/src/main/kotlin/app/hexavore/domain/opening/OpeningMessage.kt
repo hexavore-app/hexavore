@@ -1,5 +1,7 @@
 package app.hexavore.domain.opening
 
+import java.time.LocalDate
+
 /**
  * Ce que l'accueil peut dire en s'ouvrant : une astuce ou la demande d'avis. Un message se
  * lit une fois et se ferme, au contraire d'une pastille. Le `when` exhaustif de l'écran
@@ -14,6 +16,12 @@ sealed interface OpeningMessage {
      * L'application ne trie pas les notes (contraire aux consignes de Google).
      */
     data object Rating : OpeningMessage
+
+    /**
+     * Des jokers ont gelé ces jours vides depuis la dernière annonce : la série tient. Dit à
+     * l'ouverture qui suit, sans attendre le tour des messages.
+     */
+    data class JokerUsed(val frozen: Set<LocalDate>) : OpeningMessage
 }
 
 /**

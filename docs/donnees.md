@@ -32,7 +32,7 @@
 
 **Un favori référence des aliments vivants** : rejouer « mes flocons du matin » relit la fiche courante, et le plat produit fige ensuite ses valeurs. Le favori enregistre aussi les six valeurs, pour qu'une ligne tapée à la main ou une fiche supprimée puisse encore être rejouée. Le nom d'un favori est unique une fois normalisé. Un plat rejoué garde le lien vers son favori jusqu'à ce qu'on modifie une de ses lignes.
 
-**La progression ne range que ce qui ne se dérive pas.** Points, meilleure série et meilleure série parfaite sont des **planchers** : ils ne redescendent jamais, sinon supprimer un plat ferait perdre un niveau. Les paliers débloqués gardent leur date. Tout le reste (série en cours, nombre de plats, modes essayés) se recalcule depuis le journal. Une ligne absente vaut zéro.
+**La progression ne range que ce qui ne se dérive pas.** Points, meilleure série et meilleure série parfaite sont des **planchers** : ils ne redescendent jamais, sinon supprimer un plat ferait perdre un niveau. Les paliers débloqués gardent leur date. Tout le reste (série en cours et ses jokers, nombre de plats, modes essayés) se recalcule depuis le journal : rattraper un jour gelé rend son joker. Seul le dernier jour gelé annoncé est rangé, avec le registre des ouvertures. Une ligne absente vaut zéro.
 
 **La photo n'a pas de colonne** : le nom du fichier est l'identifiant du plat, donc rien ne peut se désaccorder. Supprimer un plat n'efface pas sa photo, puisque la suppression s'annule. C'est le **balayage du démarrage** qui retire les photos orphelines.
 

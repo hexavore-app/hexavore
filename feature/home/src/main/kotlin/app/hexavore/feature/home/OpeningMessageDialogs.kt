@@ -27,6 +27,7 @@ import app.hexavore.domain.opening.OpeningAnswer
 import app.hexavore.domain.opening.OpeningMessage
 import app.hexavore.domain.opening.OpeningTip
 import app.hexavore.domain.opening.STORE_LISTING
+import app.hexavore.domain.progress.Joker
 
 /**
  * Le message de cette ouverture, dans une boîte. Toucher à côté vaut « J'ai compris » ou
@@ -62,7 +63,23 @@ internal fun OpeningMessageHost(onConfigureAi: () -> Unit, viewModel: OpeningMes
             },
             onAnswer = viewModel::onAnswer,
         )
+
+        is OpeningMessage.JokerUsed -> JokerDialog(
+            days = shown.frozen.size,
+            onSeen = { viewModel.onAnswer(OpeningAnswer.SEEN) },
+        )
     }
+}
+
+/** Les jokers ont tenu la série : une nouvelle, une seule issue. */
+@Composable
+private fun JokerDialog(days: Int, onSeen: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onSeen,
+        title = { Text(stringResource(R.string.opening_joker_title)) },
+        text = { Text(pluralStringResource(R.plurals.opening_joker_body, days, days, Joker.EARNED_EVERY)) },
+        confirmButton = { TextButton(onClick = onSeen) { Text(stringResource(R.string.opening_tip_done)) } },
+    )
 }
 
 /**

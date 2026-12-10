@@ -27,6 +27,9 @@ internal class OpeningMessagesTest {
     private var situation = OpeningSituation(aiConfigured = false, tourSeen = true, crashPending = false)
     private val messages = OpeningMessages(ledger, ledger, { situation }, clock)
 
+    private val hier = LocalDate.of(2026, 10, 24)
+    private val avantHier = hier.minusDays(1)
+
     @Test
     fun `la premiere ouverture compte, et ne dit rien`() = runTest {
         assertNull(ouvrir())
@@ -131,6 +134,48 @@ internal class OpeningMessagesTest {
         situation = situation.copy(crashPending = true)
 
         assertNull(troisiemeOuverture())
+    }
+
+    // --- Jokers -------------------------------------------------------------------
+
+    @Test
+    fun `un joker pose s annonce a l ouverture suivante, sans attendre son tour`() = runTest {
+        avisDejaDonne()
+        troisiemeOuverture()
+        situation = situation.copy(frozen = setOf(hier))
+
+        // Juste apres une astuce : le rythme des messages ne le retient pas.
+        assertEquals(OpeningMessage.JokerUsed(setOf(hier)), ouvrir())
+    }
+
+    @Test
+    fun `un joker ne s annonce qu une fois`() = runTest {
+        situation = situation.copy(frozen = setOf(hier))
+        ouvrir()
+
+        val ensuite = List(OpeningRules.SPACING * 2) { ouvrir() }
+
+        assertTrue(ensuite.none { it is OpeningMessage.JokerUsed })
+    }
+
+    @Test
+    fun `seuls les jours geles depuis la derniere annonce s annoncent`() = runTest {
+        situation = situation.copy(frozen = setOf(avantHier))
+        ouvrir()
+
+        situation = situation.copy(frozen = setOf(avantHier, hier))
+
+        assertEquals(OpeningMessage.JokerUsed(setOf(hier)), ouvrir())
+    }
+
+    @Test
+    fun `un joker attend la fin du tour et du rapport de plantage`() = runTest {
+        situation = situation.copy(frozen = setOf(hier), crashPending = true)
+        assertNull(ouvrir())
+
+        situation = situation.copy(crashPending = false)
+
+        assertEquals(OpeningMessage.JokerUsed(setOf(hier)), ouvrir())
     }
 
     @Test

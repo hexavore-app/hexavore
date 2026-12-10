@@ -7,10 +7,14 @@ import java.time.LocalDate
  * ([PerfectDay]).
  */
 data class Streaks(
-    /** Jours consécutifs portant au moins un plat. */
+    /** Jours consécutifs portant au moins un plat ; un jour gelé la tient sans la faire monter. */
     val logging: Int,
-    /** Jours consécutifs **clos** et parfaits. */
+    /** Jours consécutifs **clos** et parfaits. Un jour gelé n'est pas parfait. */
     val perfect: Int,
+    /** Les jokers en réserve, de 0 à [Joker.MAX_HELD]. */
+    val jokers: Int = 0,
+    /** Les jours vides que les jokers ont gelés, dans la série en cours seulement. */
+    val frozen: Set<LocalDate> = emptySet(),
 ) {
     companion object {
         val NONE = Streaks(logging = 0, perfect = 0)
@@ -18,22 +22,65 @@ data class Streaks(
 }
 
 /**
- * La série de saisie, aujourd'hui compris s'il est noté. Une journée en cours ne casse
- * rien : le décompte part d'hier sinon.
+ * Ce que la progression relit du journal : un peu plus d'un an, pour constater le palier
+ * des 365 jours et rejouer les jokers d'une série sur le journal seul.
  */
-fun loggingStreak(logged: Set<LocalDate>, today: LocalDate): Int {
-    val start = if (today in logged) today else today.minusDays(1)
-    return runLengthBefore(logged, start)
+internal const val JOURNAL_WINDOW_DAYS: Long = 400L
+
+/** Le joker de série : des choix d'auteur, en constantes. */
+object Joker {
+    /** Un joker gagné par tranche de tant de jours notés dans la série. */
+    const val EARNED_EVERY: Int = 7
+
+    /** Pas plus en réserve. */
+    const val MAX_HELD: Int = 2
+}
+
+/** La série de saisie, ses jokers en réserve et les jours qu'ils ont gelés. */
+data class LoggingRun(val days: Int, val jokers: Int, val frozen: Set<LocalDate>)
+
+/**
+ * Rejoue le journal jour par jour, du premier jour noté à aujourd'hui. Un jour clos et vide
+ * prend un joker s'il en reste (gelé : la série tient sans monter), sinon la série casse.
+ * Aujourd'hui compte s'il est noté, et ne casse rien sinon : la journée n'est pas finie.
+ *
+ * Tout se déduit du journal : rattraper un jour gelé rend son joker.
+ */
+fun loggingRun(logged: Set<LocalDate>, today: LocalDate): LoggingRun {
+    var days = 0
+    var jokers = 0
+    val frozen = mutableSetOf<LocalDate>()
+
+    fun countLogged() {
+        days++
+        if (days % Joker.EARNED_EVERY == 0) jokers = minOf(jokers + 1, Joker.MAX_HELD)
+    }
+
+    var day = logged.filter { it < today }.minOrNull() ?: today
+    while (day < today) {
+        when {
+            day in logged -> countLogged()
+            jokers > 0 -> {
+                jokers--
+                frozen += day
+            }
+            else -> {
+                // Sans joker, la série casse ; elle n'en avait donc plus aucun.
+                days = 0
+                frozen.clear()
+            }
+        }
+        day = day.plusDays(1)
+    }
+    if (today in logged) countLogged()
+    return LoggingRun(days, jokers, frozen)
 }
 
 /** La série parfaite, sur les jours clos seulement : la journée en cours n'est pas finie. */
-fun perfectStreak(perfect: Set<LocalDate>, today: LocalDate): Int = runLengthBefore(perfect, today.minusDays(1))
-
-/** Combien de jours consécutifs finissent en [last], celui-ci compris. */
-private fun runLengthBefore(days: Set<LocalDate>, last: LocalDate): Int {
+fun perfectStreak(perfect: Set<LocalDate>, today: LocalDate): Int {
     var count = 0
-    var cursor = last
-    while (cursor in days) {
+    var cursor = today.minusDays(1)
+    while (cursor in perfect) {
         count++
         cursor = cursor.minusDays(1)
     }

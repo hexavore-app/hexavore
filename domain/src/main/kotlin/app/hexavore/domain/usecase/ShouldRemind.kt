@@ -2,7 +2,8 @@ package app.hexavore.domain.usecase
 
 import app.hexavore.domain.diary.DiaryRepository
 import app.hexavore.domain.diary.momentIn
-import app.hexavore.domain.progress.loggingStreak
+import app.hexavore.domain.progress.JOURNAL_WINDOW_DAYS
+import app.hexavore.domain.progress.loggingRun
 import app.hexavore.domain.reminder.Reminder
 import app.hexavore.domain.reminder.ReminderSettings
 import app.hexavore.domain.time.Clock
@@ -32,15 +33,13 @@ class ShouldRemind(
         }
     }
 
-    /** Une série court-elle, sur les jours clos ? Une fenêtre courte suffit. */
+    /**
+     * Une série court-elle, sur les jours clos ? Toute la fenêtre est relue : un joker peut
+     * avoir gelé la veille, et ses jokers se comptent depuis le début de la série.
+     */
     private suspend fun hasStreak(today: LocalDate): Boolean {
-        val from = today.minusDays(STREAK_LOOKBACK)
+        val from = today.minusDays(JOURNAL_WINDOW_DAYS)
         val logged = diary.observeRange(from, today.minusDays(1)).first().map { it.date }.toSet()
-        return loggingStreak(logged, today = today) > 0
-    }
-
-    private companion object {
-        /** Assez pour savoir qu'une série court. Le compter exactement ne sert à rien ici. */
-        const val STREAK_LOOKBACK = 7L
+        return loggingRun(logged, today = today).days > 0
     }
 }

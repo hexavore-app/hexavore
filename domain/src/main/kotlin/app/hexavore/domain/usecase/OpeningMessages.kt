@@ -19,8 +19,9 @@ import java.time.Instant
  *
  * Une ouverture est un retour sur l'accueil après [OpeningRules.ABSENCE], ou la première.
  * Aucun message avant la [OpeningRules.FIRST_MESSAGE]e, un au plus par ouverture, et
- * [OpeningRules.SPACING] ouvertures entre deux. La demande d'avis passe en premier tant
- * qu'on n'y a pas répondu. Rien pendant le tour guidé ni à côté d'un rapport de plantage.
+ * [OpeningRules.SPACING] ouvertures entre deux. Un joker posé s'annonce à l'ouverture qui
+ * suit, hors de ce rythme. La demande d'avis passe ensuite en premier tant qu'on n'y a pas
+ * répondu. Rien pendant le tour guidé ni à côté d'un rapport de plantage.
  * Aucune notification ni travail de fond.
  */
 class OpeningMessages(
@@ -69,10 +70,11 @@ class OpeningMessages(
         }
     }
 
-    /** Le message dû, s'il y en a un. La situation n'est relue que dans ce cas. */
+    /** Le message dû, s'il y en a un. */
     private suspend fun choose(record: OpeningRecord): OpeningMessage? {
-        val situation = if (record.dueForMessage()) context.current() else null
-        return situation?.takeIf { it.quiet }?.let { record.rating() ?: tip(record, it) }
+        val situation = context.current().takeIf { it.quiet } ?: return null
+        return record.jokerNews(situation)
+            ?: if (record.dueForMessage()) record.rating() ?: tip(record, situation) else null
     }
 
     private suspend fun tip(record: OpeningRecord, situation: OpeningSituation): OpeningMessage? {
@@ -94,6 +96,13 @@ private fun OpeningRecord.counted(now: Instant): OpeningRecord = copy(openings =
 private fun OpeningRecord.rating(): OpeningMessage? =
     OpeningMessage.Rating.takeIf { !ratingClosed && openings >= ratingAfter }
 
+/** Les jours gelés que l'on n'a pas encore annoncés. */
+private fun OpeningRecord.jokerNews(situation: OpeningSituation): OpeningMessage? = situation.frozen
+    .filter { day -> jokerAnnounced == null || day > jokerAnnounced }
+    .toSet()
+    .takeIf { it.isNotEmpty() }
+    ?.let(OpeningMessage::JokerUsed)
+
 /** Assez d'ouvertures depuis l'installation, et depuis le dernier message. */
 private fun OpeningRecord.dueForMessage(): Boolean = openings >= OpeningRules.FIRST_MESSAGE &&
     (lastMessageAt == null || openings - lastMessageAt >= OpeningRules.SPACING)
@@ -102,4 +111,5 @@ private fun OpeningRecord.dueForMessage(): Boolean = openings >= OpeningRules.FI
 private fun OpeningRecord.showing(message: OpeningMessage): OpeningRecord = copy(
     lastMessageAt = openings,
     tipsShown = if (message is OpeningMessage.Tip) tipsShown + message.tip else tipsShown,
+    jokerAnnounced = if (message is OpeningMessage.JokerUsed) message.frozen.max() else jokerAnnounced,
 )

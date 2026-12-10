@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.withContext
 import java.time.Instant
+import java.time.LocalDate
 
 /**
  * Le registre des ouvertures et l'interrupteur des astuces, dans le fichier des pastilles,
@@ -52,6 +53,7 @@ private fun SharedPreferences.readRecord(): OpeningRecord = OpeningRecord(
         .toSet(),
     ratingClosed = getBoolean(RATING_CLOSED, false),
     ratingAfter = getInt(RATING_AFTER, 0),
+    jokerAnnounced = if (contains(JOKER_ANNOUNCED)) LocalDate.ofEpochDay(getLong(JOKER_ANNOUNCED, 0L)) else null,
 )
 
 private fun SharedPreferences.Editor.writeRecord(record: OpeningRecord) {
@@ -62,6 +64,8 @@ private fun SharedPreferences.Editor.writeRecord(record: OpeningRecord) {
     putStringSet(TIPS_SHOWN, record.tipsShown.mapTo(mutableSetOf()) { it.name })
     putBoolean(RATING_CLOSED, record.ratingClosed)
     putInt(RATING_AFTER, record.ratingAfter)
+    val joker = record.jokerAnnounced
+    if (joker == null) remove(JOKER_ANNOUNCED) else putLong(JOKER_ANNOUNCED, joker.toEpochDay())
 }
 
 private fun SharedPreferences.instant(key: String): Instant? =
@@ -81,10 +85,20 @@ private const val TIPS_SHOWN = "opening.tips_shown"
 private const val TIPS_ENABLED = "opening.tips_enabled"
 private const val RATING_CLOSED = "opening.rating_closed"
 private const val RATING_AFTER = "opening.rating_after"
+private const val JOKER_ANNOUNCED = "opening.joker_announced"
 
 /** Ce qu'un effacement retire, et rien d'autre : le fichier porte aussi les pastilles et le tour. */
-private val KEYS =
-    listOf(OPENINGS, LAST_SEEN, FIRST_OPENED, LAST_MESSAGE, TIPS_SHOWN, TIPS_ENABLED, RATING_CLOSED, RATING_AFTER)
+private val KEYS = listOf(
+    OPENINGS,
+    LAST_SEEN,
+    FIRST_OPENED,
+    LAST_MESSAGE,
+    TIPS_SHOWN,
+    TIPS_ENABLED,
+    RATING_CLOSED,
+    RATING_AFTER,
+    JOKER_ANNOUNCED,
+)
 
 /** « Aucun message encore » : une ouverture ne porte jamais ce numéro. */
 private const val NONE = -1

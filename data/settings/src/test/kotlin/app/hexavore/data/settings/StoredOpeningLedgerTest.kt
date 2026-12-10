@@ -13,6 +13,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.time.Instant
+import java.time.LocalDate
 
 /** Le registre des ouvertures, relu par une instance neuve. */
 @RunWith(RobolectricTestRunner::class)
@@ -38,6 +39,7 @@ class StoredOpeningLedgerTest {
             tipsShown = setOf(OpeningTip.FREE_KEY, OpeningTip.QUARTER_SOURCES),
             ratingClosed = true,
             ratingAfter = 27,
+            jokerAnnounced = LocalDate.of(2026, 10, 24),
         )
         StoredOpeningLedger(file, dispatchers).write(ecrit)
 

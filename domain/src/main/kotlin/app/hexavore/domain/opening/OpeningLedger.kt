@@ -2,6 +2,7 @@ package app.hexavore.domain.opening
 
 import kotlinx.coroutines.flow.Flow
 import java.time.Instant
+import java.time.LocalDate
 
 /**
  * Ce que l'application retient de ses ouvertures, pour espacer ses messages. Rien de
@@ -21,6 +22,7 @@ interface OpeningLedger {
  * @property ratingClosed la demande d'avis ne reviendra plus.
  * @property ratingAfter l'ouverture avant laquelle elle ne revient pas, après « Plus
  *   tard ».
+ * @property jokerAnnounced le dernier jour gelé déjà annoncé.
  */
 data class OpeningRecord(
     val openings: Int = 0,
@@ -29,6 +31,7 @@ data class OpeningRecord(
     val tipsShown: Set<OpeningTip> = emptySet(),
     val ratingClosed: Boolean = false,
     val ratingAfter: Int = 0,
+    val jokerAnnounced: LocalDate? = null,
 )
 
 /**
