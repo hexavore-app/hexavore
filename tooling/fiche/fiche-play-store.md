@@ -217,20 +217,20 @@ La même règle veut qu'une application qui se sert d'un capteur de l'appareil, 
 
 ---
 
-## Notes de version 1.2.0 (500 max)
+## Notes de version 1.3.0 (500 max)
 
 fr-CA reprend fr-FR, en-US reprend en-GB, mot pour mot.
 
 ### fr-FR et fr-CA
 
 ```
-Hexavore te tutoie maintenant ! Tous les textes ont été raccourcis et rendus plus simples.
+Nouveau : choisis ce qui pousse avec toi, un arbre-cabane ou une flèche de cristal, qui grandit à chaque niveau. Les jokers gardent ta série quand tu oublies un jour, et chaque palier ou niveau se fête. L'IA se corrige : dis-lui ce qu'elle a mal compris. Les photos de tes plats s'ouvrent en grand.
 ```
 
 ### en-GB et en-US
 
 ```
-Shorter, friendlier wording all over the app.
+New: pick what grows with you, a treehouse or a crystal spire, and watch it grow with every level. Jokers keep your streak when you miss a day, and every badge and level gets a little celebration. The AI takes corrections: tell it what it got wrong. Dish photos open full screen.
 ```
 
 ---
