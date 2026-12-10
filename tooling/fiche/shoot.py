@@ -102,16 +102,18 @@ def shoot(d: Driver, language: str, out: Path) -> list[Path]:
 
     # 5. Un quartier touche : la bulle dit les aliments qui l'ont rempli.
     #
-    #    La barre pleine largeur sert de cible plutot que le triangle : c'est celle
-    #    que le lecteur d'ecran annonce, donc celle qui porte une etiquette stable.
-    #
-    #    **Les 200 pixels ne sont pas un tatonnement laisse la.** Quand la bulle
-    #    s'ouvre, l'application recale la page sur l'hexagone, et a cette position
-    #    la bulle deborde du bas d'un ecran 16:9 -- le format que la Console impose,
-    #    plus court que n'importe quel telephone recent. Ce recul est le seul qui
-    #    montre l'hexagone entier **et** la bulle entiere. Il se remesure si la
-    #    figure ou la bulle changent de hauteur.
-    d.tap(d.bring_into_view(labels["macro_bar"], low=900, high=1400), settle=1.6)
+    #    **Le quartier de l'hexagone, pas la barre.** Ouverte depuis la barre, la
+    #    bulle se pose au-dessus d'elle, donc sur l'hexagone ; ouverte depuis le
+    #    quartier, elle se pose dessous et laisse la figure entiere. L'hexagone n'a
+    #    pas de noeud d'accessibilite : on le situe entre deux libelles qui en
+    #    ont, « Afficher le mois » au-dessus et « kcal restantes » dessous. Le
+    #    quartier des fibres est en bas a droite du centre ; sa bulle ne liste que
+    #    cinq aliments, sans ligne « n autres », et tient entiere en 1080x1920.
+    d.wait(labels["month"])
+    top = d.find(labels["month"]).bounds[3]
+    bottom = d.find(labels["kcal_left"]).bounds[1]
+    centre_y = (top + bottom) // 2
+    d.tap_at(540 + FIBER_OFFSET[0], centre_y + FIBER_OFFSET[1], settle=1.6)
     fit_bubble(d, floor=bar_top(d, labels) - BAR_CLEARANCE)
     snap("quartier")
 
@@ -171,6 +173,10 @@ def fit_bubble(d: Driver, *, floor: int, step: int = 100, tries: int = 12) -> in
         d.drag(step, settle=0.9)
     return seen
 
+
+# Le quartier des fibres, depuis le centre de l'hexagone : en bas a droite, la ou
+# son triangle est plein meme quand la journee l'a peu rempli.
+FIBER_OFFSET = (80, 50)
 
 # L'air laisse entre la derniere ligne de la bulle et le haut des boutons de la
 # barre du bas : la barre deborde un peu au-dessus de ses boutons.
@@ -237,7 +243,7 @@ def silence_ai_notice(d: Driver, language: str) -> None:
     d.launch(fresh=True, settle=4)
     d.tap(labels["settings"], settle=1.5)
     d.tap(notices, exact=True, settle=1.5)
-    row = d.find("IA" if language == "fr" else "No AI configured")
+    row = d.find("Pas d'IA" if language == "fr" else "No AI set up")
     # L'interrupteur est a droite de la ligne, hors de son propre libelle.
     d.tap_at(927, (row.bounds[1] + row.bounds[3]) // 2, settle=1.2)
     d.back(settle=0.8)
