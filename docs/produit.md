@@ -21,7 +21,7 @@ D'où, partout dans l'application :
 - **Le jour** : l'hexagone des six compteurs, les plats, ce qu'il reste.
 - **L'historique** : un calendrier où chaque jour se colore selon l'atteinte des objectifs.
 - **Le poids** : journal, courbe de tendance, et une proposition d'ajustement de l'objectif que l'utilisateur accepte ou non.
-- **La progression** : séries de jours notés et de jours dans l'objectif, paliers, niveau. Locale, dérivée du journal, comparée à personne. Seuls les 3 premiers plats du jour rapportent des points. Un joker par tranche de 7 jours de série (2 au plus) gèle tout seul un jour vide : les deux séries tiennent sans monter (le jour n'est pas parfait), et l'accueil l'annonce à l'ouverture suivante.
+- **La progression** : séries de jours notés et de jours dans l'objectif, paliers, niveau. Locale, dérivée du journal, comparée à personne. Seuls les 3 premiers plats du jour rapportent des points. Un joker par tranche de 7 jours de série (2 au plus) gèle tout seul un jour vide : les deux séries tiennent sans monter (le jour n'est pas parfait), et l'accueil l'annonce à l'ouverture suivante. **Ce qui pousse** : un arbre-cabane ou une flèche de cristal, au choix dans *Apparence*, au centre de l'anneau de niveau et en tête de la progression. Huit étapes, tirées du niveau (1, 2, 4, 6, 9, 13, 18, 25) : il ne recule jamais. Une série cassée le fait faner ; on reprend, il se remet en trois jours. Les dessins sortent de `tooling/ce-qui-pousse/dessins.py`.
 - **Les rappels**, qui se taisent quand ils n'ont rien à dire.
 - **La sauvegarde** : export et import d'un fichier (voir [donnees.md](donnees.md)).
 - **Deux langues**, français et anglais, interface et noms d'aliments.

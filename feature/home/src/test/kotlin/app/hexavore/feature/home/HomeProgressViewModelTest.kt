@@ -1,6 +1,7 @@
 package app.hexavore.feature.home
 
 import app.hexavore.core.testing.FixedClock
+import app.hexavore.core.testing.InMemoryAppearanceSettings
 import app.hexavore.core.testing.InMemoryDiaryRepository
 import app.hexavore.core.testing.InMemoryGoals
 import app.hexavore.core.testing.InMemoryProgressStore
@@ -12,6 +13,7 @@ import app.hexavore.domain.diary.FoodEntry
 import app.hexavore.domain.nutrition.Macros
 import app.hexavore.domain.progress.Badge
 import app.hexavore.domain.usecase.AdvanceProgress
+import app.hexavore.domain.usecase.ObserveGrowthKind
 import app.hexavore.domain.usecase.ObserveProgress
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -91,6 +93,7 @@ internal class HomeProgressViewModelTest {
     private fun viewModel() = HomeProgressViewModel(
         observeProgress = ObserveProgress(diary, InMemoryGoals(), store, clock),
         advanceProgress = AdvanceProgress(store, clock),
+        observeGrowthKind = ObserveGrowthKind(InMemoryAppearanceSettings()),
     )
 
     private fun dishesOn(date: LocalDate, count: Int): List<Dish> = List(count) { index ->

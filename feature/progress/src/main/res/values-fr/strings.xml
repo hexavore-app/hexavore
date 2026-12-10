@@ -78,4 +78,12 @@
          histoire plutôt qu\'un catalogue. -->
     <string name="progress_badge_on">Obtenu le %1$s</string>
 
+
+    <!-- Ce qui pousse, en tête de l'écran. Le choix est dans Réglages › Apparence. -->
+    <string name="progress_growth_stage">Étape %1$d sur %2$d</string>
+    <string name="progress_growth_next">Prochaine étape au niveau %1$d : %2$s</string>
+    <string name="progress_growth_last">Toutes les étapes sont là.</string>
+    <string name="progress_growth_wilted">Il fane un peu. Un plat noté, et il revient.</string>
+    <string name="progress_growth_recovering">Il se remet.</string>
+    <string name="progress_growth_hint">Il grandit avec ton niveau. Arbre ou cristal : à choisir dans Réglages › Apparence.</string>
 </resources>

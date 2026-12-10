@@ -6,6 +6,7 @@ import app.hexavore.domain.appearance.AppearanceSettings
 import app.hexavore.domain.appearance.DishDisplayStyle
 import app.hexavore.domain.appearance.ThemeMode
 import app.hexavore.domain.concurrency.DispatcherProvider
+import app.hexavore.domain.progress.GrowthKind
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.withContext
@@ -21,6 +22,7 @@ internal class StoredAppearanceSettings(
 ) : AppearanceSettings {
     private val theme = MutableStateFlow(preferences.readThemeMode())
     private val dishStyle = MutableStateFlow(preferences.readDishStyle())
+    private val growthKind = MutableStateFlow(preferences.readGrowthKind())
 
     // Allumee par defaut.
     private val weightTrend = MutableStateFlow(preferences.getBoolean(WEIGHT_TREND, true))
@@ -45,6 +47,13 @@ internal class StoredAppearanceSettings(
         preferences.edit { putBoolean(WEIGHT_TREND, shown) }
         weightTrend.value = shown
     }
+
+    override fun observeGrowthKind(): Flow<GrowthKind> = growthKind
+
+    override suspend fun setGrowthKind(kind: GrowthKind) = withContext(dispatchers.io) {
+        preferences.edit { putString(GROWTH_KIND, kind.name) }
+        growthKind.value = kind
+    }
 }
 
 private fun SharedPreferences.readThemeMode(): ThemeMode {
@@ -57,8 +66,15 @@ private fun SharedPreferences.readDishStyle(): DishDisplayStyle {
     return DishDisplayStyle.entries.firstOrNull { it.name == stored } ?: DishDisplayStyle.SIMPLE
 }
 
+private fun SharedPreferences.readGrowthKind(): GrowthKind {
+    val stored = getString(GROWTH_KIND, null)
+    return GrowthKind.entries.firstOrNull { it.name == stored } ?: GrowthKind.PLANT
+}
+
 private const val THEME_MODE = "appearance.theme_mode"
 
 private const val DISH_STYLE = "appearance.dish_style"
 
 private const val WEIGHT_TREND = "appearance.weight_trend"
+
+private const val GROWTH_KIND = "appearance.growth_kind"

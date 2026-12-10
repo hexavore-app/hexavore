@@ -10,6 +10,7 @@ import app.hexavore.domain.language.ContentLanguages
 import app.hexavore.domain.language.LanguageSettings
 import app.hexavore.domain.language.SystemLanguages
 import app.hexavore.domain.usecase.ObserveDishStyle
+import app.hexavore.domain.usecase.ObserveGrowthKind
 import app.hexavore.domain.usecase.ObserveWeightTrendShown
 import app.hexavore.domain.usecase.ShowWeightTrend
 import dagger.Module
@@ -63,6 +64,10 @@ internal object AppearanceSettingsModule {
     /** Le style d'affichage des plats, lu par l'accueil et les réglages. */
     @Provides
     fun observeDishStyle(settings: AppearanceSettings): ObserveDishStyle = ObserveDishStyle(settings)
+
+    /** Ce qui pousse, lu par l'accueil, la progression et les réglages. */
+    @Provides
+    fun observeGrowthKind(settings: AppearanceSettings): ObserveGrowthKind = ObserveGrowthKind(settings)
 
     /** La case sous la courbe de poids, et ce qu'elle a retenu. */
     @Provides

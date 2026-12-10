@@ -322,7 +322,7 @@
     <string name="photos_erase_cancel">Cancel</string>
 
     <string name="settings_appearance_title">Appearance</string>
-    <string name="settings_appearance_subtitle">Language, theme, units and how meals are shown</string>
+    <string name="settings_appearance_subtitle">Language, theme, units, meals and what grows</string>
 
     <string name="appearance_title">Appearance</string>
     <string name="appearance_close">Close</string>
@@ -354,6 +354,10 @@
     <string name="appearance_units_imperial">Imperial (oz, fl oz, lb, feet and inches)</string>
     <string name="appearance_units_note">Changes what you see and type. Your data doesn\'t move: a meal logged in grams stays in grams.</string>
     <string name="appearance_theme_note">“Follow the system” follows Android\'s setting.</string>
+    <string name="appearance_growth_title">What grows</string>
+    <string name="appearance_growth_plant">A tree</string>
+    <string name="appearance_growth_crystal">A crystal</string>
+    <string name="appearance_growth_note">It grows with your level and wilts when you stop logging. Switching keeps your stage.</string>
 
     <!-- ===== Notices ==============================================================
          No system notifications: these are coloured dots you see when you open the

@@ -1,5 +1,6 @@
 package app.hexavore.domain.appearance
 
+import app.hexavore.domain.progress.GrowthKind
 import kotlinx.coroutines.flow.Flow
 
 /** Le thème choisi. [SYSTEM] est un choix durable, pas une absence de choix. */
@@ -39,6 +40,11 @@ interface AppearanceSettings {
     fun observeWeightTrend(): Flow<Boolean>
 
     suspend fun setWeightTrend(shown: Boolean)
+
+    /** Ce qui pousse avec la progression. La plante par défaut. */
+    fun observeGrowthKind(): Flow<GrowthKind>
+
+    suspend fun setGrowthKind(kind: GrowthKind)
 }
 
 /**

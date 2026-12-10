@@ -57,7 +57,7 @@ hexavore-AAAA-MM-JJ.zip
 
 Le journal est un JSON lisible et réparable à la main (`formatVersion`, `appVersion`, `exportedAt`, l'attribution des sources, puis profil, objectifs, pesées, plats, lignes, aliments, favoris, état de l'ajustement). Il ne porte que ce que la base tient, au moyen des mêmes mappeurs. `foods` contient tout le catalogue local, fiches CIQUAL comprises, pour qu'une restauration hors-ligne ne montre pas des lignes anonymes.
 
-**Ce qui n'y est pas** : les clés, les réglages de l'appareil (thème, langue), les photos orphelines.
+**Ce qui n'y est pas** : les clés, les réglages de l'appareil (thème, langue, ce qui pousse), les photos orphelines.
 
 **Versions.** `formatVersion` augmente à chaque changement incompatible, et l'import applique une chaîne de migrations, comme Room. Un fichier **plus récent** que l'application est refusé entier, jamais importé à moitié. C'est pour cela que le journal vient en premier dans l'archive. Un champ facultatif ajouté ne change pas la version. Un ancien `.json.gz` sans photos se relit tel quel.
 

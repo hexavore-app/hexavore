@@ -1,11 +1,13 @@
 package app.hexavore.feature.progress
 
 import app.hexavore.core.testing.FixedClock
+import app.hexavore.core.testing.InMemoryAppearanceSettings
 import app.hexavore.core.testing.InMemoryDiaryRepository
 import app.hexavore.core.testing.InMemoryGoals
 import app.hexavore.core.testing.InMemoryProgressStore
 import app.hexavore.domain.progress.Progress
 import app.hexavore.domain.progress.StoredProgress
+import app.hexavore.domain.usecase.ObserveGrowthKind
 import app.hexavore.domain.usecase.ObserveProgress
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -52,5 +54,6 @@ internal class ProgressViewModelTest {
             InMemoryProgressStore(stored),
             FixedClock.atNoon(LocalDate.of(2026, 3, 15)),
         ),
+        ObserveGrowthKind(InMemoryAppearanceSettings()),
     )
 }

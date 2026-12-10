@@ -39,6 +39,12 @@ internal class StreaksTest {
     }
 
     @Test
+    fun `la serie se souvient d'avoir casse, meme une fois repartie`() {
+        assertEquals(false, loggingRun(setOf(LUNDI, MARDI), today = MARDI).broken)
+        assertEquals(true, loggingRun(setOf(LUNDI, MERCREDI), today = MERCREDI).broken)
+    }
+
+    @Test
     fun `un journal vide ne donne aucune serie`() {
         assertEquals(0, loggingRun(emptySet(), today = LUNDI).days)
     }

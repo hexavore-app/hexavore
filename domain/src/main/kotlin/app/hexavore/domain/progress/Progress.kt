@@ -16,7 +16,12 @@ data class Progress(
      * écrans désignent le même.
      */
     val next: Badge?,
+    /** Ce qui pousse fane-t-il, ou se remet-il ? */
+    val vitality: Vitality = Vitality.FLOURISHING,
 ) {
+    /** L'étape de ce qui pousse, tirée du niveau. */
+    val stage: Int get() = Growth.stageOf(level)
+
     /** Ce palier est-il pris ? */
     operator fun contains(badge: Badge): Boolean = badge in unlocked
 

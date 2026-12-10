@@ -169,4 +169,29 @@
 
     <string name="ds_medical_disclaimer">Hexavore is a personal tracking tool. It is not a medical device and does not diagnose, treat, cure, or prevent any medical condition. Consult a healthcare professional for medical advice, diagnosis, or treatment.</string>
 
+    <!-- What grows with progress (Appearance › What grows). One name per stage, eight
+         stages each. The tree gains something to discover at each stage; the crystal
+         spire branches out, then gathers shards in orbit. -->
+    <string name="ds_growth_plant">Your tree</string>
+    <string name="ds_growth_crystal">Your crystal</string>
+    <string name="ds_growth_plant_0">Seed</string>
+    <string name="ds_growth_plant_1">Sprout</string>
+    <string name="ds_growth_plant_2">Young plant</string>
+    <string name="ds_growth_plant_3">The lantern</string>
+    <string name="ds_growth_plant_4">The swing</string>
+    <string name="ds_growth_plant_5">The nest</string>
+    <string name="ds_growth_plant_6">The treehouse</string>
+    <string name="ds_growth_plant_7">The village</string>
+    <string name="ds_growth_crystal_0">Seed</string>
+    <string name="ds_growth_crystal_1">Prism</string>
+    <string name="ds_growth_crystal_2">Branches</string>
+    <string name="ds_growth_crystal_3">Boughs</string>
+    <string name="ds_growth_crystal_4">Orbit</string>
+    <string name="ds_growth_crystal_5">Ring</string>
+    <string name="ds_growth_crystal_6">Base</string>
+    <string name="ds_growth_crystal_7">Great spire</string>
+    <string name="ds_growth_description">%1$s: %2$s</string>
+    <string name="ds_growth_description_wilted">%1$s: %2$s, wilting</string>
+    <string name="ds_growth_description_recovering">%1$s: %2$s, recovering</string>
+
 </resources>

@@ -36,8 +36,11 @@ object Joker {
     const val MAX_HELD: Int = 2
 }
 
-/** La série de saisie, ses jokers en réserve et les jours qu'ils ont gelés. */
-data class LoggingRun(val days: Int, val jokers: Int, val frozen: Set<LocalDate>)
+/**
+ * La série de saisie, ses jokers en réserve et les jours qu'ils ont gelés. [broken] : la
+ * série a cassé au moins une fois depuis le premier jour noté du journal relu.
+ */
+data class LoggingRun(val days: Int, val jokers: Int, val frozen: Set<LocalDate>, val broken: Boolean = false)
 
 /**
  * Rejoue le journal jour par jour, du premier jour noté à aujourd'hui. Un jour clos et vide
@@ -49,6 +52,7 @@ data class LoggingRun(val days: Int, val jokers: Int, val frozen: Set<LocalDate>
 fun loggingRun(logged: Set<LocalDate>, today: LocalDate): LoggingRun {
     var days = 0
     var jokers = 0
+    var broken = false
     val frozen = mutableSetOf<LocalDate>()
 
     fun countLogged() {
@@ -68,12 +72,13 @@ fun loggingRun(logged: Set<LocalDate>, today: LocalDate): LoggingRun {
                 // Sans joker, la série casse ; elle n'en avait donc plus aucun.
                 days = 0
                 frozen.clear()
+                broken = true
             }
         }
         day = day.plusDays(1)
     }
     if (today in logged) countLogged()
-    return LoggingRun(days, jokers, frozen)
+    return LoggingRun(days, jokers, frozen, broken)
 }
 
 /**

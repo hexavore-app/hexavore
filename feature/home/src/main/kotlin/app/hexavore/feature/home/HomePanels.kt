@@ -11,6 +11,7 @@ import app.hexavore.domain.goal.AdjustmentSuggestion
 import app.hexavore.domain.notice.Notice
 import app.hexavore.domain.profile.UnitSystem
 import app.hexavore.domain.progress.Badge
+import app.hexavore.domain.progress.GrowthKind
 import app.hexavore.domain.progress.Progress
 import app.hexavore.domain.usecase.AdjustmentResponse
 import java.time.LocalDate
@@ -29,6 +30,8 @@ data class QuickEntry(
 @Immutable
 data class ProgressPanel(
     val progress: Progress = Progress.NONE,
+    /** Ce qui pousse avec elle, choisi dans l'apparence. */
+    val growthKind: GrowthKind = GrowthKind.PLANT,
     /** Le palier qui vient de tomber, un à la fois, ou `null`. */
     val celebrating: Badge? = null,
     val onCelebrated: () -> Unit = {},
@@ -60,9 +63,11 @@ internal fun progressPanel(onOpen: () -> Unit): ProgressPanel {
     val viewModel: HomeProgressViewModel = hiltViewModel()
     val progress by viewModel.uiState.collectAsStateWithLifecycle()
     val celebrating by viewModel.celebrating.collectAsStateWithLifecycle()
+    val growthKind by viewModel.growthKind.collectAsStateWithLifecycle()
 
     return ProgressPanel(
         progress = progress,
+        growthKind = growthKind,
         celebrating = celebrating.firstOrNull(),
         onCelebrated = viewModel::onCelebrated,
         onOpen = onOpen,
