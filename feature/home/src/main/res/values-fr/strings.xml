@@ -224,9 +224,13 @@
     <string name="home_open_progress">Ta progression</string>
     <string name="home_level_a11y">Niveau %1$d, %2$s de suite. %3$s. Ouvrir ta progression.</string>
 
-    <!-- Ce qui passe a l’ecran quand un palier tombe. Rien a fermer : l’animation
-         passe, et on continue a noter dessous. -->
+    <!-- Ce qui passe a l’ecran quand un palier tombe ou qu'un niveau monte. Rien a
+         fermer : l’animation passe, ou un toucher la passe. -->
     <string name="home_celebration_title">Bravo !</string>
+    <string name="home_celebration_level">Niveau %1$d !</string>
+    <string name="home_celebration_level_body">Chaque plat noté te fait avancer.</string>
+    <!-- « Ton arbre grandit : Le nid » -->
+    <string name="home_celebration_stage">%1$s grandit : %2$s</string>
     <!-- Des pluriels et non des chaînes : le premier palier doré tombe à un jour, et
          s'annonçait « 1 journées dorées d'affilée ». -->
     <plurals name="home_badge_streak">

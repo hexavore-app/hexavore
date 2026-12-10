@@ -11,6 +11,7 @@ import app.hexavore.domain.diary.EntryId
 import app.hexavore.domain.diary.EntrySource
 import app.hexavore.domain.diary.FoodEntry
 import app.hexavore.domain.nutrition.Macros
+import app.hexavore.domain.progress.Achievement
 import app.hexavore.domain.progress.Badge
 import app.hexavore.domain.usecase.AdvanceProgress
 import app.hexavore.domain.usecase.ObserveGrowthKind
@@ -51,7 +52,7 @@ internal class HomeProgressViewModelTest {
         val observation = backgroundScope.launch { viewModel.uiState.collect { } }
         advanceUntilIdle()
 
-        assertTrue(Badge.DISHES_10 in viewModel.celebrating.value)
+        assertTrue(Achievement.BadgeUnlocked(Badge.DISHES_10) in viewModel.celebrating.value)
         observation.cancel()
     }
 
@@ -68,7 +69,7 @@ internal class HomeProgressViewModelTest {
         val seconde = backgroundScope.launch { viewModel.uiState.collect { } }
         advanceUntilIdle()
 
-        assertEquals(emptyList<Badge>(), viewModel.celebrating.value)
+        assertEquals(emptyList<Achievement>(), viewModel.celebrating.value)
         seconde.cancel()
     }
 

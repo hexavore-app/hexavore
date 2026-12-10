@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -40,7 +39,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import app.hexavore.core.designsystem.component.Celebration
 import app.hexavore.core.designsystem.theme.Spacing
 import app.hexavore.core.designsystem.theme.Timing
 import app.hexavore.domain.appearance.DishDisplayStyle
@@ -279,17 +277,12 @@ private fun Overlays(tour: (@Composable (ScrollState) -> Unit)?, scroll: ScrollS
         return
     }
 
-    // Par-dessus tout, sans rien bloquer, aux marges du systeme.
-    progress.celebrating?.let { badge ->
-        // Une composition par palier : avec le titre pour cle, le second palier heritait
+    // Par-dessus tout, aux marges du systeme.
+    progress.celebrating?.let { achievement ->
+        // Une composition par evenement : avec le titre pour cle, le second palier heritait
         // d'un minuteur ecoule et la file se bloquait.
-        key(badge) {
-            Celebration(
-                title = stringResource(R.string.home_celebration_title),
-                subtitle = badgeLabel(badge),
-                onDone = progress.onCelebrated,
-                modifier = Modifier.safeDrawingPadding(),
-            )
+        key(achievement) {
+            AchievementCelebration(achievement, progress)
         }
     }
 }
