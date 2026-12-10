@@ -118,6 +118,22 @@
     <string name="entry_photo_pick">Choisir dans la galerie</string>
     <string name="entry_photo_remove">Supprimer la photo</string>
 
+    <!-- Sous une proposition d'IA pas encore enregistrée : dire au modèle ce qui cloche,
+         et le laisser refaire ses lignes. Les lignes ajoutées à la main restent. -->
+    <string name="entry_revise_prompt">Quelque chose cloche ?</string>
+    <string name="entry_revise_open">Corriger avec l\'IA</string>
+    <string name="entry_revise_done">Repris par l\'IA.</string>
+    <string name="entry_revise_undo">Annuler la reprise</string>
+    <string name="entry_revise_title">Qu\'est-ce qui ne va pas ?</string>
+    <string name="entry_revise_hint">L\'IA refait ses lignes avec ta précision. Celles que tu as ajoutées restent.</string>
+    <string name="entry_revise_field">Ta précision</string>
+    <string name="entry_revise_example">Ex. c\'était du riz complet, et 150 g, pas 300</string>
+    <string name="entry_revise_send">Reprendre</string>
+    <string name="entry_revise_retry">Réessayer</string>
+    <string name="entry_revise_cancel">Annuler</string>
+    <string name="entry_revise_stop">Arrêter</string>
+    <string name="entry_revise_working">L\'IA reprend sa proposition…</string>
+
     <string name="entry_unavailable_title">Plat introuvable</string>
     <string name="entry_unavailable_body">Impossible de rouvrir ce plat. Il a peut-être été supprimé ailleurs.</string>
 

@@ -107,10 +107,10 @@ private fun AiConfiguration.geminiRequest(input: RecognitionInput, prompt: Syste
 private fun RecognitionInput.geminiParts(): List<GeminiPart> = when (this) {
     is RecognitionInput.Photo -> listOf(
         GeminiPart(inlineData = GeminiInlineData(data = Base64.getEncoder().encodeToString(jpeg))),
-        GeminiPart(text = note?.let { "$GEMINI_PHOTO_REQUEST\n\n$it" } ?: GEMINI_PHOTO_REQUEST),
+        GeminiPart(text = userText()),
     )
 
-    is RecognitionInput.Text -> listOf(GeminiPart(text = description))
+    is RecognitionInput.Text -> listOf(GeminiPart(text = userText()))
 }
 
 private fun Response<GeminiResponse>.toGeminiOutcome(): RecognitionOutcome {
@@ -163,4 +163,3 @@ private const val GEMINI_FORBIDDEN = 403
 private const val GEMINI_TOO_MANY_REQUESTS = 429
 private const val GEMINI_UNAVAILABLE = 503
 private const val GEMINI_DETAIL_LIMIT = 400
-private const val GEMINI_PHOTO_REQUEST = "Analyse ce repas."

@@ -27,6 +27,8 @@ internal data class EntryMemory(
     val photo: String? = null,
     val photoRemoved: Boolean = false,
     val photoChoices: Int = 0,
+    /** Le formulaire d'avant une reprise par l'IA, tant qu'on peut l'annuler. */
+    val beforeRevision: FormMemoryState? = null,
 )
 
 /** La mémoire relue, dans les types de l'écran. */
@@ -36,6 +38,7 @@ internal data class RecalledEntry(
     val photo: PhotoFile?,
     val photoRemoved: Boolean,
     val photoChoices: Int,
+    val beforeRevision: EntryForm?,
 )
 
 internal fun EntryMemory.recalled(): RecalledEntry = RecalledEntry(
@@ -44,6 +47,7 @@ internal fun EntryMemory.recalled(): RecalledEntry = RecalledEntry(
     photo = photo?.let(::PhotoFile),
     photoRemoved = photoRemoved,
     photoChoices = photoChoices,
+    beforeRevision = beforeRevision?.toForm(),
 )
 
 @Serializable
@@ -55,6 +59,7 @@ internal data class FormMemoryState(
     val favoriteId: String? = null,
     val title: String? = null,
     val moment: String,
+    val request: String? = null,
 )
 
 internal fun EntryForm.toMemory() = FormMemoryState(
@@ -65,6 +70,7 @@ internal fun EntryForm.toMemory() = FormMemoryState(
     favoriteId = favoriteId?.value,
     title = title,
     moment = moment.name,
+    request = request,
 )
 
 private fun FormMemoryState.toForm() = EntryForm(
@@ -75,6 +81,7 @@ private fun FormMemoryState.toForm() = EntryForm(
     favoriteId = favoriteId?.let(::FavoriteDishId),
     title = title,
     moment = MealMoment.valueOf(moment),
+    request = request,
 )
 
 @Serializable

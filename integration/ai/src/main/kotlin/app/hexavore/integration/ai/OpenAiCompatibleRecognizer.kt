@@ -118,11 +118,11 @@ private fun RecognitionInput.chatContent(): OpenAiContent = when (this) {
                     JPEG_DATA_URI + Base64.getEncoder().encodeToString(jpeg),
                 ),
             ),
-            OpenAiPart(type = TEXT_PART, text = note?.let { "$CHAT_PHOTO_REQUEST\n\n$it" } ?: CHAT_PHOTO_REQUEST),
+            OpenAiPart(type = TEXT_PART, text = userText()),
         ),
     )
 
-    is RecognitionInput.Text -> OpenAiContent.Text(description)
+    is RecognitionInput.Text -> OpenAiContent.Text(userText())
 }
 
 private fun Response<OpenAiResponse>.toChatOutcome(): RecognitionOutcome {
@@ -178,4 +178,3 @@ private const val CHAT_TOO_MANY_REQUESTS = 429
 private const val CHAT_UNAVAILABLE = 503
 private const val CHAT_OVERLOADED = 529
 private const val CHAT_DETAIL_LIMIT = 400
-private const val CHAT_PHOTO_REQUEST = "Analyse ce repas."

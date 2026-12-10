@@ -92,6 +92,9 @@ internal class EntryViewModel @Inject constructor(
     /** Les trois gestes de l'en-tete. */
     val filing = DraftHeaderActions(dishActions, dishId, viewModelScope, form, photo, status)
 
+    /** La reprise d'une proposition par le modele. */
+    val revision = DraftRevision(dishActions.revising, viewModelScope, form, photo)
+
     /**
      * La journée visée, relue seulement quand la date change. Le brouillon ne l'attend
      * pas : il paraît d'abord, le restant suit.
@@ -146,6 +149,13 @@ internal class EntryViewModel @Inject constructor(
             .combine(filing.reportFailed) { state, rate ->
                 if (state is EntryUiState.Content) state.copy(reportFailed = rate) else state
             }
+            // La reprise par l'IA, et ce qu'on peut en annuler.
+            .combine(combine(revision.state, revision.before) { phase, before -> phase to (before != null) }) {
+                    state,
+                    (phase, undoable),
+                ->
+                if (state is EntryUiState.Content) state.copy(revision = phase, revisionUndoable = undoable) else state
+            }
             // Ce que quitter perdrait, en dernier.
             .map { state ->
                 if (state is EntryUiState.Content) {
@@ -178,6 +188,7 @@ internal class EntryViewModel @Inject constructor(
             photoRemoved = kept.photoRemoved
             photo.value = kept.photo?.let { runCatching { composition.keptPhoto(it, kept.form.dishId) }.getOrNull() }
             photoChoices.value = kept.photoChoices
+            revision.restore(kept.beforeRevision)
             status.value = Status.EDITING
         }
     }
@@ -186,9 +197,16 @@ internal class EntryViewModel @Inject constructor(
         // Apres l'ouverture : une photo choisie attend sa fin.
         viewModelScope.launch {
             opening.join()
-            combine(form, photo, photoChoices) { current, image, choices ->
+            combine(form, photo, photoChoices, revision.before) { current, image, choices, before ->
                 current?.takeIf { status.value != Status.SAVED }?.let {
-                    EntryMemory(it.toMemory(), opened?.toMemory(), image?.path, photoRemoved, choices)
+                    EntryMemory(
+                        form = it.toMemory(),
+                        opened = opened?.toMemory(),
+                        photo = image?.path,
+                        photoRemoved = photoRemoved,
+                        photoChoices = choices,
+                        beforeRevision = before?.toMemory(),
+                    )
                 }
             }.collect { kept -> kept?.let(memory::keep) }
         }

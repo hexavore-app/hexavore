@@ -5,11 +5,12 @@ import app.hexavore.domain.usecase.DeleteDish
 import javax.inject.Inject
 
 /**
- * Les trois gestes de l'en-tête qui sortent de l'écran (copier, supprimer, signaler), tous
- * confirmés.
+ * Ce qui sort de l'écran : les trois gestes confirmés de l'en-tête (copier, supprimer,
+ * signaler), et la reprise d'une proposition par le modèle.
  */
 class DraftFiling @Inject constructor(
     val copyTo: CopyDishToDate,
     val delete: DeleteDish,
     val reporting: DraftReporting,
+    val revising: DraftRevising,
 )

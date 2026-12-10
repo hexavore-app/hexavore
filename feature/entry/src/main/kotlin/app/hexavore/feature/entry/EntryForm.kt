@@ -42,6 +42,8 @@ internal data class EntryForm(
     val title: String? = null,
     /** Le moment du plat. Les quatre pastilles le changent, et effacent [title]. */
     val moment: MealMoment,
+    /** Ce que l'utilisateur avait écrit au modèle, pour une reprise. */
+    val request: String? = null,
 ) {
     fun toDraft(): EntryDraft = EntryDraft(
         dishId = dishId,
@@ -51,6 +53,7 @@ internal data class EntryForm(
         favoriteId = favoriteId,
         title = title,
         moment = moment,
+        request = request,
     )
 
     /**
@@ -69,6 +72,7 @@ internal data class EntryForm(
             favoriteId = draft.favoriteId,
             title = draft.title,
             moment = draft.moment,
+            request = draft.request,
         )
     }
 }

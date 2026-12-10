@@ -108,16 +108,14 @@ private fun AiConfiguration.geminiToolEndpoint(): String =
 private fun RecognitionInput.geminiToolParts(): List<GeminiPart> = when (this) {
     is RecognitionInput.Photo -> listOf(
         GeminiPart(inlineData = GeminiInlineData(data = Base64.getEncoder().encodeToString(jpeg))),
-        GeminiPart(text = note?.let { "$TOOL_PHOTO_REQUEST\n\n$it" } ?: TOOL_PHOTO_REQUEST),
+        GeminiPart(text = userText()),
     )
 
-    is RecognitionInput.Text -> listOf(GeminiPart(text = description))
+    is RecognitionInput.Text -> listOf(GeminiPart(text = userText()))
 }
 
 private fun Response<GeminiResponse>.geminiToolFailure(): AiError =
     if (isSuccessful) AiError.Unparseable else geminiError()
-
-private const val TOOL_PHOTO_REQUEST = "Analyse ce repas."
 
 private const val SEARCH_HINT =
     "Cherche des aliments dans le catalogue nutritionnel de l'application. " +

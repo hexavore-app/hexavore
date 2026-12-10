@@ -118,6 +118,22 @@
     <string name="entry_photo_pick">Choose from the gallery</string>
     <string name="entry_photo_remove">Delete the photo</string>
 
+    <!-- Under an AI suggestion not yet saved: tell the model what is wrong, and let it
+         redo its lines. Lines added by hand stay. -->
+    <string name="entry_revise_prompt">Something off?</string>
+    <string name="entry_revise_open">Fix with AI</string>
+    <string name="entry_revise_done">Redone by the AI.</string>
+    <string name="entry_revise_undo">Undo the fix</string>
+    <string name="entry_revise_title">What\'s wrong?</string>
+    <string name="entry_revise_hint">The AI redoes its lines with your note. The ones you added stay.</string>
+    <string name="entry_revise_field">Your note</string>
+    <string name="entry_revise_example">E.g. it was brown rice, and 150 g, not 300</string>
+    <string name="entry_revise_send">Redo</string>
+    <string name="entry_revise_retry">Try again</string>
+    <string name="entry_revise_cancel">Cancel</string>
+    <string name="entry_revise_stop">Stop</string>
+    <string name="entry_revise_working">The AI is redoing its suggestion…</string>
+
     <string name="entry_unavailable_title">Meal not found</string>
     <string name="entry_unavailable_body">Couldn\'t reopen this meal. It may have been deleted somewhere else.</string>
 

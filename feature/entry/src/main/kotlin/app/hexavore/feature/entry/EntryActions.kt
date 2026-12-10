@@ -44,6 +44,14 @@ internal data class EntryActions(
     val onShootPhoto: () -> Unit,
     /** Ouvre le selecteur d'images du systeme, pour un repas photographie plus tot. */
     val onPickPhoto: () -> Unit,
+    /** Ouvre la question de la reprise par l'IA. */
+    val onAskRevision: () -> Unit,
+    /** Renvoie la proposition au modèle avec ce que l'utilisateur a écrit. */
+    val onRevise: (String) -> Unit,
+    /** Ferme la question, ou coupe la reprise en vol. */
+    val onDismissRevision: () -> Unit,
+    /** Rend les lignes d'avant la reprise. */
+    val onUndoRevision: () -> Unit,
     val onRetry: () -> Unit,
     val onClose: () -> Unit,
 )

@@ -58,7 +58,7 @@ class AnalyseMeal(
         // Une description seule ecarte la photo qui trainait : le depot n'a qu'un
         // emplacement. Un echec ici n'annule pas une analyse payee.
         runCatching { stagePhoto((input as? RecognitionInput.Photo)?.jpeg) }
-        pending.offer(draft)
+        pending.offer(draft.copy(request = input.request))
 
         return outcome
     }
@@ -91,7 +91,7 @@ interface AnalysisProgress {
  * ([AnalysisProgress.retrying]) et ne coûte rien, un `503` n'étant pas facturé (au
  * contraire de [AiError.QuotaExceeded]).
  */
-private suspend fun FoodRecognizer.recognizeRetryingWhenBusy(
+internal suspend fun FoodRecognizer.recognizeRetryingWhenBusy(
     input: RecognitionInput,
     progress: AnalysisProgress,
 ): RecognitionOutcome {
