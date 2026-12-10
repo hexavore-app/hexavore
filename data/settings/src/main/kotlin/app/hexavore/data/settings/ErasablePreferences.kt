@@ -35,7 +35,6 @@ internal data class FlowBackedStores(
     val contribution: StoredContributionSettings,
     val adjustment: StoredAdjustmentSettings,
     val notices: StoredNoticeSettings,
-    val deep: StoredDeepAnalysisSettings,
     val reminders: StoredReminderSettings,
     /** L'interrupteur des astuces, que l'ecran des notifications observe. */
     val openings: StoredOpeningLedger,
@@ -46,7 +45,6 @@ internal data class FlowBackedStores(
         contribution.forget()
         adjustment.forget()
         notices.forget()
-        deep.forget()
         reminders.forget()
         openings.forget()
     }

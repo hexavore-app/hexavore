@@ -6,7 +6,6 @@ import app.hexavore.data.settings.FlowBackedStores
 import app.hexavore.data.settings.StoredAdjustmentSettings
 import app.hexavore.data.settings.StoredAiCredentials
 import app.hexavore.data.settings.StoredContributionSettings
-import app.hexavore.data.settings.StoredDeepAnalysisSettings
 import app.hexavore.data.settings.StoredNoticeSettings
 import app.hexavore.data.settings.StoredOpeningLedger
 import app.hexavore.data.settings.StoredReminderSettings
@@ -53,10 +52,9 @@ internal object ErasureModule {
         contribution: StoredContributionSettings,
         adjustment: StoredAdjustmentSettings,
         notices: StoredNoticeSettings,
-        deep: StoredDeepAnalysisSettings,
         reminders: StoredReminderSettings,
         openings: StoredOpeningLedger,
-    ) = FlowBackedStores(credentials, contribution, adjustment, notices, deep, reminders, openings)
+    ) = FlowBackedStores(credentials, contribution, adjustment, notices, reminders, openings)
 
     @Provides
     @Singleton
