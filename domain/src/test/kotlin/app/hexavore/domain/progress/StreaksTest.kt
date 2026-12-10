@@ -127,6 +127,14 @@ internal class StreaksTest {
         assertEquals(3, perfectStreak(perfect, today = MERCREDI.plusDays(1)))
     }
 
+    @Test
+    fun `un jour gele tient la serie parfaite sans la faire monter`() {
+        val perfect = setOf(LUNDI, MERCREDI)
+
+        assertEquals(2, perfectStreak(perfect, today = MERCREDI.plusDays(1), frozen = setOf(MARDI)))
+        assertEquals(1, perfectStreak(perfect, today = MERCREDI.plusDays(1)))
+    }
+
     private fun daysFrom(first: LocalDate, count: Int): Set<LocalDate> =
         (0 until count).map { first.plusDays(it.toLong()) }.toSet()
 

@@ -9,7 +9,7 @@ import java.time.LocalDate
 data class Streaks(
     /** Jours consécutifs portant au moins un plat ; un jour gelé la tient sans la faire monter. */
     val logging: Int,
-    /** Jours consécutifs **clos** et parfaits. Un jour gelé n'est pas parfait. */
+    /** Jours consécutifs **clos** et parfaits. Un jour gelé la tient sans la faire monter. */
     val perfect: Int,
     /** Les jokers en réserve, de 0 à [Joker.MAX_HELD]. */
     val jokers: Int = 0,
@@ -76,12 +76,15 @@ fun loggingRun(logged: Set<LocalDate>, today: LocalDate): LoggingRun {
     return LoggingRun(days, jokers, frozen)
 }
 
-/** La série parfaite, sur les jours clos seulement : la journée en cours n'est pas finie. */
-fun perfectStreak(perfect: Set<LocalDate>, today: LocalDate): Int {
+/**
+ * La série parfaite, sur les jours clos seulement : la journée en cours n'est pas finie. Un
+ * jour [frozen] ne la casse pas et ne la fait pas monter.
+ */
+fun perfectStreak(perfect: Set<LocalDate>, today: LocalDate, frozen: Set<LocalDate> = emptySet()): Int {
     var count = 0
     var cursor = today.minusDays(1)
-    while (cursor in perfect) {
-        count++
+    while (cursor in perfect || cursor in frozen) {
+        if (cursor in perfect) count++
         cursor = cursor.minusDays(1)
     }
     return count

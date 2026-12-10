@@ -65,7 +65,7 @@ class ObserveProgress(
         val run = loggingRun(logged, today)
         val streaks = Streaks(
             logging = run.days,
-            perfect = perfectStreak(perfect, today),
+            perfect = perfectStreak(perfect, today, run.frozen),
             jokers = run.jokers,
             frozen = run.frozen,
         )
