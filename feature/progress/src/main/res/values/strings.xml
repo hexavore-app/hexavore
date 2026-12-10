@@ -11,6 +11,13 @@
     <string name="progress_streak_perfect">Golden streak</string>
     <string name="progress_streak_perfect_hint">Days in a row inside your range</string>
 
+    <!-- Jokers keep the logging streak over a forgotten day. "0 jokers" is fine. -->
+    <plurals name="progress_jokers">
+        <item quantity="one">%1$d joker saved up</item>
+        <item quantity="other">%1$d jokers saved up</item>
+    </plurals>
+    <string name="progress_jokers_hint">You earn one every %1$d days of streak, up to %2$d. It covers a day you forget.</string>
+
     <plurals name="progress_days">
         <item quantity="one">%1$d day</item>
         <item quantity="other">%1$d days</item>

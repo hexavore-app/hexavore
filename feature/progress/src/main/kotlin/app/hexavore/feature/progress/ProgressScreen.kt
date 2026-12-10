@@ -23,6 +23,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.hexavore.core.designsystem.component.ScreenTopBar
 import app.hexavore.core.designsystem.theme.Spacing
+import app.hexavore.domain.progress.Joker
 import app.hexavore.domain.progress.Progress
 
 /** L'écran de progression, branché sur le graphe d'injection. */
@@ -76,6 +77,7 @@ internal fun ProgressScreen(progress: Progress, onClose: () -> Unit, modifier: M
                 )
             }
 
+            JokerLine(progress.streaks.jokers)
             LevelBlock(progress)
             BadgeSection(progress)
         }
@@ -99,6 +101,27 @@ private fun StreakCard(days: Int, label: String, hint: String, modifier: Modifie
         Text(text = label, style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center)
         Text(
             text = hint,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+/** Les jokers en réserve, et comment on les gagne : sans ça, l'annonce tomberait du ciel. */
+@Composable
+private fun JokerLine(jokers: Int) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+    ) {
+        Text(
+            text = pluralStringResource(R.plurals.progress_jokers, jokers, jokers),
+            style = MaterialTheme.typography.titleSmall,
+        )
+        Text(
+            text = stringResource(R.string.progress_jokers_hint, Joker.EARNED_EVERY, Joker.MAX_HELD),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,

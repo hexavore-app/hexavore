@@ -8,6 +8,7 @@ import app.hexavore.domain.goal.Goals
 import app.hexavore.domain.goal.activeOn
 import app.hexavore.domain.nutrition.MacroTotals
 import app.hexavore.domain.progress.Badge
+import app.hexavore.domain.progress.JOURNAL_WINDOW_DAYS
 import app.hexavore.domain.progress.Level
 import app.hexavore.domain.progress.PerfectDay
 import app.hexavore.domain.progress.Points
@@ -16,7 +17,7 @@ import app.hexavore.domain.progress.ProgressStore
 import app.hexavore.domain.progress.StoredProgress
 import app.hexavore.domain.progress.Streaks
 import app.hexavore.domain.progress.Tally
-import app.hexavore.domain.progress.loggingStreak
+import app.hexavore.domain.progress.loggingRun
 import app.hexavore.domain.progress.perfectStreak
 import app.hexavore.domain.time.Clock
 import kotlinx.coroutines.flow.Flow
@@ -30,7 +31,7 @@ import java.time.LocalDate
  * Séries, points et compte des plats se recalculent depuis le journal à chaque changement :
  * noter un plat fait monter les points dans la seconde. Ce que le journal ne peut redire
  * (paliers pris, meilleurs scores) vient de [ProgressStore], et la lecture garde le plus
- * grand des deux. Le journal n'est relu que sur [WINDOW_DAYS] jours ; au-delà, le plancher
+ * grand des deux. Le journal n'est relu que sur [JOURNAL_WINDOW_DAYS] jours ; au-delà, le plancher
  * rangé prend le relais. Les plats d'exemple du tour guidé ne comptent pas : ce qui se
  * range ne se reprend pas.
  */
@@ -43,7 +44,7 @@ class ObserveProgress(
     operator fun invoke(): Flow<Progress> {
         val today = clock.today()
         return combine(
-            diary.observeRange(today.minusDays(WINDOW_DAYS), today).map { it.filterNot(Dish::isTourSample) },
+            diary.observeRange(today.minusDays(JOURNAL_WINDOW_DAYS), today).map { it.filterNot(Dish::isTourSample) },
             goals.observeAll(),
             store.observe(),
         ) { dishes, allGoals, stored ->
@@ -61,9 +62,12 @@ class ObserveProgress(
         val logged = byDay.keys
         val perfect = byDay.filterKeys { it.isBefore(today) }.filterValues { isPerfect(it, allGoals) }.keys
 
+        val run = loggingRun(logged, today)
         val streaks = Streaks(
-            logging = loggingStreak(logged, today),
-            perfect = perfectStreak(perfect, today),
+            logging = run.days,
+            perfect = perfectStreak(perfect, today, run.frozen),
+            jokers = run.jokers,
+            frozen = run.frozen,
         )
         // Le plus grand des deux, partout.
         val tally = Tally(
@@ -138,9 +142,4 @@ class ObserveProgress(
             }
             (badge.threshold - done).coerceAtLeast(0).toDouble() / badge.threshold
         }
-
-    private companion object {
-        /** Un peu plus d'un an, pour constater le palier des 365 jours sur le journal seul. */
-        const val WINDOW_DAYS = 400L
-    }
 }

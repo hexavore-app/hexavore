@@ -139,6 +139,20 @@ internal class ProgressTest {
     }
 
     @Test
+    fun `un joker gele la veille vide, sans en payer la journee`() = runTest {
+        val hier = TODAY.minusDays(1)
+        val semaine = (2L..8L).flatMap { dishesOn(TODAY.minusDays(it), count = 1) }
+
+        val progress = observe(semaine)
+
+        assertEquals(7, progress.streaks.logging)
+        assertEquals(0, progress.streaks.jokers)
+        assertEquals(setOf(hier), progress.streaks.frozen)
+        // Sept journees closes paient, le jour gele non.
+        assertEquals(7L * (Points.PER_DISH + Points.PER_LOGGED_DAY), progress.points)
+    }
+
+    @Test
     fun `un palier deja pris garde sa date`() = runTest {
         // Un palier pris garde sa date.
         val advance = AdvanceProgress(store, clock)

@@ -101,6 +101,14 @@ class ShouldRemindTest {
     }
 
     @Test
+    fun `la serie sonne quand un joker a tenu hier`() = runTest {
+        // Sept jours notes, puis hier vide : le joker l'a gele, la serie court encore.
+        diary.setContent((2L..8L).map { dish(TODAY.minusDays(it)) })
+
+        assertTrue(shouldRemind(Reminder.STREAK))
+    }
+
+    @Test
     fun `la serie eteinte se tait meme quand elle court`() = runTest {
         diary.setContent(listOf(dish(TODAY.minusDays(1))))
         settings.setEnabled(Reminder.STREAK, enabled = false)

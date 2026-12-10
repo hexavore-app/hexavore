@@ -339,4 +339,12 @@
         <item quantity="one">%1$d étoile sur %2$d</item>
         <item quantity="other">%1$d étoiles sur %2$d</item>
     </plurals>
+
+    <!-- Un joker a couvert un ou plusieurs jours vides : dit à l\'ouverture suivante, hors
+         du rythme des astuces. -->
+    <string name="opening_joker_title">Ta série tient 🃏</string>
+    <plurals name="opening_joker_body">
+        <item quantity="one">Un joker a couvert une journée sans rien de noté. Tu en gagnes un tous les %2$d jours de série.</item>
+        <item quantity="other">%1$d jokers ont couvert %1$d journées sans rien de noté. Tu en gagnes un tous les %2$d jours de série.</item>
+    </plurals>
 </resources>

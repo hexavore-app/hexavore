@@ -11,6 +11,13 @@
     <string name="progress_streak_perfect">Série dorée</string>
     <string name="progress_streak_perfect_hint">Jours d\'affilée dans ta fourchette</string>
 
+    <!-- Les jokers tiennent la série un jour oublié. « 0 joker » se dit bien. -->
+    <plurals name="progress_jokers">
+        <item quantity="one">%1$d joker en réserve</item>
+        <item quantity="other">%1$d jokers en réserve</item>
+    </plurals>
+    <string name="progress_jokers_hint">Tu en gagnes un tous les %1$d jours de série, %2$d au plus. Il couvre un jour oublié.</string>
+
     <plurals name="progress_days">
         <item quantity="one">%1$d jour</item>
         <item quantity="other">%1$d jours</item>
