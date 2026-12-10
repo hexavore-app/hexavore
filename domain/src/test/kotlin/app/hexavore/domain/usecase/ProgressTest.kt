@@ -46,6 +46,21 @@ internal class ProgressTest {
     }
 
     @Test
+    fun `seuls les trois premiers plats du jour rapportent`() = runTest {
+        // Decouper un repas en dix plats ne paie pas.
+        val progress = observe(dishesOn(TODAY, count = Points.DISHES_PER_DAY + 4))
+
+        assertEquals(Points.DISHES_PER_DAY.toLong() * Points.PER_DISH, progress.points)
+    }
+
+    @Test
+    fun `le plafond se compte jour par jour`() = runTest {
+        val progress = observe(dishesOn(TODAY, count = 3) + dishesOn(TODAY.minusDays(1), count = 3))
+
+        assertEquals(6L * Points.PER_DISH + Points.PER_LOGGED_DAY, progress.points)
+    }
+
+    @Test
     fun `une journee close ajoute ce qu'une journee en cours n'ajoute pas`() = runTest {
         // Le jour en cours ne paie pas sa journee.
         val progress = observe(dishesOn(TODAY.minusDays(1), count = 1))

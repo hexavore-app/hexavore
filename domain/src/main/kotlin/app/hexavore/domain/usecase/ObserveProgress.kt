@@ -100,7 +100,8 @@ class ObserveProgress(
 
     /**
      * Ce que le journal vaut en points. Le jour en cours compte ses plats mais pas sa
-     * journée, qui n'est pas close.
+     * journée, qui n'est pas close. Au-delà de [Points.DISHES_PER_DAY] plats, un jour ne
+     * rapporte plus rien de ses plats.
      */
     private fun pointsOf(
         dishes: List<Dish>,
@@ -110,7 +111,8 @@ class ObserveProgress(
         unlocked: Set<Badge>,
     ): Long {
         val closedDays = logged.count { it.isBefore(today) }
-        return dishes.size.toLong() * Points.PER_DISH +
+        val paidDishes = dishes.groupingBy { it.date }.eachCount().values.sumOf { minOf(it, Points.DISHES_PER_DAY) }
+        return paidDishes.toLong() * Points.PER_DISH +
             closedDays.toLong() * Points.PER_LOGGED_DAY +
             perfect.size.toLong() * Points.PER_PERFECT_DAY +
             unlocked.sumOf { it.reward.toLong() }
