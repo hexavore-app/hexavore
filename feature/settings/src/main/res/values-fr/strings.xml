@@ -323,7 +323,7 @@
     <string name="photos_erase_cancel">Annuler</string>
 
     <string name="settings_appearance_title">Apparence</string>
-    <string name="settings_appearance_subtitle">Langue, thème, unités et affichage des plats</string>
+    <string name="settings_appearance_subtitle">Langue, thème, unités, plats et ce qui pousse</string>
 
     <string name="appearance_title">Apparence</string>
     <string name="appearance_close">Fermer</string>
@@ -355,6 +355,10 @@
     <string name="appearance_units_imperial">Impérial (oz, fl oz, lb, pieds et pouces)</string>
     <string name="appearance_units_note">Change l\'affichage et la saisie. Tes données ne bougent pas : un plat noté en grammes reste en grammes.</string>
     <string name="appearance_theme_note">« Suivre le système » suit le réglage d\'Android.</string>
+    <string name="appearance_growth_title">Ce qui pousse</string>
+    <string name="appearance_growth_plant">Un arbre</string>
+    <string name="appearance_growth_crystal">Un cristal</string>
+    <string name="appearance_growth_note">Il grandit avec ton niveau et fane si tu arrêtes de noter. Changer garde ton étape.</string>
 
     <!-- ===== Pastilles ============================================================
          Aucune notification systeme : ce sont des points colorés qu'on voit en ouvrant

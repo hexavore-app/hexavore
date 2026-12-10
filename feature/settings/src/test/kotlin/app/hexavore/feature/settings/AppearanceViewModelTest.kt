@@ -11,8 +11,10 @@ import app.hexavore.domain.profile.UnitSystem
 import app.hexavore.domain.profile.UserProfile
 import app.hexavore.domain.profile.WeeklySessions
 import app.hexavore.domain.profile.WorkActivity
+import app.hexavore.domain.progress.GrowthKind
 import app.hexavore.domain.usecase.ChooseUnitSystem
 import app.hexavore.domain.usecase.ObserveDishStyle
+import app.hexavore.domain.usecase.ObserveGrowthKind
 import app.hexavore.domain.usecase.ObserveUnitSystem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -142,6 +144,18 @@ internal class AppearanceViewModelTest {
     }
 
     @Test
+    fun `choisir le cristal l enregistre et le montre`() = runTest(dispatcher) {
+        val modele = modele()
+        assertEquals(GrowthKind.PLANT, modele.uiState.value.growthKind)
+
+        modele.onGrowthKind(GrowthKind.CRYSTAL)
+        advanceUntilIdle()
+
+        assertEquals(GrowthKind.CRYSTAL, modele.uiState.value.growthKind)
+        assertEquals(GrowthKind.CRYSTAL, settings.currentGrowthKind, "le choix doit etre ecrit, pas seulement affiche")
+    }
+
+    @Test
     fun `un magasin illisible laisse l ecran ouvert, sur le simplifie`() = runTest(dispatcher) {
         // Le repli est le simple.
         val abime = InMemoryAppearanceSettings(initialStyle = DishDisplayStyle.DETAILED, failure = true)
@@ -162,6 +176,7 @@ internal class AppearanceViewModelTest {
         chooseUnits = ChooseUnitSystem(profils),
         observeUnits = ObserveUnitSystem(profils),
         observeDishStyle = ObserveDishStyle(apparence),
+        observeGrowthKind = ObserveGrowthKind(apparence),
     )
 
     private companion object {

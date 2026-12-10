@@ -1,6 +1,7 @@
 package app.hexavore.di
 
 import app.hexavore.domain.ai.AiSettings
+import app.hexavore.domain.appearance.AppearanceSettings
 import app.hexavore.domain.opening.OpeningContext
 import app.hexavore.domain.opening.OpeningLedger
 import app.hexavore.domain.opening.OpeningSituations
@@ -33,5 +34,6 @@ object OpeningModule {
         tips: TipSettings,
         context: OpeningContext,
         clock: Clock,
-    ): OpeningMessages = OpeningMessages(ledger, tips, context, clock)
+        appearance: AppearanceSettings,
+    ): OpeningMessages = OpeningMessages(ledger, tips, context, clock, appearance)
 }

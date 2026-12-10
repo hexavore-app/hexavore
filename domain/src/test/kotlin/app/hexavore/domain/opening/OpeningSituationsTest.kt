@@ -41,6 +41,8 @@ class OpeningSituationsTest {
                 tourSeen = true,
                 crashPending = true,
                 frozen = setOf(TODAY.minusDays(1)),
+                // Sept journees notees valent le niveau 2 : la deuxieme etape.
+                stage = 1,
             ),
             situation,
         )

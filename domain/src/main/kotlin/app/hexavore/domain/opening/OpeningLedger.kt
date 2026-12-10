@@ -23,6 +23,7 @@ interface OpeningLedger {
  * @property ratingAfter l'ouverture avant laquelle elle ne revient pas, après « Plus
  *   tard ».
  * @property jokerAnnounced le dernier jour gelé déjà annoncé.
+ * @property growthOffered le choix de ce qui pousse a été proposé.
  */
 data class OpeningRecord(
     val openings: Int = 0,
@@ -32,6 +33,7 @@ data class OpeningRecord(
     val ratingClosed: Boolean = false,
     val ratingAfter: Int = 0,
     val jokerAnnounced: LocalDate? = null,
+    val growthOffered: Boolean = false,
 )
 
 /**

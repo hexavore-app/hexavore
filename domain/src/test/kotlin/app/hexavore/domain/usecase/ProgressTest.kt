@@ -18,6 +18,7 @@ import app.hexavore.domain.nutrition.Macros
 import app.hexavore.domain.progress.Badge
 import app.hexavore.domain.progress.Points
 import app.hexavore.domain.progress.StoredProgress
+import app.hexavore.domain.progress.Vitality
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -165,6 +166,16 @@ internal class ProgressTest {
         assertEquals(setOf(hier), progress.streaks.frozen)
         // Sept journees closes paient, le jour gele non.
         assertEquals(7L * (Points.PER_DISH + Points.PER_LOGGED_DAY), progress.points)
+    }
+
+    @Test
+    fun `une serie cassee fait faner, et l'etape ne recule pas`() = runTest {
+        val avant = observe(dishesOn(TODAY.minusDays(10), count = 3))
+        val apres = observe(dishesOn(TODAY.minusDays(10), count = 3) + dishesOn(TODAY, count = 1))
+
+        assertEquals(Vitality.WILTED, avant.vitality)
+        assertEquals(Vitality.RECOVERING, apres.vitality)
+        assertTrue(apres.stage >= avant.stage)
     }
 
     @Test

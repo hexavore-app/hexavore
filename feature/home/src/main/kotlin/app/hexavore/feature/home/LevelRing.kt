@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -25,21 +24,26 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.hexavore.core.designsystem.component.GrowthArt
+import app.hexavore.core.designsystem.component.growthDescription
 import app.hexavore.core.designsystem.theme.NeonTheme
+import app.hexavore.domain.progress.GrowthKind
 import app.hexavore.domain.progress.Progress
 
 /**
  * Le niveau en anneau dans la barre du haut, aujourd'hui seulement (un niveau au-dessus
- * d'une vieille journée laisserait croire qu'il en parle). Le numéro au centre. En
- * `primary` : une teinte de macro ferait croire à un septième compteur.
+ * d'une vieille journée laisserait croire qu'il en parle). Ce qui pousse au centre : le
+ * numéro est dans la progression, et dans le libellé. En `primary` : une teinte de macro
+ * ferait croire à un septième compteur.
  */
 @Composable
-internal fun LevelRing(progress: Progress, onOpen: () -> Unit, modifier: Modifier = Modifier) {
+internal fun LevelRing(progress: Progress, kind: GrowthKind, onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val days = progress.streaks.logging
     val label = stringResource(
         R.string.home_level_a11y,
         progress.level.number,
         pluralStringResource(R.plurals.home_streak_days, days, days),
+        growthDescription(kind, progress.stage, progress.vitality),
     )
 
     // La jauge glisse : le progres se voit arriver.
@@ -86,10 +90,11 @@ internal fun LevelRing(progress: Progress, onOpen: () -> Unit, modifier: Modifie
                 style = Stroke(width = stroke, cap = StrokeCap.Round),
             )
         }
-        Text(
-            text = progress.level.number.toString(),
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface,
+        GrowthArt(
+            kind = kind,
+            stage = progress.stage,
+            vitality = progress.vitality,
+            modifier = Modifier.size(ArtSize),
         )
     }
 }
@@ -98,6 +103,9 @@ internal fun LevelRing(progress: Progress, onOpen: () -> Unit, modifier: Modifie
 private val RingSize: Dp = 44.dp
 
 private val Thickness: Dp = 4.dp
+
+/** Le dessin tient dans l'anneau, sans toucher la jauge. */
+private val ArtSize: Dp = 34.dp
 
 private const val FULL_TURN = 360f
 

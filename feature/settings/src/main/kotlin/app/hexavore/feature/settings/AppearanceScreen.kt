@@ -31,10 +31,11 @@ import app.hexavore.domain.appearance.ThemeMode
 import app.hexavore.domain.language.ContentLanguage
 import app.hexavore.domain.language.LanguageMode
 import app.hexavore.domain.profile.UnitSystem
+import app.hexavore.domain.progress.GrowthKind
 
 /**
- * L'apparence : langue (en tête, pour qui ne sait pas lire l'écran), thème, unités, style
- * des plats. Des choix exclusifs : un interrupteur ne saurait pas dire « suivre le
+ * L'apparence : langue (en tête, pour qui ne sait pas lire l'écran), thème, ce qui pousse,
+ * unités, style des plats. Des choix exclusifs : un interrupteur ne saurait pas dire « suivre le
  * système ».
  */
 @Composable
@@ -47,6 +48,7 @@ internal fun AppearanceRoute(onClose: () -> Unit, viewModel: AppearanceViewModel
         onTheme = viewModel::onTheme,
         onUnits = viewModel::onUnits,
         onDishStyle = viewModel::onDishStyle,
+        onGrowthKind = viewModel::onGrowthKind,
         onClose = onClose,
     )
 }
@@ -58,6 +60,7 @@ private fun AppearanceScreen(
     onTheme: (ThemeMode) -> Unit,
     onUnits: (UnitSystem) -> Unit,
     onDishStyle: (DishDisplayStyle) -> Unit,
+    onGrowthKind: (GrowthKind) -> Unit,
     onClose: () -> Unit,
 ) {
     Scaffold(
@@ -94,6 +97,7 @@ private fun AppearanceScreen(
                 labelOf = { it.labelRes },
                 onSelect = onTheme,
             )
+            GrowthChoice(selected = state.growthKind, onSelect = onGrowthKind)
             ChoiceSection(
                 titleRes = R.string.appearance_units_title,
                 noteRes = R.string.appearance_units_note,
@@ -112,6 +116,19 @@ private fun AppearanceScreen(
             )
         }
     }
+}
+
+/** Ce qui pousse avec la progression, à côté du thème : c'est un choix d'apparence. */
+@Composable
+private fun GrowthChoice(selected: GrowthKind, onSelect: (GrowthKind) -> Unit) {
+    ChoiceSection(
+        titleRes = R.string.appearance_growth_title,
+        noteRes = R.string.appearance_growth_note,
+        options = GrowthKind.entries,
+        selected = selected,
+        labelOf = { it.labelRes },
+        onSelect = onSelect,
+    )
 }
 
 /** Un réglage : son titre, ses choix exclusifs, et la phrase qui dit ce qu'il fait. */
@@ -187,6 +204,13 @@ private val ThemeMode.labelRes: Int
         ThemeMode.LIGHT -> R.string.appearance_theme_light
         ThemeMode.DARK -> R.string.appearance_theme_dark
         ThemeMode.SYSTEM -> R.string.appearance_theme_system
+    }
+
+/** Le libellé de ce qui pousse, par la même table et pour la même raison. */
+private val GrowthKind.labelRes: Int
+    get() = when (this) {
+        GrowthKind.PLANT -> R.string.appearance_growth_plant
+        GrowthKind.CRYSTAL -> R.string.appearance_growth_crystal
     }
 
 /** Le libellé d'un système d'unités, par la même table et pour la même raison. */

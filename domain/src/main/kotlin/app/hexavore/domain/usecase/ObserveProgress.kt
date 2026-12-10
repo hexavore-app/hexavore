@@ -17,6 +17,7 @@ import app.hexavore.domain.progress.ProgressStore
 import app.hexavore.domain.progress.StoredProgress
 import app.hexavore.domain.progress.Streaks
 import app.hexavore.domain.progress.Tally
+import app.hexavore.domain.progress.Vitality
 import app.hexavore.domain.progress.loggingRun
 import app.hexavore.domain.progress.perfectStreak
 import app.hexavore.domain.time.Clock
@@ -85,6 +86,7 @@ class ObserveProgress(
             tally = tally,
             unlocked = stored.unlocked,
             next = nextBadge(tally, stored.unlocked.keys),
+            vitality = Vitality.of(run),
         )
     }
 

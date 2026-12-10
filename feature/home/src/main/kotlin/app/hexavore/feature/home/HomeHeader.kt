@@ -114,7 +114,7 @@ private fun DayTitle(
         Row(verticalAlignment = Alignment.CenterVertically) {
             // Aujourd'hui seulement.
             if (day == null || day == today) {
-                LevelRing(progress = progress.progress, onOpen = progress.onOpen)
+                LevelRing(progress = progress.progress, kind = progress.growthKind, onOpen = progress.onOpen)
             }
             IconButton(onClick = actions.onOpenWeight) {
                 WithNoticeDot(

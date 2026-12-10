@@ -8,8 +8,10 @@ import app.hexavore.domain.appearance.ThemeMode
 import app.hexavore.domain.language.LanguageMode
 import app.hexavore.domain.language.LanguageSettings
 import app.hexavore.domain.profile.UnitSystem
+import app.hexavore.domain.progress.GrowthKind
 import app.hexavore.domain.usecase.ChooseUnitSystem
 import app.hexavore.domain.usecase.ObserveDishStyle
+import app.hexavore.domain.usecase.ObserveGrowthKind
 import app.hexavore.domain.usecase.ObserveUnitSystem
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
@@ -20,12 +22,13 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-/** Ce que l'écran Apparence montre : la langue, le thème, les unités, le style. */
+/** Ce que l'écran Apparence montre : la langue, le thème, ce qui pousse, les unités, le style. */
 internal data class AppearanceUiState(
     val language: LanguageMode = LanguageMode.System,
     val theme: ThemeMode = ThemeMode.SYSTEM,
     val units: UnitSystem = UnitSystem.METRIC,
     val dishStyle: DishDisplayStyle = DishDisplayStyle.SIMPLE,
+    val growthKind: GrowthKind = GrowthKind.PLANT,
 )
 
 /**
@@ -40,6 +43,7 @@ internal class AppearanceViewModel @Inject constructor(
     private val chooseUnits: ChooseUnitSystem,
     observeUnits: ObserveUnitSystem,
     observeDishStyle: ObserveDishStyle,
+    observeGrowthKind: ObserveGrowthKind,
 ) : ViewModel() {
     val uiState: StateFlow<AppearanceUiState> =
         combine(
@@ -47,8 +51,9 @@ internal class AppearanceViewModel @Inject constructor(
             settings.observeTheme(),
             observeUnits(),
             observeDishStyle(),
-        ) { language, theme, units, style ->
-            AppearanceUiState(language = language, theme = theme, units = units, dishStyle = style)
+            observeGrowthKind(),
+        ) { language, theme, units, style, growth ->
+            AppearanceUiState(language = language, theme = theme, units = units, dishStyle = style, growthKind = growth)
         }
             .catch { emit(AppearanceUiState()) }
             .stateIn(viewModelScope, SharingStarted.Eagerly, AppearanceUiState())
@@ -72,5 +77,10 @@ internal class AppearanceViewModel @Inject constructor(
 
     fun onDishStyle(style: DishDisplayStyle) {
         viewModelScope.launch { settings.setDishStyle(style) }
+    }
+
+    /** L'étape ne bouge pas : elle vient du niveau, l'autre dessin la reprend. */
+    fun onGrowthKind(kind: GrowthKind) {
+        viewModelScope.launch { settings.setGrowthKind(kind) }
     }
 }

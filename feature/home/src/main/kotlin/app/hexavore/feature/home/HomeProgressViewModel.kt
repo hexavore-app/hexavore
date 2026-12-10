@@ -3,8 +3,10 @@ package app.hexavore.feature.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.hexavore.domain.progress.Badge
+import app.hexavore.domain.progress.GrowthKind
 import app.hexavore.domain.progress.Progress
 import app.hexavore.domain.usecase.AdvanceProgress
+import app.hexavore.domain.usecase.ObserveGrowthKind
 import app.hexavore.domain.usecase.ObserveProgress
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,7 +27,12 @@ import javax.inject.Inject
 class HomeProgressViewModel @Inject constructor(
     observeProgress: ObserveProgress,
     private val advanceProgress: AdvanceProgress,
+    observeGrowthKind: ObserveGrowthKind,
 ) : ViewModel() {
+    /** Ce qui pousse au centre de l'anneau. La plante d'abord, comme une installation neuve. */
+    val growthKind: StateFlow<GrowthKind> = observeGrowthKind()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MILLIS), GrowthKind.PLANT)
+
     /**
      * Les paliers qui attendent d'être fêtés : un rattrapage peut en faire tomber
      * plusieurs.

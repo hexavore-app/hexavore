@@ -23,6 +23,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.hexavore.core.designsystem.component.ScreenTopBar
 import app.hexavore.core.designsystem.theme.Spacing
+import app.hexavore.domain.progress.GrowthKind
 import app.hexavore.domain.progress.Joker
 import app.hexavore.domain.progress.Progress
 
@@ -30,16 +31,17 @@ import app.hexavore.domain.progress.Progress
 @Composable
 internal fun ProgressRoute(onClose: () -> Unit, viewModel: ProgressViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val kind by viewModel.growthKind.collectAsStateWithLifecycle()
 
-    ProgressScreen(progress = state, onClose = onClose)
+    ProgressScreen(progress = state, kind = kind, onClose = onClose)
 }
 
 /**
- * La progression dépliée : les séries, le niveau, puis les paliers. Aucun chiffre n'est un
+ * La progression dépliée : ce qui pousse, les séries, le niveau, puis les paliers. Aucun chiffre n'est un
  * jugement : une série cassée se lit « 0 jour ».
  */
 @Composable
-internal fun ProgressScreen(progress: Progress, onClose: () -> Unit, modifier: Modifier = Modifier) {
+internal fun ProgressScreen(progress: Progress, kind: GrowthKind, onClose: () -> Unit, modifier: Modifier = Modifier) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
@@ -59,6 +61,7 @@ internal fun ProgressScreen(progress: Progress, onClose: () -> Unit, modifier: M
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(Spacing.xl),
         ) {
+            GrowthSection(progress = progress, kind = kind)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.lg),
