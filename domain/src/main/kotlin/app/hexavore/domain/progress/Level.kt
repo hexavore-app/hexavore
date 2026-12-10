@@ -12,8 +12,11 @@ import kotlin.math.sqrt
  * vieille erreur ne fait pas perdre un niveau.
  */
 object Points {
-    /** Un plat noté, quel que soit le mode de saisie. */
+    /** Un plat noté, quel que soit le mode de saisie, dans la limite de [DISHES_PER_DAY]. */
     const val PER_DISH = 10
+
+    /** Les plats du jour qui rapportent : découper un repas en dix ne paie pas. */
+    const val DISHES_PER_DAY = 3
 
     /** Une journée close ayant reçu au moins un plat. */
     const val PER_LOGGED_DAY = 30
