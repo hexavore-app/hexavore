@@ -171,7 +171,7 @@ class MigrationTest {
     // --- Version 2 -> 3 : profil, poids, objectifs versionnes ------------------
 
     @Test
-    fun `un journal ecrit avant la tranche 4 se relit apres`() {
+    fun `un journal ecrit en version 1 se relit apres la migration`() {
         helper.createDatabase(TEST_DATABASE, 1).use { it.seedVersionOne() }
 
         migrate().use { database ->

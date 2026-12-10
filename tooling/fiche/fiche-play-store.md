@@ -234,7 +234,7 @@ Shorter, friendlier wording all over the app.
 ```
 No account, no login, no subscription. Every screen opens without credentials.
 
-Two optional features, the photo analysis and the sentence analysis, call an AI provider with the user's own API key (Google Gemini, Anthropic, OpenAI, Mistral, DeepSeek, or any OpenAI-compatible service). No key is provided: the app has no server, and the request goes straight from the phone to the provider the user chose.
+Two optional features, the photo analysis and the sentence analysis, call an AI provider with the user's own API key (Google Gemini or Anthropic). No key is provided: the app has no server, and the request goes straight from the phone to the provider the user chose.
 
 To try them, a free Google Gemini key can be created in about two minutes at aistudio.google.com, without a card. Paste it in Settings > AI. Without a key, those two buttons explain how to add one, and everything else works: barcode scan, offline food search, the journal, targets, weight log, progress, favourites, export and erase.
 ```
