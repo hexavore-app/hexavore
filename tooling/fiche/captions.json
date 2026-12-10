@@ -2,33 +2,33 @@
   "fr": {
     "tagline": "Six compteurs.\nPas de compte, pas de publicité.",
     "captures": [
-      "Six compteurs,\npas seulement les calories",
+      "Une photo, et l'IA gratuite\nfait les comptes*",
+      "Tu vérifies,\nc'est noté",
+      "Note tes repas,\nregarde-les pousser",
+      "Six repères,\npas seulement les calories",
       "Chaque quartier dit\nce qui l'a rempli",
-      "La journée se lit\nplat par plat",
-      "Tout est modifiable",
-      "3 484 aliments,\nsans réseau",
-      "Une solution IA gratuite\net illimitée*",
-      "Le poids,\net sa tendance réelle",
-      "Vos données sont un fichier,\net il reste chez vous"
+      "Ta journée,\nplat par plat",
+      "3 484 aliments,\nmême sans réseau",
+      "Ton poids,\net sa vraie tendance"
     ],
     "notes": {
-      "6": "*Avec une clé Google Gemini gratuite, dans la limite quotidienne fixée par Google, bien au-delà de ce que demandent vos repas."
+      "1": "*Avec une clé Google Gemini gratuite, dans la limite quotidienne fixée par Google, bien au-delà de ce que demandent tes repas."
     }
   },
   "en": {
     "tagline": "Six counters.\nNo account, no ads.",
     "captures": [
-      "Six counters,\nnot just calories",
-      "Each quarter says\nwhat filled it",
-      "The day reads\nmeal by meal",
-      "Everything is editable",
+      "One photo, and a free AI\ndoes the counting*",
+      "You check,\nit's logged",
+      "Log your meals,\nwatch them grow",
+      "Six targets,\nnot just calories",
+      "Each section says\nwhat filled it",
+      "Your day,\nmeal by meal",
       "3,484 foods,\nno connection needed",
-      "A free, unlimited\nAI solution*",
-      "Your weight,\nand its real trend",
-      "Your data is a file,\nand it stays with you"
+      "Your weight,\nand its real trend"
     ],
     "notes": {
-      "6": "*With a free Google Gemini key, within the daily limit set by Google, well beyond what your meals need."
+      "1": "*With a free Google Gemini key, within the daily limit set by Google, way beyond what your meals need."
     }
   }
 }

@@ -264,9 +264,11 @@ def main() -> None:
 
     captions = json.loads(options.captions.read_text(encoding="utf-8"))
     tints = palette()
+    # Dans l'ordre des captures : analyse, validation, pousse, accueil, quartier,
+    # journee, recherche, poids.
     accents = [
-        tints["neon_calories"], tints["neon_fiber"], tints["neon_protein"], tints["neon_calories"],
-        tints["neon_carbs"], tints["neon_sugars"], tints["neon_calories"], tints["neon_fiber"],
+        tints["neon_sugars"], tints["neon_calories"], tints["neon_fiber"], tints["neon_calories"],
+        tints["neon_fiber"], tints["neon_protein"], tints["neon_carbs"], tints["neon_calories"],
     ]
 
     store = options.work / "store"
