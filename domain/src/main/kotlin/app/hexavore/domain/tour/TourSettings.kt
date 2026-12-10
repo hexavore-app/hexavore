@@ -14,15 +14,13 @@ import kotlinx.coroutines.flow.Flow
  *
  * C'est aussi pourquoi il porte son propre souvenir : quelqu'un qui installait
  * l'application avant que le tour existe a un objectif mais n'a rien vu, et c'est à lui
- * qu'il faut le montrer ([D141][decisions]).
+ * qu'il faut le montrer.
  *
  * ### Il ne se rejoue pas tout seul
  *
  * Vu une fois, oublié jamais — la seule chose qui le ramène est un effacement complet,
  * qui ramène aussi tout le reste. Un tour qui reviendrait « au cas où » serait une
  * punition pour qui ouvre son application vingt fois par jour.
- *
- * [decisions]: docs/11-decisions.md
  */
 interface TourSettings {
     fun observeSeen(): Flow<Boolean>

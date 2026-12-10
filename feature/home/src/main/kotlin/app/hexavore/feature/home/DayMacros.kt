@@ -140,13 +140,13 @@ private fun RemainingBlock(
                 .tourAnchorOrNot(anchors, TourTarget.HEXAGON),
             // Le tour l'emporte sur le doigt pendant qu'il parle : c'est lui qui
             // designe, et les six etapes de macros allument chacune leur triangle avec
-            // le mecanisme de la figure elle-meme (D147).
+            // le mecanisme de la figure elle-meme.
             selected = anchors?.spotlight ?: focus.macro,
             label = { actions.getValue(it) },
             onSelect = { focus.tapped(summary, it) },
         )
         // Le grand chiffre et ses deux legendes : la reponse de la journee, et l'unite
-        // dans laquelle elle se dit (D143). Le tour ne le designe plus a part -- il est
+        // dans laquelle elle se dit. Le tour ne le designe plus a part -- il est
         // dans le bloc du jour, et l'etape des calories allume le triangle du haut.
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(

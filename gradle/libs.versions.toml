@@ -7,78 +7,29 @@
 [versions]
 
 # --- Chaine de construction ---------------------------------------------------
-# AGP 8.7 est le dernier palier que comprend Android Studio Ladybug (2024.2.1),
-# l'IDE de la machine de developpement. Voir D15 dans docs/11-decisions.md pour
-# le raisonnement et le chemin de montee.
-#
-# 8.13 et non 8.11 pour la reduction optimisee des ressources (D170) : R8 juge du code
-# et des ressources d'un meme regard, et le Play Store la reclamait. AGP 9 la donnerait
-# d'office, mais il demande Gradle 9 et Kotlin 2.2, que D15 tient a l'ecart tant que
-# detekt 2.0 n'est pas stable.
+# AGP 8.13, Gradle 8.13, Kotlin 2.0 : detekt 1.23, la seule ligne stable, ne lit pas
+# Kotlin 2.2, et AGP 9 demande Gradle 9 et Kotlin 2.2. La chaine montera avec detekt 2.0
+# stable. 8.13 pour la reduction des ressources par R8, que le Play Store reclamait.
 agp = "8.13.2"
 kotlin = "2.0.21"
 ksp = "2.0.21-1.0.28"
 
 # --- Plateforme Android -------------------------------------------------------
-# minSdk 26 : docs/01-perimetre.md (java.time, Keystore, notifications).
+# minSdk 26 : docs/produit.md (java.time, Keystore, notifications).
 #
 # targetSdk 36 parce que le Play Store l'exige d'une nouvelle application depuis le
-# 31 aout 2026, et compileSdk avec lui : docs/11-decisions.md, D128.
+# 31 aout 2026, et compileSdk avec lui.
 compileSdk = "36"
 minSdk = "26"
 targetSdk = "36"
 jvmToolchain = "17"
 
 # --- Identite de l'application ------------------------------------------------
-# applicationId verrouille a la premiere publication Play : docs/10-qualite-et-livraison.md.
+# applicationId verrouille a la premiere publication Play : docs/developpement.md.
 versionName = "1.2.0"
 # Un code televerse ne se reprend jamais, meme sur une release supprimee : la Console
-# refuse tout bundle qui ne monte pas. Le 1 et le 2 sont donc partis pour de bon -- le
-# premier par erreur, le second avec le contenu de la 0.6.0.
-#
-# 3 porte l'Addictive update : la barre du bas, la progression et les rappels (D131 a
-# D135). Le nom de version monte avec lui, parce que le contenu change, la ou la 0.6.0
-# avait garde le sien pour un simple changement de code.
-#
-# 6 degage le tour guide. Le voile consommait les gestes et annulait l'appui des que le
-# doigt bougeait d'un pixel : le tour s'affichait, ses deux boutons ne repondaient pas,
-# et il revenait a chaque lancement faute de pouvoir y repondre -- la 0.8.0 et la 0.8.1
-# enfermaient donc dans l'application quiconque ne tapait pas parfaitement immobile. Le
-# retour arriere en sort desormais, et c'est une porte qu'aucune panne d'appui ne ferme.
-#
-# 7 est la premiere destinee au Play Store, et elle retire les trois murs que les
-# testeurs ont rencontres (D156) : la cle d'API se recupere par un ecran qui annonce la
-# sortie de l'application au lieu d'un lien souligne, un fournisseur sature se nomme au
-# lieu de se faire passer pour une panne, et l'image d'un plat se remplace au lieu de ne
-# pouvoir que disparaitre. Le nom de version monte en 0.9.0 : trois fonctionnalites, et
-# non trois correctifs.
-#
-# 8 est la premiere version de production (D168), et le nom passe a 1.0.0 : le test
-# ferme est termine, et elle porte ce qu'il a montre -- la table des noms courants, la
-# pesee qui se retire, la saisie qui survit a la mort du processus, les noms des favoris
-# et la celebration qui se laisse lire (D164 a D167). Aucun code au-dessus de 7 n'etait
-# connu pour avoir ete televerse ; si la Console refuse le 8, monter au premier libre.
-#
-# 9 est la premiere correction de production (D170 a D174), et le nom passe a 1.0.1 :
-# rien de neuf, mais ce que le Play Store relevait et ce que l'emulateur montrait --
-# les barres dans le theme, R8 sur les ressources, les cotes de l'ecran en paysage, la
-# virgule d'un champ d'entiers, les nombres dans la langue, le poids a moitie tape.
-#
-# 10 y ajoute le tour qui revenait apres "Configurer" (D175), et le nom passe a 1.0.2,
-# a la demande de l'auteur, avant de televerser. Le 9 n'est jamais parti : la 1.0.2 est
-# la premiere version publiee apres la 1.0.0, et ses notes disent tout depuis elle.
-#
-# 11 est la premiere montee mineure, et le nom passe a 1.1.0 : des fonctionnalites, et
-# non des correctifs -- une seule attente apres l'analyse, la note des dix secondes,
-# l'IA gratuite dite en mots de tous les jours, les astuces et la demande d'avis a
-# l'ouverture, la fiche reecrite, et l'ecran de validation qui parait sans noir
-# (D176 a D181).
-#
-# 12 accorde Hexavore au masculin, comme l'auteur l'a tranche (D182), et le nom passe a
-# 1.1.1 : trois textes corriges, rien de neuf. Le 11 etait deja televerse quand la faute
-# a ete vue, et un code televerse ne se remplace pas.
-#
-# 13 : la demande de note passe en premier, et l'application tutoie (1.2.0).
+# refuse tout bundle qui ne monte pas. Monter le code a chaque bundle televerse.
+# 13 : la 1.2.0.
 versionCode = "13"
 
 # --- Bibliotheques ------------------------------------------------------------
@@ -86,7 +37,7 @@ androidxCore = "1.15.0"
 # AppCompat, et pour une seule raison : `AppCompatDelegate.setApplicationLocales` est
 # la seule API qui impose une langue de 26 a 36. Le framework ne sait le faire qu'a
 # partir de 33 (`LocaleManager`), et minSdk 26 laisserait un tiers du parc sans reglage.
-# Elle coute deux choses, ecrites en D129 : MainActivity descend d'AppCompatActivity, et
+# Elle coute deux choses : MainActivity descend d'AppCompatActivity, et
 # le theme de fenetre passe sous Theme.AppCompat. 1.6.0 est le premier palier qui porte
 # cette API ; 1.7.0 est le dernier qui se compile sous cette chaine.
 appcompat = "1.7.0"
@@ -104,7 +55,7 @@ room = "2.6.1"
 hilt = "2.53.1"
 hiltNavigationCompose = "1.2.0"
 
-# Le travail planifie des rappels (D134). WorkManager et non AlarmManager : un
+# Le travail planifie des rappels. WorkManager et non AlarmManager : un
 # rappel de repas n'a pas besoin d'etre a la minute, et l'alarme exacte demande
 # depuis Android 12 une permission speciale que le Play Store n'accorde pas a une
 # application de nutrition. `hilt-work` est ce qui permet a un worker de recevoir
@@ -113,20 +64,18 @@ work = "2.9.1"
 hiltWork = "1.2.0"
 
 # Retrofit 2 et OkHttp 4, pas les paliers 3 et 5 : ces deux-la vont ensemble et
-# demandent une chaine de construction plus recente que celle que D15 a fixee sur
-# l'IDE installe. Le client n'a qu'un GET a passer ; rien dans ce module ne motive
+# demandent une chaine de construction plus recente que celle du projet. Le client n'a qu'un GET a passer ; rien dans ce module ne motive
 # de sortir du palier eprouve.
 retrofit = "2.11.0"
 okhttp = "4.12.0"
 
-# CameraX 1.4 est le dernier palier qui se compile sous compileSdk 35 ; les 1.5 et
-# au-dela en demandent un plus recent, que D15 a fixe sur l'IDE installe.
+# CameraX 1.4 : les 1.5 et au-dela demandent une chaine plus recente que celle du projet.
 camerax = "1.4.2"
 # Le decodeur de codes-barres est **libre** : zxing-cpp, et non ML Kit, qui envoyait
-# a Google des diagnostics qu'aucun reglage ne coupait (D123). Il tourne entierement
+# a Google des diagnostics qu'aucun reglage ne coupait. Il tourne entierement
 # sur l'appareil, sans reseau ni services Google, donc sur un telephone degooglise
-# comme sur un autre. La 2.3.0 est la derniere qui s'accorde a la chaine de D15 :
-# les 3.x tirent CameraX 1.5 et Kotlin 2.2, donc compileSdk 36.
+# comme sur un autre. La 2.3.0 est la derniere qui s'accorde a la chaine du projet :
+# les 3.x tirent CameraX 1.5 et Kotlin 2.2.
 zxingCpp = "2.3.0"
 
 # Calendrier Compose, licence MIT. WeekCalendar et VerticalCalendar sont batis sur
@@ -138,7 +87,7 @@ zxingCpp = "2.3.0"
 # 2.2 puis 2.3, que le compilateur de ce projet ne sait pas lire -- et monter Kotlin a
 # 2.3 casserait detekt 1.23.8, qui ne lit pas ses metadonnees. Ce palier-ci offre deja
 # les deux calendriers dont l'ecran a besoin : la montee n'apporterait rien ici et
-# couterait la reecriture des trois regles maison contre une API alpha. Voir D93.
+# couterait la reecriture des regles maison contre une API alpha.
 kizitonwoseCalendar = "2.6.2"
 
 # --- Qualite ------------------------------------------------------------------

@@ -41,8 +41,9 @@ import app.hexavore.core.designsystem.theme.Spacing
  * [ScrimBackground] : une image de caméra n'est pas un fond dont on hérite, et les
  * teintes néon du thème clair ne tiennent pas le contraste sur du blanc.
  *
- * [local]: https://developer.android.com/reference/kotlin/androidx/compose/material3/package-summary#LocalContentColor()
- * @see docs/08-design-system.md
+ * [local]:
+ * https://developer.android.com/reference/kotlin/androidx/compose/material3/package-summary#LocalContentColor()
+ * @see docs/interface.md
  */
 @Composable
 fun ScrimSurface(modifier: Modifier = Modifier, shape: Shape = RectangleShape, content: @Composable () -> Unit) {

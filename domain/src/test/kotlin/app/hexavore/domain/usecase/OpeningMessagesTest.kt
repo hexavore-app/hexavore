@@ -18,14 +18,12 @@ import java.time.Duration
 import java.time.LocalDate
 
 /**
- * Le rythme des messages à l'ouverture ([D179][decisions]).
+ * Le rythme des messages à l'ouverture.
  *
  * Ce qui s'éprouve est **quand l'accueil se tait** autant que ce qu'il dit : une astuce
  * de trop, ou une demande d'avis qui insiste, se paient en désinstallations. Chaque
  * ouverture du décor avance l'horloge d'une heure — au-delà de l'absence qui en fait une —,
  * et l'accueil s'efface juste après avoir paru.
- *
- * [decisions]: docs/11-decisions.md
  */
 internal class OpeningMessagesTest {
     private val clock = FixedClock.atNoon(LocalDate.of(2026, 10, 25))

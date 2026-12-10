@@ -139,14 +139,12 @@ internal class AnthropicShortNamer(
  * pas absorbé ici l'est plus loin : [ShortNames] écarte les codes qu'on n'a pas
  * demandés et les titres qui ne raccourcissent rien.
  *
- * Deux tolérances plutôt qu'un échec, pour la même raison qu'en [D72][decisions] : un
+ * Deux tolérances plutôt qu'un échec, comme dans le parseur de l'application : un
  * lot de cinquante titres perdu parce que le modèle a écrit « Voici : » en tête serait
  * une dépense refaite pour rien.
  *
  * Hors de la classe pour être éprouvable sans réseau : c'est la seule partie de cet
  * échange qui décide de quelque chose.
- *
- * [decisions]: docs/11-decisions.md
  */
 internal fun parseShortNames(answer: String): Map<String, String> = answer
     .lineSequence()

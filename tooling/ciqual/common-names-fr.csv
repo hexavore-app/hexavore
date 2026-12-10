@@ -7,7 +7,7 @@
 # dit laquelle est la forme qu'on mange ; cette table le dit.
 #
 # Un nom courant **est un nom** : il entre dans l'index plein texte avec le
-# libelle, et il est pese par le meme score (D74, D164). Taper « riz » trouve
+# libelle, et il est pese par le meme score. Taper « riz » trouve
 # alors une fiche dont c'est le nom exact, et l'IA, qui ecrit « riz », la prend.
 #
 # Une ligne par nom, plusieurs noms possibles pour un code. Ecrit a la main,

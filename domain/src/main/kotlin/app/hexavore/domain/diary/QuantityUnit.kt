@@ -12,12 +12,10 @@ import app.hexavore.domain.profile.UnitSystem
  * aurait obligé à porter le poids ailleurs, dans un champ parallèle que rien
  * n'obligerait à remplir.
  *
- * C'est ce que [D42][decisions] avait reporté à cette tranche, et pour la bonne
- * raison : sans fiche, il aurait fallu demander à l'utilisateur ce que pèse une
+ * Sans fiche, il aurait fallu demander à l'utilisateur ce que pèse une
  * tranche, c'est-à-dire exactement le travail qu'on veut lui épargner.
  *
- * [decisions]: docs/11-decisions.md
- * @see docs/04-sources-de-donnees.md
+ * @see docs/aliments.md
  */
 sealed interface QuantityUnit {
     /** Ce qui est écrit dans `food_entry.unit`, et affiché tel quel. */
@@ -36,12 +34,12 @@ sealed interface QuantityUnit {
      * Des millilitres.
      *
      * Un millilitre vaut un gramme, faute de mieux : c'est la densité par défaut de
-     * [docs/04][sources], et la seule dont on dispose — CIQUAL ne publie pas de
+     * [docs/aliments.md][sources], et la seule dont on dispose — CIQUAL ne publie pas de
      * densité, et rien ne la calcule avant le résolveur de la tranche 6. L'écart est
      * réel — un litre de lait pèse 1,03 kg — et il est isolé ici pour qu'il n'y ait
      * qu'un endroit à corriger.
      *
-     * [sources]: docs/04-sources-de-donnees.md
+     * [sources]: docs/aliments.md
      */
     data object Millilitre : QuantityUnit {
         override val code: String = "ml"

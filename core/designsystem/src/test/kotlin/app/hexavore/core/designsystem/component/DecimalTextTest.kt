@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 import java.util.Locale
 
-/** Un nombre s'écrit dans la langue de l'application, et se relit quel que soit le séparateur (D173). */
+/** Un nombre s'écrit dans la langue de l'application, et se relit quel que soit le séparateur. */
 class DecimalTextTest {
     @Test
     fun `le separateur est celui de la langue`() {

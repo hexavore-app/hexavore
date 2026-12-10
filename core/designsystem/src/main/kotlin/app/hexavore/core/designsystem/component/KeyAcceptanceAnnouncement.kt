@@ -16,7 +16,7 @@ import app.hexavore.domain.ai.AcceptedKey
  * Deux écrans peuvent avoir à la dire — l'accueil, d'où partent la plupart des gens, et
  * le hub des réglages — et ce doit être **la même phrase** : c'est le raisonnement de
  * [aiErrorMessage], qui vit ici pour que trois écrans ne rédigent pas chacun leur
- * version d'« il n'y a pas de réseau » ([D157][decisions]).
+ * version d'« il n'y a pas de réseau ».
  *
  * ### Ce qu'elle dit
  *
@@ -40,8 +40,6 @@ import app.hexavore.domain.ai.AcceptedKey
  * Le modèle est prévenu **à la fin**, dans un `finally` : le prévenir d'abord changerait
  * la clé de cet effet, donc l'annulerait, donc annulerait l'affichage qu'il demandait.
  * C'est la leçon de la copie de plat, dans `:feature:entry`.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 fun AnnounceKeyAcceptance(accepted: AcceptedKey?, host: SnackbarHostState, onShown: () -> Unit) {

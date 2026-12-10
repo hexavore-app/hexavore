@@ -7,12 +7,10 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 /**
- * Combien de temps une célébration reste à l'écran ([D167][decisions]).
+ * Combien de temps une célébration reste à l'écran.
  *
  * La durée se décide hors de Compose, comme la règle d'un champ numérique : c'est une
  * fonction sur un nombre, et c'est elle qui faisait passer le palier en une image.
- *
- * [decisions]: docs/11-decisions.md
  */
 class CelebrationTest {
     @Test

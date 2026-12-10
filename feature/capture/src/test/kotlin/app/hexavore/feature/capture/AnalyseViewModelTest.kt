@@ -50,11 +50,9 @@ import org.junit.jupiter.api.Test
  * le consentement, l'annulation, ce qui est déposé et ce qui survit à un échec — alors
  * que la prise de vue elle-même ne s'éprouve qu'en tenant le téléphone.
  *
- * **Ces cas viennent de deux fichiers**, ceux des deux modales fusionnées
- * ([D120][decisions]). Ce qui s'y ajoute est la seule chose que la fusion invente : ce
+ * **Ces cas viennent de deux fichiers**, ceux des deux modales fusionnées.
+ * Ce qui s'y ajoute est la seule chose que la fusion invente : ce
  * qui décide **ce qui part** — une photo, une phrase, ou une photo et sa précision.
- *
- * [decisions]: docs/11-decisions.md
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class AnalyseViewModelTest {
@@ -158,7 +156,7 @@ internal class AnalyseViewModelTest {
 
     @Test
     fun `rien ne part avant que l avertissement soit accepte`() = runTest {
-        // La regle de docs/05 : le mode photo envoie une image de son repas a un tiers,
+        // La regle de docs/ia.md : le mode photo envoie une image de son repas a un tiers,
         // et ca se dit avant, une fois. Un envoi qui precede l'accord rendrait
         // l'avertissement decoratif.
         val viewModel = viewModel()
@@ -246,7 +244,7 @@ internal class AnalyseViewModelTest {
 
     @Test
     fun `un echec garde la photo et la phrase`() = runTest {
-        // docs/02 : ce qui a ete saisi est conserve le temps de proposer Reessayer.
+        // Ce qui a ete saisi est conserve le temps de proposer Reessayer.
         // Sans ca, un reseau absent obligerait a ressortir le telephone au-dessus
         // d'une assiette qu'on est peut-etre en train de manger.
         consent.given = true
@@ -320,7 +318,7 @@ internal class AnalyseViewModelTest {
 
     @Test
     fun `annuler coupe l appel en vol`() = runTest {
-        // docs/02 l'ecrit noir sur blanc, et c'est une question d'argent : une requete
+        // C'est une question d'argent : une requete
         // abandonnee qu'on laisse courir se paie quand meme.
         // Ce qui se mesure est **l'appel**, et non l'etat du bouton : un ecran qui
         // cesse d'afficher « analyse en cours » pendant que la requete continue a
@@ -355,7 +353,7 @@ internal class AnalyseViewModelTest {
     @Test
     fun `l estimation se dit pendant qu elle se fait, et se tait apres`() = runTest {
         // L'estimation s'attend ici, et non plus derriere un ecran de validation reste
-        // noir (D176) : la phrase change, l'indicateur reste.
+        // noir : la phrase change, l'indicateur reste.
         val reponse = CompletableDeferred<EstimationOutcome>()
         val viewModel = estimating { reponse.await() }
         viewModel.onText("un bol de riz")
@@ -387,8 +385,8 @@ internal class AnalyseViewModelTest {
 
     @Test
     fun `passe dix secondes, l ecran nomme le fournisseur qui fait attendre`() = runTest {
-        // La reponse a « est-ce que ca marche ? » : oui, et c'est le prix de la gratuite
-        // (D177). Le fournisseur est nomme, et la gratuite n'est dite qu'a une offre gratuite.
+        // La reponse a « est-ce que ca marche ? » : oui, et c'est le prix de la gratuite.
+        // Le fournisseur est nomme, et la gratuite n'est dite qu'a une offre gratuite.
         val viewModel = waiting(settings = GEMINI)
         viewModel.onText("un bol de riz")
         viewModel.onAnalyse()
@@ -471,7 +469,7 @@ internal class AnalyseViewModelTest {
     @Test
     fun `la phrase en cours survit a la mort du processus`() {
         // Android recree l'ecran avec ce qu'il avait range : la phrase revient, et la photo
-        // n'y est pas -- elle ne tiendrait pas dans ce qu'un ecran garde (D166).
+        // n'y est pas -- elle ne tiendrait pas dans ce qu'un ecran garde.
         val handle = SavedStateHandle()
         viewModel(handle).onText("deux oeufs et une tartine")
 
@@ -496,7 +494,7 @@ internal class AnalyseViewModelTest {
         val JPEG = byteArrayOf(1, 2, 3)
         val RIZ = RecognizedItem(label = "riz", quantity = 1.0, unit = EstimatedUnit.BOWL, confidence = 0.9f)
 
-        /** Le fournisseur gratuit : celui à qui la note parle de gratuité (D177). */
+        /** Le fournisseur gratuit : celui à qui la note parle de gratuité. */
         val GEMINI = AiSettings {
             AiConfiguration(
                 provider = AiProvider.GEMINI,

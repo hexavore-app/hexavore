@@ -71,7 +71,7 @@ class PremierLancementTest {
      * se posait alors par-dessus le tour, possédait l'entrée, et plus rien ne répondait —
      * c'est ce que le premier passage sur émulateur a montré, sept échecs sur sept.
      *
-     * **La collision est corrigée** ([D162][decisions]) : l'onboarding note la question
+     * **La collision est corrigée** : l'onboarding note la question
      * comme posée, et l'accueil ne la repose plus. La permission reste accordée d'avance
      * pour la boîte de l'onboarding lui-même.
      *
@@ -82,8 +82,6 @@ class PremierLancementTest {
      * casserait sur un téléphone en français sans rien dire du chemin qu'il teste. Ce
      * fichier répond à une autre question : *les cinq questions mènent-elles à un accueil
      * utilisable*. Une boîte système devant lui empêche d'y répondre.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     @Before
     fun laPermissionDeNotifierEstAccordee() {
@@ -131,7 +129,7 @@ class PremierLancementTest {
     /** **2.** Date de naissance, sexe, taille, poids. */
     private fun ditQuiOnEst() {
         ecran.attend(OnboardingStrings.string.onboarding_you_title)
-        // Contrainte ferme de docs/01 : la phrase de confidentialite se lit a l'endroit
+        // Contrainte ferme de docs/produit.md : la phrase de confidentialite se lit a l'endroit
         // ou l'on commence a saisir, sur toutes les versions.
         ecran.attend(OnboardingStrings.string.onboarding_privacy)
 
@@ -232,7 +230,7 @@ class PremierLancementTest {
      *
      * ### Par la grille des années
      *
-     * Le champ s'ouvre sur un mois — **trente ans en arrière** depuis D160, et non plus sur
+     * Le champ s'ouvre sur un mois — **trente ans en arrière**, et non plus sur
      * la dernière année permise —, et une naissance ne se cherche pas en feuilletant les
      * mois. L'en-tête du sélecteur porte l'année affichée et bascule sur la grille : on la
      * reconnaît à ses quatre chiffres, ce qui est vrai dans toutes les langues et sur

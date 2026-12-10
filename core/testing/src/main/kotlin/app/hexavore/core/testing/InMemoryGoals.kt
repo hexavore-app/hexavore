@@ -63,10 +63,8 @@ class InMemoryGoals(initial: List<Goal> = emptyList(), var failure: Boolean = fa
          *
          * Les valeurs sont celles de l'ancien `DailyGoal.Placeholder` — 2 000 kcal en
          * maintien sur un poids de référence de 70 kg — parce qu'elles suivent les
-         * règles de `docs/03` et que leur contrôle de cohérence retombe à 1 kcal près.
-         * Ce qui a disparu est le fait qu'un **écran** s'en serve ([D30][decisions]).
-         *
-         * [decisions]: docs/11-decisions.md
+         * règles de `docs/nutrition.md` et que leur contrôle de cohérence retombe à 1 kcal près.
+         * Ce qui a disparu est le fait qu'un **écran** s'en serve.
          */
         fun maintenance(from: LocalDate): Goal = Goal(
             id = GoalId("goal-maintien"),

@@ -38,14 +38,12 @@ import kotlin.math.roundToInt
  *
  * **La conversion vit au bord du champ.** Le formulaire garde des kilogrammes et des
  * centimètres ; ces composables les montrent autrement et retraduisent ce qu'on tape.
- * Rien ne dérive, parce que le champ est **non contrôlé** ([D45][decisions]) : il ne rend
+ * Rien ne dérive, parce que le champ est **non contrôlé** : il ne rend
  * une valeur que si quelqu'un a frappé une touche, et un profil qu'on ouvre puis referme
  * ressort avec le chiffre exact qui y était.
  *
- * **Ce qui ne va pas se dit sous le champ** ([D160][decisions]) : [problem] le colore et
+ * **Ce qui ne va pas se dit sous le champ** : [problem] le colore et
  * écrit la plage attendue, en chiffres et dans le système choisi.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 fun BodyWeightField(
@@ -185,15 +183,12 @@ private fun joined(feet: Double?, inches: Double?): Double? = when {
 /**
  * Un champ numérique qui refuse une frappe non numérique au lieu de la nettoyer.
  *
- * Nettoyer obligerait à réécrire le texte affiché, donc à repositionner le curseur
- * ([D45][decisions]).
+ * Nettoyer obligerait à réécrire le texte affiché, donc à repositionner le curseur.
  *
- * **Le texte tapé survit à la mort du processus** ([D174][decisions]). La valeur gardée
+ * **Le texte tapé survit à la mort du processus**. La valeur gardée
  * est un nombre, et un nombre ne se souvient pas d'une virgule en attente : « 64, »
  * revenait « 64 ». Le champ garde donc aussi son texte, et le reprend s'il dit encore
  * le même nombre — [fieldText].
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 private fun NumberField(
@@ -225,12 +220,10 @@ private fun Double.rounded(): Double = (this * TENTHS).roundToInt() / TENTHS
 /**
  * Le texte d'un champ numérique quand il se recompose de zéro : ce qui avait été tapé,
  * **s'il dit encore le même nombre** que la valeur gardée ; sinon la valeur, écrite dans
- * la langue de l'application ([D173][decisions], [D174][decisions]).
+ * la langue de l'application.
  *
  * La valeur reste la vérité : un texte qui dirait autre chose qu'elle afficherait un
  * nombre que l'écran n'enregistrera pas.
- *
- * [decisions]: docs/11-decisions.md
  */
 fun fieldText(typed: String?, value: Double?, locale: Locale = Locale.getDefault()): String =
     if (typed != null && typed.toDecimalOrNull() == value) typed else value?.asDecimalText(locale = locale).orEmpty()

@@ -40,7 +40,7 @@ internal fun ReadLine(text: String) {
     )
 }
 
-/** « 65,3 » et non « 65.3 » en français : la langue de l'application (D173). */
+/** « 65,3 » et non « 65.3 » en français : la langue de l'application. */
 internal fun formatDecimal(value: Double): String = value.asDecimalText()
 
 /** « 14 mars 2027 » et non « 2027-03-14 » : l'ISO n'existe que pour le stockage. */
@@ -97,9 +97,8 @@ internal val Macro.labelRes: Int
         Macro.FIBER -> R.string.profile_macro_fiber
     }
 
-/** Les calories sont en kcal, les cinq autres en grammes entiers ([D52][decisions]).
+/** Les calories sont en kcal, les cinq autres en grammes entiers.
  *
- * [decisions]: docs/11-decisions.md
  */
 internal val Macro.unitRes: Int
     get() = if (this == Macro.CALORIES) R.string.profile_unit_kcal else R.string.profile_unit_gram

@@ -41,11 +41,9 @@ internal fun ProgressRoute(onClose: () -> Unit, viewModel: ProgressViewModel = h
  * histoire. Un écran qui ouvrirait sur dix-huit trophées dont deux pris dirait d'abord
  * ce qui manque.
  *
- * **Aucun chiffre n'y est un jugement.** C'est la règle de l'accueil ([docs/02][parcours])
+ * **Aucun chiffre n'y est un jugement.** C'est la règle de l'accueil
  * et elle vaut ici : pas de rouge sur une série cassée, pas de message sur une journée
  * ratée. Une série à zéro se lit « 0 jour », et c'est tout ce qu'il y a à en dire.
- *
- * [parcours]: docs/02-parcours-et-ecrans.md
  */
 @Composable
 internal fun ProgressScreen(progress: Progress, onClose: () -> Unit, modifier: Modifier = Modifier) {

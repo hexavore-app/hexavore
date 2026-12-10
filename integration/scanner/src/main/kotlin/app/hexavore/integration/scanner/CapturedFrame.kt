@@ -47,7 +47,7 @@ internal fun frameScale(width: Int, height: Int, maxSide: Int): Float =
  * si le cadrage était en cause, pas à être examinée de près. 720 px suffisent aux deux
  * et plafonnent la trame retenue à un mégaoctet et demi. C'est un budget de pixels et
  * non une valeur de style : il vit ici et non dans `:core:designsystem`, comme les
- * 1024 px de l'image envoyée à un modèle en vivent dans docs/02-parcours-et-ecrans.md.
+ * 1024 px de l'image envoyée à un modèle.
  */
 private const val FRAME_MAX_SIDE = 720
 
@@ -57,12 +57,10 @@ private const val FRAME_MAX_SIDE = 720
  * C'est le format que tout le reste du projet manipule : `:feature:capture` réduit sa
  * photo en JPEG avant de l'envoyer à un modèle, et les photos de plats sont des JPEG
  * sur le disque. Rendre un `Bitmap` obligerait l'écran de scan à connaître un type
- * Android, ce que [D66][decisions] lui interdit pour de bonnes raisons.
+ * Android, ce qu'on lui interdit pour qu'il reste éprouvable sur la JVM.
  *
  * Qualité 80, comme l'image envoyée au modèle : au-delà, le poids monte sans que
  * l'oeil suive, et une trame d'analyse de 720 px n'a pas de détail fin à préserver.
- *
- * [decisions]: docs/11-decisions.md
  */
 internal fun Bitmap.toJpeg(): ByteArray = ByteArrayOutputStream().use { out ->
     compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, out)

@@ -71,8 +71,8 @@ class AnthropicRecognizerTest {
 
     @Test
     fun `le corps ne porte aucun parametre d echantillonnage`() = runTest {
-        // docs/05 prescrivait temperature = 0,2. Les modeles actuels rendent un 400
-        // des qu'elle est presente : ce cas est la pour qu'une relecture de docs/05
+        // docs/ia.md prescrivait temperature = 0,2. Les modeles actuels rendent un 400
+        // des qu'elle est presente : ce cas est la pour qu'une relecture de docs/ia.md
         // ne la reintroduise pas.
         server.enqueue(ok(ONE_ITEM))
 
@@ -86,7 +86,7 @@ class AnthropicRecognizerTest {
     @Test
     fun `un modele sans effort ne le recoit pas`() = runTest {
         // Claude Haiku 4.5 n'a pas ce parametre et refuse le corps d'un 400 : la liste
-        // le proposait, et chaque analyse echouait (D162). Le schema, lui, part toujours.
+        // le proposait, et chaque analyse echouait. Le schema, lui, part toujours.
         server.enqueue(ok(ONE_ITEM))
 
         recognize(RecognitionInput.Text("une pomme"), model = "claude-haiku-4-5")
@@ -202,7 +202,7 @@ class AnthropicRecognizerTest {
      *
      * Anthropic a le sien -- `529`, `overloaded_error` -- en plus du `503` que tout le
      * monde rend. Les traduire ensemble evite que le meme embouteillage se lise de deux
-     * facons selon le fournisseur (D156).
+     * facons selon le fournisseur.
      */
     @Test
     fun `les deux codes de surcharge disent la meme chose`() = runTest {

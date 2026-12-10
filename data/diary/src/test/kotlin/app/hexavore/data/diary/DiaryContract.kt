@@ -23,11 +23,8 @@ import java.time.LocalDate
 /**
  * Ce que **les deux** implémentations du journal doivent tenir.
  *
- * `DiaryRepository` était le septième et dernier port à deux implémentations sans
- * contrat, celui que [D53][decisions] laissait explicitement de côté et que
- * [D57][decisions] a reconduit. Il est aussi le plus ancien — la tranche 1 — donc
- * celui dont les deux côtés ont eu le plus de temps pour diverger sans que rien ne
- * le dise.
+ * `DiaryRepository` est le plus ancien port à deux implémentations, donc celui
+ * dont les deux côtés ont eu le plus de temps pour diverger sans que rien ne le dise.
  *
  * Ce jeu est écrit une fois et exécuté deux fois : sur `InMemoryDiaryRepository` et
  * sur `RoomDiaryRepository` sous Robolectric, côte à côte dans le même rapport.
@@ -35,8 +32,6 @@ import java.time.LocalDate
  * **Ce qu'il ne prouve pas.** Ni l'affichage, ni les cas d'usage qui appellent ce
  * port — c'est `DeleteEntry` et non le port qui décide de supprimer un plat vidé de
  * sa dernière ligne, et cette règle-là est éprouvée dans `:domain`.
- *
- * [decisions]: docs/11-decisions.md
  */
 abstract class DiaryContract {
     /**
@@ -63,9 +58,7 @@ abstract class DiaryContract {
          * Room le **doit** : `food_entry.food_id` porte une clé étrangère, et une
          * citation vers rien est refusée. Le faux n'a pas de catalogue, donc rien à
          * faire — asymétrie que ce contrat ne peut pas résorber, et qui est écrite
-         * en [D71][decisions] plutôt que cachée.
-         *
-         * [decisions]: docs/11-decisions.md
+         * ici plutôt que cachée.
          */
         val givenFood: suspend (FoodId) -> Unit,
     )
@@ -279,7 +272,7 @@ abstract class DiaryContract {
         // Le cas que la lecture unique laissait passer ailleurs : retirer une ligne
         // ne change pas la liste des plats, seulement leur contenu. Depuis que le
         // balayage a disparu, c'est `save` qui l'ecrit -- le brouillon relu part sans
-        // elle ([D117]).
+        // elle.
         val diary = journal()
         val plat = petitDejeuner(LUNDI)
         diary.save(plat)
@@ -314,7 +307,7 @@ abstract class DiaryContract {
     fun `noter un plat fait monter le compte`() = runBlocking {
         // La propriete que l'ancien faux ne pouvait pas tenir : il lisait une carte
         // posee a la main, que rien n'obligeait a suivre le journal. C'est le cas
-        // pour lequel ce port a ete separe du catalogue (D71).
+        // pour lequel ce port a ete separe du catalogue.
         val ouvert = open()
         ouvert.givenFood(PAIN_COMPLET)
 

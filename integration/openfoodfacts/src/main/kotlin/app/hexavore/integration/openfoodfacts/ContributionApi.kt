@@ -17,9 +17,7 @@ import retrofit2.http.Url
  *
  * **L'URL est un paramètre** plutôt que la `baseUrl` du client. Retrofit fige sa base
  * à la construction, or l'envoi doit pouvoir viser le bac à sable **ou** la vraie
- * base selon un réglage que l'utilisateur bascule sans redémarrer ([D90][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * base selon un réglage que l'utilisateur bascule sans redémarrer.
  */
 internal interface ContributionApi {
     /**
@@ -44,12 +42,10 @@ internal interface ContributionApi {
  *
  * `status` vaut 1 quand la fiche est passée. `status_verbose` porte sa propre phrase
  * — « fields saved » en cas de succès, la raison du refus sinon — et c'est elle qu'on
- * montre plutôt qu'un message inventé : le service garde la parole ([D78][decisions]).
+ * montre plutôt qu'un message inventé : le service garde la parole.
  *
  * Les deux champs ont une valeur par défaut : une réponse tronquée ou d'une forme
  * inattendue se lit alors comme un refus sans raison, et non comme un plantage.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Serializable
 internal data class ContributionEnvelope(
@@ -65,10 +61,8 @@ internal const val CONTRIBUTION_PATH = "cgi/product_jqm2.pl"
  *
  * Le même logiciel et la même API sur un jeu de données jetable. C'est là que se
  * vérifie qu'un envoi aboutit vraiment — **la première écriture sortante de
- * l'application, et personne ne l'a jamais vue partir** ([D90][decisions]). Un
+ * l'application, et personne ne l'a jamais vue partir**. Un
  * premier essai mal formé y reste sans conséquence, là où il laisserait sur la vraie
  * base une fiche publique que d'autres relisent.
- *
- * [decisions]: docs/11-decisions.md
  */
 internal const val OPEN_FOOD_FACTS_SANDBOX_URL = "https://world.openfoodfacts.net/"

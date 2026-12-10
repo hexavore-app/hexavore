@@ -18,14 +18,13 @@ import java.time.LocalDate
  * de [Clock], jamais `LocalDate.now()`. Sans cela, la règle « une entrée de 23 h 59
  * appartient au bon jour » ne se testerait qu'en attendant minuit.
  *
- * **L'objectif est celui qui valait ce jour-là**, et non celui d'aujourd'hui
- * ([D04][decisions]). C'est la raison d'être des objectifs versionnés : sans elle, le
+ * **L'objectif est celui qui valait ce jour-là**, et non celui d'aujourd'hui.
+ * C'est la raison d'être des objectifs versionnés : sans elle, le
  * jour où l'on passe de 2 500 à 2 200 kcal, tout le mois écoulé se repeindrait en
  * dépassement. Il vaut `null` pour une journée antérieure au premier objectif — une
  * journée notée avant qu'un objectif existe n'a rien à quoi se comparer.
  *
- * [decisions]: docs/11-decisions.md
- * @see docs/06-architecture.md
+ * @see docs/architecture.md
  */
 class GetDaySummary(private val diary: DiaryRepository, private val goals: Goals, private val clock: Clock) {
     /**
@@ -38,7 +37,7 @@ class GetDaySummary(private val diary: DiaryRepository, private val goals: Goals
         goals.observeGoalOn(date),
         // L'objectif courant, pour une seule question : y en a-t-il un ? C'est ce qui
         // separe une journee anterieure au premier objectif d'une installation qui n'en
-        // a jamais pose (D161).
+        // a jamais pose.
         goals.observeCurrent(),
     ) { dishes, goal, current ->
         val zone = clock.zone()

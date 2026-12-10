@@ -26,7 +26,7 @@ import kotlinx.serialization.json.jsonObject
  * modèle voyage ici en JSON brut, et que seuls les contenus **qu'on fabrique** passent
  * par un type.
  *
- * @see docs/05-ia.md
+ * @see docs/ia.md
  */
 internal fun ContentBlock.asJson(): JsonObject = AI_JSON.encodeToJsonElement<ContentBlock>(this).jsonObject
 

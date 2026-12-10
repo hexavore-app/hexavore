@@ -14,14 +14,11 @@ import java.time.LocalDate
 /**
  * La courbe de poids : les pesées, leur tendance, et le cap annoncé.
  *
- * **Deux tracés et non un** ([docs/02][parcours]) : le poids brut varie de deux kilos
+ * **Deux tracés et non un** : le poids brut varie de deux kilos
  * avec l'hydratation, le sel et le transit, et décourage sans raison. Il reste visible
  * — c'est la mesure, et la cacher reviendrait à décider à la place de l'utilisateur ce
  * qu'il a le droit de voir — mais discret, sous une tendance qui, elle, porte
- * l'information ([D159][decisions]).
- *
- * [parcours]: docs/02-parcours-et-ecrans.md
- * [decisions]: docs/11-decisions.md
+ * l'information.
  */
 class GetWeightTrend(private val weights: WeightLog, private val goals: Goals) {
     operator fun invoke(): Flow<WeightTrend> = combine(weights.observeHistory(), goals.observeCurrent()) { log, goal ->
@@ -39,9 +36,7 @@ class GetWeightTrend(private val weights: WeightLog, private val goals: Goals) {
  * [trendKg] existe pour **chaque** pesée, la première comprise — elle y vaut la pesée
  * elle-même, puisqu'il n'y a rien avant à lisser. C'était une moyenne sur sept jours,
  * absente sous trois pesées : avec des pesées espacées, elle ne laissait qu'un bout de
- * trait isolé au milieu de la courbe ([D159][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * trait isolé au milieu de la courbe.
  */
 data class TrendPoint(val date: LocalDate, val weightKg: Double, val trendKg: Double)
 
@@ -60,9 +55,9 @@ data class WeightTrend(val points: List<TrendPoint>, val aim: WeightAim? = null)
      * La pente réelle au jour dit, en kilogrammes par semaine.
      *
      * `null` tant que les deux fenêtres ne sont pas assez fournies — c'est le silence
-     * que [docs/03][calculs] préfère à un conseil fondé sur une seule pesée.
+     * que [docs/nutrition.md][calculs] préfère à un conseil fondé sur une seule pesée.
      *
-     * [calculs]: docs/03-nutrition-calculs.md
+     * [calculs]: docs/nutrition.md
      */
     fun weeklySlopeOn(day: LocalDate): Double? = points.map { WeightEntry(it.date, it.weightKg) }.weeklySlopeOn(day)
 }

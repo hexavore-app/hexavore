@@ -10,21 +10,19 @@ import app.hexavore.domain.nutrition.NutrientValues
  *
  * Le prompt dit déjà qu'un aliment à un gramme n'existe pas, et qu'une valeur inconnue
  * s'écrit `null` plutôt que zéro. Un modèle qui dérive une fois sur dix continuera d'y
- * déroger une fois sur dix : une consigne se contourne, une vérification non
- * ([D138][decisions]).
+ * déroger une fois sur dix : une consigne se contourne, une vérification non.
  *
  * ### Ce qu'on en fait, et ce qu'on n'en fait pas
  *
  * **Rien n'est rejeté, rien n'est corrigé.** La ligne arrive à l'écran de validation
- * avec le marqueur que le projet réserve depuis [D25][decisions] à ce qui a été estimé —
+ * avec le marqueur que le projet réserve à ce qui a été estimé —
  * le contour en pointillés — et l'œil va droit dessus.
  *
  * Corriger d'office remplacerait le chiffre du modèle par un chiffre de l'application,
- * ce que [01][perimetre] lui interdit : elle propose, elle ne décide pas. Rejeter la
+ * ce que [docs/produit.md][perimetre] lui interdit : elle propose, elle ne décide pas. Rejeter la
  * ligne ferait disparaître un aliment qu'on a bel et bien mangé, et sans le dire.
  *
- * [perimetre]: docs/01-perimetre.md
- * [decisions]: docs/11-decisions.md
+ * [perimetre]: docs/produit.md
  */
 object PlausibleLine {
     /**

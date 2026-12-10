@@ -8,8 +8,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 /**
- * Les plats favoris, leurs composants nommés **comme leur fiche se nomme aujourd'hui**
- * ([D167][decisions]).
+ * Les plats favoris, leurs composants nommés **comme leur fiche se nomme aujourd'hui**.
  *
  * Un favori fige le nom de chaque composant le jour où on l'enregistre, et les deux listes
  * l'affichaient tel quel ; l'éditeur, lui, relit la fiche vivante. Après un changement de
@@ -20,8 +19,6 @@ import kotlinx.coroutines.flow.map
  * **Le nom figé reste le repli** : un composant tapé à la main n'a pas de fiche, et une
  * fiche supprimée depuis n'en a plus. Une lecture qui échoue retombe sur lui aussi — un
  * nom d'hier vaut mieux qu'une liste qui ne s'affiche pas.
- *
- * [decisions]: docs/11-decisions.md
  */
 class ObserveFavoriteDishes(private val favorites: FavoriteDishes, private val foods: FoodLookup) {
     operator fun invoke(): Flow<List<FavoriteDish>> =

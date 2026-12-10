@@ -8,7 +8,7 @@ import java.time.Instant
  * **Deux gestes en un seul appel, et c'est voulu.** Un aliment de la table de
  * l'ANSES n'est pas dans le catalogue tant qu'il n'a pas été mangé : copier les
  * 3 484 lignes à l'installation gonflerait la base, les sauvegardes et la recherche
- * avec 99 % de contenu jamais utilisé ([docs/07][modele]). Sa fiche entre donc au
+ * avec 99 % de contenu jamais utilisé ([docs/donnees.md][modele]). Sa fiche entre donc au
  * moment exact où une entrée de journal se met à la citer — et les séparer en deux
  * appels laisserait, entre les deux, un instant où l'entrée désigne une fiche
  * absente.
@@ -21,7 +21,7 @@ import java.time.Instant
  * sélection dans la liste de résultats : « Récents » dit ce qu'on mange, pas ce
  * qu'on a consulté puis abandonné.
  *
- * [modele]: docs/07-modele-de-donnees.md
+ * [modele]: docs/donnees.md
  */
 interface FoodUsage {
     /**

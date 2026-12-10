@@ -15,9 +15,7 @@ import app.hexavore.domain.diary.Dish
  *
  * Retirer ne touche pas le plat : la base délie elle-même, par `ON DELETE SET NULL`.
  * Le faire aussi ici serait tenir la règle à deux endroits, et il suffirait qu'un seul
- * change ([D62][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * change.
  */
 class ToggleDishFavorite(
     private val drafts: GetDishDraft,

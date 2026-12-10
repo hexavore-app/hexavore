@@ -25,13 +25,11 @@ import java.time.Duration
 import java.time.LocalDate
 
 /**
- * L'accueil et le message de son ouverture ([D179][decisions]).
+ * L'accueil et le message de son ouverture.
  *
  * Le rythme se juge dans le domaine ; ce qui se juge ici est ce que l'écran en fait : il
  * montre ce qu'on lui rend, le garde à travers une rotation — qui fait repasser l'accueil
  * au premier plan sans être une ouverture —, et le referme à la première réponse.
- *
- * [decisions]: docs/11-decisions.md
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class OpeningMessageViewModelTest {

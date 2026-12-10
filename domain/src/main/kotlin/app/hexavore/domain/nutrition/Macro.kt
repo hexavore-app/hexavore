@@ -18,8 +18,8 @@ package app.hexavore.domain.nutrition
  * couleur — et qu'une septième notion « compteur » à côté de « macro » n'aurait
  * servi qu'à doubler chaque signature.
  *
- * @see docs/03-nutrition-calculs.md
- * @see docs/08-design-system.md
+ * @see docs/nutrition.md
+ * @see docs/interface.md
  */
 enum class Macro(val goal: MacroGoalKind) {
     /** Mesure principale. Les calories font foi, les macros sont des répartitions. */

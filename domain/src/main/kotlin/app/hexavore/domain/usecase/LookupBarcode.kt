@@ -16,7 +16,7 @@ import app.hexavore.domain.food.ProductSource
  *
  * **Une fiche récupérée est versée au catalogue tout de suite**, avant même qu'un plat
  * la cite. C'est un écart délibéré avec la règle des aliments de la table de l'ANSES,
- * qui n'y entrent qu'à l'enregistrement du plat ([D50][decisions]) : là-bas, la
+ * qui n'y entrent qu'à l'enregistrement du plat : là-bas, la
  * source est embarquée et toujours disponible, ici elle est à l'autre bout d'un
  * réseau. Ne pas écrire reviendrait à redemander le même produit à chaque scan.
  *
@@ -27,8 +27,7 @@ import app.hexavore.domain.food.ProductSource
  * Elle n'apparaît pas pour autant dans « Récents » : `last_used_at` reste nul tant que
  * rien n'a été mangé, et cette liste dit ce qu'on mange, pas ce qu'on a regardé.
  *
- * [decisions]: docs/11-decisions.md
- * @see docs/04-sources-de-donnees.md
+ * @see docs/aliments.md
  */
 class LookupBarcode(
     private val catalogue: BarcodeLookup,
@@ -43,9 +42,7 @@ class LookupBarcode(
      *
      * `place` rend la fiche stockée et non celle qu'on lui passe : l'appelant récupère
      * ainsi l'identifiant définitif, sans lequel une entrée de journal désignerait une
-     * fiche absente et la base la refuserait ([D51][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * fiche absente et la base la refuserait.
      */
     private suspend fun fetch(code: Barcode): ProductLookup = when (val found = products.byBarcode(code)) {
         is ProductLookup.Found -> ProductLookup.Found(store.place(found.food))

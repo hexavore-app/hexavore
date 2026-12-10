@@ -42,7 +42,7 @@ import app.hexavore.domain.diary.PhotoWeight
  * les photos » ne veut rien dire tant qu'on ne sait pas ce que ça coûte, et personne ne
  * va compter ses fichiers.
  *
- * @see docs/09-donnees-et-sauvegarde.md
+ * @see docs/donnees.md
  */
 @Composable
 internal fun PhotoSettingsRoute(onClose: () -> Unit, viewModel: PhotoSettingsViewModel = hiltViewModel()) {

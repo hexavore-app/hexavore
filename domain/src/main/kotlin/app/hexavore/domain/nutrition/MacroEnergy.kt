@@ -25,11 +25,9 @@ const val KCAL_PER_GRAM_FIBER = 2.0
  * Ce que les macros d'une ligne représentent en énergie, quand ça vaut d'être dit.
  *
  * Une **proposition** et jamais une valeur posée d'office : c'est l'utilisateur qui
- * décide de remplacer son énergie par ce calcul, et [docs/12][plan] insiste sur le
- * mot. Un écran qui écrirait tout seul dans un champ que quelqu'un vient de remplir
- * ferait exactement ce que `edited` existe pour empêcher.
- *
- * [plan]: docs/12-plan-de-developpement.md
+ * décide de remplacer son énergie par ce calcul. Un écran qui écrirait tout seul dans un
+ * champ que quelqu'un vient de remplir ferait exactement ce que `edited` existe pour
+ * empêcher.
  */
 data class EnergyProposal(
     /** L'énergie calculée, en kcal, pour la quantité de la ligne. */
@@ -40,9 +38,7 @@ data class EnergyProposal(
      * La valeur est alors **minorée** d'au plus 2 kcal par gramme de fibres ignoré,
      * et l'écran doit le dire. Une valeur minorée qui s'annonce vaut mieux qu'une
      * ligne bloquée ; une valeur minorée qui se tait serait un chiffre inventé de
-     * plus ([D83][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * plus.
      */
     val withoutFiber: Boolean,
 )
@@ -52,15 +48,13 @@ data class EnergyProposal(
  *
  * **Les sucres n'y figurent pas** : ils sont inclus dans les glucides, et les compter
  * en plus doublerait une partie du total. C'est la même famille d'erreur que les
- * fibres distribuées deux fois ([D24][decisions]) — laquelle vient de l'autre côté :
+ * fibres distribuées deux fois — laquelle vient de l'autre côté :
  * les glucides de CIQUAL comme d'Open Food Facts sont déclarés **hors fibres**, si
  * bien qu'ici les additionner tels quels ne compte rien deux fois.
  *
  * Les fibres absentes valent zéro dans ce calcul **et seulement dans ce calcul** :
  * c'est ce que [energyProposal] entoure de son garde-fou, parce qu'un zéro de commodité
  * qui s'échapperait vaudrait affirmation.
- *
- * [decisions]: docs/11-decisions.md
  */
 val NutrientValues.macroEnergy: Double?
     get() {
@@ -82,8 +76,7 @@ val NutrientValues.macroEnergy: Double?
  *
  * Deux situations le justifient, et une troisième l'interdit :
  *
- * - **L'énergie manque.** La ligne n'est pas enregistrable, et c'est le cas que
- *   [docs/12][plan] décrit en premier.
+ * - **L'énergie manque.** La ligne n'est pas enregistrable.
  * - **L'énergie contredit les macros.** Corriger les protéines d'une ligne laisse
  *   l'énergie d'avant en place : présente, donc silencieuse, et fausse. C'est le
  *   défaut qui a motivé la demande, et ne proposer que sur une énergie absente
@@ -92,8 +85,6 @@ val NutrientValues.macroEnergy: Double?
  *   peut n'être que les fibres qu'on ignore, et remplacer une valeur mesurée par un
  *   calcul minoré serait une régression. Quinze fiches de l'ANSES sont exactement dans
  *   ce cas.
- *
- * [plan]: docs/12-plan-de-developpement.md
  */
 val NutrientValues.energyProposal: EnergyProposal?
     get() {
@@ -121,10 +112,8 @@ private fun NutrientValues.proposable(computed: Double): Boolean {
  * couvre l'angle mort de l'autre, donc les deux doivent tomber.
  *
  * Un écart sous ces seuils n'est pas une erreur à corriger : c'est l'arrondi à
- * l'entier des six champs ([D52][decisions]), qui ne se rattrape pas et n'a pas à
+ * l'entier des six champs, qui ne se rattrape pas et n'a pas à
  * l'être.
- *
- * [decisions]: docs/11-decisions.md
  */
 private fun significant(computed: Double, current: Double): Boolean {
     val gap = abs(computed - current)

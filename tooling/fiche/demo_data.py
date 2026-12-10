@@ -3,7 +3,7 @@
 captures du Play Store.
 
 **Une archive de sauvegarde, et non une base ecrite a la main.** Le format du
-fichier est documente (docs/09) et tenu par des tests ; les encodages de Room ne
+fichier est documente (docs/donnees.md) et tenu par des tests ; les encodages de Room ne
 le sont que par les mappeurs. Semer par l'import fait donc ecrire la base par
 l'application elle-meme, avec ses propres conversions : une capture ne peut pas
 montrer un etat que l'application n'aurait pas pu produire.
@@ -34,7 +34,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 CIQUAL = REPO / "core" / "database" / "src" / "main" / "assets" / "ciqual.db"
 
-# docs/09 : la version du format que cette archive declare. Un fichier plus recent
+# docs/donnees.md : la version du format que cette archive declare. Un fichier plus recent
 # que l'application est refuse avant toute ecriture, donc ce numero se suit.
 FORMAT_VERSION = 1
 APP_VERSION = "1.0.0"
@@ -114,7 +114,7 @@ CODES = [
 # fiche de plus par repas ferait deborder la bulle de la capture 2.
 #
 # Le gouter n'a pas de photo, et c'est voulu : il vient d'un scan, et l'image
-# qu'un scan garde est la vue qui a lu le code-barres, pas une assiette (D127).
+# qu'un scan garde est la vue qui a lu le code-barres, pas une assiette.
 TODAY = [
     (
         "BREAKFAST", "PHOTO_AI", "petit-dejeuner",
@@ -306,7 +306,7 @@ def build(language: str, today: date) -> dict:
             # est couvert par `BackupRoundTripTest` ; le lien peut revenir, et il
             # eprouve le correctif a chaque semis.
             "favoriteId": FAVORITE_ID if source == "FAVORITE" else None,
-            "title": None,   # deduit de l'heure : c'est le comportement par defaut (D118)
+            "title": None,   # deduit de l'heure : c'est le comportement par defaut
             "moment": moment,
         })
         for position, (code, base_grams) in enumerate(template):

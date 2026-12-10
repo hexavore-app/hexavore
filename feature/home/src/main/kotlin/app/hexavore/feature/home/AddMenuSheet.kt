@@ -31,7 +31,7 @@ import app.hexavore.core.designsystem.theme.Spacing
 /**
  * Les trois autres façons d'ajouter, sous le « + ».
  *
- * **Une feuille et non un arc de boutons** ([D131][decisions]). L'ancienne colonne
+ * **Une feuille et non un arc de boutons**. L'ancienne colonne
  * montrait ses quatre modes en permanence, chacun réduit à un glyphe : le code-barres
  * et l'étoile se reconnaissaient, mais rien ne disait ce qu'ils ouvraient avant d'y
  * être. Ici chaque mode porte son nom et une ligne qui dit ce qu'il fait — c'est le
@@ -43,8 +43,6 @@ import app.hexavore.core.designsystem.theme.Spacing
  *
  * **Chaque entrée referme la feuille avant de naviguer.** Une feuille qui survit à la
  * navigation revient par-dessus l'écran ouvert quand on fait « retour ».
- *
- * [decisions]: docs/11-decisions.md
  */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
@@ -132,13 +130,11 @@ private fun MenuEntry(title: String, subtitle: String, onClick: () -> Unit, icon
  * Une explication sans chemin obligerait à chercher soi-même la bonne section des
  * réglages ; le bouton l'ouvre — la section d'IA directement, et non le hub, parce que
  * quelqu'un qui vient d'appuyer sur l'appareil photo cherche l'endroit où mettre une
- * clé, pas la liste des réglages. [docs/02][parcours] veut cette explication courte :
+ * clé, pas la liste des réglages. L'explication reste courte :
  * ce qui manque, ce que ça coûte, et rien de plus.
  *
  * Venue de la colonne de boutons flottants, qui la portait avant la barre du bas : la
  * question qu'elle répond n'a pas changé de nature en changeant de bouton.
- *
- * [parcours]: docs/02-parcours-et-ecrans.md
  */
 @Composable
 internal fun AiUnavailableDialog(onConfigure: () -> Unit, onDismiss: () -> Unit) {

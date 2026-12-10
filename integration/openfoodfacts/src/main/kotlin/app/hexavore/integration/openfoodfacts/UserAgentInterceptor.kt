@@ -8,8 +8,8 @@ import okhttp3.Response
  *
  * `Hexavore/<version> (github.com/hexavore-app/hexavore)` — l'adresse est celle de
  * l'organisation et non d'un compte personnel : elle survit à un changement de
- * propriétaire, à un passage en association et à un départ de son auteur
- * ([D26][decisions]). La version vient du `versionName`, pour qu'un signalement
+ * propriétaire, à un passage en association et à un départ de son auteur.
+ * La version vient du `versionName`, pour qu'un signalement
  * désigne un binaire précis plutôt que « l'application ».
  *
  * **Elle est fournie par `:app` et non calculée ici**, parce que c'est l'application
@@ -20,8 +20,6 @@ import okhttp3.Response
  * chaîne : Dagger décore le nom d'une fonction qui prend une classe en ligne, et le
  * nom décoré n'est pas un identifiant Java valide. La génération échoue alors sur un
  * `IllegalArgumentException: not a valid name` qui ne dit rien de sa cause.
- *
- * [decisions]: docs/11-decisions.md
  */
 data class ClientIdentity(val userAgent: String)
 
@@ -31,12 +29,10 @@ data class ClientIdentity(val userAgent: String)
  * **Open Food Facts bloque les clients anonymes**, et c'est légitime : l'en-tête est
  * leur seul moyen de joindre l'auteur d'un client qui se comporte mal. Le piège est
  * qu'un refus ne ressemble pas à un refus — la requête part, quelque chose revient,
- * et le symptôme a l'allure d'une panne réseau ([D26][decisions]).
+ * et le symptôme a l'allure d'une panne réseau.
  *
  * **Un intercepteur et non un `@Header` par méthode** : une deuxième requête ajoutée
  * un jour l'aurait sinon oublié, et l'oubli ne se serait vu qu'en production.
- *
- * [decisions]: docs/11-decisions.md
  */
 internal class UserAgentInterceptor(private val identity: ClientIdentity) : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response = chain.proceed(

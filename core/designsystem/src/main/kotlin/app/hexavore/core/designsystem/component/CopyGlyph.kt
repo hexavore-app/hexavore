@@ -25,14 +25,14 @@ import androidx.compose.ui.unit.dp
  *
  * Le bouton portait une icône de calendrier, parce que la boîte qu'il ouvre en est un.
  * C'était désigner l'écran d'après plutôt que l'action : on y lisait « choisir une
- * date », sans savoir ce que la date allait servir à faire ([D144][decisions]). Deux
+ * date », sans savoir ce que la date allait servir à faire. Deux
  * feuilles décalées se lisent depuis trente ans comme « copier », et n'ont pas besoin
  * d'être apprises.
  *
  * ### Et pourquoi un tracé
  *
  * `material-icons-core` n'a pas `ContentCopy`, et c'est la cinquième fois — après
- * `StarBorder` ([D62][decisions]), le code-barres, l'appareil photo et les étincelles
+ * `StarBorder`, le code-barres, l'appareil photo et les étincelles
  * ([SparkleGlyph]), la réponse ne change pas : vingt lignes de tracé plutôt que
  * `material-icons-extended`, qui embarque plusieurs milliers d'icônes pour en utiliser
  * une.
@@ -40,8 +40,6 @@ import androidx.compose.ui.unit.dp
  * **La feuille de dessous est percée**, et non simplement cachée : son contour est
  * détouré de la feuille de devant, de sorte qu'aucun trait ne traverse celle-ci. Deux
  * rectangles dessinés l'un sur l'autre auraient donné une croix au milieu du glyphe.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 fun CopyGlyph(contentDescription: String, modifier: Modifier = Modifier, size: Dp = CopyGlyphSize) {

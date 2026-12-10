@@ -3,8 +3,7 @@
 pluginManagement {
     // Les regles detekt maison et les plugins de convention sont un build inclus,
     // pas un module du projet : ils s'executent sur la JVM de Gradle et n'ont rien
-    // a faire dans le graphe de dependances de l'application. Voir D16 dans
-    // docs/11-decisions.md.
+    // a faire dans le graphe de dependances de l'application.
     //
     // Ici, c'est ce qui rend les plugins `hexavore.*` resolubles par identifiant.
     includeBuild("build-logic")
@@ -46,8 +45,7 @@ enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 rootProject.name = "hexavore"
 
-// Trois modules, et pas un de plus. Les treize autres de docs/06-architecture.md
-// naissent le jour ou ils ont un fichier a contenir. Voir docs/12-plan-de-developpement.md.
+// Un module nait le jour ou il a un fichier a contenir.
 include(":app")
 include(":domain")
 include(":core:designsystem")
@@ -58,7 +56,7 @@ include(":core:designsystem")
 include(":core:testing")
 
 // :core:common naît maintenant qu'il a de quoi exister : les implementations de
-// Clock et DispatcherProvider, qui vivaient dans :app faute de mieux (D19).
+// Clock et DispatcherProvider, qui vivaient dans :app faute de mieux.
 include(":core:common")
 include(":core:database")
 include(":data:diary")
@@ -94,10 +92,7 @@ include(":data:profile")
 include(":data:settings")
 include(":feature:onboarding")
 
-// :feature:settings naît avec la seule section qui a du contenu, « Profil et
-// objectifs ». Les quatre autres que docs/02 prevoit dependent des tranches 6 et 8 ;
-// le hub qui les rassemble naitra avec la deuxieme, faute de quoi il serait un ecran
-// de transit vers une destination unique.
+// :feature:settings porte le hub et ses ecrans.
 include(":feature:settings")
 
 // Tranche 5. Le scan.
@@ -130,14 +125,14 @@ include(":feature:capture")
 // :core:media naît quand un deuxieme ecran prend des photos.
 //
 // L'ecran de validation permet desormais de remplacer ou d'ajouter l'image d'un plat,
-// et non plus seulement de la retirer (D156). La plomberie -- l'appareil photo du
+// et non plus seulement de la retirer. La plomberie -- l'appareil photo du
 // systeme, le selecteur de galerie, le fournisseur de fichiers, la reduction JPEG --
 // servait deja :feature:capture et n'appartient a aucun des deux ecrans. La laisser
-// chez l'un aurait fait dependre un :feature d'un autre, ce que D149 refuse.
+// chez l'un aurait fait dependre un :feature d'un autre, ce qu'on refuse.
 include(":core:media")
 
 // :core:ui naît quand quatre ecrans doivent garder leur saisie a travers la mort du
-// processus (D166). La regle -- une memoire illisible ne vaut rien, on repart de la
+// processus. La regle -- une memoire illisible ne vaut rien, on repart de la
 // route -- n'appartient a aucun d'eux, et quatre copies d'une meme regle divergent.
 // Elle n'est pas du dessin, donc pas dans :core:designsystem ; et :core:common porte
 // des adaptateurs, qu'un :feature ne voit pas.

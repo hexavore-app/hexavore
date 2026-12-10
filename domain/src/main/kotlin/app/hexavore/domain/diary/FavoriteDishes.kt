@@ -7,12 +7,11 @@ import kotlinx.coroutines.flow.Flow
  *
  * Port séparé de [DiaryRepository], et non une méthode de plus dessus : un favori
  * n'est pas une entrée de journal. Le journal est un **registre d'événements** — ce
- * qui y est écrit est écrit, et ses lignes figent leurs valeurs ([D05][decisions]) —
+ * qui y est écrit est écrit, et ses lignes figent leurs valeurs —
  * là où un favori est un **modèle réutilisable**, qui suit les fiches vivantes qu'il
  * cite. Les mêler dans une interface aurait mis les deux régimes sous le même nom.
  *
- * [decisions]: docs/11-decisions.md
- * @see docs/07-modele-de-donnees.md
+ * @see docs/donnees.md
  */
 interface FavoriteDishes {
     /**

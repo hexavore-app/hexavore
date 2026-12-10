@@ -28,9 +28,9 @@ import app.hexavore.domain.resolution.normaliseLabel
  * se chaînent, et l'écran de validation reçoit un `EntryDraft` comme il en reçoit
  * depuis la tranche 2.
  *
- * L'ordre des étapes est celui de [docs/04][sources] : identifier l'aliment
+ * L'ordre des étapes est celui de [docs/aliments.md][sources] : identifier l'aliment
  * **d'abord**, convertir la quantité **ensuite**. Il n'est pas interchangeable — la
- * portion nommée de la fiche l'emporte sur le forfait ([D73][decisions]), donc
+ * portion nommée de la fiche l'emporte sur le forfait, donc
  * convertir avant de savoir quelle fiche on vise reviendrait à appliquer le forfait à
  * tous les coups, et à se tromper d'un facteur six sur un bol de céréales.
  *
@@ -43,12 +43,11 @@ import app.hexavore.domain.resolution.normaliseLabel
  * brouillon qui verse les fiches au catalogue — et une estimation n'en est pas une, ce
  * qui suffit à la tenir hors du catalogue sans règle supplémentaire.
  *
- * **Son appelant est l'analyse**, depuis [D176][decisions], et non plus l'ouverture de
+ * **Son appelant est l'analyse**, et non l'ouverture de
  * l'écran de validation : l'étape 4 est un appel au fournisseur, et elle doit attendre
  * là où l'on attend déjà le fournisseur.
  *
- * [sources]: docs/04-sources-de-donnees.md
- * [decisions]: docs/11-decisions.md
+ * [sources]: docs/aliments.md
  */
 class ResolveRecognition(
     private val resolve: ResolveFoodLabel,
@@ -58,7 +57,7 @@ class ResolveRecognition(
 ) {
     /**
      * @param onEstimating appelé juste avant que l'étape 4 parte, **et seulement si elle
-     *   part** : l'écran qui attend dit alors ce qu'il attend ([D176][decisions]).
+     *   part** : l'écran qui attend dit alors ce qu'il attend.
      */
     suspend operator fun invoke(
         recognition: Recognition,
@@ -108,10 +107,8 @@ class ResolveRecognition(
      * Cette ligne est-elle de celles qu'il faut aller regarder ?
      *
      * Un poids qui ne décrit aucune portion, ou six valeurs à zéro là où il devrait y
-     * avoir un aliment ([D138][decisions]). Elle prend alors le marqueur de ce qui a été
+     * avoir un aliment. Elle prend alors le marqueur de ce qui a été
      * estimé — rien n'est rejeté, rien n'est corrigé, et l'œil va droit dessus.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     private fun DraftLine.implausible(grams: Double): Boolean =
         PlausibleLine.suspiciousWeight(grams) || PlausibleLine.emptyValues(values)
@@ -139,7 +136,7 @@ class ResolveRecognition(
                     alternatives = emptyList(),
                     // Meme sur une fiche choisie par le modele : une brochette a un
                     // gramme reste une brochette a un gramme, quelle que soit la
-                    // qualite de la fiche qu'il a designee (D138).
+                    // qualite de la fiche qu'il a designee.
                     estimated = converted.guessed || measured.implausible(converted.grams),
                 ),
             )
@@ -153,11 +150,11 @@ class ResolveRecognition(
      *
      * Un échec ne fait rien tomber : les lignes restent telles quelles, sans valeurs,
      * et l'écran de validation dit déjà qu'une ligne sans énergie n'est pas
-     * enregistrable. C'est ce que [docs/04][sources] veut dire par « présentée à zéro »
+     * enregistrable. C'est ce que [docs/aliments.md][sources] veut dire par « présentée à zéro »
      * — à ceci près qu'un champ vide vaut **inconnu** dans ce projet, jamais zéro : un
      * zéro affiché serait une affirmation que personne n'a faite.
      *
-     * [sources]: docs/04-sources-de-donnees.md
+     * [sources]: docs/aliments.md
      */
     private suspend fun List<DraftLine>.completedByEstimate(
         language: ContentLanguage,
@@ -166,7 +163,7 @@ class ResolveRecognition(
         // **Toute ligne sans énergie**, et non les seules que le catalogue a refusées.
         // Une fiche choisie par le modèle peut être vide, un verdict peut être `REVIEW`
         // sur une fiche sans valeurs : dans les deux cas l'écran affichait « ? » et
-        // l'estimation ne partait pas ([D142][decisions]). Le critère est désormais
+        // l'estimation ne partait pas. Le critère est désormais
         // celui que l'utilisateur voit, pas celui d'un classement interne.
         val unresolved = filter { it.values.kcal == null }
         // Une liste vide ne part jamais sur le reseau : c'est le cas courant.
@@ -190,10 +187,8 @@ class ResolveRecognition(
      * L'appel de l'étape 4, **annoncé avant de partir**.
      *
      * L'annonce précède l'appel parce que c'est lui qu'on va attendre : la dire après
-     * reviendrait à expliquer une attente déjà passée ([D176][decisions]). Elle n'a lieu
+     * reviendrait à expliquer une attente déjà passée. Elle n'a lieu
      * que si l'appel part — une liste vide ne s'annonce pas plus qu'elle ne se paie.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     private suspend fun estimated(unresolved: List<DraftLine>, onEstimating: suspend () -> Unit): List<EstimatedFood> {
         onEstimating()

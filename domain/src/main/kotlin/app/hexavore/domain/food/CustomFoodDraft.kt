@@ -11,7 +11,7 @@ import app.hexavore.domain.nutrition.NutrientValues
  * nature. Réutiliser [Food] obligerait à lui inventer un identifiant avant qu'elle
  * existe, donc à ne plus distinguer les deux états.
  *
- * @see docs/04-sources-de-donnees.md
+ * @see docs/aliments.md
  */
 data class CustomFoodDraft(
     /** `null` pour une création ; renseigné quand on modifie une fiche existante. */
@@ -28,13 +28,12 @@ data class CustomFoodDraft(
      * **C'est ce qui rend l'aliment scannable comme n'importe quel autre** : le
      * catalogue le retrouve ensuite par ce code, sans réseau, et le produit absent
      * d'Open Food Facts cesse d'être un cas particulier après une seule saisie
-     * ([docs/04][sources]).
+     * ([docs/aliments.md][sources]).
      *
      * Un [Barcode] et non une chaîne : le code doit être **le même** que celui que le
-     * prochain scan présentera, et c'est le type qui le garantit ([D63][decisions]).
+     * prochain scan présentera, et c'est le type qui le garantit.
      *
-     * [sources]: docs/04-sources-de-donnees.md
-     * [decisions]: docs/11-decisions.md
+     * [sources]: docs/aliments.md
      */
     val barcode: Barcode? = null,
 ) {

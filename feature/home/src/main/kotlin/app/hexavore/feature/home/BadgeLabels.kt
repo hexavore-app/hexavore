@@ -14,12 +14,12 @@ import app.hexavore.domain.progress.Badge
  * différents et non quatre niveaux d'un même geste.
  *
  * Il est recopié de l'écran de progression, qui a le sien — et c'est délibéré : un
- * `:feature` ne dépend jamais d'un autre ([docs/06][archi]). Le faire descendre dans le
+ * `:feature` ne dépend jamais d'un autre ([docs/architecture.md][archi]). Le faire descendre dans le
  * design system l'y ferait vivre à côté de composants qui, eux, ne connaissent aucun
  * palier ; deux courtes traductions valent mieux qu'une dépendance qui n'a pas lieu
  * d'être.
  *
- * [archi]: docs/06-architecture.md
+ * [archi]: docs/architecture.md
  */
 @Composable
 internal fun badgeLabel(badge: Badge): String = when (badge) {
@@ -33,9 +33,7 @@ internal fun badgeLabel(badge: Badge): String = when (badge) {
 /**
  * Le libellé chiffré d'une famille. La découverte n'y passe jamais : elle n'a pas de seuil.
  *
- * Un pluriel ([D162][decisions]) : le premier palier doré tombe à **un** jour.
- *
- * [decisions]: docs/11-decisions.md
+ * Un pluriel : le premier palier doré tombe à **un** jour.
  */
 private fun Badge.Family.label(): Int = when (this) {
     Badge.Family.STREAK -> R.plurals.home_badge_streak

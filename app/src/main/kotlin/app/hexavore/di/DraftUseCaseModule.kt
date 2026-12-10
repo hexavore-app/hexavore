@@ -23,7 +23,7 @@ import dagger.hilt.components.SingletonComponent
  *
  * Ces quatre fournisseurs vivaient avec les favoris, parce que le rejeu d'un favori est
  * l'une des entrées. Ils en sont sortis quand les favoris ont gagné un cas d'usage de
- * plus et que le seuil de fonctions a mordu (D167) : la réponse du projet est de
+ * plus et que le seuil de fonctions a mordu : la réponse du projet est de
  * découper selon ce que les choses sont, et ceci est l'ouverture d'un brouillon.
  */
 @Module
@@ -48,7 +48,7 @@ object DraftUseCaseModule {
      * La résolution d'une proposition, et le résolveur de libellés qu'elle chaîne.
      *
      * Toujours ici, bien que leur appelant soit désormais l'analyse et non plus
-     * l'ouverture d'un brouillon (D176) : ce qu'elles fabriquent est un brouillon, et
+     * l'ouverture d'un brouillon : ce qu'elles fabriquent est un brouillon, et
      * c'est ce module qui dit comment on en obtient un.
      */
     @Provides

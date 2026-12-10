@@ -15,9 +15,9 @@ import kotlinx.serialization.Serializable
  * réponses d'Open Food Facts. Elle coûte un mappeur ; elle achète que le format soit
  * une décision, et non une conséquence.
  *
- * Les noms suivent [docs/09][donnees], qui montre le JSON attendu.
+ * Les noms suivent [docs/donnees.md][donnees], qui montre le JSON attendu.
  *
- * [donnees]: docs/09-donnees-et-sauvegarde.md
+ * [donnees]: docs/donnees.md
  */
 @Serializable
 internal data class SnapshotDto(
@@ -45,11 +45,9 @@ internal data class ProfileDto(
     /**
      * Les séances de sport par semaine.
      *
-     * Absente d'un fichier antérieur à [D137][decisions], et c'est exactement pourquoi
+     * Absente d'un fichier antérieur aux séances, et c'est exactement pourquoi
      * elle a un défaut : `activityLevel` y porte alors un ancien niveau unique, que la
      * relecture traduit en couple. Le format ne change donc pas de version.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     val leisureSessions: Int? = null,
     val unitSystem: String,
@@ -86,11 +84,9 @@ internal data class DishDto(
      * Le nom écrit à la main, et le moment retenu à la saisie.
      *
      * **Facultatifs, donc le format ne change pas de version** : un fichier écrit
-     * avant [D118][decisions] se relit sans eux, et ses plats retrouvent le nom que
+     * avant eux se relit sans eux, et ses plats retrouvent le nom que
      * leur heure leur donne. C'est exactement ce que fait la base pour ses propres
      * lignes d'avant.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     val title: String? = null,
     val moment: String? = null,
@@ -99,11 +95,11 @@ internal data class DishDto(
 /**
  * Une ligne de journal.
  *
- * **À plat, et non imbriquée dans son plat**, comme [docs/09][donnees] la montre : un
+ * **À plat, et non imbriquée dans son plat**, comme [docs/donnees.md][donnees] la montre : un
  * fichier qu'on veut « lisible, inspectable, réparable à la main » se relit mieux en
  * tables parallèles, et `dishId` suffit à rattacher.
  *
- * [donnees]: docs/09-donnees-et-sauvegarde.md
+ * [donnees]: docs/donnees.md
  */
 @Serializable
 internal data class EntryDto(
@@ -139,15 +135,13 @@ internal data class FoodDto(
      * Ni les portions nommées, ni les teneurs complétées, ni le rayon, ni le titre
      * court.
      *
-     * **Ce sont des propriétés de la référence, pas de la copie** ([D54][decisions]) :
+     * **Ce sont des propriétés de la référence, pas de la copie** :
      * une fiche de l'ANSES les relit dans la base embarquée par son code, et la table
      * locale ne les stocke pas. Les écrire dans le fichier reviendrait à y mettre des
      * listes toujours vides — ou pire, à figer la correspondance du jour de l'export.
      *
      * Le poids proposé par défaut, lui, appartient bien à la copie : c'est ce que la
      * fiche a annoncé quand on l'a récupérée.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     val defaultServingG: Double? = null,
     val isLiquid: Boolean? = null,

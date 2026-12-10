@@ -154,7 +154,7 @@ class GeminiRecognizerTest {
      *
      * **Il n'a rien a voir avec la cle**, et c'etait pourtant ce que l'ecran laissait
      * croire : « le service est indisponible » affiche pendant qu'on vient de coller sa
-     * premiere cle se lit comme un refus de cette cle (D156).
+     * premiere cle se lit comme un refus de cette cle.
      */
     @Test
     fun `un modele sature est un embouteillage, pas une panne`() = runTest {

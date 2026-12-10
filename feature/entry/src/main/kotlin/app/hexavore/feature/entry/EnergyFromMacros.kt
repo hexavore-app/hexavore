@@ -27,8 +27,6 @@ import kotlin.math.roundToInt
  *
  * La règle elle-même vit dans le domaine ([app.hexavore.domain.nutrition.energyProposal]) :
  * ce fichier ne fait que la montrer et la rendre saisissable.
- *
- * @see docs/12-plan-de-developpement.md
  */
 @Composable
 internal fun EnergyProposalRow(line: EntryFormLine, actions: EntryActions) {
@@ -69,7 +67,7 @@ internal val EntryFormLine.energyProposal: EnergyProposal?
  * **Trois gestes en un, et aucun n'est facultatif.**
  *
  * La valeur est écrite arrondie à l'entier, comme les six champs le sont partout
- * ailleurs : ce qui est affiché est ce qui sera enregistré ([D52][decisions]).
+ * ailleurs : ce qui est affiché est ce qui sera enregistré.
  *
  * Elle est marquée `edited`, parce qu'elle est exactement ce que ce marqueur décrit —
  * une valeur que l'utilisateur a voulue. Elle cesse donc de suivre la quantité, ce qui
@@ -78,12 +76,10 @@ internal val EntryFormLine.energyProposal: EnergyProposal?
  *
  * Et [EntryFormLine.revision] avance, sans quoi **rien ne se verrait**. Un champ de
  * saisie tient son propre texte et ne relit sa valeur initiale qu'à la première
- * composition ([D45][decisions]) : le brouillon porterait la nouvelle énergie pendant
+ * composition : le brouillon porterait la nouvelle énergie pendant
  * que le champ afficherait l'ancienne. C'est le défaut qui s'est produit trois fois
  * dans cette tranche, toujours sous la même forme — la donnée était juste, l'écran ne
  * la montrait pas.
- *
- * [decisions]: docs/11-decisions.md
  */
 internal fun EntryFormLine.withComputedEnergy(): EntryFormLine {
     val proposal = energyProposal ?: return this

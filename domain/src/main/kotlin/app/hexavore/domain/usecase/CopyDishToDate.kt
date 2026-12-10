@@ -13,7 +13,7 @@ import java.time.LocalDate
  * ### Une copie, et non un déplacement
  *
  * L'original reste où il est. C'est ce qui sert : un petit-déjeuner identique tous les
- * matins se recopie, il ne se déménage pas ([D143][decisions]). Et une erreur de date
+ * matins se recopie, il ne se déménage pas. Et une erreur de date
  * ne coûte alors qu'une suppression, là où un déplacement aurait fait disparaître le
  * plat du jour où on le cherchait.
  *
@@ -25,9 +25,7 @@ import java.time.LocalDate
  *
  * **Le lien au favori ne suit pas.** Un favori décrit un modèle ; le plat recopié n'en
  * vient pas, il vient d'un autre plat. Garder le lien aurait rallumé l'étoile sur une
- * copie que personne n'a enregistrée comme favori ([D62][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * copie que personne n'a enregistrée comme favori.
  */
 class CopyDishToDate(private val diary: DiaryRepository, private val clock: Clock, private val ids: IdGenerator) {
     /** @return l'identifiant de la copie, ou `null` si le plat d'origine a disparu. */

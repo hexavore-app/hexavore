@@ -15,7 +15,7 @@ import java.time.Duration
 import java.time.Instant
 
 /**
- * Ce que l'accueil dit en s'ouvrant, **et surtout quand il se tait** ([D179][decisions]).
+ * Ce que l'accueil dit en s'ouvrant, **et surtout quand il se tait**.
  *
  * ### Ce que l'auteur a demandé
  *
@@ -37,8 +37,6 @@ import java.time.Instant
  * **Aucune notification système, aucun travail de fond** : ces messages ne paraissent que
  * sur l'accueil, à quelqu'un qui vient de l'ouvrir. Rien ne sort du téléphone ; la fiche
  * du Play Store ne s'ouvre que sous le doigt de celui qui touche une étoile.
- *
- * [decisions]: docs/11-decisions.md
  */
 class OpeningMessages(
     private val ledger: OpeningLedger,

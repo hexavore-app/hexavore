@@ -42,7 +42,7 @@ internal annotation class ErasableFiles
  * quatrième devra s'y ajouter à la main ; c'est le prix de ne pas dépendre d'une
  * découverte automatique qui, elle, se tairait en cas d'oubli.
  *
- * @see docs/09-donnees-et-sauvegarde.md
+ * @see docs/donnees.md
  */
 @Module
 @InstallIn(SingletonComponent::class)

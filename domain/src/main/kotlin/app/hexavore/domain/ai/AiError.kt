@@ -7,9 +7,9 @@ package app.hexavore.domain.ai
  * `401` n'est pas un message : « Votre clé a été refusée. Vérifiez-la dans les
  * réglages » en est un. Chaque cas a un message et **la plupart ont une action** —
  * ouvrir les réglages, réessayer, basculer en saisie manuelle. Un message d'erreur
- * sans issue est un défaut d'ergonomie ([docs/05][ia] § Erreurs).
+ * sans issue est un défaut d'ergonomie ([docs/ia.md][ia] § Erreurs).
  *
- * [ia]: docs/05-ia.md
+ * [ia]: docs/ia.md
  */
 sealed interface AiError {
     /** Aucune clé enregistrée : les modes IA sont visibles mais grisés. */
@@ -28,13 +28,11 @@ sealed interface AiError {
      * qui dit *quelque chose s'est mal passé*. Celui-ci dit *revenez dans un instant* —
      * trois phrases, trois gestes, et les confondre envoyait quelqu'un vérifier une clé
      * irréprochable. Les modèles gratuits les plus demandés rendent ce code aux heures
-     * de pointe plusieurs fois par jour ([D156][decisions]).
+     * de pointe plusieurs fois par jour.
      *
      * **Rien n'est facturé**, ce qui est l'argument qui autorise à repartir tout seul :
      * la relance ne coûte que du temps, et [app.hexavore.domain.usecase.AnalyseMeal] en
      * tente une avant de remonter cette issue.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     data object ProviderBusy : AiError
 
@@ -57,7 +55,7 @@ sealed interface AiError {
     /**
      * La réponse était lisible et ne contenait aucune ligne exploitable.
      *
-     * **Distinct d'[Unparseable]**, et le neuvième cas que [docs/05][ia] n'avait pas
+     * **Distinct d'[Unparseable]**, et le neuvième cas que [docs/ia.md][ia] n'avait pas
      * prévu. Les deux n'invitent pas au même geste : une réponse illisible se
      * réessaie telle quelle, une assiette que le modèle n'a pas su lire se rephotographie
      * ou se décrit. Les confondre annoncerait un défaut technique là où il n'y a
@@ -66,7 +64,7 @@ sealed interface AiError {
      * C'est aussi ce qui tient la promesse « jamais de liste vide silencieuse » :
      * sans ce cas, un tableau vide ouvrirait un écran de validation sans lignes.
      *
-     * [ia]: docs/05-ia.md
+     * [ia]: docs/ia.md
      */
     data object NothingRecognized : AiError
 
@@ -75,7 +73,7 @@ sealed interface AiError {
      *
      * [detail] est le message d'erreur brut, tel qu'il arrive. Il n'a pas sa place
      * dans un écran d'analyse — quelqu'un qui note un repas ne peut rien en faire, et
-     * [docs/05][ia] a raison d'écrire qu'un code HTTP ne remonte jamais là.
+     * [docs/ia.md][ia] a raison d'écrire qu'un code HTTP ne remonte jamais là.
      *
      * **Il en a une sur l'écran des réglages**, qui est un instrument de diagnostic :
      * son bouton « Tester » n'existe que pour dire ce qui ne va pas avant qu'on
@@ -85,7 +83,7 @@ sealed interface AiError {
      *
      * `null` quand le corps d'erreur est absent ou illisible.
      *
-     * [ia]: docs/05-ia.md
+     * [ia]: docs/ia.md
      */
     data class Server(val status: Int, val detail: String? = null) : AiError
 }
@@ -105,7 +103,7 @@ sealed interface AiError {
 const val BUSY_RETRY_DELAY_MILLIS: Long = 3_000
 
 /**
- * Au-delà de combien d'attente l'analyse dit qu'elle tarde ([D177][decisions]).
+ * Au-delà de combien d'attente l'analyse dit qu'elle tarde.
  *
  * **Dix secondes**, le chiffre que l'auteur a demandé, et il tombe juste : une analyse
  * ordinaire répond en deux à six, une relance sur `503` en ajoute trois, et c'est passé
@@ -114,7 +112,5 @@ const val BUSY_RETRY_DELAY_MILLIS: Long = 3_000
  *
  * **La note n'interrompt rien** : l'analyse continue, l'indicateur reste, « Annuler »
  * aussi. Elle dit seulement qui fait attendre, et pourquoi c'est normal.
- *
- * [decisions]: docs/11-decisions.md
  */
 const val SLOW_ANALYSIS_MILLIS: Long = 10_000

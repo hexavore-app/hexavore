@@ -5,10 +5,8 @@ import app.hexavore.domain.profile.BodyBounds
 /**
  * Ce qui ne va pas dans un poids visé : son sens, ou ce qu'un corps peut viser.
  *
- * **Chaque cas porte de quoi se dire en chiffres** ([D160][decisions]). « Visez au moins
+ * **Chaque cas porte de quoi se dire en chiffres**. « Visez au moins
  * 57 kg » se corrige ; « poids cible invalide » ne dit pas dans quel sens aller.
- *
- * [decisions]: docs/11-decisions.md
  */
 sealed interface TargetProblem {
     /** Perdre, vers un poids qui n'est pas plus bas que l'actuel. */
@@ -45,7 +43,7 @@ sealed interface TargetProblem {
  *
  * ### Une perte s'arrête au seuil de la maigreur
  *
- * Un IMC de 18,5, et c'est un refus ([D160][decisions]) : une application qui calcule
+ * Un IMC de 18,5, et c'est un refus : une application qui calcule
  * des déficits n'aide personne à descendre sous ce seuil. Quelqu'un qui y est déjà ne se
  * voit plus proposer de perte du tout.
  *
@@ -54,8 +52,6 @@ sealed interface TargetProblem {
  * Un poids visé absent : il manque, ce que l'écran dit déjà. Une taille ou un poids
  * actuel invraisemblables : c'est eux qu'il faut corriger, et un second message sur le
  * poids visé ne ferait que brouiller le premier.
- *
- * [decisions]: docs/11-decisions.md
  */
 fun checkTarget(strategy: GoalStrategy, heightCm: Double, currentKg: Double, targetKg: Double?): TargetProblem? {
     if (heightCm !in BodyBounds.HEIGHTS_CM || currentKg !in BodyBounds.weightsFor(heightCm)) return null

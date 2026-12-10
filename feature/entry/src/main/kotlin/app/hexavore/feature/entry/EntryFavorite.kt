@@ -34,9 +34,9 @@ import app.hexavore.domain.nutrition.Macro
  * n'a pas de `StarBorder` — il n'y a qu'une trentaine d'icônes dans ce paquet — et
  * embarquer la bibliothèque étendue pour un contour aurait coûté plusieurs mégaoctets.
  * La couleur ne travaille donc pas seule : `stateDescription` dit l'état à TalkBack,
- * et c'est de toute façon ce que la charte exige partout ([08][design]).
+ * et c'est de toute façon ce que la charte exige partout ([docs/interface.md][design]).
  *
- * [design]: docs/08-design-system.md
+ * [design]: docs/interface.md
  */
 @Composable
 internal fun FavoriteStar(favorite: Boolean, onToggle: () -> Unit) {

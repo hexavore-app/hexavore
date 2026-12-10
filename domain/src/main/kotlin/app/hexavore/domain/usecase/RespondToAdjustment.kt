@@ -11,9 +11,8 @@ import app.hexavore.domain.time.Clock
 import kotlinx.coroutines.flow.first
 import java.time.LocalDate
 
-/** Les trois issues d'une carte de suggestion ([docs/02][parcours]).
+/** Les trois issues d'une carte de suggestion.
  *
- * [parcours]: docs/02-parcours-et-ecrans.md
  */
 enum class AdjustmentResponse {
     /** Écrit une nouvelle version de l'objectif. */
@@ -35,13 +34,12 @@ enum class AdjustmentResponse {
  * le critère de fin de tranche — *aucune suggestion n'est appliquée sans accord
  * explicite* — n'aurait eu aucun endroit où se tester.
  *
- * Accepter **ouvre une version**, il n'en modifie aucune ([D04][decisions]) : le port
+ * Accepter **ouvre une version**, il n'en modifie aucune : le port
  * n'offre d'ailleurs que [Goals.replace]. Le cap reste le même — stratégie, poids visé,
  * échéance — seuls les six chiffres bougent, et [GoalOrigin.ADJUSTMENT] dit d'où ils
  * viennent.
  *
- * [decisions]: docs/11-decisions.md
- * @see docs/03-nutrition-calculs.md
+ * @see docs/nutrition.md
  */
 class RespondToAdjustment(
     private val goals: Goals,

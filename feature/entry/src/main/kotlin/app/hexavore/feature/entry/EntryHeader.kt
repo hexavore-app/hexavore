@@ -102,10 +102,8 @@ internal fun DraftHeader(state: EntryUiState.Content, actions: EntryActions, dat
  * demanderait de lire l'ecran pour les trouver.
  *
  * Le decoupage suit aussi un seuil : l'en-tete touchait la longueur maximale au moment
- * ou le signalement arrivait ([D138][decisions]). La reponse du projet est de sortir ce
+ * ou le signalement arrivait. La reponse du projet est de sortir ce
  * qui forme un tout, pas de relever le seuil.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 private fun HeaderActions(state: EntryUiState.Content, actions: EntryActions, titre: String) {
@@ -113,7 +111,7 @@ private fun HeaderActions(state: EntryUiState.Content, actions: EntryActions, ti
     var asked by remember { mutableStateOf<HeaderAsk?>(null) }
 
     // Les libelles se lisent ici : le ViewModel ne connait pas de ressources, comme
-    // pour la proposition de plantage (D138).
+    // pour la proposition de plantage.
     val sujet = stringResource(R.string.entry_report_subject)
     val corps = stringResource(R.string.entry_report_body)
 
@@ -121,12 +119,12 @@ private fun HeaderActions(state: EntryUiState.Content, actions: EntryActions, ti
 
     Row(verticalAlignment = Alignment.CenterVertically) {
         // Copier et supprimer ne valent que sur un plat deja ecrit : il n'y a rien a
-        // recopier ni a supprimer d'une saisie qu'on est en train de faire (D143).
+        // recopier ni a supprimer d'une saisie qu'on est en train de faire.
         if (state.form.dishId != null) {
             IconButton(onClick = { asked = HeaderAsk.COPY }) {
                 // Les deux feuilles superposees, et non un calendrier : le calendrier
                 // dit « choisir une date », qui est l'ecran d'apres, la ou ce bouton
-                // dit ce qu'il fait -- recopier (D144).
+                // dit ce qu'il fait -- recopier.
                 CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant) {
                     CopyGlyph(contentDescription = stringResource(R.string.entry_copy))
                 }
@@ -140,7 +138,7 @@ private fun HeaderActions(state: EntryUiState.Content, actions: EntryActions, ti
             }
         }
         // Le signalement n'apparait que sur ce qu'un modele a propose : il n'y a rien a
-        // signaler d'une saisie qu'on a faite soi-meme (D138).
+        // signaler d'une saisie qu'on a faite soi-meme.
         if (state.reportable) {
             IconButton(onClick = { asked = HeaderAsk.REPORT }) {
                 Icon(
@@ -192,7 +190,7 @@ private fun HeaderDialogs(
         HeaderAsk.COPY -> CopyDateDialog(
             // Aujourd'hui, et non la date du plat : c'est la limite du calendrier, et
             // la confondre avec le jour ouvert interdisait de recopier vers aujourd'hui
-            // des qu'on modifiait un plat passe (D144).
+            // des qu'on modifiait un plat passe.
             today = state.today ?: state.form.date,
             source = state.form.date,
             onPick = {
@@ -227,7 +225,7 @@ private fun HeaderDialogs(
  *
  * **Le champ montre le nom du moment sans l'avoir enregistré.** Tant que personne n'y
  * touche, le plat s'appelle du nom de son moment et rien n'est écrit : ce qui est
- * proposé n'est pas ce qui est saisi ([D118][decisions]). C'est la même distinction
+ * proposé n'est pas ce qui est saisi. C'est la même distinction
  * qu'entre une valeur estimée et une valeur corrigée à la main.
  *
  * **Les quatre pastilles existent parce que l'heure d'un plat est celle de sa saisie.**
@@ -235,11 +233,9 @@ private fun HeaderDialogs(
  * de retaper un mot que l'application connaît. Un tap remplace le titre.
  *
  * **Le champ est recréé à chaque pastille**, et seulement là : il est non contrôlé
- * ([D45][decisions]) et garde donc le texte de sa première composition. Le recréer à
+ * et garde donc le texte de sa première composition. Le recréer à
  * chaque frappe ramènerait le curseur à la fin au milieu d'une correction ; ne jamais
  * le recréer rendrait les pastilles inertes à l'œil.
- *
- * [decisions]: docs/11-decisions.md
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

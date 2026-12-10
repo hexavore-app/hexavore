@@ -20,9 +20,7 @@ import java.time.Instant
  * l'index unique sur le nom normalisé et le tri par position — c'est-à-dire tout ce
  * qu'un magasin en mémoire tient sans effort et qu'une base peut tenir autrement.
  *
- * Sous Robolectric, donc sans appareil ([D35][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * Sous Robolectric, donc sans appareil.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [ROBOLECTRIC_SDK])

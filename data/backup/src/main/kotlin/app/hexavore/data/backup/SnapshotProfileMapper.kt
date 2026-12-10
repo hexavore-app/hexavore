@@ -34,7 +34,7 @@ internal fun ProfileDto.toDomain() = UserProfile(
     birthDate = LocalDate.parse(birthDate),
     sex = Sex.entries.firstOrNull { it.name == sex } ?: Sex.UNSPECIFIED,
     heightCm = heightCm,
-    // Un fichier ecrit avant D137 porte un niveau unique et aucune seance : le
+    // Un fichier ecrit avant les seances porte un niveau unique et aucune seance : le
     // domaine sait le traduire, et c'est lui qui le sait -- deux endroits qui
     // porteraient cette regle finiraient par en donner deux versions.
     activity = leisureSessions

@@ -14,11 +14,11 @@ package app.hexavore.domain.food
  *
  * **Un aliment personnel passe devant un produit en cache**, quand les deux portent le
  * même code : ce que l'utilisateur a pris la peine de saisir est ce qu'il mange
- * vraiment ([docs/04][sources]), et c'est la même règle qui classe les résultats de
+ * vraiment ([docs/aliments.md][sources]), et c'est la même règle qui classe les résultats de
  * recherche.
  *
- * [sources]: docs/04-sources-de-donnees.md
- * @see docs/06-architecture.md
+ * [sources]: docs/aliments.md
+ * @see docs/architecture.md
  */
 fun interface BarcodeLookup {
     suspend fun byBarcode(code: Barcode): Food?

@@ -10,7 +10,7 @@ package app.hexavore.domain.progress
  * accumulé et ne peut jamais reculer ; la justesse ([Family.PERFECT]) récompense les
  * journées tenues dans leur fourchette. Quelqu'un qui note tous les jours sans jamais
  * tenir un objectif progresse quand même — c'est l'habitude qu'on cherche à installer
- * d'abord ([01][perimetre]).
+ * d'abord ([docs/produit.md][perimetre]).
  *
  * ### Pourquoi un palier obtenu ne se reprend pas
  *
@@ -26,7 +26,7 @@ package app.hexavore.domain.progress
  * pas des récompenses de performance : ce sont les seules qui font découvrir ce que
  * l'application sait faire, et elles remplacent le tour guidé qu'on ne fera pas.
  *
- * [perimetre]: docs/01-perimetre.md
+ * [perimetre]: docs/produit.md
  */
 enum class Badge(val family: Family, val threshold: Int) {
     /** Trois jours d'affilée : le premier seuil, et celui qui décide du reste. */

@@ -20,17 +20,15 @@ import javax.inject.Inject
  *
  * Avant même de savoir s'il y a un tour à jouer, il reprend les plats d'exemple. Une
  * application fermée au milieu d'un tour les aurait sinon laissés dans un vrai journal,
- * et ils s'y seraient installés pour de bon ([D141][decisions]).
+ * et ils s'y seraient installés pour de bon.
  *
  * ### Il revient tant qu'on n'y a pas répondu
  *
  * Le souvenir se pose **à la fin**, et seulement sur les trois fins qui sont une
- * réponse : « Passer », « J'ai compris » et « Configurer » ([D175][decisions]). Une
+ * réponse : « Passer », « J'ai compris » et « Configurer ». Une
  * application fermée au milieu d'une bulle n'a rien décidé, et un tour qui disparaîtrait
  * là-dessus aurait été manqué par celui qu'il visait — la première fois est la seule où
  * il sert à quelque chose.
- *
- * [decisions]: docs/11-decisions.md
  */
 @HiltViewModel
 class TourViewModel @Inject constructor(
@@ -79,10 +77,10 @@ class TourViewModel @Inject constructor(
     }
 
     /**
-     * Partir poser une clé **répond** au tour : il est fini, comme passé ([D175][decisions]).
+     * Partir poser une clé **répond** au tour : il est fini, comme passé.
      *
      * ~~Quelqu'un qui part poser sa clé n'a pas renoncé au tour, et le retrouvera au
-     * retour~~ ([D141][decisions]). À l'usage, il le retrouvait surtout au lancement
+     * retour~~. À l'usage, il le retrouvait surtout au lancement
      * suivant, depuis la première bulle et avec ses plats d'exemple — pour avoir suivi le
      * conseil de la dernière. « Configurer » est la réponse la plus nette qui soit.
      */

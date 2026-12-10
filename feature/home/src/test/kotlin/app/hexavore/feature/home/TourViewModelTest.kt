@@ -31,12 +31,10 @@ import java.time.LocalDate
  *
  * La règle tient en une phrase : **il revient tant qu'on n'y a pas répondu**. Passer,
  * aller au bout et partir poser une clé sont les trois réponses ; fermer l'application au
- * milieu n'en est pas une ([D141][decisions], [D175][decisions]).
+ * milieu n'en est pas une.
  *
  * C'est la règle la plus facile à casser sans s'en apercevoir — un `markSeen()` déplacé
  * d'une ligne, et le tour disparaît pour quelqu'un qui ne l'a jamais vu.
- *
- * [decisions]: docs/11-decisions.md
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class TourViewModelTest {
@@ -95,7 +93,7 @@ class TourViewModelTest {
         testScheduler.runCurrent()
 
         assertNull(viewModel.step.value, "Le tour doit s'effacer avant les reglages.")
-        assertTrue(reglages.seen.value, "Configurer est une reponse (D175).")
+        assertTrue(reglages.seen.value, "Configurer est une reponse.")
         assertTrue(journal.observeDay(JOUR).first().isEmpty(), "Les plats d'exemple sont restes.")
 
         // Le lancement suivant : un autre tour, avec le meme souvenir.

@@ -9,9 +9,7 @@ import java.time.Period
  * Trois valeurs pour deux variantes de formule : [UNSPECIFIED] applique la **moyenne
  * des deux**, soit un terme constant à −78. Ce n'est pas un repli technique, c'est une
  * réponse — l'écran d'accueil du profil le dit en toutes lettres, parce qu'un chiffre
- * inexpliqué est un chiffre auquel on ne fait pas confiance ([docs/02][parcours]).
- *
- * [parcours]: docs/02-parcours-et-ecrans.md
+ * inexpliqué est un chiffre auquel on ne fait pas confiance.
  */
 enum class Sex(val bmrConstant: Double) {
     MALE(MALE_CONSTANT),
@@ -28,7 +26,7 @@ private const val FEMALE_CONSTANT = -161.0
  * ### Pourquoi le travail est séparé du sport
  *
  * Une seule question — « quel est votre niveau d'activité » — mélange deux choses qui
- * n'ont ni la même nature ni la même ampleur ([D137][decisions]). Un maçon qui ne fait
+ * n'ont ni la même nature ni la même ampleur. Un maçon qui ne fait
  * aucun sport dépense davantage qu'un cadre qui court trois fois par semaine, et les
  * deux se reconnaissaient dans « modérément actif ». Chacun choisissait alors au
  * jugé, et l'objectif calculé valait ce que valait ce jugement.
@@ -38,8 +36,6 @@ private const val FEMALE_CONSTANT = -161.0
  *
  * Les libellés vivent dans les ressources d'un écran — `:domain` ne connaît pas
  * Android — mais le **facteur** est une règle nutritionnelle et il est ici.
- *
- * [decisions]: docs/11-decisions.md
  */
 enum class WorkActivity(val factor: Double) {
     /** Assis la majeure partie du temps : bureau, conduite, études. */
@@ -63,9 +59,9 @@ enum class WorkActivity(val factor: Double) {
  * **L'exercice reste intégré au multiplicateur, jamais ajouté au jour le jour.** Un
  * utilisateur qui note ses séances finit par « manger ses calories brûlées » : les
  * montres surévaluent la dépense de 20 à 90 %. Un multiplicateur stable est moins
- * précis un jour donné, plus juste sur un mois ([docs/03][calculs]).
+ * précis un jour donné, plus juste sur un mois ([docs/nutrition.md][calculs]).
  *
- * [calculs]: docs/03-nutrition-calculs.md
+ * [calculs]: docs/nutrition.md
  */
 @JvmInline
 value class WeeklySessions(val count: Int) {
@@ -84,15 +80,13 @@ value class WeeklySessions(val count: Int) {
 /**
  * Ce que le corps dépense au-delà du repos, travail et sport réunis.
  *
- * **Le travail donne le socle, chaque séance ajoute** ([D137][decisions]) : c'est la
+ * **Le travail donne le socle, chaque séance ajoute** : c'est la
  * forme la plus simple qui dise quelque chose de vrai — deux personnes au même poste
  * se distinguent par leur sport, et deux sportifs égaux par leur métier.
  *
  * **Le plafond n'est pas décoratif.** Au-delà de 1,90, la formule de Mifflin-St Jeor
  * sort du domaine où elle a été validée, et l'objectif calculé cesserait d'être un
  * objectif pour devenir une extrapolation.
- *
- * [decisions]: docs/11-decisions.md
  */
 data class Activity(val work: WorkActivity, val sessions: WeeklySessions = WeeklySessions.NONE) {
     val factor: Double
@@ -102,7 +96,7 @@ data class Activity(val work: WorkActivity, val sessions: WeeklySessions = Weekl
         /**
          * Le couple qui rend le mieux un ancien niveau unique.
          *
-         * **Choisi sur le facteur, pas sur le mot** ([D137][decisions]) : chaque
+         * **Choisi sur le facteur, pas sur le mot** : chaque
          * traduction retombe à moins de deux centièmes de l'ancienne valeur, donc
          * l'objectif calculé ne bouge pas de façon perceptible. « Actif » devient un
          * métier physique avec deux séances plutôt qu'un bureau avec dix, parce que
@@ -112,8 +106,6 @@ data class Activity(val work: WorkActivity, val sessions: WeeklySessions = Weekl
          * Cette règle vit dans le domaine et non dans un mappeur : c'est une décision
          * nutritionnelle, et deux endroits qui la porteraient — la base et le fichier
          * de sauvegarde — finiraient par en donner deux versions.
-         *
-         * [decisions]: docs/11-decisions.md
          */
         fun ofLegacy(level: String): Activity = when (level) {
             "SEDENTARY" -> Activity(WorkActivity.DESK, WeeklySessions.NONE)
@@ -128,7 +120,7 @@ data class Activity(val work: WorkActivity, val sessions: WeeklySessions = Weekl
     }
 }
 
-// Les trois socles et l'increment de docs/03. Nommes un par un plutot que poses dans
+// Les trois socles et l'increment de docs/nutrition.md. Nommes un par un plutot que poses dans
 // le constructeur : ils sont la seule chose de ce fichier qu'une relecture de la
 // litterature pourrait faire bouger, et ils doivent se retrouver d'un coup d'oeil.
 private const val DESK_FACTOR = 1.20
@@ -136,7 +128,7 @@ private const val ON_FEET_FACTOR = 1.40
 private const val PHYSICAL_FACTOR = 1.60
 
 // Les seances que chaque ancien niveau vaut : choisies pour que le facteur retombe a
-// moins de deux centiemes de l'ancienne valeur (D137).
+// moins de deux centiemes de l'ancienne valeur.
 private const val LEGACY_LIGHT = 3
 private const val LEGACY_MODERATE = 3
 private const val LEGACY_ACTIVE = 2
@@ -145,15 +137,15 @@ private const val LEGACY_ACTIVE = 2
  * Ce qu'une seance hebdomadaire ajoute.
  *
  * Un vingtieme, et les trois socles ont ete choisis avec lui : "debout, trois seances"
- * retombe **exactement** sur 1,55, le facteur de l'exemple de reference de docs/03.
- * L'echelle change de forme sans que le chiffre publie bouge (D137).
+ * retombe **exactement** sur 1,55, le facteur de l'exemple de reference de docs/nutrition.md.
+ * L'echelle change de forme sans que le chiffre publie bouge.
  */
 private const val PER_SESSION = 0.05
 
 /** Au-dela, Mifflin-St Jeor sort du domaine ou elle a ete validee. */
 private const val MAX_FACTOR = 1.90
 
-/** Ce que l'affichage montre. Le stockage est **toujours** métrique ([docs/07][modele]). */
+/** Ce que l'affichage montre. Le stockage est **toujours** métrique ([docs/donnees.md][modele]). */
 enum class UnitSystem {
     METRIC,
     IMPERIAL,
@@ -167,9 +159,9 @@ enum class UnitSystem {
  * indéfiniment, et rien dans l'interface ne le dirait.
  *
  * Le poids n'est pas ici : il vit dans le journal de pesées, parce qu'il change et
- * qu'on veut sa tendance ([docs/07][modele]).
+ * qu'on veut sa tendance ([docs/donnees.md][modele]).
  *
- * [modele]: docs/07-modele-de-donnees.md
+ * [modele]: docs/donnees.md
  */
 data class UserProfile(
     val birthDate: LocalDate,
@@ -178,12 +170,10 @@ data class UserProfile(
     /**
      * Ce que le corps dépense : le métier, et le sport qui s'y ajoute.
      *
-     * **Deux questions là où il n'y en avait qu'une** ([D137][decisions]). Un profil
+     * **Deux questions là où il n'y en avait qu'une**. Un profil
      * écrit avant cette version portait un niveau unique ; il se traduit en couple à
      * la relecture, sans rien demander à personne — l'objectif ne bouge pas, et les
      * deux réponses se corrigent dans les réglages quand on veut.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     val activity: Activity,
     val unitSystem: UnitSystem = UnitSystem.METRIC,

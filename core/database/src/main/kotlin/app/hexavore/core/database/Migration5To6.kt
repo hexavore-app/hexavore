@@ -12,8 +12,8 @@ private const val TO_VERSION = 6
 /**
  * Version 5 → 6 : le cache d'Open Food Facts prend date.
  *
- * Deux colonnes sur `food` — `is_liquid` et `fetched_at` — annoncées par [07][modele]
- * et différées par [D50][decisions] jusqu'à la tranche qui les remplit.
+ * Deux colonnes sur `food` — `is_liquid` et `fetched_at` — ajoutées avec
+ * ce qui les remplit.
  *
  * **La table n'est pas recréée, et c'est la première migration de ce projet à s'en
  * dispenser.** `ALTER TABLE … ADD COLUMN` existe dans toutes les versions de SQLite ;
@@ -29,9 +29,6 @@ private const val TO_VERSION = 6
  * — et rien ne dit d'un aliment de la table de l'ANSES s'il est liquide. Un `0` par
  * défaut sur `is_liquid` affirmerait « solide » de 3 484 aliments que personne n'a
  * regardés.
- *
- * [modele]: docs/07-modele-de-donnees.md
- * [decisions]: docs/11-decisions.md
  */
 internal object Migration5To6 : Migration(FROM_VERSION, TO_VERSION) {
     override fun migrate(db: SupportSQLiteDatabase) {

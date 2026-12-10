@@ -43,13 +43,11 @@ import org.junit.jupiter.api.Test
 /**
  * La barre du bas, sans écran.
  *
- * Ce qui s'éprouve ici est ce que l'envoi direct invente ([D131][decisions]) : une
+ * Ce qui s'éprouve ici est ce que l'envoi direct invente : une
  * phrase part **sans écran intermédiaire**, donc sans rien pour rattraper une erreur
  * de trajet. Le blanc qui ne part pas, le double appui qui ne paie pas deux fois,
  * l'annulation qui coupe vraiment et l'échec qui ne dépose rien sont les quatre cas où
  * l'absence d'écran coûterait quelque chose — de l'argent, ou un plat fantôme.
- *
- * [decisions]: docs/11-decisions.md
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class QuickEntryViewModelTest {
@@ -85,7 +83,7 @@ internal class QuickEntryViewModelTest {
 
     @Test
     fun `une phrase notee vient du texte, jamais de la photo`() = runTest {
-        // La source est un fait sur le plat (D32) : l'accueil ne la declare pas, elle
+        // La source est un fait sur le plat : l'accueil ne la declare pas, elle
         // se deduit de ce qui est parti.
         val viewModel = viewModel()
 
@@ -203,7 +201,7 @@ internal class QuickEntryViewModelTest {
     @Test
     fun `l estimation se dit sur la barre, puis la validation s ouvre`() = runTest {
         // La meme phrase que l'ecran d'IA : l'estimation s'attendait derriere l'ecran de
-        // validation, noir le temps qu'elle revienne (D176).
+        // validation, noir le temps qu'elle revienne.
         val reponse = CompletableDeferred<EstimationOutcome>()
         val viewModel = QuickEntryViewModel(
             AnalyseMeal(recognizer, pending, stagePhoto, resolutionForTests(estimate = { reponse.await() })),
@@ -224,7 +222,7 @@ internal class QuickEntryViewModelTest {
 
     @Test
     fun `passe dix secondes, la barre nomme le fournisseur qui fait attendre`() = runTest {
-        // La meme note que l'ecran d'IA, sous la ligne d'attente (D177).
+        // La meme note que l'ecran d'IA, sous la ligne d'attente.
         val viewModel = viewModel(recognizer = { awaitCancellation() })
         viewModel.onSend("un bol de riz")
 
@@ -243,7 +241,7 @@ internal class QuickEntryViewModelTest {
     private companion object {
         val RIZ = RecognizedItem(label = "riz", quantity = 1.0, unit = EstimatedUnit.BOWL, confidence = 0.9f)
 
-        /** Le fournisseur gratuit, celui que la note nomme et dont elle dit la gratuité (D177). */
+        /** Le fournisseur gratuit, celui que la note nomme et dont elle dit la gratuité. */
         val GEMINI = AiSettings {
             AiConfiguration(
                 provider = AiProvider.GEMINI,

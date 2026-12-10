@@ -8,11 +8,11 @@ import java.util.Locale
  * une saisie y est comparée.
  *
  * **C'est ici que « creme brulee » trouve « crème brûlée »**, et non dans le
- * tokenizer SQLite. [docs/04][sources] et [docs/07][modele] demandaient FTS5 avec
+ * tokenizer SQLite. [docs/aliments.md][sources] et [docs/donnees.md][modele] demandaient FTS5 avec
  * `unicode61 remove_diacritics 2` ; ni l'un ni l'autre ne tient sous `minSdk 26`.
  * FTS5 n'est compilé dans le SQLite embarqué d'aucune version d'Android — c'est la
  * raison pour laquelle Room n'expose que `@Fts3` et `@Fts4` — et
- * `remove_diacritics 2` exige SQLite 3.27, soit l'API 29 ([D49][decisions]).
+ * `remove_diacritics 2` exige SQLite 3.27, soit l'API 29.
  *
  * Normaliser à l'import plutôt qu'à la lecture rend le point discutable sans
  * regret : le travail est fait une fois, par la JVM, dont l'implémentation Unicode
@@ -25,9 +25,8 @@ import java.util.Locale
  * deux bouts sont dans deux modules différents, et deux copies d'une même règle
  * divergent le jour où l'une apprend les ligatures et l'autre non.
  *
- * [sources]: docs/04-sources-de-donnees.md
- * [modele]: docs/07-modele-de-donnees.md
- * [decisions]: docs/11-decisions.md
+ * [sources]: docs/aliments.md
+ * [modele]: docs/donnees.md
  */
 object SearchText {
     /**
@@ -37,9 +36,7 @@ object SearchText {
      * c'est un caractère à part entière. Sans cette table, « œuf » resterait
      * introuvable à qui tape « oeuf » — c'est-à-dire à tout le monde, sur un
      * clavier mobile. Or « œuf » est l'un des trois exemples qui justifient la
-     * recherche dès deux caractères ([D23][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * recherche dès deux caractères.
      */
     private val LIGATURES = mapOf('œ' to "oe", 'æ' to "ae", 'ß' to "ss")
 

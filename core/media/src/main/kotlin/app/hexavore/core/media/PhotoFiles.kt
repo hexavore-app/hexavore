@@ -14,7 +14,7 @@ import java.time.Instant
 /**
  * Où atterrit une photo prise, et ce qu'il en reste après.
  *
- * **Le cache de l'application, jamais la galerie** ([docs/05][ia] § Confidentialité) :
+ * **Le cache de l'application, jamais la galerie** ([docs/ia.md][ia] § Confidentialité) :
  * une photo de repas prise pour être analysée n'a pas à se retrouver dans la pellicule
  * entre deux photos de vacances, ni à être indexée par les applications qui lisent
  * `MediaStore`.
@@ -28,7 +28,7 @@ import java.time.Instant
  * rien à voir avec un nom de fichier. Le bénéfice est ailleurs : une prise qui écrase
  * un résidu nettoie le cache au lieu de l'encombrer.
  *
- * [ia]: docs/05-ia.md
+ * [ia]: docs/ia.md
  */
 fun newPhotoFile(context: Context): File = File(photoCache(context), PHOTO_FILE)
 
@@ -46,10 +46,10 @@ fun photoUri(context: Context, file: File): Uri =
 /**
  * Balaie ce qu'un processus tué en cours de route a laissé.
  *
- * [docs/05][ia] le demande explicitement. Le cas normal supprime dans un `finally` ;
+ * [docs/ia.md][ia] le demande explicitement. Le cas normal supprime dans un `finally` ;
  * celui-ci couvre l'anormal — l'application tuée entre le déclencheur et la lecture.
  *
- * **Sauf une prise en cours** ([D163][decisions]). Android tue volontiers Hexavore
+ * **Sauf une prise en cours**. Android tue volontiers Hexavore
  * pendant que l'appareil photo du système est ouvert, et c'est ce lancement-ci — celui
  * que provoque l'écriture du fichier, ou le retour de l'appareil photo — qui balayait :
  * il effaçait la photo qu'on venait de prendre, avant que l'écran ne la lise. Une image
@@ -57,8 +57,7 @@ fun photoUri(context: Context, file: File): Uri =
  *
  * @param now l'instant du lancement, lu par l'appelant sur l'horloge du domaine.
  *
- * [ia]: docs/05-ia.md
- * [decisions]: docs/11-decisions.md
+ * [ia]: docs/ia.md
  */
 fun sweepCapturePhotos(context: Context, now: Instant) {
     runCatching {

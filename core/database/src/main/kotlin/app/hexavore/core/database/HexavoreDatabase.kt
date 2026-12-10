@@ -35,7 +35,7 @@ import app.hexavore.core.database.entity.WeightEntryEntity
  * qu'à l'œil, et une colonne oubliée ne se découvrirait que sur l'appareil de
  * quelqu'un.
  *
- * @see docs/07-modele-de-donnees.md
+ * @see docs/donnees.md
  */
 @Database(
     entities = [

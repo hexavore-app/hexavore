@@ -25,7 +25,7 @@ hexavore:
       - 'SystemClock.kt'
 
   DeprecatedSystemBars:
-    # Partout : les barres se reglent dans le theme de fenetre (D170).
+    # Partout : les barres se reglent dans le theme de fenetre.
     active: true
 
 complexity:

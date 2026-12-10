@@ -14,7 +14,7 @@ import androidx.compose.ui.Modifier
 
 /**
  * Le cadre de tous les écrans : leur fond, et **leurs côtés tenus à l'écart** de
- * l'encoche et d'une barre de navigation posée sur le côté ([D171][decisions]).
+ * l'encoche et d'une barre de navigation posée sur le côté.
  *
  * ### Le défaut vu en paysage
  *
@@ -35,8 +35,6 @@ import androidx.compose.ui.Modifier
  * Tenu debout, un téléphone n'a ni barre ni encoche sur les côtés : la marge vaut zéro, et
  * rien ne bouge. Le fond est peint sous la marge, pour que les bandes laissées sous la
  * barre de navigation suivent le thème de l'application et non celui de la fenêtre.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 fun ScreenFrame(content: @Composable () -> Unit) {

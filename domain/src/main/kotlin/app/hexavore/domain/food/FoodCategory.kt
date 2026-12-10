@@ -18,10 +18,8 @@ package app.hexavore.domain.food
  * **Toutes les fiches n'en ont pas.** Les matières grasses, les aides culinaires, les
  * plats composés et les aliments infantiles n'entrent dans aucune de ces huit cases,
  * et leur en forcer une serait mentir sur ce qu'on trouve en tapant dessus. Un
- * aliment personnel n'en a pas non plus ([D54][decisions]) : il ne répond qu'à
+ * aliment personnel n'en a pas non plus : il ne répond qu'à
  * « Mon aliment ». C'est pourquoi le champ est nullable partout.
- *
- * [decisions]: docs/11-decisions.md
  */
 enum class FoodCategory {
     FRUITS,

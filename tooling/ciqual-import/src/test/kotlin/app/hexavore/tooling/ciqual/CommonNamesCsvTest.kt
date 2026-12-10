@@ -10,12 +10,10 @@ import java.io.File
 import java.nio.file.Path
 
 /**
- * La lecture de la table des noms courants ([D164][decisions]).
+ * La lecture de la table des noms courants.
  *
  * Chaque refus nomme la ligne, et chacun a son cas : c'est un fichier écrit à la main,
  * et c'est à la main qu'il se trompe. Les libellés sont ceux de l'ANSES.
- *
- * [decisions]: docs/11-decisions.md
  */
 class CommonNamesCsvTest {
     @TempDir

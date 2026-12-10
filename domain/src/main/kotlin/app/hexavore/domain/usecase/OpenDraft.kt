@@ -14,13 +14,11 @@ import app.hexavore.domain.food.FoodLookup
  * scanné, ou rien.
  *
  * **Les entrées de l'écran, en un seul objet.** C'est le point de convergence
- * que [docs/12][plan] désigne depuis la conception, et il n'existait jusqu'ici que
- * comme une suite de branches dans le `ViewModel` : chaque nouveau mode de saisie en
- * ajoutait une, et la tranche 6 en apporte encore deux. Ici, il y a **un** endroit qui
- * sait d'où peut venir un brouillon — la tranche 5 l'a vérifié en en ajoutant une
- * cinquième sans toucher au `ViewModel` de l'écran.
- *
- * [plan]: docs/12-plan-de-developpement.md
+ * des modes de saisie, et il n'existait d'abord que comme une suite de branches dans le
+ * `ViewModel` : chaque nouveau mode de saisie en ajoutait une, et la tranche 6 en apporte
+ * encore deux. Ici, il y a **un** endroit qui sait d'où peut venir un brouillon — la
+ * tranche 5 l'a vérifié en en ajoutant une cinquième sans toucher au `ViewModel` de
+ * l'écran.
  */
 sealed interface DraftOrigin {
     /** Un plat déjà enregistré, qu'on rouvre pour le corriger. */
@@ -37,10 +35,8 @@ sealed interface DraftOrigin {
      *
      * Distinct de [New] malgré la même charge — un identifiant de fiche — parce que
      * ce n'est pas la même **source** : un plat scanné porte `BARCODE`, et cette
-     * origine ne se réécrit jamais ([D32][decisions]). Les confondre effacerait la
+     * origine ne se réécrit jamais. Les confondre effacerait la
      * seule trace de la façon dont le plat est entré dans le journal.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     data class Scanned(val food: FoodId) : DraftOrigin
 
@@ -67,12 +63,10 @@ sealed interface DraftOrigin {
  * brouillon vierge plutôt qu'un écran d'erreur : il reste plus utile de saisir à la
  * main que de repartir de zéro, et la ligne vide dit déjà qu'il n'y a rien.
  *
- * **Aucune origine n'appelle un modèle** ([D176][decisions]). Ouvrir est une lecture —
+ * **Aucune origine n'appelle un modèle**. Ouvrir est une lecture —
  * une base, un dépôt —, et c'est ce qui permet à l'écran de validation de s'ouvrir
  * aussitôt. L'estimation d'une proposition se faisait ici, et l'écran restait noir le
  * temps qu'elle revienne ; cette classe n'a plus de quoi la faire.
- *
- * [decisions]: docs/11-decisions.md
  */
 class OpenDraft(
     private val dishes: GetDishDraft,
@@ -93,14 +87,12 @@ class OpenDraft(
      * Le brouillon d'une proposition, **tel que l'analyse l'a résolu**.
      *
      * La résolution reste en un seul endroit, `ResolveRecognition`, et c'est l'analyse
-     * qui l'appelle depuis [D176][decisions] : le premier libellé introuvable n'a donc
+     * qui l'appelle : le premier libellé introuvable n'a donc
      * toujours qu'un comportement possible.
      *
      * `null` quand le dépôt est vide — une deuxième ouverture, ou un processus
      * redémarré entre les deux écrans. C'est le même `null` qu'un plat supprimé
      * pendant qu'on l'ouvrait, et il mène au même écran : il n'y a rien à valider.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     private fun proposedDraft(): EntryDraft? = pending.take()
 

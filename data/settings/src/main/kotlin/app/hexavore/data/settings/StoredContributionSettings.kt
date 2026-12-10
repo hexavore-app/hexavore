@@ -20,11 +20,9 @@ import kotlinx.coroutines.withContext
  *
  * **Son propre fichier de préférences**, distinct de celui des clés d'IA. Effacer ses
  * réglages d'IA ne doit pas déconnecter le compte de contribution : ce sont deux
- * services sans rapport, et les mêler ferait perdre l'un en voulant nettoyer l'autre
- * — c'est le raisonnement de [D86][decisions] sur le compteur de plats.
+ * services sans rapport, et les mêler ferait perdre l'un en voulant nettoyer l'autre.
  *
- * [decisions]: docs/11-decisions.md
- * @see docs/04-sources-de-donnees.md
+ * @see docs/aliments.md
  */
 internal class StoredContributionSettings(
     private val preferences: SharedPreferences,

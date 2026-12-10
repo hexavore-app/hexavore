@@ -10,10 +10,8 @@ import java.time.Instant
  *
  * **Il rend les fichiers du plus récent au plus ancien**, comme le port l'exige et
  * comme le stockage interne le fait. Un faux qui rendrait l'ordre d'écriture aurait
- * laissé passer une rotation qui supprime les mauvais fichiers : c'est exactement la
- * forme de défaut que [D53][decisions] a nommée, le faux plus indulgent que le vrai.
- *
- * [decisions]: docs/11-decisions.md
+ * laissé passer une rotation qui supprime les mauvais fichiers : c'est exactement le
+ * défaut du faux plus indulgent que le vrai.
  */
 class InMemoryBackupTarget(var failing: Boolean = false) : BackupTarget {
     private val files = mutableMapOf<String, Pair<BackupFile, ByteArray>>()

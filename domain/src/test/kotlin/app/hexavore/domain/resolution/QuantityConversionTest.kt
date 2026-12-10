@@ -69,7 +69,7 @@ class QuantityConversionTest {
 
     @Test
     fun `la portion nommee de la fiche l emporte sur le forfait`() {
-        // Le cas qui justifie l'ecart avec docs/04 : la table des portions porte
+        // Le cas qui justifie l'ecart avec docs/aliments.md : la table des portions porte
         // « 1 bol » a 40 g pour des cereales. Le forfait de 250 g se tromperait
         // d'un facteur six, et sans se signaler puisqu'il aurait l'air d'une regle.
         val cereales = aliment(FoodServing("1 bol", grams = 40.0, isDefault = true))

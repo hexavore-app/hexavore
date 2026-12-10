@@ -5,17 +5,16 @@ package app.hexavore.domain.report
  *
  * ### Rien ne part tout seul
  *
- * [01][perimetre] l'écrit en contrainte ferme : zéro collecte, pas de rapport de
+ * [docs/produit.md][perimetre] l'écrit en contrainte ferme : zéro collecte, pas de rapport de
  * plantage automatique. Ces deux rapports ne la contredisent pas — ils la respectent
- * exactement ([D138][decisions]) : l'application **prépare** un courriel, l'ouvre dans
+ * exactement : l'application **prépare** un courriel, l'ouvre dans
  * l'application de messagerie, et s'arrête là. Ce qui part, part parce que quelqu'un a
  * appuyé sur « envoyer » en ayant lu ce qu'il envoyait.
  *
  * C'est aussi pourquoi il n'y a pas de serveur : il n'y en a jamais eu, et un rapport
  * d'anomalie n'est pas une raison d'en ouvrir un.
  *
- * [perimetre]: docs/01-perimetre.md
- * [decisions]: docs/11-decisions.md
+ * [perimetre]: docs/produit.md
  */
 data class Report(
     val subject: String,

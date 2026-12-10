@@ -32,7 +32,7 @@ import app.hexavore.core.designsystem.theme.Spacing
  * ### Pourquoi une légende
  *
  * Deux traits sans nom — un gris, un coloré — se lisaient mal : on se demandait lequel
- * était la mesure et lequel la moyenne ([D159][decisions]). Chaque tracé est nommé ici,
+ * était la mesure et lequel la moyenne. Chaque tracé est nommé ici,
  * avec une pastille dessinée **exactement** comme lui, tirée de la même encre
  * ([ChartInk]).
  *
@@ -44,8 +44,6 @@ import app.hexavore.core.designsystem.theme.Spacing
  *
  * La trajectoire visée n'apparaît dans la légende que quand elle est tracée : nommer un
  * trait absent ferait chercher ce qui n'est pas là.
- *
- * [decisions]: docs/11-decisions.md
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

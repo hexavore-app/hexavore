@@ -3,7 +3,7 @@ package app.hexavore.domain.ai
 /**
  * Un appel réel, minimal, **avant tout usage**.
  *
- * C'est le bouton « Tester » de [docs/05][ia]. Sa raison d'être est une question de
+ * C'est le bouton « Tester » de [docs/ia.md][ia]. Sa raison d'être est une question de
  * moment : découvrir devant une assiette que la clé a été mal recopiée, ou que le
  * modèle saisi n'existe pas, est le pire instant pour l'apprendre. La vérification se
  * paie une fois, au moment où l'on colle la clé, là où la corriger ne coûte rien.
@@ -13,7 +13,7 @@ package app.hexavore.domain.ai
  * Tester après avoir écrit reviendrait à enregistrer une clé fausse pour découvrir
  * qu'elle est fausse.
  *
- * [ia]: docs/05-ia.md
+ * [ia]: docs/ia.md
  */
 fun interface AiProbe {
     suspend fun probe(configuration: AiConfiguration): ProbeOutcome

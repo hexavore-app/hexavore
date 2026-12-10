@@ -21,7 +21,7 @@ import androidx.compose.ui.platform.LocalInspectionMode
  * Les instances ne sont pas lues directement : elles passent par `NeonTheme.motion`,
  * qui rend zéro quand l'utilisateur a demandé moins d'animations.
  *
- * @see docs/08-design-system.md
+ * @see docs/interface.md
  */
 @Immutable
 data class Motion(
@@ -92,7 +92,7 @@ object Timing {
      *
      * Cinq secondes : assez pour lire le message et revenir sur un geste involontaire,
      * trop peu pour que la barre gêne la suite. `SnackbarDuration.Short` en vaut
-     * quatre et `Long` dix ; ni l'un ni l'autre n'est ce que demande docs/02.
+     * quatre et `Long` dix ; ni l'un ni l'autre ne convient.
      */
     const val UNDO_WINDOW_MILLIS: Long = 5_000L
 
@@ -101,9 +101,7 @@ object Timing {
      *
      * Elle n'est plus alors qu'un titre et une ligne, sans gerbe pour la porter, et
      * c'est le temps de les lire. À zéro, comme `Motion.None` l'aurait voulue, elle ne
-     * durait qu'une image : le palier passait sans que personne l'ait vu ([D167][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * durait qu'une image : le palier passait sans que personne l'ait vu.
      */
     const val CELEBRATION_READING_MILLIS: Long = 2_500L
 }

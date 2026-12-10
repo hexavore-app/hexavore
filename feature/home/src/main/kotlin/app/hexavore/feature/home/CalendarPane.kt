@@ -66,9 +66,7 @@ import java.util.Locale
  *
  * **Tout est paresseux.** `WeekCalendar` et `VerticalCalendar` sont bâtis sur
  * `LazyRow` et `LazyColumn` : seules les cellules visibles existent. La lecture du
- * journal suit le mois affiché plutôt que de tout charger d'avance ([D93][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * journal suit le mois affiché plutôt que de tout charger d'avance.
  */
 @Composable
 internal fun CalendarPane(
@@ -126,7 +124,7 @@ private fun WeekStrip(
     val firstDayOfWeek = WeekFields.of(displayedLocale()).firstDayOfWeek
     // Indexe par le premier jour de la semaine : l'etat se garde d'une recreation a
     // l'autre, premier jour compris, et un changement de langue -- qui recree l'ecran --
-    // restaurait l'ancien sous l'en-tete du nouveau (D162).
+    // restaurait l'ancien sous l'en-tete du nouveau.
     val weeks = key(firstDayOfWeek.value) {
         rememberWeekCalendarState(
             // La meme periode que le mois deplie, et non quelques semaines : depuis que
@@ -173,7 +171,7 @@ private fun MonthPager(
     val current = YearMonth.from(state.today)
     val locale = displayedLocale()
     val firstDayOfWeek = WeekFields.of(locale).firstDayOfWeek
-    // Meme raison que pour le bandeau : l'etat garde son premier jour (D162).
+    // Meme raison que pour le bandeau : l'etat garde son premier jour.
     val months = key(firstDayOfWeek.value) {
         rememberCalendarState(
             startMonth = current.minusMonths(MONTHS_BACK),
@@ -243,7 +241,7 @@ internal fun ringDiameter(footprint: Dp): Dp =
 /**
  * La hauteur d'une cellule, qui est aussi le diamètre du disque du jour regardé.
  *
- * **La largeur se partage en sept, la hauteur n'a pas à suivre** ([D163][decisions]).
+ * **La largeur se partage en sept, la hauteur n'a pas à suivre**.
  * L'anneau était borné pour qu'une tablette ne montre pas sept médaillons ; la cellule
  * et son disque, non. Sur une tablette, ou un téléphone couché, une cellule carrée de
  * 130 dp portait un anneau de 48 dp dans un disque gris de 130, et la semaine prenait
@@ -251,8 +249,6 @@ internal fun ringDiameter(footprint: Dp): Dp =
  *
  * La borne laisse le téléphone tenu debout tel qu'il était : sa cellule, plus étroite,
  * reste carrée.
- *
- * [decisions]: docs/11-decisions.md
  */
 internal fun cellHeight(footprint: Dp): Dp = footprint.coerceAtMost(MaxCellHeight)
 
@@ -374,14 +370,12 @@ internal fun YearMonth.monthLabel(locale: Locale): String =
     "${month.getDisplayName(java.time.format.TextStyle.FULL_STANDALONE, locale)} $year"
 
 /**
- * La langue que l'écran affiche, et non celle du processus ([D162][decisions]).
+ * La langue que l'écran affiche, et non celle du processus.
  *
  * `Locale.getDefault()` est une valeur globale, que la langue choisie dans
  * l'application rejoint par un autre chemin que l'écran. La configuration de l'écran,
  * elle, est par définition celle des textes qu'il affiche : les initiales des jours et le
  * premier jour de la semaine ne peuvent plus se lire dans deux langues différentes.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 @ReadOnlyComposable

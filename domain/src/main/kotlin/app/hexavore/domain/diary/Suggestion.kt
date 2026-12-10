@@ -12,12 +12,10 @@ import app.hexavore.domain.resolution.MatchVerdict
  * autant. Les moyenner rendrait un chiffre qui ne se rapporte à rien et ferait
  * disparaître le seul cas qui compte : celui où l'une des deux doute.
  *
- * [docs/02][parcours] les demande à l'écran de validation — la confiance ligne par
+ * L'écran de validation les montre — la confiance ligne par
  * ligne, jusqu'à trois alternatives sur une correspondance faible, et un marqueur sur
  * les chiffres qui sont une estimation. C'est le prix du gain de temps : l'IA fait
  * gagner du temps sans faire autorité.
- *
- * [parcours]: docs/02-parcours-et-ecrans.md
  */
 data class Suggestion(
     /** La certitude du modèle sur son identification et sa quantité, dans `[0, 1]`. */
@@ -35,12 +33,12 @@ data class Suggestion(
     /**
      * `true` quand la quantité en grammes vient d'un forfait plutôt que d'une donnée.
      *
-     * [docs/04][sources] l'exige : *« toute conversion appuyée sur un défaut plutôt
+     * [docs/aliments.md][sources] l'exige : *« toute conversion appuyée sur un défaut plutôt
      * que sur une donnée réelle doit être signalée dans l'écran de validation »*. Sans
      * cette marque, « 1 bol » converti au forfait s'afficherait avec la même autorité
      * qu'une portion mesurée par la fiche.
      *
-     * [sources]: docs/04-sources-de-donnees.md
+     * [sources]: docs/aliments.md
      */
     val estimated: Boolean,
     /**
@@ -48,29 +46,26 @@ data class Suggestion(
      *
      * Distinct d'[estimated], qui ne parle que de la quantité : une ligne peut peser
      * exactement 66 g d'après la fiche et n'avoir aucune fiche du tout. C'est le repli
-     * de [docs/04][sources] § étape 4, et le badge qu'il exige — un chiffre inventé qui
+     * de [docs/aliments.md][sources] § étape 4, et le badge qu'il exige — un chiffre inventé qui
      * s'affiche comme un chiffre mesuré est pire que pas de chiffre du tout.
      *
      * **Le projet n'a pas ajouté de `FoodSource.AI_ESTIMATE`** pour le porter, malgré
-     * la lettre de [docs/04][sources] : une estimation ne devient jamais une fiche —
+     * la lettre de [docs/aliments.md][sources] : une estimation ne devient jamais une fiche —
      * elle n'entre pas au catalogue —, donc elle n'a pas de source à porter. Une valeur
      * d'énumération qu'il faudrait n'écrire nulle part serait un piège pour le premier
      * qui la persisterait.
      *
-     * [sources]: docs/04-sources-de-donnees.md
+     * [sources]: docs/aliments.md
      */
     val estimatedMacros: Boolean = false,
 ) {
     /**
-     * `true` quand le modèle lui-même doute ([D162][decisions]).
+     * `true` quand le modèle lui-même doute.
      *
      * Une confiance de 20 % s'affichait exactement comme une de 95 %, dans le même gris,
-     * alors que [docs/02][parcours] veut une correspondance faible **signalée**. Le seuil
+     * alors qu'une correspondance faible doit être **signalée**. Le seuil
      * est celui où le résolveur cesse de remplir seul ([MatchVerdict.AUTOMATIC]) : en
      * deçà, le catalogue demande qu'on relise, et le modèle aussi.
-     *
-     * [decisions]: docs/11-decisions.md
-     * [parcours]: docs/02-parcours-et-ecrans.md
      */
     val unsure: Boolean get() = confidence < SURE
 }

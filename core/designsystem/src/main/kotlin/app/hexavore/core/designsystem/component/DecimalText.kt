@@ -5,7 +5,7 @@ import java.text.NumberFormat
 import java.util.Locale
 
 /**
- * Un nombre tel qu'on l'écrit dans la langue de l'application ([D173][decisions]).
+ * Un nombre tel qu'on l'écrit dans la langue de l'application.
  *
  * « 65,3 » en français, « 65.3 » en anglais, et « 64 » plutôt que « 64,0 ». Le profil
  * écrivait « Poids actuel : 65.3 kg » et la boîte de pesée préremplissait « 65.1 », par
@@ -18,8 +18,6 @@ import java.util.Locale
  *
  * La langue est celle que l'application impose : `AppCompatDelegate` en fait la langue
  * par défaut du processus, et c'est déjà ce que lisent les phrases du corps.
- *
- * [decisions]: docs/11-decisions.md
  */
 fun Double.asDecimalText(fractionDigits: Int = 1, locale: Locale = Locale.getDefault()): String =
     NumberFormat.getNumberInstance(locale).apply {

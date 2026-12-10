@@ -7,10 +7,10 @@ import androidx.core.view.WindowCompat
 
 /**
  * Le contenu passe sous les barres du système, et leurs icônes suivent le thème **de
- * l'application** ([D162][decisions], [D170][decisions]).
+ * l'application**.
  *
- * **Les icônes suivent l'application, pas le système.** Depuis que le thème se force
- * ([D113][decisions]), un thème sombre sur un téléphone clair laissait l'heure et la
+ * **Les icônes suivent l'application, pas le système.** Depuis que le thème se force,
+ * un thème sombre sur un téléphone clair laissait l'heure et la
  * batterie en noir sur fond noir — et l'inverse en clair.
  *
  * **Les couleurs des barres ne sont plus réglées ici**, mais dans `Theme.Hexavore`.
@@ -19,8 +19,6 @@ import androidx.core.view.WindowCompat
  * qu'Android 15 rend obsolètes, et que le Play Store relève dans le code de toute
  * application qui le vise. Ils ne servaient qu'avant Android 15 ; le thème de fenêtre
  * dit la même chose sans un appel. Ce qui reste ici n'est pas obsolète.
- *
- * [decisions]: docs/11-decisions.md
  */
 fun Activity.edgeToEdgeFollowing(darkTheme: Boolean) {
     // Android 15 l'impose a qui vise l'API 35 ; avant lui, c'est cet appel qui le fait.

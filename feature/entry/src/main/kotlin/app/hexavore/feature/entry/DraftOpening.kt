@@ -21,7 +21,7 @@ import kotlinx.coroutines.delay
  * Un fond vide. L'écran de validation n'affichait rien tant que le brouillon n'était pas
  * ouvert, et une proposition d'IA s'y ouvrait en appelant une seconde fois le
  * fournisseur : jusqu'à une minute de noir, sans rien pour dire qu'il se passait quelque
- * chose ([D176][decisions]). Cet appel se fait désormais pendant l'analyse ; ouvrir est
+ * chose. Cet appel se fait désormais pendant l'analyse ; ouvrir est
  * redevenu une lecture.
  *
  * ### Pourquoi un indicateur quand même, et pourquoi après un délai
@@ -33,8 +33,6 @@ import kotlinx.coroutines.delay
  * **Après un délai de grâce**, parce que l'ouverture se compte d'ordinaire en
  * millisecondes : un indicateur qui paraîtrait une image à chaque ouverture serait un
  * clignotement, pire que le vide qu'il remplace.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 internal fun DraftOpening() {

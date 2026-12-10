@@ -30,10 +30,8 @@ data class OtherSources(val count: Int, val value: Double)
  * la valeur **n'est pas renseignée**. La distinction est la plus ancienne du projet
  * (`Macros`), et c'est ici qu'elle devient enfin actionnable : elle ne dit plus
  * seulement qu'un total est minoré, elle dit **par quel aliment**, donc lequel aller
- * corriger. L'accueil ayant cessé de signaler les totaux minorés ([D119][decisions]),
+ * corriger. L'accueil ayant cessé de signaler les totaux minorés,
  * c'est le seul endroit de l'écran qui porte encore cette information.
- *
- * [decisions]: docs/11-decisions.md
  */
 data class MacroSources(
     val macro: Macro,

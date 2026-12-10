@@ -36,7 +36,7 @@ import java.time.format.FormatStyle
 /**
  * Les quatre rappels, leurs interrupteurs et leurs heures.
  *
- * **Sous les pastilles, sur le même écran** ([D134][decisions]). Les deux répondent à la
+ * **Sous les pastilles, sur le même écran**. Les deux répondent à la
  * même question — *de quoi l'application a-t-elle le droit de me parler* — et les
  * séparer obligerait à chercher dans deux endroits pour faire taire ce qui agace. Ce
  * qui les distingue est dit en une phrase en tête de section, parce que c'est une vraie
@@ -44,8 +44,6 @@ import java.time.format.FormatStyle
  *
  * **L'heure se touche.** Un rappel dont on ne peut pas déplacer l'heure est un rappel
  * qu'on éteint : personne ne déjeune à la même heure, et 12 h 30 n'est qu'un défaut.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 internal fun ReminderSection(
@@ -88,13 +86,11 @@ internal fun ReminderSection(
  * Rien du tout quand les notifications sonneront : une ligne qui dit « tout va bien »
  * est une ligne de trop.
  *
- * **Le bouton mène toujours quelque part** ([D163][decisions]). Quand Android ne rouvre
+ * **Le bouton mène toujours quelque part**. Quand Android ne rouvre
  * plus sa boîte, ou qu'il n'y en a pas — avant Android 13 —, il ouvre l'écran des
  * notifications d'Hexavore dans Android. **Et l'avertissement se relit au retour** :
  * accordée là-bas, l'autorisation laissait la phrase affichée jusqu'à ce qu'on quitte
  * l'écran.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 private fun PermissionNotice(anyEnabled: Boolean) {

@@ -45,11 +45,9 @@ data class EntryDestination(
      *
      * Un argument de plus que [foodId] pour la même charge, et ce n'est pas une
      * redite : ce qui diffère est la **source** du plat, `BARCODE` au lieu de
-     * `MANUAL`, et elle ne se réécrit jamais ([D32][decisions]). Une seule route
+     * `MANUAL`, et elle ne se réécrit jamais. Une seule route
      * pour les deux obligerait l'écran à deviner d'où vient la fiche, c'est-à-dire à
      * connaître les modes de saisie — précisément ce qu'il ne fait pas.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     val scannedFoodId: String? = null,
     /**
@@ -57,7 +55,7 @@ data class EntryDestination(
      *
      * **Un drapeau et non une charge**, seul de tous les arguments de cette route :
      * ce qu'un modèle a proposé ne tient pas dans un état de navigation, et
-     * `PendingProposal` le porte à côté, déjà résolu (D176). C'est ce que le paragraphe ci-dessus
+     * `PendingProposal` le porte à côté, déjà résolu. C'est ce que le paragraphe ci-dessus
      * annonçait — « il faudra un brouillon en attente, partagé entre l'écran qui le
      * produit et celui qui le valide » —, et ça n'a pas ajouté de mode à l'écran :
      * une cinquième origine, comme les quatre autres.
@@ -112,7 +110,7 @@ data class EntryDestination(
          * pile sont deux objets **différents**, construits chacun de leur côté
          * depuis le même registre : écrire dans l'un ne se voit pas dans l'autre. Le
          * `ViewModel` observait donc une clé que personne ne remplissait, et
-         * « Ajouter un aliment » ne faisait rien ([D52][decisions]).
+         * « Ajouter un aliment » ne faisait rien.
          *
          * Les arguments de route, eux, passent bien par les deux : ils sont dans le
          * `Bundle` d'arguments par défaut. C'est pourquoi le **premier** aliment
@@ -120,8 +118,6 @@ data class EntryDestination(
          *
          * Ce chemin ne porte **qu'une** fiche, et c'est tout ce qu'on lui demande :
          * un brouillon entier passe par le dépôt des propositions, pas par ici.
-         *
-         * [decisions]: docs/11-decisions.md
          */
         const val PICKED_FOOD: String = "picked_food"
     }
@@ -189,7 +185,7 @@ fun NavGraphBuilder.entryScreen(onAddFood: () -> Unit, onClose: () -> Unit) {
 
 /**
  * Ce que devient l'écran qu'on quitte : **gardé peint dessous quand on va vers la
- * validation** ([D181][decisions]), sinon [otherwise].
+ * validation**, sinon [otherwise].
  *
  * Le temps que la validation se compose, elle ne peint rien, pas même son fond. Sans
  * cette règle, l'écran quitté s'effaçait pendant ce temps, et c'est un aplat presque
@@ -198,8 +194,6 @@ fun NavGraphBuilder.entryScreen(onAddFood: () -> Unit, onClose: () -> Unit) {
  *
  * Exposée ici plutôt qu'écrite dans `:app` : c'est une règle de cet écran, et `:app`
  * n'a pas à savoir pourquoi il en faut une.
- *
- * [decisions]: docs/11-decisions.md
  */
 fun AnimatedContentTransitionScope<NavBackStackEntry>.keptUnderEntry(otherwise: ExitTransition): ExitTransition =
     if (targetState.destination.hasRoute<EntryDestination>()) ExitTransition.KeepUntilTransitionsFinished else otherwise

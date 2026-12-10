@@ -38,7 +38,7 @@ internal object AiHttpModule {
      * L'intercepteur qui note les echanges, branche toujours.
      *
      * Il ne consulte plus le reglage de mise au point : c'est le journal qui decide de
-     * la profondeur qu'il garde, parce que c'est une question de retention (D153). Le
+     * la profondeur qu'il garde, parce que c'est une question de retention. Le
      * reconstruire au changement de reglage obligerait de toute facon a reconstruire le
      * client, donc les trois interfaces Retrofit, au milieu d'une analyse en cours.
      */

@@ -19,14 +19,12 @@ import androidx.compose.ui.unit.dp
  * Un appareil photo, tracé.
  *
  * **`material-icons-core` n'en a pas non plus**, et c'est la troisième fois : après
- * `StarBorder` ([D62][decisions]) et le code-barres, la réponse ne change pas —
+ * `StarBorder` et le code-barres, la réponse ne change pas —
  * dessiner un glyphe de vingt lignes plutôt qu'ajouter `material-icons-extended`, qui
  * embarque plusieurs milliers d'icônes pour en utiliser une.
  *
  * Un corps, un objectif, et la petite bosse du viseur : trois formes, parce qu'un
  * rectangle et un cercle seuls se lisent comme un bouton d'enregistrement.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 fun CameraGlyph(contentDescription: String, modifier: Modifier = Modifier, size: Dp = CameraGlyphSize) {

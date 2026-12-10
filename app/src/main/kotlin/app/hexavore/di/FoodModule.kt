@@ -27,7 +27,7 @@ import dagger.hilt.components.SingletonComponent
  * [FoodStore], et `LogDish` que [FoodUsage] — chacun se teste avec ce qu'il
  * utilise, pas avec quinze méthodes dont il ignore l'existence.
  *
- * @see docs/06-architecture.md
+ * @see docs/architecture.md
  */
 @Module
 @InstallIn(SingletonComponent::class)

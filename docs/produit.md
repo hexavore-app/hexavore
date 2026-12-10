@@ -1,0 +1,70 @@
+# Produit
+
+## L'intention
+
+Quelqu'un qui suit son alimentation abandonne presque toujours pour la même raison : **noter coûte trop cher**. Chaque choix se juge à une question : *est-ce que ça rapproche ou éloigne du « manger noté en cinq secondes » ?*
+
+D'où, partout dans l'application :
+
+- le chemin le plus court part de l'accueil, sans navigation ;
+- les récents et les favoris passent avant la recherche ;
+- **l'IA propose, elle ne décide pas** : un écran de validation, éditable et déjà rempli, précède tout enregistrement — valider coûte un tap ;
+- une donnée absente ne bloque jamais : un produit sans fibres s'enregistre, avec le trou visible.
+
+**Pour qui.** Un adulte en bonne santé qui suit son alimentation pour lui-même : perte de poids, prise de masse, curiosité, sport. Ce n'est **pas** un outil médical — pas de pathologie, pas de prescription. Un avertissement le dit à l'onboarding et dans les réglages.
+
+## Ce que fait l'application
+
+- **Objectif** : âge, sexe, taille, poids, métier, séances de sport, poids visé et échéance → six objectifs quotidiens (calories, protéines, glucides, sucres, lipides, fibres), modifiables à la main. Les formules sont dans [nutrition.md](nutrition.md).
+- **Quatre façons de noter** : code-barres, photo analysée par une IA, recherche dans le catalogue, phrase écrite. Plus les récents, les plats favoris et l'aliment personnel créé de toutes pièces.
+- **Tout reste corrigeable** : chaque ligne de chaque jour, passé compris.
+- **Le jour** : l'hexagone des six compteurs, les plats, ce qu'il reste.
+- **L'historique** : un calendrier où chaque jour se colore selon l'atteinte des objectifs.
+- **Le poids** : journal, courbe de tendance, et une proposition d'ajustement de l'objectif que l'utilisateur accepte ou non.
+- **La progression** : séries de jours notés et de jours dans l'objectif, paliers, niveau. Locale, dérivée du journal, comparée à personne.
+- **Les rappels**, qui se taisent quand ils n'ont rien à dire.
+- **La sauvegarde** : export et import d'un fichier (voir [donnees.md](donnees.md)).
+- **Deux langues**, français et anglais, interface et noms d'aliments.
+
+## Contraintes fermes
+
+Elles conditionnent l'architecture et ne se négocient pas en route.
+
+1. **Aucun serveur.** Les seuls appels sortants vont vers Open Food Facts et vers le fournisseur d'IA choisi par l'utilisateur, avec **sa** clé.
+2. **Hors-ligne d'abord.** Recherche, saisie, consultation, objectifs : tout marche en mode avion. Seuls le scan d'un produit inconnu et l'IA demandent du réseau.
+3. **La clé d'API ne quitte jamais l'appareil** : ni export, ni sauvegarde système, ni journal.
+4. **Aucune photo ne quitte l'appareil sans un geste.** Celle envoyée à un modèle est supprimée dès la réponse ; celle qui accompagne un plat validé reste sur le téléphone, s'efface d'un geste, et un réglage permet de n'en garder aucune.
+5. **Zéro collecte.** Pas d'analytics, pas de rapport de plantage automatique, pas d'identifiant publicitaire. L'application sait préparer un courriel de rapport (plantage, proposition d'IA fausse ou choquante) ; c'est l'utilisateur qui l'envoie, ou non.
+
+La politique de confidentialité ([`confidentialite/`](../confidentialite/)) décrit ces flux. **Elle change dans la même pull request que le flux qu'elle décrit** ; le workflow `politique.yml` republie alors le site.
+
+## Hors périmètre, et pourquoi
+
+| Fonctionnalité | Pourquoi pas |
+|---|---|
+| Micronutriments | Trente compteurs rendraient l'écran illisible. Le catalogue garde déjà les acides gras saturés et le sel. |
+| Sucres ajoutés | La donnée n'existe quasiment pas, ni dans Open Food Facts ni dans CIQUAL. |
+| Suivi de l'exercice, podomètre | Le métier et les séances couvrent le besoin ; Health Connect serait une fonctionnalité à part entière. |
+| Social, classements, défis | Suppose des autres, donc un serveur. |
+| Fusion de sauvegardes multi-appareils | La restauration remplace ; fusionner demande une vraie résolution de conflits. |
+| iOS, Wear OS | Hors moyens. Le widget Android est le premier candidat. |
+
+**Écrit mais tenu en réserve** : la contribution de fiches à Open Food Facts (sous le compte de l'utilisateur), et quatre des six fournisseurs d'IA. Le code existe et il est testé ; il manque un essai réel avant de le proposer. Chacun revient en changeant un drapeau.
+
+**À venir** : la sauvegarde Google Drive (le port `BackupTarget` l'attend), le paysage (non bloqué, mais pas optimisé), un profil de référence (*baseline profile*) pour la première ouverture de l'écran de validation, AGP 9 (il attend detekt 2.0 stable).
+
+## Cibles
+
+- Ajouter un aliment déjà connu depuis l'accueil : **≤ 3 taps, ≤ 5 s**.
+- Scan d'un produit connu d'Open Food Facts : **≤ 2 s** en 4G, instantané s'il a déjà été scanné.
+- Recherche : résultats **≤ 150 ms** après l'anti-rebond, hors-ligne, dès le 2ᵉ caractère.
+- Photo → proposition éditable : **≤ 10 s**.
+- Aucune saisie perdue à une rotation, un passage en arrière-plan ou la mort du processus.
+- Tout est utilisable avec TalkBack.
+
+## Plateforme
+
+- **minSdk 26** (Android 8.0) : `java.time`, Keystore et notifications sans couche de compatibilité.
+- **targetSdk 36** : le Play Store l'exige.
+- **Portrait** d'abord.
+- **L'anglais est le repli** : il occupe `values/`, le français vit dans `values-fr/`. Un appareil réglé en allemand reçoit donc de l'anglais. La langue suit le système et se force dans *Apparence*.

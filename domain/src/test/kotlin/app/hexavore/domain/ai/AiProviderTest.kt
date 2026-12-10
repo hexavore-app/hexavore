@@ -51,7 +51,7 @@ class AiProviderTest {
     fun `le recommande est gratuit, et c est Gemini que les invitations nomment`() {
         // L'invitation de l'accueil et le tour disent « Gemini, l'IA de Google » et
         // « gratuit » en toutes lettres, et « Obtenir ma cle » ouvre le guide du
-        // recommande (D178). En changer sans recrire ces textes les ferait mentir.
+        // recommande. En changer sans recrire ces textes les ferait mentir.
         val recommande = AiProvider.entries.single { it.recommended }
 
         assertEquals(AiProvider.GEMINI, recommande)

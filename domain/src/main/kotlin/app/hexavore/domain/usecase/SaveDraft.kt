@@ -12,15 +12,13 @@ import app.hexavore.domain.diary.EntryDraft
  * différence entre créer et corriger. Chaque nouveau mode de saisie l'aurait recopiée.
  *
  * Rien de plus : les deux cas d'usage gardent chacun leurs règles, la source et
- * l'heure qui ne bougent pas ([D32][decisions]), le plat vidé qui se supprime
- * ([D61][decisions]), les fiches versées au catalogue.
- *
- * [decisions]: docs/11-decisions.md
+ * l'heure qui ne bougent pas, le plat vidé qui se supprime,
+ * les fiches versées au catalogue.
  */
 class SaveDraft(private val log: LogDish, private val update: UpdateDish) {
     /**
      * @return le plat écrit, ou `null` quand il n'y en a plus aucun : un brouillon
-     *   vidé de sa dernière ligne supprime le plat qu'il modifiait ([D61][decisions]).
+     *   vidé de sa dernière ligne supprime le plat qu'il modifiait.
      *   L'appelant s'en sert pour ranger la photo sous le bon nom, et une photo rangée
      *   sous un plat qui vient de disparaître serait orpheline à la naissance.
      */

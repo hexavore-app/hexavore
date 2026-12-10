@@ -37,11 +37,11 @@ import kotlin.random.Random
  *
  * ### Pourquoi une célébration, dans une application qui n'en avait aucune
  *
- * [08][design] disait de la lueur des jauges qu'elle était « la seule récompense
+ * [docs/interface.md][design] disait de la lueur des jauges qu'elle était « la seule récompense
  * visuelle de l'application, et qu'elle suffit ». Elle ne suffisait pas pour une chose :
  * elle est **continue**. Une lueur qui monte avec la journée ne peut pas dire « il
  * vient de se passer quelque chose », parce qu'elle dit déjà autre chose en permanence.
- * Un palier est un événement, et un événement se marque ([D133][decisions]).
+ * Un palier est un événement, et un événement se marque.
  *
  * ### Ce qu'elle ne fait pas
  *
@@ -54,19 +54,17 @@ import kotlin.random.Random
  *
  * **Elle disparaît entièrement quand l'appareil demande moins de mouvement.** Pas
  * raccourcie : supprimée, et remplacée par le seul texte. Des particules instantanées
- * seraient un clignotement, ce que [08][design] refuse depuis toujours. Ce texte reste le
+ * seraient un clignotement, ce que [docs/interface.md][design] refuse depuis toujours. Ce texte reste le
  * temps d'être lu, [Timing.CELEBRATION_READING_MILLIS] : la durée de l'animation, tombée à
- * zéro avec elle, le faisait disparaître à l'image suivante ([D167][decisions]).
+ * zéro avec elle, le faisait disparaître à l'image suivante.
  *
  * ### Les six teintes, et pas une septième
  *
  * Les particules empruntent les six couleurs de macro dans l'ordre angulaire commun à
  * l'application. Inventer une couleur de fête aurait été une septième teinte dans une
- * palette qui en réserve six — le raisonnement de [D25][decisions], appliqué à une
- * animation.
+ * palette qui en réserve six.
  *
- * [design]: docs/08-design-system.md
- * [decisions]: docs/11-decisions.md
+ * [design]: docs/interface.md
  */
 @Composable
 fun Celebration(title: String, subtitle: String, onDone: () -> Unit, modifier: Modifier = Modifier) {
@@ -78,14 +76,14 @@ fun Celebration(title: String, subtitle: String, onDone: () -> Unit, modifier: M
     val run = remember { Animatable(0f) }
 
     // Relancee par ce qui distingue une celebration d'une autre, et pas par le seul
-    // titre, que plusieurs partagent : le second d'une file ne repartait jamais (D163).
+    // titre, que plusieurs partagent : le second d'une file ne repartait jamais.
     LaunchedEffect(title, subtitle) {
         run.snapTo(0f)
         val length = celebrationMillis(millis)
         if (millis > 0) {
             run.animateTo(1f, tween(durationMillis = length.toInt(), easing = LinearEasing))
         } else {
-            // Ni gerbe ni fondu : le texte seul, le temps de le lire (D167).
+            // Ni gerbe ni fondu : le texte seul, le temps de le lire.
             delay(length)
         }
         finished.value()
@@ -128,9 +126,7 @@ fun Celebration(title: String, subtitle: String, onDone: () -> Unit, modifier: M
  *
  * Animée, sept fois cette durée. Sans animations, cette durée vaut zéro, et la
  * célébration n'en est pas plus courte pour autant : elle dure le temps de lire son
- * texte ([D167][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * texte.
  */
 internal fun celebrationMillis(contentEnterMillis: Int): Long =
     if (contentEnterMillis > 0) contentEnterMillis.toLong() * SLOW_FACTOR else Timing.CELEBRATION_READING_MILLIS

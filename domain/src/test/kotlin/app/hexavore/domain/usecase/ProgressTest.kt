@@ -71,7 +71,7 @@ internal class ProgressTest {
 
     @Test
     fun `les modes essayes se lisent dans les plats eux-memes`() = runTest {
-        // L'origine d'un plat est un fait qui ne se reecrit jamais (D32) : rien a
+        // L'origine d'un plat est un fait qui ne se reecrit jamais : rien a
         // ranger pour savoir qu'on a deja scanne.
         val progress = observe(dishesOn(TODAY, count = 1, source = EntrySource.BARCODE))
 
@@ -98,14 +98,12 @@ internal class ProgressTest {
     }
 
     /**
-     * **Les plats d'exemple du tour ne comptent pas** ([D158][decisions]).
+     * **Les plats d'exemple du tour ne comptent pas**.
      *
      * Ils passent par le vrai journal le temps du tour, et la progression décernait
      * « Première photo » et « Première description » au premier lancement — puis les
      * figeait, puisqu'un palier pris ne se reprend pas. Le cas regarde jusqu'au bout de
      * la chaîne : rien ne doit tomber, donc rien ne se range.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     @Test
     fun `les plats du tour ne rapportent ni points ni paliers`() = runTest {
@@ -139,7 +137,7 @@ internal class ProgressTest {
     @Test
     fun `un releve qui n'apporte rien n'ecrit rien`() = runTest {
         // C'est ce qui ferme la boucle : ecrire reemet le depot, qui relance le calcul,
-        // qui ferait avancer de nouveau (D132).
+        // qui ferait avancer de nouveau.
         val observe = ObserveProgress(
             InMemoryDiaryRepository(dishesOn(TODAY, count = 1)),
             InMemoryGoals(listOf(GOAL)),

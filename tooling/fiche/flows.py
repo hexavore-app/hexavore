@@ -32,7 +32,7 @@ LABELS = {
         # Les deux boutons de la barre du bas, qui dit ou s'arrete la page visible.
         "bar_buttons": ["Autres façons d'ajouter", "Photographier le repas"],
         "month": "Afficher le mois",
-        # L'ecran d'analyse de la capture 6 (D180) : l'appareil photo de la barre du bas,
+        # L'ecran d'analyse de la capture 6 : l'appareil photo de la barre du bas,
         # le bouton de la galerie dans le cadre, et le champ qui precise la photo.
         "shoot": "Photographier le repas",
         "pick": "Choisir une image",
@@ -188,7 +188,7 @@ def restore_data(d: Driver, folder: Path) -> None:
 _PACKAGE = "app.hexavore.debug"
 
 
-# La photo de la capture 6 (D180) : le diner du jour visible, que la galerie de l'AVD
+# La photo de la capture 6 : le diner du jour visible, que la galerie de l'AVD
 # n'a pas. Elle y est poussee, nommee pour se reconnaitre, puis annoncee au MediaStore :
 # le selecteur de photos ne liste que ce qu'il a indexe.
 ANALYSIS_PHOTO = Path(__file__).resolve().parent / "photos" / "steak.jpg"
@@ -209,8 +209,8 @@ def open_analysis(d: Driver, language: str) -> None:
     """L'ecran d'analyse, une assiette choisie dans la galerie et un mot pour la preciser.
 
     **Par l'appareil photo de la barre, faute d'autre chemin** : c'est le seul bouton qui
-    ouvre l'ecran d'analyse, et il declenche l'appareil du systeme dans la foulee
-    (D131). On le referme -- le cadre reste alors vide, et c'est un ecran utilisable --,
+    ouvre l'ecran d'analyse, et il declenche l'appareil du systeme dans la foulee.
+    On le referme -- le cadre reste alors vide, et c'est un ecran utilisable --,
     puis on passe par la galerie. Rien ne part : la capture montre ce qu'on envoie, pas
     ce qu'un modele rend.
 

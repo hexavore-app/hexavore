@@ -86,7 +86,7 @@ class PendingExport internal constructor(private val snapshot: Snapshot, private
  * Remplacer tout le contenu de l'application par celui d'une archive.
  *
  * **Une copie de sécurité part d'abord**, et elle n'en garde qu'une
- * ([docs/09][donnees]) : c'est ce qui permet de revenir en arrière quand quelqu'un
+ * ([docs/donnees.md][donnees]) : c'est ce qui permet de revenir en arrière quand quelqu'un
  * restaure le mauvais fichier. Elle est écrite **après** la lecture de l'archive, parce
  * que sauvegarder pour un import qui va être refusé ferait perdre la copie précédente
  * sans rien restaurer.
@@ -96,7 +96,7 @@ class PendingExport internal constructor(private val snapshot: Snapshot, private
  * téléphone dont on ne sait rien. Revenir en arrière rend donc le journal, et les
  * images sont encore là — rien ne les efface avant le balayage du prochain démarrage.
  *
- * [donnees]: docs/09-donnees-et-sauvegarde.md
+ * [donnees]: docs/donnees.md
  */
 class RestoreArchive(
     private val store: SnapshotStore,
@@ -119,7 +119,7 @@ class RestoreArchive(
 }
 
 /**
- * Revenir à l'état d'avant la dernière restauration ([D162][decisions]).
+ * Revenir à l'état d'avant la dernière restauration.
  *
  * La copie de sécurité de [RestoreArchive] existait pour cela, et la boîte de
  * restauration le promettait — « pour que vous puissiez revenir en arrière si vous vous
@@ -132,8 +132,6 @@ class RestoreArchive(
  * qui l'emporte vient après l'écriture de la suivante.
  *
  * Elle rend le journal, pas les photos : la copie n'en porte pas ([RestoreArchive]).
- *
- * [decisions]: docs/11-decisions.md
  */
 class UndoRestore(
     private val store: SnapshotStore,
@@ -178,7 +176,7 @@ sealed interface RestoreOutcome {
 /**
  * Tout effacer : le journal, le profil, les objectifs, les clés, les comptes.
  *
- * **Les secrets partent avec le reste.** [docs/09][donnees] le veut ainsi : quelqu'un
+ * **Les secrets partent avec le reste.** [docs/donnees.md][donnees] le veut ainsi : quelqu'un
  * qui efface ses données ne doit pas retrouver sa clé d'API et son compte Open Food
  * Facts au prochain lancement.
  *
@@ -202,13 +200,12 @@ sealed interface RestoreOutcome {
  * rangés ailleurs — dans son Drive, sur une clé — et les supprimer sans le lui demander
  * détruirait la seule chose qui restait.
  *
- * **La copie de sécurité, elle, part** ([D162][decisions]). Ce n'est pas une sauvegarde
+ * **La copie de sécurité, elle, part**. Ce n'est pas une sauvegarde
  * que l'utilisateur a rangée : c'est le journal entier, dans le stockage interne, écrit
  * par la dernière restauration. Elle survivait à l'effacement, et le journal qu'on
  * croyait effacé restait sur le téléphone.
  *
- * [donnees]: docs/09-donnees-et-sauvegarde.md
- * [decisions]: docs/11-decisions.md
+ * [donnees]: docs/donnees.md
  */
 class EraseEverything(
     private val store: SnapshotStore,

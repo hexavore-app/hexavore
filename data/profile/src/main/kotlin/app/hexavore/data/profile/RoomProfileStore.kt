@@ -24,10 +24,10 @@ import javax.inject.Singleton
  *
  * Trois ports pour une classe, comme `RoomFoodCatalog` en tient six : la séparation
  * existe pour que **les appelants** ne dépendent que de ce qu'ils utilisent
- * ([docs/06][archi]), pas pour forcer trois objets. L'onboarding écrit les trois d'un
+ * ([docs/architecture.md][archi]), pas pour forcer trois objets. L'onboarding écrit les trois d'un
  * bloc, l'accueil ne lit que [Goals].
  *
- * [archi]: docs/06-architecture.md
+ * [archi]: docs/architecture.md
  */
 @Singleton
 class RoomProfileStore @Inject constructor(

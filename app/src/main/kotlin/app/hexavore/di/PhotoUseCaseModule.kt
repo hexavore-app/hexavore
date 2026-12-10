@@ -21,9 +21,9 @@ import dagger.hilt.components.SingletonComponent
  * que ce dernier explique : le projet découpe selon ce que les choses sont plutôt que
  * de relever le seuil de detekt. Ces cas d'usage parlent d'un dossier et d'un réglage,
  * les autres de plats. L'image d'un **brouillon** — la déposer, l'ouvrir, la ranger —
- * vit dans [DraftPhotoUseCaseModule] depuis qu'elle survit à la mort du processus (D166).
+ * vit dans [DraftPhotoUseCaseModule] depuis qu'elle survit à la mort du processus.
  *
- * @see docs/09-donnees-et-sauvegarde.md
+ * @see docs/donnees.md
  */
 @Module
 @InstallIn(SingletonComponent::class)

@@ -40,7 +40,7 @@ import retrofit2.Response
  * le dernier aller-retour renvoie l'assiette et les recherches qui l'ont précédée : ne
  * compter que lui annoncerait une fraction de la facture.
  *
- * @see docs/04-sources-de-donnees.md
+ * @see docs/aliments.md
  */
 internal suspend fun AnthropicApi.deepRecognize(
     input: RecognitionInput,

@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import java.util.Locale
 
-/** Un champ de mesure reprend ce qui avait été tapé, tant que cela dit la valeur gardée (D174). */
+/** Un champ de mesure reprend ce qui avait été tapé, tant que cela dit la valeur gardée. */
 class BodyFieldTextTest {
     @Test
     fun `une virgule en attente revient telle quelle`() {

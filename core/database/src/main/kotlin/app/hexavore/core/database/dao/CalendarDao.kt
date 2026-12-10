@@ -12,14 +12,12 @@ import kotlinx.coroutines.flow.Flow
  * courante — lire aujourd'hui, écrire, supprimer, annuler — et change quand l'écran de
  * saisie change. Celui-ci sert le calendrier, et change quand la façon de relire son
  * historique change. Ce sont deux raisons de changer, donc deux objets — le même
- * découpage que `FoodMarksDao` et `FoodCitationsDao` face à `FoodDao` ([D71][decisions]).
+ * découpage que `FoodMarksDao` et `FoodCitationsDao` face à `FoodDao`.
  *
  * **Aucun `SUM` ici non plus.** Agréger en SQL traiterait `NULL` comme absent, ce qui
  * est correct arithmétiquement mais perd l'information qu'une valeur manquait. Les
  * plats remontent entiers et le domaine totalise, jour par jour, en retenant quels
- * totaux sont minorés ([D29][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * totaux sont minorés.
  */
 @Dao
 interface CalendarDao {

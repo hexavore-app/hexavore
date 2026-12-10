@@ -25,7 +25,7 @@ import app.hexavore.domain.time.Clock
  * plus simple et ferait remonter dans « Récents » un aliment qu'on a regardé puis
  * abandonné : cette liste dit ce qu'on mange, pas ce qu'on a consulté.
  *
- * @see docs/06-architecture.md
+ * @see docs/architecture.md
  */
 class LogDish(
     private val diary: DiaryRepository,

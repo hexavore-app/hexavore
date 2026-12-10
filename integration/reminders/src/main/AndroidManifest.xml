@@ -7,7 +7,7 @@
     Elle n'est demandee a l'execution que sur Android 13 et au-dela ; en dessous,
     poster une notification ne demande rien. Aucune `uses-feature` ne l'accompagne :
     tout appareil sait afficher une notification, et les rappels ne conditionnent
-    rien du reste de l'application (D134).
+    rien du reste de l'application.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 

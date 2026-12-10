@@ -12,7 +12,7 @@ private const val TO_VERSION = 4
 /**
  * Version 3 → 4 : `goal.manual_fields` disparaît.
  *
- * Le verrou par compteur devient un **mode** porté par `origin` ([D60][decisions]) : un
+ * Le verrou par compteur devient un **mode** porté par `origin` : un
  * objectif est calculé ou il est saisi à la main, et il n'y a plus d'objectif calculé
  * contenant trois compteurs figés. La colonne n'a donc plus rien à décrire.
  *
@@ -30,8 +30,7 @@ private const val TO_VERSION = 4
  * **Les clés étrangères sont laissées où elles sont** : aucune table ne référence
  * `goal`, et la recréation ne peut donc casser aucun lien.
  *
- * [decisions]: docs/11-decisions.md
- * @see docs/07-modele-de-donnees.md
+ * @see docs/donnees.md
  */
 internal object Migration3To4 : Migration(FROM_VERSION, TO_VERSION) {
     override fun migrate(db: SupportSQLiteDatabase) {
@@ -81,7 +80,7 @@ internal object Migration3To4 : Migration(FROM_VERSION, TO_VERSION) {
 
         // Les index ne survivent pas au renommage d'une table neuve : ils portaient sur
         // l'ancienne, qui vient d'etre supprimee. L'unique sur `active_key` est ce qui
-        // tient l'invariant « au plus un objectif actif » (D55) -- l'oublier ici le
+        // tient l'invariant « au plus un objectif actif » -- l'oublier ici le
         // ferait disparaitre chez ceux qui migrent, et chez eux seulement.
         db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_goal_active_key` ON `goal` (`active_key`)")
         db.execSQL("CREATE INDEX IF NOT EXISTS `index_goal_started_at` ON `goal` (`started_at`)")

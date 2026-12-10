@@ -34,8 +34,6 @@ data class EntryCreation(@ColumnInfo(name = "id") val id: String, @ColumnInfo(na
  * correct arithmétiquement mais perd l'information qu'une valeur manquait. Les
  * lignes remontent donc entières, et c'est le domaine qui totalise en retenant
  * quels totaux sont minorés.
- *
- * @see docs/11-decisions.md — D29
  */
 @Dao
 interface DiaryDao {
@@ -61,13 +59,13 @@ interface DiaryDao {
      * **Les dates de première écriture sont préservées**, celle du plat comme celles
      * de ses lignes. Sans cela, `created_at` deviendrait égal à `updated_at` dès la
      * première correction, et cesserait de dire quoi que ce soit — or c'est lui qui
-     * rendra une fusion de sauvegardes possible ([07][modele]).
+     * rendra une fusion de sauvegardes possible ([docs/donnees.md][modele]).
      *
      * Les lignes sont effacées puis réinsérées plutôt que rapprochées une à une :
      * une ligne supprimée à l'écran doit disparaître, et un rapprochement laisserait
      * la question ouverte pour chaque cas de figure.
      *
-     * [modele]: docs/07-modele-de-donnees.md
+     * [modele]: docs/donnees.md
      */
     @Transaction
     suspend fun saveDish(dish: DishEntity, entries: List<FoodEntryEntity>) {

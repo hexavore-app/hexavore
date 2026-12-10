@@ -29,7 +29,7 @@ class AiCredentialsTest {
     @Test
     fun `un fournisseur sans outillage ne la recoit pas`() {
         // Ce n'est plus un reglage : la seule question est de savoir si le fournisseur
-        // sait appeler des outils (D142).
+        // sait appeler des outils.
         assertFalse(AiProvider.OPENAI.tooling, "le cas suppose un fournisseur sans outillage")
 
         val configuration = setup(AiProvider.OPENAI).activeConfiguration()

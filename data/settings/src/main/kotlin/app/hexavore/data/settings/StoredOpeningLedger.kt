@@ -13,7 +13,7 @@ import kotlinx.coroutines.withContext
 import java.time.Instant
 
 /**
- * Le registre des ouvertures et l'interrupteur des astuces ([D179][decisions]).
+ * Le registre des ouvertures et l'interrupteur des astuces.
  *
  * **Dans le fichier des pastilles**, avec le souvenir du tour : c'est l'état de ce que
  * l'écran a déjà dit, pas une donnée personnelle, et rien à faire dans le fichier des
@@ -24,8 +24,6 @@ import java.time.Instant
  * l'œil, et une astuce se range sous son nom. Un nom qu'aucune astuce ne porte plus —
  * celui d'une version d'avant — s'ignore à la lecture plutôt que de faire échouer
  * l'accueil.
- *
- * [decisions]: docs/11-decisions.md
  */
 internal class StoredOpeningLedger(
     private val preferences: SharedPreferences,

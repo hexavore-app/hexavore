@@ -25,9 +25,9 @@ import kotlinx.serialization.json.JsonObject
  *
  * Il ne rend jamais de succès vide : une réponse lisible sans aucune ligne aboutit à
  * [AiError.NothingRecognized], pour que l'écran dise quelque chose plutôt que
- * d'ouvrir une validation sans contenu ([docs/05][ia]).
+ * d'ouvrir une validation sans contenu ([docs/ia.md][ia]).
  *
- * [ia]: docs/05-ia.md
+ * [ia]: docs/ia.md
  */
 internal fun parseRecognition(raw: String, usage: TokenUsage? = null): RecognitionOutcome {
     val items = balancedBlocks(raw)
@@ -45,13 +45,13 @@ internal fun parseRecognition(raw: String, usage: TokenUsage? = null): Recogniti
 }
 
 /**
- * Décodage tolérant, les trois indulgences de [docs/05][ia].
+ * Décodage tolérant, les trois indulgences de [docs/ia.md][ia].
  *
  * Elles ne se recouvrent pas : `ignoreUnknownKeys` encaisse un champ que le modèle
  * ajoute de lui-même, `coerceInputValues` un `null` là où on attend une valeur, et
  * `isLenient` des guillemets manquants.
  *
- * [ia]: docs/05-ia.md
+ * [ia]: docs/ia.md
  */
 private val Tolerant = Json {
     ignoreUnknownKeys = true
@@ -133,15 +133,14 @@ private data class ItemDto(
 /**
  * Les blocs équilibrés du texte, dans l'ordre, sans jamais tout charger.
  *
- * **Le premier bloc n'est pas forcément le bon.** [docs/05][ia] dit « le premier
+ * **Le premier bloc n'est pas forcément le bon.** [docs/ia.md][ia] dit « le premier
  * bloc équilibré » ; une phrase d'introduction qui contient une accolade —
  * « voici l'analyse (format {label, quantité}) : [...] » — le détournerait vers
  * quelque chose qui n'est pas du JSON, et la réponse serait déclarée illisible alors
  * qu'elle était juste. La règle appliquée est donc : le premier bloc **qui se
- * décode**, ce que la paresse de cette séquence rend gratuit ([D72][decisions]).
+ * décode**, ce que la paresse de cette séquence rend gratuit.
  *
- * [ia]: docs/05-ia.md
- * [decisions]: docs/11-decisions.md
+ * [ia]: docs/ia.md
  */
 private fun balancedBlocks(text: String): Sequence<String> = sequence {
     var from = text.indexOfAny(OPENERS)
@@ -194,7 +193,7 @@ private fun JsonElement.firstArray(): JsonArray? = when (this) {
 }
 
 /**
- * La validation métier de [docs/05][ia], et ce qu'elle laisse passer.
+ * La validation métier de [docs/ia.md][ia], et ce qu'elle laisse passer.
  *
  * Une ligne sans libellé ou sans quantité positive est **écartée** plutôt que
  * corrigée : on ne sait pas quoi inventer. Une unité inconnue, si — `PIECE` est le
@@ -206,7 +205,7 @@ private fun JsonElement.firstArray(): JsonArray? = when (this) {
  * l'appelant, et c'est voulu : une assiette de six aliments dont un mal formé vaut
  * mieux qu'un échec complet.
  *
- * [ia]: docs/05-ia.md
+ * [ia]: docs/ia.md
  */
 private fun JsonElement.toItemOrNull(): RecognizedItem? {
     val dto = runCatching { Tolerant.decodeFromJsonElement(ItemDto.serializer(), this) }.getOrNull() ?: return null

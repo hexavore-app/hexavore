@@ -15,15 +15,12 @@ import kotlinx.coroutines.flow.first
  * **Le moment est le sujet.** La proposition n'arrive pas dans une liste ni derrière
  * un menu, mais **juste après avoir créé une fiche pour un produit que le scan n'a pas
  * trouvé** — c'est-à-dire à l'instant précis où le travail vient d'être fait et où il
- * a le plus de valeur pour quelqu'un d'autre. C'est le parcours que [D70][decisions]
- * décrit : hors d'Europe le produit absent est le cas courant, et chaque saisie reste
- * sinon sur un seul téléphone.
+ * a le plus de valeur pour quelqu'un d'autre. Hors d'Europe le produit absent est le cas
+ * courant, et chaque saisie reste sinon sur un seul téléphone.
  *
  * **La fiche est relue plutôt que reconstruite depuis le formulaire.** Ce qui part est
  * ce qui a été enregistré, pas ce qu'on croyait avoir saisi — et c'est aussi ce qui
  * garantit que la source vaut bien `CUSTOM`, condition que seule l'écriture connaît.
- *
- * [decisions]: docs/11-decisions.md
  */
 class OfferContribution(
     private val foods: FoodLookup,
@@ -33,9 +30,7 @@ class OfferContribution(
      *
      * Un paramètre plutôt qu'une lecture de la constante, pour que les cas qui
      * éprouvent la proposition elle-même puissent encore la voir — le code est en
-     * réserve, pas mort ([D158][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * réserve, pas mort.
      */
     private val offered: Boolean = CONTRIBUTION_OFFERED,
 ) {

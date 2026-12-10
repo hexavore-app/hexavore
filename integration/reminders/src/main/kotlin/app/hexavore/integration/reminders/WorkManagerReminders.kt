@@ -25,7 +25,7 @@ import javax.inject.Singleton
  * de nutrition ne l'obtiendrait pas, et la demander ferait refuser la publication.
  *
  * Et elle n'est pas nécessaire : un rappel de déjeuner à 12 h 35 au lieu de 12 h 30 ne
- * coûte rien. `WorkManager` peut décaler, il ne perd pas ([D134][decisions]).
+ * coûte rien. `WorkManager` peut décaler, il ne perd pas.
  *
  * ### Un travail unique par rappel, remplacé à chaque fois
  *
@@ -37,8 +37,6 @@ import javax.inject.Singleton
  *
  * **Ce qui est éteint s'annule.** Un rappel décoché doit cesser de sonner le jour même,
  * pas à la prochaine ouverture de l'application.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Singleton
 class WorkManagerReminders @Inject constructor(

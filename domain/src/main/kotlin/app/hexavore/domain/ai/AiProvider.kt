@@ -9,15 +9,14 @@ package app.hexavore.domain.ai
  * d'offrir — un choix qu'on présente et qu'on refuse. C'est aussi ce qui fait de
  * « ajouter un fournisseur » une opération vérifiable : le `when` de la fabrique est
  * exhaustif, donc une entrée nouvelle **ne compile pas** tant que sa classe n'existe
- * pas ([docs/05][ia] § Ajouter un fournisseur).
+ * pas ([docs/ia.md][ia] § Ajouter un fournisseur).
  *
  * **[displayName] est ici et non dans les ressources** : ce sont des noms de marque,
  * ils ne se traduisent pas. Les mettre ailleurs obligerait l'écran à un `when` sur le
- * fournisseur — précisément le signal que [docs/12][plan] nomme comme la fuite de
- * l'abstraction.
+ * fournisseur — précisément le signal d'une abstraction
+ * qui fuit.
  *
- * [ia]: docs/05-ia.md
- * [plan]: docs/12-plan-de-developpement.md
+ * [ia]: docs/ia.md
  */
 enum class AiProvider(
     val displayName: String,
@@ -78,15 +77,13 @@ enum class AiProvider(
     /**
      * Ce fournisseur a-t-il un palier **gratuit** qui suffise à l'usage ?
      *
-     * **La seule chose qui décide vraiment**, et elle n'était écrite nulle part
-     * ([D138][decisions]). Quelqu'un qui découvre l'application ne compare pas des
+     * **La seule chose qui décide vraiment**, et elle n'était écrite nulle part.
+     * Quelqu'un qui découvre l'application ne compare pas des
      * fournisseurs : il se demande si la fonctionnalité va lui coûter de l'argent. Le
      * dire fait la différence entre une clé configurée et un écran qu'on referme.
      *
      * C'est une propriété du fournisseur et non un libellé d'écran : le jour où Google
      * ferme son palier gratuit, un seul mot change ici, et l'écran cesse de le promettre.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     val free: Boolean = false,
     /**
@@ -95,19 +92,17 @@ enum class AiProvider(
      * **Non, pour tout le monde sauf le fournisseur libre.** Gemini et Claude ont une
      * adresse et une seule ; la montrer dans un formulaire revient à demander à
      * quelqu'un de vérifier une chaîne qu'il ne peut ni connaître ni corriger, et à
-     * lui offrir de la casser ([D143][decisions]).
+     * lui offrir de la casser.
      *
      * Le fournisseur compatible est l'exception, et c'est toute sa raison d'exister :
      * son adresse **est** le réglage.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     val editableBaseUrl: Boolean = false,
 ) {
     ANTHROPIC(
         displayName = "Anthropic",
         defaultBaseUrl = "https://api.anthropic.com/",
-        // Claude Haiku 5.5 et non 4.5 (D162) : la 4.5 n'a pas de parametre `effort`,
+        // Claude Haiku 5.5 et non 4.5 : la 4.5 n'a pas de parametre `effort`,
         // que l'application envoie, et refusait donc chaque analyse d'un 400.
         suggestedModels = listOf("claude-opus-5", "claude-sonnet-5", "claude-haiku-5-5"),
         vision = VisionSupport.ALWAYS,
@@ -118,7 +113,7 @@ enum class AiProvider(
     GEMINI(
         displayName = "Google Gemini",
         // Le palier gratuit d'AI Studio : c'est ce qui en fait le fournisseur qu'on
-        // met en tete, et le seul qu'on recommande a qui decouvre (D138).
+        // met en tete, et le seul qu'on recommande a qui decouvre.
         free = true,
         defaultBaseUrl = "https://generativelanguage.googleapis.com/",
         // Releves sur la documentation vivante, pas ecrits de memoire : les
@@ -194,12 +189,12 @@ enum class ProviderStatus {
 /**
  * Si le fournisseur lit les images, et si la réponse dépend du modèle choisi.
  *
- * Deux cas parce que [docs/05][ia] en distingue deux : certains fournisseurs
+ * Deux cas parce que [docs/ia.md][ia] en distingue deux : certains fournisseurs
  * répondent « oui » pour toute leur gamme, d'autres « selon modèle ». Pour les
  * seconds, c'est le bouton **Tester** qui tranche à l'enregistrement de la clé — et
  * non l'instant où quelqu'un tient son téléphone au-dessus d'une assiette.
  *
- * [ia]: docs/05-ia.md
+ * [ia]: docs/ia.md
  */
 enum class VisionSupport {
     /** Toute la gamme lit les images. */

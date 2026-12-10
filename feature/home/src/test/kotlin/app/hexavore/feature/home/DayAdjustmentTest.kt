@@ -25,10 +25,8 @@ import java.time.LocalDate
  * mais le **branchement**. Le regroupement de deux cas d'usage a suffi à ce qu'une
  * propriété prenne le nom de la méthode qui l'appelle : la méthode s'appelait alors
  * elle-même, le compilateur l'acceptait sans un mot, et répondre à la carte aurait fait
- * sauter la pile sur l'appareil. C'est [D111][decisions] une fois de plus — une règle
- * se vérifie **aux portes**.
- *
- * [decisions]: docs/11-decisions.md
+ * sauter la pile sur l'appareil. Une règle se vérifie
+ * **aux portes**.
  */
 class DayAdjustmentTest {
     @Test

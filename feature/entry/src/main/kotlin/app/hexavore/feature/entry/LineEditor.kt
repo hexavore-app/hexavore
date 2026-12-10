@@ -42,8 +42,6 @@ import kotlin.math.roundToInt
  * une ligne sans énergie n'entre pas dans le journal — alors que les cinq autres
  * peuvent rester inconnues, et un champ laissé vide veut dire *inconnu* et non zéro.
  * Les afficher toutes au même niveau laisserait croire qu'il faut les remplir.
- *
- * @see docs/02-parcours-et-ecrans.md
  */
 @Composable
 internal fun LineEditor(
@@ -185,17 +183,13 @@ private fun OriginalLabel(line: EntryFormLine) {
  *
  * **Deux incertitudes affichées séparément**, parce qu'elles se trompent séparément :
  * la confiance du modèle sur ce qu'il a compris, et le fait que la quantité vienne
- * d'un forfait plutôt que d'une portion mesurée. [docs/04][sources] exige la seconde —
- * *« toute conversion appuyée sur un défaut doit être signalée »* — et [docs/02][parcours]
- * la première.
+ * d'un forfait plutôt que d'une portion mesurée. Les deux doivent
+ * se voir : une conversion appuyée sur un défaut est toujours signalée.
  *
  * Les alternatives ne se posent pas en question à trancher : la ligne est déjà
  * remplie avec le meilleur candidat, et elles sont là **au cas où**. Obliger à choisir
  * ferait payer trois lectures à chaque ligne douteuse, y compris quand le premier
  * candidat était le bon.
- *
- * [parcours]: docs/02-parcours-et-ecrans.md
- * [sources]: docs/04-sources-de-donnees.md
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -216,8 +210,8 @@ private fun SuggestionRow(line: EntryFormLine, actions: EntryActions) {
     )
 
     // Un doute du modele se voit, et se lit : la couleur et les mots, jamais la
-    // couleur seule (D25). Une confiance de 20 % s'affichait dans le gris d'une de
-    // 95 % (D162).
+    // couleur seule. Une confiance de 20 % s'affichait dans le gris d'une de
+    // 95 %.
     Text(
         text = marques.joinToString(separator = MARK_SEPARATOR),
         style = MaterialTheme.typography.labelSmall,
@@ -312,7 +306,7 @@ private fun MacroTextField(
     isError: Boolean = false,
 ) {
     // Des entiers : personne ne compte les demi-grammes. Le clavier offre pourtant la
-    // virgule, et le champ dit pourquoi il la refuse (D172).
+    // virgule, et le champ dit pourquoi il la refuse.
     WholeNumberField(
         initial = line.macros[macro].orEmpty(),
         onValueChange = { actions.onLineEdit(line.id, LineEdit.MacroValue(macro, it)) },
@@ -320,7 +314,7 @@ private fun MacroTextField(
         modifier = modifier,
         labelColor = NeonTheme.macros[macro].base,
         isError = isError,
-        // Le contour en pointilles de D25 : cette valeur vient d'un modele, pas
+        // Le contour en pointilles : cette valeur vient d'un modele, pas
         // d'une mesure. Une fiche dont trois teneurs sur six ont ete completees le
         // dit champ par champ, parce qu'une marque de ligne mentirait sur les trois
         // autres.

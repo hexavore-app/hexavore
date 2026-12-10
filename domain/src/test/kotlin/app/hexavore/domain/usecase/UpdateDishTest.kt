@@ -34,7 +34,7 @@ class UpdateDishTest {
 
     @Test
     fun `modifier un plat ne change pas sa source`() = runTest {
-        // D32. Corriger une quantite sur une proposition de l'IA ne doit pas la
+        // Corriger une quantite sur une proposition de l'IA ne doit pas la
         // faire passer pour une saisie manuelle : ce serait perdre la seule trace
         // de ce qui a ete devine. Le brouillon reenvoie MANUAL, exprès.
         val id = logDish(brouillon(ligne("a"), source = EntrySource.PHOTO_AI))
@@ -131,7 +131,7 @@ class UpdateDishTest {
 
     @Test
     fun `modifier une ligne laisse les autres telles qu elles ont ete figees`() = runTest {
-        // D05 : une entree de journal fige ses valeurs. Rouvrir un plat pour
+        // Une entree de journal fige ses valeurs. Rouvrir un plat pour
         // corriger une ligne ne doit pas etre l'occasion d'en reecrire une autre.
         val id = logDish(brouillon(ligne("a", nom = "Riz"), ligne("b", nom = "Sauce", fibres = null)))
         val relu = getDishDraft(id)!!

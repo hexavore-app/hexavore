@@ -40,9 +40,7 @@ internal data class EntryForm(
      * Le favori que ce brouillon rejoue, ou auquel le plat est rattaché.
      *
      * C'est lui qui allume l'étoile, et il **tombe dès qu'une ligne est touchée** :
-     * le brouillon cesse alors d'être celui que le favori décrit ([D62][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * le brouillon cesse alors d'être celui que le favori décrit.
      */
     val favoriteId: FavoriteDishId? = null,
     /**
@@ -50,9 +48,7 @@ internal data class EntryForm(
      *
      * Le champ affiche pourtant quelque chose — le nom du [moment] — et c'est toute la
      * distinction : ce qui est **proposé** n'est pas ce qui est **saisi**, et seul le
-     * second s'enregistre ([D118][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * second s'enregistre.
      */
     val title: String? = null,
     /** Le moment du plat. Les quatre pastilles le changent, et effacent [title]. */
@@ -140,13 +136,11 @@ internal data class EntryFormLine(
      * Combien de fois la quantité a réécrit les valeurs de cette ligne.
      *
      * **C'est ce qui fait revivre les champs.** Un champ de saisie tient son propre
-     * texte et ne relit son texte initial qu'à la première composition
-     * ([D45][decisions]) : sans un signal qui change, un recalcul mettrait à jour le
+     * texte et ne relit son texte initial qu'à la première composition:
+     * sans un signal qui change, un recalcul mettrait à jour le
      * brouillon sans que l'écran bouge. Ce compteur sert de clé de composition, donc
      * un recalcul reconstruit les champs — et une frappe, qui ne l'incrémente pas,
      * laisse le curseur où il est.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     val revision: Int = 0,
     /**
@@ -160,10 +154,8 @@ internal data class EntryFormLine(
      *
      * Sans lui, choisir une alternative changeait le brouillon sans que l'écran bouge :
      * les pastilles disparaissaient, et le nom restait celui d'avant. Un champ de
-     * saisie ne relit son texte initial qu'à la première composition ([D45][decisions]),
+     * saisie ne relit son texte initial qu'à la première composition,
      * et rien ne lui disait qu'il en commençait une nouvelle.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     val substitutions: Int = 0,
     /**
@@ -255,9 +247,7 @@ internal data class EntryFormLine(
      * qu'on vient de choisir n'est plus une proposition à relire.
      *
      * [revision] avance pour que les champs se reconstruisent : sans ce signal, le
-     * brouillon changerait sans que l'écran bouge ([D45][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * brouillon changerait sans que l'écran bouge.
      */
     fun substituted(food: Food): EntryFormLine {
         val replaced = DraftLine.of(id, food).measured(number(quantity), unit)
@@ -312,10 +302,8 @@ private fun number(text: String): Double? = text
  * Sans décimale quand il n'en a pas : « 150 » et non « 150.0 », qui donnerait à
  * chaque relecture d'un plat l'apparence d'une précision au dixième de gramme. Avec
  * le séparateur de la langue quand il en a une : « 12,5 » en français, et non le
- * « 12.5 » d'un `toString()` ([D173][decisions]). Trois décimales au plus : une demi-
+ * « 12.5 » d'un `toString()`. Trois décimales au plus : une demi-
  * portion ou un quart de litre se relisent sans arrondi.
- *
- * [decisions]: docs/11-decisions.md
  */
 private fun Double?.asField(): String = this?.asDecimalText(fractionDigits = FIELD_FRACTION_DIGITS).orEmpty()
 

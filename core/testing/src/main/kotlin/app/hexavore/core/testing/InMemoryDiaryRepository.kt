@@ -28,12 +28,9 @@ import java.time.LocalDate
  * **Elle porte aussi [FoodCitations]**, et pas par commodité : le compte des
  * citations se dérive des entrées de journal, donc de ce que cette classe contient
  * déjà. Il vivait dans le faux du catalogue, qui n'a pas de journal et ne pouvait
- * l'exposer qu'en carte posée à la main — un faux plus indulgent que le vrai, ce que
- * [D53][decisions] proscrit. Adossé ici, il ne peut plus mentir : y répondre
- * autrement demanderait d'ignorer les plats qu'on vient d'écrire ([D71][decisions]).
- *
- * [decisions]: docs/11-decisions.md
- * @see docs/12-plan-de-developpement.md
+ * l'exposer qu'en carte posée à la main — un faux plus indulgent que le vrai.
+ * Adossé ici, il ne peut plus mentir : y répondre
+ * autrement demanderait d'ignorer les plats qu'on vient d'écrire.
  */
 class InMemoryDiaryRepository(initial: List<Dish> = emptyList()) :
     DiaryRepository,
@@ -71,9 +68,7 @@ class InMemoryDiaryRepository(initial: List<Dish> = emptyList()) :
      *
      * Le faux **filtre comme le vrai**, bornes incluses des deux cotes : le contrat
      * porte sur cette convention, et un faux plus indulgent la laisserait diverger
-     * sans que rien ne tombe ([D53][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * sans que rien ne tombe.
      */
     override fun observeRange(from: LocalDate, to: LocalDate): Flow<List<Dish>> {
         failure?.let { cause -> return flow { throw cause } }

@@ -50,6 +50,6 @@ class HardcodedColor(config: Config = Config.empty) : Rule(config) {
                 "ne suivra pas le theme clair, ne sera pas desaturee dans l'etat non atteint, et " +
                 "ne bougera pas le jour ou la palette change : la regle ajoutee apres 5 000 lignes " +
                 "ne s'applique pas retroactivement. Utiliser NeonTheme.macros[...] " +
-                "ou MaterialTheme.colorScheme. Voir docs/08-design-system.md."
+                "ou MaterialTheme.colorScheme. Voir docs/interface.md."
     }
 }

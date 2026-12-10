@@ -19,7 +19,7 @@ import java.util.Base64
  * Google Gemini — le deuxième fournisseur, et la preuve que le prix annoncé tient.
  *
  * Une classe, une entrée d'énumération, une branche dans le `when` de la fabrique :
- * les trois étapes de [docs/05][ia], et rien d'autre. Aucun écran n'a bougé, aucun
+ * les trois étapes de [docs/ia.md][ia], et rien d'autre. Aucun écran n'a bougé, aucun
  * test existant n'a été retouché, et le domaine ne sait toujours pas qu'il existe
  * plus d'un fournisseur.
  *
@@ -27,11 +27,10 @@ import java.util.Base64
  * dans un autre en-tête, la consigne système dans un champ à part, et le schéma
  * n'accepte pas `additionalProperties`. **Ce qu'il partage** : le prompt, le schéma de
  * réponse, le parseur, l'intercepteur de redaction, la traduction des codes HTTP et
- * la pile HTTP entière. C'est le partage que [D76][decisions] cherchait en préférant
+ * la pile HTTP entière. C'est le partage qu'on obtient en préférant
  * la sortie structurée à un outil forcé.
  *
- * [ia]: docs/05-ia.md
- * [decisions]: docs/11-decisions.md
+ * [ia]: docs/ia.md
  */
 internal class GeminiRecognizer(
     private val api: GeminiApi,
@@ -153,10 +152,8 @@ private fun Response<GeminiResponse>.toGeminiOutcome(): RecognitionOutcome {
  * Un arrêt qui n'est pas `STOP` n'est pas une réponse illisible.
  *
  * `SAFETY`, `RECITATION`, `MAX_TOKENS` : la réponse est parfaitement lisible et ne
- * contient rien d'exploitable. C'est le même raisonnement que le refus d'Anthropic
- * ([D76][decisions]), sur un champ qui porte un autre nom.
- *
- * [decisions]: docs/11-decisions.md
+ * contient rien d'exploitable. C'est le même raisonnement que le refus d'Anthropic,
+ * sur un champ qui porte un autre nom.
  */
 private fun GeminiCandidate.text(): String = content
     ?.asGeminiContent()
@@ -179,7 +176,7 @@ internal fun Response<GeminiResponse>.geminiError(): AiError = when (code()) {
     GEMINI_UNAUTHORIZED, GEMINI_FORBIDDEN -> AiError.InvalidKey
     GEMINI_TOO_MANY_REQUESTS -> AiError.QuotaExceeded
     // Le code que les modeles gratuits les plus demandes rendent aux heures de pointe.
-    // Il n'a rien a voir avec la cle, et il se resout en attendant (D156).
+    // Il n'a rien a voir avec la cle, et il se resout en attendant.
     GEMINI_UNAVAILABLE -> AiError.ProviderBusy
     else -> AiError.Server(code(), geminiDetail())
 }

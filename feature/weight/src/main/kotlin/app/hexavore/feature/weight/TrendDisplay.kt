@@ -9,8 +9,6 @@ import javax.inject.Inject
  *
  * **Un porteur plutôt que deux paramètres** sur un modèle qui en compte déjà six : les
  * deux vont ensemble — une lecture sans son écriture ne ferait pas une case — et c'est
- * la forme que l'accueil a prise pour la présentation de ses plats ([D159][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * la forme que l'accueil a prise pour la présentation de ses plats.
  */
 internal class TrendDisplay @Inject constructor(val observe: ObserveWeightTrendShown, val show: ShowWeightTrend)

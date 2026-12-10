@@ -27,16 +27,12 @@ import java.time.LocalDate
 /**
  * **Modifier un aliment ne change pas les entrées déjà enregistrées.**
  *
- * C'est [D05][decisions], et c'est le critère de fin de tranche que la tranche 2
- * n'avait pas pu éprouver : sans table `food`, aucun aliment n'existait pour être
- * modifié. La forme partielle testée alors — rouvrir un plat rend les valeurs figées
- * — est ici complétée par la vraie : on modifie la fiche, et le journal ne bouge pas.
+ * Une ligne de journal fige ses valeurs : on modifie la fiche, et le journal ne
+ * bouge pas.
  *
  * Un journal alimentaire est un registre d'événements. Sans cette règle, un fabricant
  * qui reformule son produit réécrirait un journal vieux de six mois, et supprimer un
  * aliment amputerait l'historique.
- *
- * [decisions]: docs/11-decisions.md
  */
 class FoodEditingTest {
     private val diary = InMemoryDiaryRepository()

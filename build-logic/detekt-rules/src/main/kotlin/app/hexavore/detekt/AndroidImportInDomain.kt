@@ -44,6 +44,6 @@ class AndroidImportInDomain(config: Config = Config.empty) : Rule(config) {
                 "achete trois choses : les regles metier se testent en JVM en quelques millisecondes " +
                 "sans emulateur, aucun type Room ni DTO Retrofit ne peut remonter jusqu'au metier, et " +
                 "la logique reste portable. Le code qui a besoin d'Android appartient a un adaptateur ; " +
-                ":domain n'en connait que le port (une interface). Voir docs/06-architecture.md."
+                ":domain n'en connait que le port (une interface). Voir docs/architecture.md."
     }
 }

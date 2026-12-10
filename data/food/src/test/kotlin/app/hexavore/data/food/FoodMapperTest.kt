@@ -21,11 +21,9 @@ import org.junit.Test
  * une **seconde ceinture** — mais une ceinture qu'aucun test parti du fichier livré ne
  * peut serrer, puisque la situation n'y existe pas.
  *
- * C'est exactement la forme d'un défaut déjà payé ([D85][decisions]) : une règle
+ * C'est exactement la forme d'un défaut déjà payé : une règle
  * couverte en apparence par des cas qui ne peuvent pas la mettre en défaut. La
  * campagne de défaite l'a trouvée en deux sabotages qui survivaient.
- *
- * [decisions]: docs/11-decisions.md
  */
 class FoodMapperTest {
     @Test
@@ -77,7 +75,7 @@ class FoodMapperTest {
         assertEquals(2.18, food.per100g.protein)
     }
 
-    // --- Les noms courants (D164) ----------------------------------------------
+    // --- Les noms courants ----------------------------------------------
 
     @Test
     fun `une ligne de l ANSES porte ses noms courants jusqu a la fiche`() {

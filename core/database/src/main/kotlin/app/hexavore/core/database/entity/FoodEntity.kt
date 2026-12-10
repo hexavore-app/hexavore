@@ -12,10 +12,10 @@ import androidx.room.PrimaryKey
  * fois qu'il est réellement consommé, un produit Open Food Facts mis en cache, un
  * aliment créé à la main. Copier les 3 484 lignes de CIQUAL à l'installation
  * gonflerait la base, les sauvegardes et la recherche avec 99 % de contenu jamais
- * utilisé ([docs/07][modele]).
+ * utilisé ([docs/donnees.md][modele]).
  *
  * **Cette table ne calcule rien.** Une entrée de journal fige ses macros à
- * l'enregistrement et ne les relit jamais d'ici ([D05][decisions]) : modifier une
+ * l'enregistrement et ne les relit jamais d'ici : modifier une
  * fiche ne peut donc pas réécrire le passé, et c'est vérifié par un test. Le lien
  * `food_entry.food_id` sert à la provenance et au ré-ajout, pas au calcul.
  *
@@ -24,8 +24,7 @@ import androidx.room.PrimaryKey
  * `NOT NULL DEFAULT 0` sur `fiber_100` transformerait 70 aliments sans mesure en
  * 70 aliments sans fibres.
  *
- * [modele]: docs/07-modele-de-donnees.md
- * [decisions]: docs/11-decisions.md
+ * [modele]: docs/donnees.md
  */
 @Entity(
     tableName = "food",
@@ -88,7 +87,7 @@ data class FoodEntity(
     /**
      * `null` veut dire **on ne sait pas**, et pas « solide ».
      *
-     * `docs/07` l'annonçait non nullable. Trois états valent mieux que deux pour la
+     * `docs/donnees.md` l'annonçait non nullable. Trois états valent mieux que deux pour la
      * même raison que sur les huit teneurs : rien ne dit d'un aliment de la table de
      * l'ANSES s'il est liquide, et un `0` par défaut l'affirmerait.
      */
@@ -98,11 +97,9 @@ data class FoodEntity(
      * Quand la fiche a été récupérée d'Open Food Facts. `null` pour les autres
      * provenances, qui ne se périment pas.
      *
-     * Écrite avant d'avoir un lecteur, contrairement à la règle de [D34][decisions] :
+     * Écrite avant d'avoir un lecteur, par exception :
      * un instant qu'on n'a pas noté ne se retrouve pas, et sans elle toutes les fiches
      * mises en cache avant le rafraîchissement de la tranche 6 seraient sans âge.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     @ColumnInfo(name = "fetched_at")
     val fetchedAt: Long?,

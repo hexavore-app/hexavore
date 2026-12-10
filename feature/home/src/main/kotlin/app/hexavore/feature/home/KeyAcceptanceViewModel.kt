@@ -16,14 +16,11 @@ import javax.inject.Inject
  * **C'est le retour le plus fréquent**, et c'est celui qui manquait : le tour guidé et le
  * bouton d'analyse grisé mènent tous deux à l'écran des clés **depuis l'accueil**, et la
  * nouvelle ne savait se dire que sur le hub des réglages. On validait, on revenait, et
- * rien ne disait que c'était fait ([D157][decisions]).
+ * rien ne disait que c'était fait.
  *
  * **Un modèle à part** plutôt qu'un flux de plus sur `HomeViewModel` : celui-ci lit une
  * journée, celui-là porte une nouvelle qui ne la concerne pas. Le hub a le sien,
- * identique — les deux modules d'écran ne se voient pas, et c'est voulu
- * ([D149][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * identique — les deux modules d'écran ne se voient pas, et c'est voulu.
  */
 @HiltViewModel
 internal class KeyAcceptanceViewModel @Inject constructor(private val acceptance: KeyAcceptance) : ViewModel() {

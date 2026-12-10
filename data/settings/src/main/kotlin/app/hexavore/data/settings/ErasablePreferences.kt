@@ -29,7 +29,7 @@ import kotlinx.coroutines.withContext
  * et personne ne s'en apercevrait avant d'avoir promis à quelqu'un que ses clés étaient
  * parties.
  *
- * @see docs/09-donnees-et-sauvegarde.md
+ * @see docs/donnees.md
  */
 internal class ErasablePreferences(
     private val stores: FlowBackedStores,
@@ -66,7 +66,7 @@ internal data class FlowBackedStores(
     val notices: StoredNoticeSettings,
     val deep: StoredDeepAnalysisSettings,
     val reminders: StoredReminderSettings,
-    /** L'interrupteur des astuces, que l'ecran des notifications observe (D179). */
+    /** L'interrupteur des astuces, que l'ecran des notifications observe. */
     val openings: StoredOpeningLedger,
 ) {
     /** Chacun remet son flux d'accord avec un disque qu'on s'apprete a vider. */

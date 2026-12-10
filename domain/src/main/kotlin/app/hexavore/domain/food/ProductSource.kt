@@ -9,15 +9,15 @@ package app.hexavore.domain.food
  * deuxième scan d'un produit instantané et disponible en mode avion.
  *
  * **Une fonction, pas un objet à quinze méthodes** : l'écran de scan ne dépend que
- * de ça, donc son test n'a besoin que de ça ([docs/06][architecture] § I).
+ * de ça, donc son test n'a besoin que de ça ([docs/architecture.md][architecture] § I).
  *
  * **Aucune exception ne franchit cette frontière.** Une panne réseau est une réponse
  * possible du port, pas un accident : elle a son cas dans [ProductLookup], et une
  * implémentation qui lèverait une `IOException` casserait tous les appelants
- * ([docs/06][architecture] § L).
+ * ([docs/architecture.md][architecture] § L).
  *
- * [architecture]: docs/06-architecture.md
- * @see docs/04-sources-de-donnees.md
+ * [architecture]: docs/architecture.md
+ * @see docs/aliments.md
  */
 fun interface ProductSource {
     suspend fun byBarcode(code: Barcode): ProductLookup
@@ -26,27 +26,23 @@ fun interface ProductSource {
 /**
  * Ce que la source distante peut répondre.
  *
- * Trois cas et pas deux, parce que [docs/02][parcours] en attend trois écrans
+ * Trois cas et pas deux, parce qu'ils mènent à trois écrans
  * différents. « Le produit n'existe pas là-bas » invite à le créer ; « je n'ai pas
  * pu demander » invite à le créer **aussi**, mais dit que la question reste posée et
  * que le code est mémorisé pour un prochain passage connecté. Les confondre ferait
  * annoncer une absence qu'on n'a pas vérifiée.
- *
- * [parcours]: docs/02-parcours-et-ecrans.md
  */
 sealed interface ProductLookup {
     /**
      * La fiche, à l'un de ses deux âges.
      *
      * **Rendue par ce port**, elle porte un identifiant provisoire — comme un résultat
-     * de la table de l'ANSES avant son versement au catalogue ([D51][decisions]).
+     * de la table de l'ANSES avant son versement au catalogue.
      * **Rendue par `LookupBarcode`**, elle est celle du catalogue, avec son identifiant
      * définitif et ses compteurs. Le port propose, le cas d'usage verse.
      *
      * Un seul type pour les deux, parce que l'écran ne voit que le second et n'a aucune
      * raison de connaître le premier.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     data class Found(val food: Food) : ProductLookup
 
@@ -54,11 +50,11 @@ sealed interface ProductLookup {
      * Open Food Facts a répondu, et ne connaît pas ce code.
      *
      * **Une fiche sans nom compte comme inconnue.** Le nom est le seul champ
-     * bloquant ([docs/04][sources]) : une fiche qu'on ne peut ni afficher ni
+     * bloquant ([docs/aliments.md][sources]) : une fiche qu'on ne peut ni afficher ni
      * retrouver n'est pas une fiche, et l'annoncer comme trouvée n'offrirait à
      * l'utilisateur qu'un écran vide à la place du formulaire de création.
      *
-     * [sources]: docs/04-sources-de-donnees.md
+     * [sources]: docs/aliments.md
      */
     data object Unknown : ProductLookup
 

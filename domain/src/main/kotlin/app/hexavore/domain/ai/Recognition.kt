@@ -10,9 +10,9 @@ data class Recognition(val items: List<RecognizedItem>, val usage: TokenUsage? =
  *
  * Ce n'est pas encore un aliment : [label] est du texte libre, et [quantity] avec
  * [unit] sont une estimation. C'est le résolveur qui en fera une fiche et des macros
- * ([docs/04][sources] § Résolution).
+ * ([docs/aliments.md][sources] § Résolution).
  *
- * [sources]: docs/04-sources-de-donnees.md
+ * [sources]: docs/aliments.md
  */
 data class RecognizedItem(
     /** « jus d'orange ». En français, au singulier, sans marque — le prompt l'exige. */
@@ -62,17 +62,12 @@ data class RecognizedItem(
  *
  * **Ce n'est pas [QuantityUnit][app.hexavore.domain.diary.QuantityUnit]**, et la
  * confusion coûterait cher. Celle du journal porte un poids en grammes, parce qu'une
- * ligne doit rester relisible sans sa fiche ([D42][decisions]). Celle-ci n'en porte
+ * ligne doit rester relisible sans sa fiche. Celle-ci n'en porte
  * aucun : « un bol » ne pèse rien tant que le résolveur n'a pas décidé ce que pèse un
  * bol. C'est un **vocabulaire d'estimation**, et le convertir est précisément le
- * travail de l'étape suivante ([docs/04][sources] § Conversion des quantités).
+ * travail de l'étape suivante ([docs/aliments.md][sources] § Conversion des quantités).
  *
- * [docs/05][ia] appelait ce type `QuantityUnit`, avant que le journal n'en ait un
- * autre sous ce nom. Le doublon est levé en [D72][decisions].
- *
- * [ia]: docs/05-ia.md
- * [sources]: docs/04-sources-de-donnees.md
- * [decisions]: docs/11-decisions.md
+ * [sources]: docs/aliments.md
  */
 enum class EstimatedUnit {
     G,

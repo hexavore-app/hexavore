@@ -15,7 +15,7 @@ import java.time.LocalDate
  *
  * **Son propre fichier**, comme le compte Open Food Facts a le sien : effacer ses
  * réglages d'IA ne doit pas réactiver une adaptation qu'on avait désactivée, ni
- * effacer la trace d'un refus — deux sujets sans rapport ([D86][decisions]).
+ * effacer la trace d'un refus — deux sujets sans rapport.
  *
  * **Rien de chiffré.** Ce ne sont pas des secrets, ce sont des traces de décision, et
  * le chiffrement coûterait une lecture de Keystore par ouverture de l'accueil.
@@ -24,8 +24,7 @@ import java.time.LocalDate
  * lexicographique est son ordre chronologique — ici on ne trie rien, mais une date
  * qu'on peut relire à l'œil dans un fichier de préférences vaut mieux qu'un entier.
  *
- * [decisions]: docs/11-decisions.md
- * @see docs/03-nutrition-calculs.md
+ * @see docs/nutrition.md
  */
 internal class StoredAdjustmentSettings(
     private val preferences: SharedPreferences,

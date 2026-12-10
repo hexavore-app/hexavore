@@ -32,7 +32,7 @@ import app.hexavore.domain.diary.FavoriteDishId
  * Un favori se crée depuis l'étoile d'un plat, et se rejoue depuis le « + ». Le
  * corriger, lui, n'avait aucun chemin : il fallait le rejouer dans une journée, le
  * modifier, puis effacer le plat qu'on venait d'écrire — trois gestes, dont deux qui
- * salissent le journal ([D149][decisions]).
+ * salissent le journal.
  *
  * ### Toucher ouvre le plat lui-même
  *
@@ -40,8 +40,6 @@ import app.hexavore.domain.diary.FavoriteDishId
  * ajouter une ligne, changer une quantité, vérifier qu'un nom n'est pas pris —, et un
  * second éditeur aurait fait deux endroits où écrire la même chose. Ce qui change est
  * seulement ce qu'enregistrer veut dire.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 internal fun FavoritesSettingsRoute(

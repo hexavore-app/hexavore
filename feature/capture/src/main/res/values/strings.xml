@@ -2,11 +2,8 @@
 <!--
   Labels for the AI screen.
 
-  A single screen since D120, where there used to be "Take a photo" and "Describe":
-  the two differed only in what they sent.
-
-  The error messages are not here: they live in the design system, because docs/02 wants
-  the same sentences for the photo, for the description and for the "Test" button of the
+  The error messages are not here: they live in the design system, because the same
+  sentences serve the photo, for the description and for the "Test" button of the
   settings.
 -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
@@ -14,8 +11,8 @@
     <string name="analyse_title">Analyse a meal</string>
     <string name="analyse_close">Close</string>
 
-    <!-- The empty frame says what is expected of it. This is the advice docs/02 wanted
-         overlaid on the camera preview; it reads better before you press. -->
+    <!-- The empty frame says what is expected of it. This advice reads
+         better before you press. -->
     <string name="analyse_photo_hint">Snap the whole plate, from above if you can. Or describe your meal below.</string>
     <string name="analyse_shoot">Take a photo</string>
     <string name="analyse_pick">Choose an image</string>
@@ -34,7 +31,7 @@
     <string name="analyse_running">Taking a look…</string>
     <string name="analyse_running_busy">The AI is swamped, trying again…</string>
     <!-- The plate has been read; what we are waiting for is the values of what the
-         catalogue does not know. It used to be waited for behind a black screen (D176). -->
+         catalogue does not know. It used to be waited for behind a black screen. -->
     <string name="analyse_running_estimating">Working out the numbers…</string>
     <string name="analyse_cancel">Cancel</string>
     <string name="analyse_manual">Enter this meal by hand</string>

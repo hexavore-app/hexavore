@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test
  *
  * Ce qui s'éprouve ici est ce que l'accueil et le hub supposent tous les deux : qu'une
  * nouvelle posée par l'écran des clés **survit à sa fermeture**, et qu'une fois dite
- * elle ne reparaît pas sur l'écran suivant (D157).
+ * elle ne reparaît pas sur l'écran suivant.
  */
 class PendingKeyAcceptanceTest {
     @Test

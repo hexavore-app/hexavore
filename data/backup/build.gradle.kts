@@ -14,7 +14,7 @@ android {
         unitTests.isIncludeAndroidResources = true
     }
 
-    // La version ecrite dans chaque sauvegarde (D162). Lue dans le catalogue de
+    // La version ecrite dans chaque sauvegarde. Lue dans le catalogue de
     // versions, comme celle d'« A propos » et des traces de plantage : tenue a la main,
     // elle avait ete oubliee deux fois.
     buildFeatures {

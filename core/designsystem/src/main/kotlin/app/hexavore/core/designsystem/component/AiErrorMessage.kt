@@ -8,19 +8,16 @@ import app.hexavore.domain.ai.AiError
 /**
  * Ce qu'une issue d'IA dit à l'utilisateur, en une phrase.
  *
- * **Ici et non dans un écran**, parce que [docs/02][parcours] l'exige pour les modales
- * de capture : *« mêmes erreurs, mêmes messages »* que la photo — et le bouton
+ * **Ici et non dans un écran**, parce que les modales de capture partagent
+ * leurs erreurs et leurs messages — et le bouton
  * « Tester » des réglages pose exactement la même question à exactement le même port.
  * Trois écrans qui rédigent chacun leur version d'« il n'y a pas de réseau » finissent
  * par en avoir trois, dont deux qui vieillissent mal. C'est le raisonnement de
  * [SourceBadge], qui traduit déjà une énumération du domaine au même endroit.
  *
  * Chaque phrase dit **ce qui s'est passé et ce qu'on peut faire**, jamais un code.
- * Celui du fournisseur, quand il en donne un, s'affiche à côté et non à la place
- * ([D78][decisions]) : le message dit le geste, le détail dit la cause.
- *
- * [parcours]: docs/02-parcours-et-ecrans.md
- * [decisions]: docs/11-decisions.md
+ * Celui du fournisseur, quand il en donne un, s'affiche à côté et non à la place:
+ * le message dit le geste, le détail dit la cause.
  */
 @Composable
 fun aiErrorMessage(error: AiError): String = stringResource(error.messageRes)
@@ -39,7 +36,7 @@ val AiError.messageRes: Int
         AiError.QuotaExceeded -> R.string.ds_ai_error_quota
         // **La phrase dit que la cle est hors de cause**, ce qui est l'information
         // qui manquait : un « service indisponible » affiche pendant qu'on vient de
-        // coller sa premiere cle se lit comme un refus de cette cle (D156).
+        // coller sa premiere cle se lit comme un refus de cette cle.
         AiError.ProviderBusy -> R.string.ds_ai_error_busy
         AiError.NoNetwork -> R.string.ds_ai_error_network
         AiError.Timeout -> R.string.ds_ai_error_timeout
@@ -54,9 +51,7 @@ val AiError.messageRes: Int
  *
  * `null` sur les issues qui nomment déjà le geste : une clé refusée n'a pas besoin
  * qu'on lui ajoute la prose du fournisseur, et l'afficher encombrerait la seule chose
- * qu'il y ait à lire ([D78][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * qu'il y ait à lire.
  */
 val AiError.diagnostic: String?
     get() = (this as? AiError.Server)?.let { listOfNotNull("HTTP ${it.status}", it.detail).joinToString(" · ") }

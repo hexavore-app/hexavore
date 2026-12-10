@@ -15,7 +15,7 @@ import org.gradle.kotlin.dsl.project
  * Ce qui n'y figure **pas** est aussi voulu : aucun adaptateur. Un `:feature` ne
  * voit que des cas d'usage, jamais un depot concret ni un type Room. Un module qui
  * en aurait besoin devrait l'ecrire lui-meme, donc se faire remarquer en revue.
- * Voir docs/06-architecture.md.
+ * Voir docs/architecture.md.
  */
 class AndroidFeatureConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
@@ -30,7 +30,7 @@ class AndroidFeatureConventionPlugin : Plugin<Project> {
             dependencies {
                 "implementation"(project(":domain"))
                 "implementation"(project(":core:designsystem"))
-                // La memoire d'une saisie a travers la mort du processus (D166) : tout
+                // La memoire d'une saisie a travers la mort du processus : tout
                 // ecran qui a un formulaire en a besoin, et la regle n'est ecrite qu'une fois.
                 "implementation"(project(":core:ui"))
 

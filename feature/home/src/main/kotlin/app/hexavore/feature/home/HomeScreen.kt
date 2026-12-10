@@ -63,13 +63,13 @@ import java.time.LocalDate
 @Composable
 fun HomeRoute(routes: HomeRoutes) {
     // La question des notifications, une fois, pour qui n'a pas vu l'onboarding la
-    // poser -- c'est-a-dire tous ceux qui utilisaient l'application avant (D135).
+    // poser -- c'est-a-dire tous ceux qui utilisaient l'application avant.
     FirstRunNotificationRequest()
     // Au lancement qui suit un plantage, et une seule fois : refuser oublie la trace
-    // autant qu'accepter (D138).
+    // autant qu'accepter.
     CrashReportOffer()
     // Une astuce, ou la demande d'avis, toutes les quelques ouvertures -- et jamais a
-    // cote du rapport de plantage ni pendant le tour (D179).
+    // cote du rapport de plantage ni pendant le tour.
     OpeningMessageHost(onConfigureAi = routes.onConfigureAi)
 
     val viewModel: HomeViewModel = hiltViewModel()
@@ -84,14 +84,14 @@ fun HomeRoute(routes: HomeRoutes) {
     val dishStyle by viewModel.dishStyle.collectAsStateWithLifecycle()
     val copiedTo by viewModel.copiedTo.collectAsStateWithLifecycle()
     // La cle acceptee sur l'ecran des cles : on y arrive le plus souvent d'ici, par le
-    // tour guide ou par un bouton d'analyse grise, et c'est donc ici qu'on revient (D157).
+    // tour guide ou par un bouton d'analyse grise, et c'est donc ici qu'on revient.
     val acceptance: KeyAcceptanceViewModel = hiltViewModel()
     val accepted by acceptance.accepted.collectAsStateWithLifecycle()
     val noticeViewModel: NoticeViewModel = hiltViewModel()
     val notices by noticeViewModel.notices.collectAsStateWithLifecycle()
 
     // Le tour guidé du premier lancement : il se pose par-dessus cet écran-ci, et les
-    // éléments dont il parle déposent leur position dans [anchors] (D141).
+    // éléments dont il parle déposent leur position dans [anchors].
     val tourViewModel: TourViewModel = hiltViewModel()
     val tourStep by tourViewModel.step.collectAsStateWithLifecycle()
     val anchors = remember { TourAnchors() }
@@ -99,8 +99,8 @@ fun HomeRoute(routes: HomeRoutes) {
     HomeScreen(
         state = state,
         pendingUndo = pendingUndo,
-        // `null` vaut « on ne sait pas encore », et c'est l'apparence neutre (D140) :
-        // celle que la barre prend pendant que le tour la presente (D158).
+        // `null` vaut « on ne sait pas encore », et c'est l'apparence neutre :
+        // celle que la barre prend pendant que le tour la presente.
         aiConfigured = aiConfigured.takeUnless { tourStep.hidesKeyWarning() },
         favoriteNameTaken = nameTaken,
         onDismissFavoriteError = viewModel::onDismissFavoriteError,
@@ -136,11 +136,9 @@ fun HomeRoute(routes: HomeRoutes) {
  * Sorti de [HomeRoute] quand le seuil de longueur a mordu, et le découpage suit ce que
  * les choses sont : l'accueil assemble des états, celle-ci décide d'un seul.
  *
- * **« Configurer » termine le tour avant de naviguer** ([D175][decisions]) : c'est une
+ * **« Configurer » termine le tour avant de naviguer** : c'est une
  * réponse, et ni le retour des réglages ni le lancement suivant ne doivent retomber au
  * milieu d'une phrase qui parlait d'autre chose.
- *
- * [decisions]: docs/11-decisions.md
  */
 private fun tourOverlay(
     step: TourStep?,
@@ -158,7 +156,7 @@ private fun tourOverlay(
             onNext = { viewModel.onNext(keyless) },
             onConfigureAi = {
                 // Une reponse, et non une parenthese : le tour se representait a chaque
-                // lancement chez qui avait suivi son conseil (D175).
+                // lancement chez qui avait suivi son conseil.
                 viewModel.onConfigure()
                 onConfigureAi()
             },
@@ -173,8 +171,6 @@ private fun tourOverlay(
  * Tout tient en un défilement vertical : le bloc de la journée, puis les plats.
  * Le bandeau calendrier arrive avec la tranche qui lui donne une destination — un
  * bandeau qui n'ouvre rien n'est pas une avance.
- *
- * @see docs/02-parcours-et-ecrans.md
  */
 @Composable
 fun HomeScreen(
@@ -189,7 +185,7 @@ fun HomeScreen(
      * Le tour guide, quand il y en a un a jouer.
      *
      * Il recoit le defilement de la page : c'est lui qui amene sous les yeux l'element
-     * dont l'etape parle, et ce defilement nait ici (D147).
+     * dont l'etape parle, et ce defilement nait ici.
      */
     tour: (@Composable (ScrollState) -> Unit)? = null,
     favoriteNameTaken: Boolean = false,
@@ -197,14 +193,14 @@ fun HomeScreen(
     /**
      * La correction que l'adaptation propose, ou `null` — ce qui est le cas normal.
      *
-     * **En tête**, sous le calendrier et avant les compteurs ([docs/03][calculs]) :
+     * **En tête**, sous le calendrier et avant les compteurs ([docs/nutrition.md][calculs]) :
      * c'est un changement de cap, et il se lit avant les chiffres qu'il change. Aucune
      * notification ne l'accompagne ; la carte suffit.
      *
-     * [calculs]: docs/03-nutrition-calculs.md
+     * [calculs]: docs/nutrition.md
      */
     suggestion: AdjustmentSuggestion? = null,
-    /** Le système dans lequel cette carte dit ses rythmes (D162). */
+    /** Le système dans lequel cette carte dit ses rythmes. */
     suggestionUnits: UnitSystem = UnitSystem.METRIC,
     onAdjustment: (AdjustmentResponse) -> Unit = {},
     /**
@@ -261,7 +257,7 @@ fun HomeScreen(
      * vit la ou le geste arrive, et non dans ce qu'il replie.
      */
     calendar: @Composable (expanded: Boolean, onExpandedChange: (Boolean) -> Unit) -> Unit = { _, _ -> },
-    /** Ce qu'il y a à annoncer : une copie partie ailleurs, une clé acceptée (D157). */
+    /** Ce qu'il y a à annoncer : une copie partie ailleurs, une clé acceptée. */
     news: HomeNews = HomeNews(),
 ) {
     var calendarExpanded by rememberSaveable { mutableStateOf(false) }
@@ -289,7 +285,7 @@ fun HomeScreen(
     // **Le Scaffold, puis ce qui le recouvre.** Le tour et la felicitation vivaient
     // dans le contenu du `Scaffold`, donc **sous** sa barre du bas : le voile du tour
     // s'arretait au-dessus d'elle, si bien que la barre restait eclairee a chaque
-    // etape et qu'aucun de ses trois boutons ne se detachait des deux autres (D151).
+    // etape et qu'aucun de ses trois boutons ne se detachait des deux autres.
     Box(modifier = modifier.fillMaxSize()) {
         Scaffold(
             // **C'est l'ecran entier qui remonte, pas la barre.** Poser la marge du clavier
@@ -298,11 +294,11 @@ fun HomeScreen(
             // **Personne ici ne pose de marge de clavier**, et c'est la correction : le
             // `Scaffold` leve deja sa barre basse de ce que le clavier prend, moins la
             // barre de navigation. Une marge posee en plus s'ajoutait a ce levage, et la
-            // barre montait d'une hauteur de clavier de trop (D153).
+            // barre montait d'une hauteur de clavier de trop.
             modifier = Modifier.fillMaxSize(),
             containerColor = MaterialTheme.colorScheme.background,
             snackbarHost = { SnackbarHost(snackbarHostState) },
-            // **Une barre du bas et non une couche flottante** (D131). Le `Scaffold` lui
+            // **Une barre du bas et non une couche flottante**. Le `Scaffold` lui
             // reserve sa place : la page s'arrete au-dessus d'elle, et les calories d'un
             // plat ne se retrouvent plus coupees en deux par un bouton pose par-dessus.
             // C'est aussi ce qui permet a la bulle des sources de rester ouverte pendant
@@ -319,9 +315,9 @@ fun HomeScreen(
                     .closingTaps(focus),
                 verticalArrangement = Arrangement.spacedBy(Spacing.xl),
             ) {
-                // Le titre et le calendrier ne defilent pas : docs/02 les veut fixes en
-                // haut, et c'est aussi ce qui permet au mois deplie de defiler pour son
-                // propre compte -- il n'est plus sous la connexion qui replie.
+                // Le titre et le calendrier ne defilent pas, fixes en haut : c'est ce qui
+                // permet au mois deplie de defiler pour son propre compte -- il n'est plus
+                // sous la connexion qui replie.
                 DayHeader(actions, day, today, swipe, onBackToToday, notices, progress, anchors)
                 Box(modifier = Modifier.tourAnchorOrNot(anchors, TourTarget.CALENDAR)) {
                     calendar(calendarExpanded) { calendarExpanded = it }
@@ -342,7 +338,7 @@ fun HomeScreen(
                         // Aujourd'hui seulement : une carte qui parle de trois semaines
                         // n'a rien a faire au-dessus d'un jour passe qu'on est venu
                         // relire. L'ecran Journee la taisait ; il a disparu, et la carte
-                        // s'etait mise a suivre chaque jour touche (D163).
+                        // s'etait mise a suivre chaque jour touche.
                         suggestion?.takeIf { day == null }?.let { SuggestionCard(it, suggestionUnits, onAdjustment) }
                         LoadedDay(
                             state = state,
@@ -380,9 +376,9 @@ private fun Overlays(tour: (@Composable (ScrollState) -> Unit)?, scroll: ScrollS
 
     // **Par-dessus tout, et sans rien bloquer** : elle passe, on continue a noter
     // dessous. Ses marges sont celles du systeme et non celles du `Scaffold` : elle
-    // n'est plus dedans, c'est tout l'interet (D151).
+    // n'est plus dedans, c'est tout l'interet.
     progress.celebrating?.let { badge ->
-        // Une composition par palier (D163). Le titre est le meme pour tous, et la
+        // Une composition par palier. Le titre est le meme pour tous, et la
         // celebration s'en servait de cle : apres un rattrapage, le deuxieme palier de
         // la file heritait d'un minuteur deja ecoule -- invisible, ou fige a l'ecran
         // quand l'appareil coupe les animations -- et la file ne se vidait plus.
@@ -487,9 +483,7 @@ private fun rememberUndoBar(pendingUndo: Dish?, onUndo: () -> Unit, onExpired: (
  *
  * **La connexion n'est posée que sur le contenu**, jamais sur le calendrier :
  * `onPreScroll` va du parent vers l'enfant, donc une connexion englobant le mois
- * déplié le refermerait avant qu'il ait pu défiler ([D103][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * déplié le refermerait avant qu'il ait pu défiler.
  */
 @Composable
 private fun rememberCalendarScroll(
@@ -547,15 +541,13 @@ private fun rememberCalendarScroll(
  * défiler. La portée du geste est une affaire de disposition, pas de condition.
  *
  * **Elle ne réserve plus rien en bas**, depuis que la barre d'ajout est une `bottomBar`
- * et non une couche flottante ([D131][decisions]). La colonne de boutons était dessinée
+ * et non une couche flottante. La colonne de boutons était dessinée
  * par-dessus la page sans que le `Scaffold` lui garde de place : la liste des plats
  * défilait dessous, et leurs calories — alignées à droite, dans la gouttière même de la
  * colonne — se retrouvaient coupées en deux dès qu'une journée portait des plats.
  * L'écran mesurait donc la colonne pour allonger la page d'autant. Une barre du bas est
  * une pièce de la structure : c'est le `padding` du `Scaffold` qui la porte, une fois,
  * pour tout l'écran.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 private fun DayScroll(
@@ -575,7 +567,7 @@ private fun DayScroll(
         content()
         // Un peu d'air entre le dernier plat et la barre du bas. Le `Scaffold` reserve
         // la place de la barre, pas celle du regard : les deux se touchaient, et le
-        // dernier plat semblait pose dessus (D135).
+        // dernier plat semblait pose dessus.
         Spacer(modifier = Modifier.height(Spacing.sm))
     }
 }
@@ -585,11 +577,9 @@ private fun DayScroll(
  *
  * Une journée sans objectif n'est pas une journée à zéro : c'est une journée qu'on ne
  * peut comparer à rien, parce qu'aucun objectif ne courait ce jour-là — avant
- * l'onboarding, ou pour une journée notée avant qu'un objectif soit posé
- * ([D04][decisions]). Les six totaux s'affichent alors sans jauge, et l'écran invite à
+ * l'onboarding, ou pour une journée notée avant qu'un objectif soit posé.
+ * Les six totaux s'affichent alors sans jauge, et l'écran invite à
  * répondre aux questions plutôt que d'inventer une cible.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 internal fun DayContent(
@@ -607,14 +597,14 @@ internal fun DayContent(
     if (goal != null) {
         // L'ancre du tour tient **le bloc de la journee** et non la colonne entiere :
         // c'est de l'hexagone et des six compteurs que la premiere bulle parle, et une
-        // ancre posee plus haut aurait fait un trou de la taille de l'ecran (D141).
+        // ancre posee plus haut aurait fait un trou de la taille de l'ecran.
         Box(modifier = Modifier.tourAnchorOrNot(anchors, TourTarget.DAY)) {
             MacroBlock(summary, goal, focus, anchors)
         }
     } else {
         // Deux absences qui ne disent pas la meme chose : une installation sans objectif
         // invite aux cinq questions, une journee d'avant le premier objectif l'explique
-        // seulement -- l'invitation y relancait l'onboarding chez qui l'avait fini (D161).
+        // seulement -- l'invitation y relancait l'onboarding chez qui l'avait fini.
         if (summary.beforeFirstGoal) BeforeFirstGoal() else NoGoal(actions.onSetUpGoal)
         MacroTotalsOnly(summary)
     }

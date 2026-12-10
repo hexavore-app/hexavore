@@ -14,13 +14,12 @@ import dagger.hilt.components.SingletonComponent
 /**
  * Les deux rapports par courriel : un plantage, une proposition d'IA incorrecte.
  *
- * **Rien ne part tout seul** ([D138][decisions]) : ces adaptateurs préparent un
+ * **Rien ne part tout seul** : ces adaptateurs préparent un
  * courriel et l'ouvrent dans l'application de messagerie. Ce qui part, part parce que
  * quelqu'un a appuyé sur « envoyer » en ayant lu ce qu'il envoyait — la contrainte
- * ferme de [01][perimetre] tient, et aucun serveur n'est né.
+ * ferme de [docs/produit.md][perimetre] tient, et aucun serveur n'est né.
  *
- * [perimetre]: docs/01-perimetre.md
- * [decisions]: docs/11-decisions.md
+ * [perimetre]: docs/produit.md
  */
 @Module
 @InstallIn(SingletonComponent::class)

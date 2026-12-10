@@ -32,8 +32,6 @@ import javax.inject.Singleton
  * une journée vide, ce qui est le comportement exact tant que la tranche 2 n'a pas
  * apporté la saisie : afficher des plats que l'utilisateur n'a pas notés serait
  * mentir sur l'état de son journal.
- *
- * @see docs/12-plan-de-developpement.md
  */
 @Module
 @InstallIn(SingletonComponent::class)
@@ -47,9 +45,7 @@ object DiaryModule {
      *
      * Séparé de [DiaryRepository] parce qu'un favori n'est pas une entrée de journal :
      * l'un est un modèle réutilisable qui suit les fiches vivantes, l'autre un registre
-     * d'événements qui fige ses valeurs ([D62][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * d'événements qui fige ses valeurs.
      */
     @Provides
     fun favoriteDishes(store: RoomFavoriteDishes): FavoriteDishes = store
@@ -61,9 +57,7 @@ object DiaryModule {
      * journal, et son adaptateur vit dans ce module pour que le contrat du journal
      * puisse l'éprouver — écrire un plat, puis constater que le compte a bougé. Il a
      * vécu sur le catalogue, où le faux ne pouvait l'exposer qu'en carte posée à la
-     * main ([D71][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * main.
      */
     @Provides
     fun foodCitations(citations: RoomFoodCitations): FoodCitations = citations
@@ -83,10 +77,8 @@ object DiaryModule {
      * Les octets d'une photo, pour ce qui doit la transporter.
      *
      * **Le même adaptateur**, un second port : la séparation existe pour que les
-     * appelants ne dépendent que de ce qu'ils utilisent ([D138][decisions]) — le
+     * appelants ne dépendent que de ce qu'ils utilisent — le
      * signalement lit des octets et ne range rien.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     @Provides
     fun photoBytes(files: DishPhotoFiles): PhotoBytes = files
@@ -96,9 +88,7 @@ object DiaryModule {
      *
      * Ils passent par le **vrai dépôt** : l'hexagone, les compteurs et la liste lisent
      * tous le journal, et un jeu de données posé à côté aurait demandé de doubler ce
-     * chemin dans chacun d'eux ([D141][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * chemin dans chacun d'eux.
      */
     @Provides
     fun showTourSample(diary: DiaryRepository, clock: Clock): ShowTourSample = ShowTourSample(diary, clock)

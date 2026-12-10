@@ -17,7 +17,7 @@
     </plurals>
 
     <string name="progress_level">Niveau %1$d</string>
-    <!-- Un pluriel sur le premier nombre : au premier point, « 1 points sur 100 » (D162). -->
+    <!-- Un pluriel sur le premier nombre : au premier point, « 1 points sur 100 ». -->
     <plurals name="progress_level_points">
         <item quantity="one">%1$d point sur %2$d vers le niveau suivant</item>
         <item quantity="other">%1$d points sur %2$d vers le niveau suivant</item>
@@ -32,7 +32,7 @@
     <string name="progress_family_discovery">Premières fois</string>
 
     <!-- Des pluriels, noms comme indices : le premier palier doré tombe à un jour, et
-         s'annonçait « 1 journées dorées d'affilée » (D162). -->
+         s'annonçait « 1 journées dorées d'affilée ». -->
     <plurals name="progress_name_streak">
         <item quantity="one">%1$d jour</item>
         <item quantity="other">%1$d jours d\'affilée</item>

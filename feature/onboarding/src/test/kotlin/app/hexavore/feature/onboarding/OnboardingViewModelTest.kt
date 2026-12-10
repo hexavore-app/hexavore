@@ -73,7 +73,7 @@ class OnboardingViewModelTest {
 
     @Test
     fun `chaque etape exige ses champs`() = runTest(dispatcher) {
-        // D56 : le « Passer » de docs/02 disparait. Un objectif calcule sur des
+        // Pas de « Passer ». Un objectif calcule sur des
         // valeurs par defaut est l'objectif de quelqu'un d'autre, affiche avec
         // l'autorite d'un chiffre personnel.
         val viewModel = viewModel()
@@ -158,7 +158,7 @@ class OnboardingViewModelTest {
         assertEquals(GoalOrigin.CALCULATED, objectif.origin)
         assertEquals(AUJOURD_HUI, objectif.startedAt)
         assertTrue(objectif.active, "le premier objectif court")
-        assertEquals(2_525.0, objectif.daily.kcal, "l exemple de reference de docs/03")
+        assertEquals(2_525.0, objectif.daily.kcal, "l exemple de reference de docs/nutrition.md")
     }
 
     @Test
@@ -191,7 +191,7 @@ class OnboardingViewModelTest {
         assertFalse(viewModel.uiState.value.plan!!.capped, "se caler sur la date proposee doit lever le garde-fou")
     }
 
-    // --- Les bornes du corps (D160) ---------------------------------------------
+    // --- Les bornes du corps ---------------------------------------------
 
     @Test
     fun `une taille de 1 cm bloque l etape, et dit laquelle`() = runTest(dispatcher) {
@@ -269,7 +269,7 @@ class OnboardingViewModelTest {
     fun `sous le plancher, se caler sur la date proposee leve enfin le garde-fou`() = runTest(dispatcher) {
         // Femme de 80 ans, 145 cm, 45 kg : 954 kcal de depense, sous le plancher de
         // 1 200. Le plancher portait la prise au-dela des bornes de vitesse, et la date
-        // proposee ne levait jamais l'alerte : c'est ce qui « bloquait » (D160).
+        // proposee ne levait jamais l'alerte : c'est ce qui « bloquait ».
         val viewModel = viewModel()
         viewModel.onAnswers(
             PETITE.copy(strategy = GoalStrategy.GAIN, targetWeightKg = 50.0, targetDate = AUJOURD_HUI.plusMonths(3)),
@@ -298,7 +298,7 @@ class OnboardingViewModelTest {
 
     @Test
     fun `les trois echeances proposees sont des dates, pas un calendrier`() = runTest(dispatcher) {
-        // D56 : trois pastilles remplacent la saisie d'une date. Ce test tient la
+        // Trois pastilles remplacent la saisie d'une date. Ce test tient la
         // correspondance entre une pastille et la date qu'elle pose -- sans quoi
         // « dans 6 mois » pourrait en poser trois.
         assertEquals(AUJOURD_HUI.plusMonths(3), GoalHorizon.THREE_MONTHS.dateFrom(AUJOURD_HUI))
@@ -315,7 +315,7 @@ class OnboardingViewModelTest {
     @Test
     fun `terminer note que la question des notifications a ete posee`() = runTest(dispatcher) {
         // C'est elle qui mene ici. Sans cette trace, l'accueil la reposait aussitot,
-        // juste apres un « Ne pas autoriser » (D162).
+        // juste apres un « Ne pas autoriser ».
         val viewModel = viewModel()
         viewModel.onAnswers(REPONSES)
 
@@ -351,7 +351,7 @@ class OnboardingViewModelTest {
         assertEquals(REPONSES.currentWeightKg, viewModel.uiState.value.answers.currentWeightKg)
     }
 
-    // --- La mort du processus (D166) ---------------------------------------------
+    // --- La mort du processus ---------------------------------------------
 
     @Test
     fun `les reponses et l etape survivent a la mort du processus`() = runTest(dispatcher) {
@@ -396,7 +396,7 @@ class OnboardingViewModelTest {
     private companion object {
         val AUJOURD_HUI: LocalDate = LocalDate.of(2026, 8, 10)
 
-        /** L'exemple de docs/03 : homme, 35 ans, 182 cm, 88 kg, 80 kg en 6 mois. */
+        /** L'exemple de docs/nutrition.md : homme, 35 ans, 182 cm, 88 kg, 80 kg en 6 mois. */
         val REPONSES = OnboardingAnswers(
             disclaimerAccepted = true,
             birthDate = LocalDate.of(1991, 3, 4),

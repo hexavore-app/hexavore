@@ -21,14 +21,14 @@ import dagger.hilt.components.SingletonComponent
  *
  * Troisième découpage de `DomainModule`, pour la même raison que le deuxième : il
  * atteignait le seuil de fonctions de detekt, et la réponse du projet est de couper
- * selon ce que les choses sont plutôt que de relever le seuil ([docs/10][qualite]).
+ * selon ce que les choses sont plutôt que de relever le seuil ([docs/developpement.md][qualite]).
  *
  * La coupure existait déjà dans la lecture : `SaveCustomFood` et [LookupBarcode] ne
  * parlent ni de plats ni d'objectifs — ils écrivent et lisent des fiches. Les deux
  * arrivent d'ailleurs au même endroit, puisqu'un scan infructueux ouvre le formulaire
  * d'aliment personnel avec le code-barres déjà rempli.
  *
- * [qualite]: docs/10-qualite-et-livraison.md
+ * [qualite]: docs/developpement.md
  */
 @Module
 @InstallIn(SingletonComponent::class)

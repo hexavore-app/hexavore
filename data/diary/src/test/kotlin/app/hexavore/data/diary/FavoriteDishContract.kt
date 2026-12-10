@@ -19,8 +19,7 @@ import org.junit.Test
  * Ce que **les deux** implémentations des plats favoris doivent tenir.
  *
  * Le port naît avec deux implémentations, donc il naît avec son contrat : c'est la
- * règle que [D53][decisions] a posée et que [D58][decisions] a fini d'appliquer aux
- * sept ports existants. L'écrire après coup aurait laissé le temps aux deux côtés de
+ * règle de tous les ports. L'écrire après coup aurait laissé le temps aux deux côtés de
  * diverger, et c'est exactement ce qui a produit quatre défauts livrés.
  *
  * **Deux propriétés méritent d'être nommées ici**, parce qu'un faux les tient trop
@@ -32,8 +31,6 @@ import org.junit.Test
  * relit des fiches que ce port ne connaît pas — ni la délision d'un plat du journal
  * quand son favori disparaît : celle-là est une clé étrangère, et elle est éprouvée
  * dans le test de migration, où la base est réelle.
- *
- * [decisions]: docs/11-decisions.md
  */
 abstract class FavoriteDishContract {
     /** Le magasin sous test, vide. Tout ce que les cas contiennent y entre par le port. */
@@ -76,7 +73,7 @@ abstract class FavoriteDishContract {
 
     @Test
     fun `une valeur inconnue reste inconnue`() = runBlocking {
-        // La regle la plus couteuse du projet (D29), a l'endroit ou une recopie de
+        // La regle la plus couteuse du projet, a l'endroit ou une recopie de
         // six colonnes la trahit le plus facilement. Les sucres a zero sont dans la
         // meme ligne que les fibres nulles : c'est la paire qui rend la confusion
         // visible si elle a lieu.

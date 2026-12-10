@@ -47,7 +47,7 @@ import app.hexavore.domain.nutrition.Macro
  *   l'anneau devient un nœud d'accessibilité unique : une phrase utile plutôt que
  *   « barre de progression, 61 % » suivie du contenu du centre.
  *
- * @see docs/08-design-system.md
+ * @see docs/interface.md
  */
 @Composable
 fun MacroRing(

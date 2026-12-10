@@ -22,11 +22,9 @@ fun NavController.navigateToScan() {
 /**
  * Déclare l'écran dans un graphe.
  *
- * Trois sorties, et elles disent le parcours de [docs/02][parcours] : le produit
+ * Trois sorties : le produit
  * trouvé part vers la validation, le produit absent vers la création — **avec son
  * code** —, et « chercher par nom » vers la recherche ordinaire.
- *
- * [parcours]: docs/02-parcours-et-ecrans.md
  */
 fun NavGraphBuilder.scanScreen(
     onProduct: (FoodId) -> Unit,

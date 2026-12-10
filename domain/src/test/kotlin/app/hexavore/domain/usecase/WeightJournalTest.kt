@@ -42,7 +42,7 @@ class WeightJournalTest {
 
     @Test
     fun `une pesee datee de demain est refusee`() = runTest {
-        // docs/02 interdit la saisie dans le futur. Une pesee a venir dechirerait en
+        // On ne note rien dans le futur. Une pesee a venir dechirerait en
         // plus la moyenne mobile, dont la fenetre finit toujours au jour dit.
         assertFalse(recordWeight()(WeightEntry(AUJOURD_HUI.plusDays(1), 82.0)))
 
@@ -59,7 +59,7 @@ class WeightJournalTest {
 
     @Test
     fun `un poids qu aucun adulte ne pese est refuse`() = runTest {
-        // D160 : 999 kg entraient dans la courbe, puis dans le calcul de l'objectif, qui
+        // 999 kg entraient dans la courbe, puis dans le calcul de l'objectif, qui
         // lit la derniere pesee.
         assertFalse(recordWeight()(WeightEntry(AUJOURD_HUI, 999.0)))
         assertFalse(recordWeight()(WeightEntry(AUJOURD_HUI, 10.0)))
@@ -92,7 +92,7 @@ class WeightJournalTest {
         assertTrue(recordWeight()(WeightEntry(AUJOURD_HUI.minusDays(3), 82.0)))
     }
 
-    // --- Retirer une pesee (D165) -----------------------------------------------
+    // --- Retirer une pesee -----------------------------------------------
 
     @Test
     fun `retirer une pesee la sort du journal, et seulement elle`() = runTest {
@@ -165,7 +165,7 @@ class WeightJournalTest {
     }
 
     /**
-     * **Chaque pesée a sa tendance**, la plus isolée comprise (D159).
+     * **Chaque pesée a sa tendance**, la plus isolée comprise.
      *
      * C'était une moyenne sur sept jours, absente sous trois pesées : une pesée isolée
      * d'il y a un mois n'en avait pas, et le tracé lissé n'existait que par fragments.

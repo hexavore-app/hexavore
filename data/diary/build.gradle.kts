@@ -26,7 +26,7 @@ dependencies {
     testImplementation(libs.junit.jupiter)
     testRuntimeOnly(libs.junit.platform.launcher)
 
-    // JUnit 4 et le moteur vintage pour la meme raison qu'en :core:database (D35) :
+    // JUnit 4 et le moteur vintage pour la meme raison qu'en :core:database :
     // Robolectric est un lanceur JUnit 4, et le contrat se joue sur la vraie base.
     testImplementation(projects.core.testing)
     testImplementation(libs.androidx.test.core)

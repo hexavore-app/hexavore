@@ -90,6 +90,6 @@ class TimeOutsideClock(config: Config = Config.empty) : Rule(config) {
                 "La moitie de cette application depend du temps (journees, semaines, tendances, " +
                 "frontiere de minuit) et un appel direct rend ce code intestable autrement qu'avec " +
                 "des Thread.sleep. Rattraper cette decision plus tard, c'est rouvrir chaque fichier. " +
-                "Voir docs/06-architecture.md et docs/12-plan-de-developpement.md."
+                "Voir docs/architecture.md."
     }
 }

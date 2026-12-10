@@ -29,7 +29,7 @@
       **ecrite en clair ici** : le theme la calcule pour le mode clair en
       assombrissant le neon d'un quart, et une notification se dessine avant que
       Compose n'existe. La valeur ci-dessous est ce calcul, pose a la main ; la
-      variante neon est dans values-night (D152).
+      variante neon est dans values-night.
     -->
     <color name="neon_notification">#FF00ACBF</color>
 </resources>

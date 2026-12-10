@@ -15,7 +15,7 @@ package app.hexavore.core.database
  * La base de référence de l'ANSES n'y figure pas : elle vit dans un autre fichier,
  * en lecture seule, et se réinstalle avec l'APK.
  *
- * @see docs/09-donnees-et-sauvegarde.md
+ * @see docs/donnees.md
  */
 fun HexavoreDatabase.eraseUserData() {
     USER_TABLES.forEach { openHelper.writableDatabase.execSQL("DELETE FROM $it") }

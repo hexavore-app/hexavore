@@ -7,8 +7,7 @@ captures à la main deux fois.
 
 Les textes de la fiche sont dans [fiche-play-store.md](fiche-play-store.md), les
 phrases des captures dans [captions.json](captions.json). Une phrase qui porte un
-astérisque y a son renvoi, sous `notes`, que `compose.py` pose en pied d'image
-([D180](../../docs/11-decisions.md)).
+astérisque y a son renvoi, sous `notes`, que `compose.py` pose en pied d'image.
 
 ## Ce que la chaîne fait
 
@@ -28,14 +27,13 @@ astérisque y a son renvoi, sous `notes`, que `compose.py` pose en pied d'image
 ## Les partis pris, et pourquoi
 
 **Semer par l'import de sauvegarde, pas en écrivant la base.** Le format du
-fichier est documenté ([docs/09](../../docs/09-donnees-et-sauvegarde.md)) et tenu
+fichier est documenté ([données](../../docs/donnees.md#export-et-import)) et tenu
 par des tests ; les encodages de Room ne le sont que par les mappeurs. Passer par
 l'import fait écrire la base par l'application elle-même : une capture ne peut
 donc pas montrer un état que l'application n'aurait pas pu produire.
 
 `bootstrap_db.py` est la seule exception, et elle est bornée à deux lignes :
-l'application ouvre sur l'onboarding tant qu'aucun objectif ne court
-([D56](../../docs/11-decisions.md)), et l'onboarding n'a pas de sortie vers les
+l'application ouvre sur l'onboarding tant qu'aucun objectif ne court, et l'onboarding n'a pas de sortie vers les
 réglages. Sans ce détour, il faudrait automatiser un sélecteur de date, qui
 serait le maillon le plus fragile de toute la chaîne. Ces deux lignes sont de
 toute façon écrasées par l'import qui suit.
@@ -163,11 +161,9 @@ un écran plus court que les téléphones réels, en thème sombre, avec une bar
 d'état en mode démonstration. Ce que l'application fait d'une barre d'état
 chargée, d'un thème clair ou d'une grande police reste à regarder ailleurs.
 
-**Que les huit écrans couvrent l'application.** Le scan, ~~l'analyse par photo~~
-le résultat d'une analyse et l'onboarding n'y sont pas : les deux premiers ont
+**Que les huit écrans couvrent l'application.** Le scan, le résultat d'une analyse et l'onboarding n'y sont pas : les deux premiers ont
 besoin d'une caméra réelle et d'un appel payé ou compté, le troisième disparaît
-après la première ouverture. **L'écran d'analyse, lui, y est depuis la 1.1.0**
-([D180](../../docs/11-decisions.md)), avant qu'on appuie sur « Analyser » : la
+après la première ouverture. **L'écran d'analyse, lui, y est**, avant qu'on appuie sur « Analyser » : la
 sixième capture, qui dit l'IA gratuite, montre une assiette prise dans la galerie
 et un mot pour la préciser. On y arrive par l'appareil photo de la barre, seul
 bouton qui l'ouvre ; l'appareil du système se referme d'un retour, la permission
@@ -180,8 +176,7 @@ cadrer. Trois défauts ont été trouvés en **regardant** les images, pas en le
 fabriquant, et `./gradlew check` était vert avant comme après : restauration
 impossible dès qu'un plat citait un favori, journal de poids qui annonçait
 l'inverse de sa courbe, calories coupées par les boutons flottants. Ils sont
-corrigés, et [D130](../../docs/11-decisions.md) raconte ce que cela dit de la
-méthode.
+corrigés : regarder les captures fait partie de la vérification.
 
 **Qu'une capture montre quelque chose.** Un changement de langue recrée les
 activités, et une capture prise pendant la recréation rend un fichier

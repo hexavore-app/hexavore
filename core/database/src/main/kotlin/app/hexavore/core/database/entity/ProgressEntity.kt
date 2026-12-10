@@ -15,13 +15,12 @@ import androidx.room.PrimaryKey
  * la série en cours, le nombre de plats et les points du jour se recalculent depuis
  * les plats eux-mêmes, qui sont la seule vérité de ce qui a été mangé. Ce qui est rangé
  * ici est ce qu'aucun recalcul ne retrouverait — un record atteint il y a deux ans, un
- * total de points qu'une correction ferait baisser ([D132][decisions]).
+ * total de points qu'une correction ferait baisser.
  *
  * **Ils ne descendent jamais.** Un plat supprimé ne doit pas coûter un niveau, sans
  * quoi corriger une erreur serait puni et personne ne corrigerait plus rien.
  *
- * [decisions]: docs/11-decisions.md
- * @see docs/07-modele-de-donnees.md
+ * @see docs/donnees.md
  */
 @Entity(tableName = "progress")
 data class ProgressEntity(

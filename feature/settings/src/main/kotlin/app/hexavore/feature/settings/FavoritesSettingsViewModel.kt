@@ -18,17 +18,16 @@ import javax.inject.Inject
  * **Lecture seule.** Corriger un favori se fait sur l'écran de saisie, qui sait déjà le
  * faire ([navigateToFavoriteEditor][editeur]) : ouvrir un second éditeur ici aurait fait
  * deux endroits où écrire la même chose, et c'est toujours le second qui oublie une
- * règle ([D149][decisions]).
+ * règle.
  *
  * **L'ordre est celui du port** — les plus rejoués d'abord —, et non alphabétique : on
  * vient y chercher ce qu'on utilise, pas ce qui commence par A.
  *
  * **Les composants portent le nom de leur fiche d'aujourd'hui**, celui que l'éditeur
- * montre ([D167][decisions]) : après un changement de langue, la liste et l'éditeur ne
+ * montre : après un changement de langue, la liste et l'éditeur ne
  * nomment plus le même plat de deux façons.
  *
  * [editeur]: feature/entry/src/main/kotlin/app/hexavore/feature/entry/EntryDestination.kt
- * [decisions]: docs/11-decisions.md
  */
 @HiltViewModel
 internal class FavoritesSettingsViewModel @Inject constructor(observeFavoriteDishes: ObserveFavoriteDishes) :

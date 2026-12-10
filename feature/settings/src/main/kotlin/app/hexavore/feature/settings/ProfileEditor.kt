@@ -53,11 +53,9 @@ internal fun ProfileEditor(state: ProfileUiState, actions: ProfileActions) {
  * cet écran. Le corriger enregistre une pesée du jour — le laisser tel quel n'en invente
  * aucune, et l'écran le dit.
  *
- * **Les bornes sont celles de l'onboarding** ([D160][decisions]), écrites une fois dans
+ * **Les bornes sont celles de l'onboarding**, écrites une fois dans
  * le domaine et dites avec les mêmes phrases : un profil qu'on corrige ne doit pas
  * accepter ce que les cinq questions ont refusé.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 private fun YouSection(form: ProfileForm, today: LocalDate, units: UnitSystem, onForm: (ProfileForm) -> Unit) {
@@ -102,11 +100,9 @@ private fun YouSection(form: ProfileForm, today: LocalDate, units: UnitSystem, o
 /**
  * **Votre activité.** Le métier, puis le sport.
  *
- * Deux questions là où il n'y en avait qu'une ([D137][decisions]) : un maçon sans sport
+ * Deux questions là où il n'y en avait qu'une : un maçon sans sport
  * dépense davantage qu'un cadre qui court trois fois par semaine, et les deux se
  * reconnaissaient dans « modérément actif ».
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 private fun ActivitySection(form: ProfileForm, onForm: (ProfileForm) -> Unit) {
@@ -139,11 +135,9 @@ private fun ActivitySection(form: ProfileForm, onForm: (ProfileForm) -> Unit) {
  * « dans 6 mois » la ferait glisser de la durée écoulée depuis, ce qui est faux.
  *
  * **En saisie manuelle, ces deux champs restent modifiables mais ne pilotent plus
- * rien**, et une phrase le dit ([D60][decisions]). Les masquer aurait fait disparaître
+ * rien**, et une phrase le dit. Les masquer aurait fait disparaître
  * le cap annoncé, dont le journal de poids tire sa trajectoire ; les laisser sans rien
  * dire aurait laissé croire qu'une correction d'échéance déplace les six compteurs.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 private fun ObjectiveSection(
@@ -181,7 +175,7 @@ private fun ObjectiveSection(
             // Le rythme et les garde-fous decrivent ce que le calcul ferait : en
             // saisie manuelle, ils annonceraient un objectif qui n'est pas celui
             // qu'on enregistre. Sur un poids vise refuse non plus : ce serait le
-            // rythme d'un objectif qu'on ne pourra pas enregistrer (D160).
+            // rythme d'un objectif qu'on ne pourra pas enregistrer.
             if (plan != null && !form.manual && form.targetProblem == null) PlanNotes(form, plan, units)
         }
     }
@@ -191,13 +185,11 @@ private fun ObjectiveSection(
  * Ce que le calcul dit de l'objectif : son rythme, la date sûre, les glucides rognés.
  *
  * **Ou pourquoi il n'y a pas de rythme** : quand la dépense estimée est déjà sous le
- * plancher calorique, aucun déficit ne tient ([D160][decisions]), et « 0,00 kg par
+ * plancher calorique, aucun déficit ne tient, et « 0,00 kg par
  * semaine » sous « Perdre du poids » se lisait comme une panne.
  *
- * **Le rythme se dit dans le système choisi** ([D162][decisions]) : il s'annonçait en
+ * **Le rythme se dit dans le système choisi** : il s'annonçait en
  * kilos sous un poids visé saisi en livres.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 private fun PlanNotes(form: ProfileForm, plan: GoalPlan, units: UnitSystem) {
@@ -226,7 +218,7 @@ private fun Horizons(form: ProfileForm, today: LocalDate, plan: GoalPlan?, onFor
     }
     // La date que les garde-fous ont calculee, quand ils ont mordu. Elle ne
     // correspond a aucune des trois, donc elle merite sa propre pastille -- sauf pour
-    // un poids vise refuse, dont elle serait la date impossible (D160).
+    // un poids vise refuse, dont elle serait la date impossible.
     if (!form.manual && form.targetProblem == null) {
         plan?.reachableOn?.let { date ->
             NeonChip(

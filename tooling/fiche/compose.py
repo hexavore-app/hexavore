@@ -46,7 +46,7 @@ CAPTION_WIDTH = 880
 # Le renvoi d'une phrase qui porte un asterisque, sous la capture : la place qui reste
 # entre le bas du telephone (SHOT_TOP + SHOT_HEIGHT) et le bord du canevas. Petit, et
 # lisible quand meme : une promesse a asterisque dont on ne lit pas le renvoi est une
-# promesse sans renvoi (D180).
+# promesse sans renvoi.
 NOTE_TOP = 1856
 NOTE_SIZE = 24
 NOTE_WIDTH = 960
@@ -153,7 +153,7 @@ def montage(shot: Path, caption: str, font: Path, out: Path, accent: str, note: 
     posee sur un fond noir disparait dans la vignette de resultat de recherche,
     qui est l'endroit ou cette image travaille.
 
-    **Le renvoi est sur l'image, et non dans la description seule** (D180) : une
+    **Le renvoi est sur l'image, et non dans la description seule** : une
     capture se voit sans la description, et « illimitee* » sans son renvoi dirait
     plus que ce que l'offre gratuite de Google tient.
     """

@@ -3,12 +3,12 @@ package app.hexavore.core.media
 /**
  * Ce que devient une image avant de partir : 1024 px sur le côté long, JPEG 80.
  *
- * **Les deux chiffres viennent de [docs/05][ia] § Coût**, et ils sont la principale
+ * **Les deux chiffres viennent de [docs/ia.md][ia] § Coût**, et ils sont la principale
  * réduction de dépense du mode photo : environ 150 Ko et 250 à 400 jetons selon le
  * fournisseur, contre plusieurs mégaoctets pour la photo d'origine. C'est l'utilisateur
  * qui paie ces jetons, et une photo de repas n'a pas besoin de plus pour être lue.
  *
- * [ia]: docs/05-ia.md
+ * [ia]: docs/ia.md
  */
 const val LONG_SIDE_PX = 1024
 

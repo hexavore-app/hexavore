@@ -77,8 +77,8 @@ internal fun EntryRoute(
     }
 
     // L'appareil photo du systeme et la galerie, comme sur l'ecran d'analyse : ce qui
-    // revient est un JPEG deja reduit et remis d'aplomb (D156). Une camera refusee pour
-    // de bon le dit, au lieu de laisser le bouton muet (D162).
+    // revient est un JPEG deja reduit et remis d'aplomb. Une camera refusee pour
+    // de bon le dit, au lieu de laisser le bouton muet.
     var cameraRefused by rememberSaveable { mutableStateOf(false) }
     val capture = rememberMealCapture(onJpeg = viewModel::onPhotoChosen, onCameraRefused = { cameraRefused = true })
     if (cameraRefused) CameraRefusedDialog(onDismiss = { cameraRefused = false })
@@ -119,18 +119,14 @@ internal fun EntryRoute(
  * paramètre, aucune chaîne ne distingue une saisie à la main d'une proposition de
  * modèle : la seule chose qui change d'un mode à l'autre est le contenu du
  * brouillon et la pastille en tête. C'est cette propriété qui évite de réécrire
- * l'écran à chaque nouveau mode de saisie, et c'est le piège central que
- * [docs/12][plan] signale depuis la conception.
- *
- * [plan]: docs/12-plan-de-developpement.md
- *
- * @see docs/02-parcours-et-ecrans.md
+ * l'écran à chaque nouveau mode de saisie, et c'est le piège central du
+ * projet.
  */
 @Composable
 internal fun EntryScreen(state: EntryUiState, actions: EntryActions, modifier: Modifier = Modifier) {
     // Rien de peint pendant l'ouverture, pas meme le fond : l'ecran qu'on quitte reste
-    // dessous le temps du fondu (D181), et c'est lui qu'on voit au lieu d'un aplat
-    // sombre. Si elle tarde encore, elle se signale (D176).
+    // dessous le temps du fondu, et c'est lui qu'on voit au lieu d'un aplat
+    // sombre. Si elle tarde encore, elle se signale.
     if (state == EntryUiState.Loading) {
         DraftOpening()
         return
@@ -154,13 +150,11 @@ internal fun EntryScreen(state: EntryUiState, actions: EntryActions, modifier: M
  * **Enregistrer et Annuler flottent au-dessus de la liste.** Placés en pied de
  * défilement, ils s'éloignaient à mesure que le plat grossissait : à cinq lignes
  * dépliées, enregistrer demandait de faire défiler un écran entier, et rien à
- * l'image ne disait que le bouton existait encore ([D48][decisions]).
+ * l'image ne disait que le bouton existait encore.
  *
  * La réserve laissée sous la liste est **mesurée**, pas déclarée : la barre grandit
  * avec la taille de police, et une hauteur écrite en dur ferait passer le dernier
  * champ sous les boutons à 200 %.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 private fun DraftEditor(state: EntryUiState.Content, actions: EntryActions) {
@@ -215,7 +209,7 @@ private fun DraftEditor(state: EntryUiState.Content, actions: EntryActions) {
         )
 
         // Juste au-dessus de la barre d'actions, et non collee au bas de l'ecran :
-        // posee dessous, elle passerait sous les boutons flottants de D48.
+        // posee dessous, elle passerait sous les boutons flottants.
         SnackbarHost(
             hostState = snackbarHostState,
             modifier = Modifier
@@ -249,7 +243,7 @@ private fun LazyListScope.draftContent(
     // exactement ce qu'on veut savoir avant de relire des quantites.
     //
     // **Toujours presente, meme sans image** : le cadre en pointilles est ce qui rend
-    // l'ajout trouvable sur un repas note a la main ou scanne (D156).
+    // l'ajout trouvable sur un repas note a la main ou scanne.
     //
     // **Sauf sur un favori**, qui est un modele et non un repas : l'enregistrement d'un
     // favori ne rend aucun plat, donc ne range aucune image. Proposer d'en ajouter une
@@ -304,17 +298,15 @@ private fun DraftFooter(state: EntryUiState.Content, actions: EntryActions) {
 /**
  * Les deux issues de l'écran, côte à côte et toujours à l'image.
  *
- * L'explication de ce qui manque est la **réponse** du bouton indisponible à un appui,
- * ce que [D28][decisions] demandait déjà. Elle passe par une barre plutôt que par un
+ * L'explication de ce qui manque est la **réponse** du bouton indisponible à un appui.
+ * Elle passe par une barre plutôt que par un
  * texte glissé au-dessus des boutons : cette version-là existait, et elle était
  * invisible — un `labelSmall` gris apparaissant sous le pouce au moment exact où l'œil
- * est sur le bouton ([D56][decisions]).
+ * est sur le bouton.
  *
  * Annuler ne demande pas confirmation : c'est un bouton qui dit ce qu'il fait, et qu'il
  * faut viser. Le retour du système, lui, demande — il part souvent sans qu'on le veuille
- * ([DiscardGuard], [D161][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * ([DiscardGuard]).
  */
 @Composable
 private fun DraftActions(

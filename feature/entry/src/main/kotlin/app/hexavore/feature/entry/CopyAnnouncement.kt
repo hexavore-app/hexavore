@@ -13,7 +13,7 @@ import java.time.format.DateTimeFormatter
  * **Une copie ne se voit nulle part** : elle atterrit sur une journée qu'on ne regarde
  * pas, et l'écran d'où l'on vient n'a pas bougé d'un pixel. Sans ce mot, appuyer sur
  * « Copier » ne produirait aucun signe, et on s'y reprendrait à deux fois — ce qui
- * ferait deux copies ([D144][decisions]).
+ * ferait deux copies.
  *
  * **Le modèle est prévenu à la fin, et c'est obligatoire.** Le prévenir d'abord
  * paraissait plus prudent — la nouvelle ne traînait pas — et ne montrait rien du tout :
@@ -24,8 +24,6 @@ import java.time.format.DateTimeFormatter
  * Dans son fichier parce que le seuil de fonctions par fichier a mordu, et le découpage
  * suit ce que les choses sont : c'est le troisième temps du geste de copie — l'icône, la
  * boîte, puis la nouvelle —, là où l'écran qui l'entoure assemble un formulaire.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 internal fun AnnonceLaCopie(
@@ -52,12 +50,10 @@ internal fun AnnonceLaCopie(
  *
  * **Un bouton qui ne fait rien est pire qu'un message.** Sans application de messagerie,
  * l'appui sur « signaler » ne produisait aucun signe : ni courriel, ni erreur, rien. On
- * s'y reprenait, puis on concluait que la fonction était cassée ([D153][decisions]).
+ * s'y reprenait, puis on concluait que la fonction était cassée.
  *
  * Le texte nomme le manque sans rien reprocher : il n'y a pas d'application de courriel,
  * c'est tout, et ce n'est pas la faute de celui qui voulait rendre service.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 internal fun AnnonceLEchecDuSignalement(rate: Boolean, hote: SnackbarHostState, onShown: () -> Unit) {

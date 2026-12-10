@@ -12,7 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 
 /**
- * Le retour du système, sur un brouillon qui perdrait quelque chose ([D161][decisions]).
+ * Le retour du système, sur un brouillon qui perdrait quelque chose.
  *
  * ### Pourquoi le retour, et pas « Annuler »
  *
@@ -27,7 +27,7 @@ import androidx.compose.ui.res.stringResource
  *
  * ### Une fois, sans insister
  *
- * C'est la règle que [docs/02][parcours] pose pour toute modale : une question, deux
+ * C'est la règle de toute modale : une question, deux
  * réponses, et rien derrière. « Quitter » ferme ; « Continuer la saisie », un appui à côté
  * ou un second retour rendent l'écran tel qu'il était.
  *
@@ -38,9 +38,6 @@ import androidx.compose.ui.res.stringResource
  *
  * Le retour ne fait rien, comme « Annuler », grisé au même moment : quitter l'écran à cet
  * instant pourrait couper l'écriture avec le `ViewModel` qui la porte.
- *
- * [decisions]: docs/11-decisions.md
- * [parcours]: docs/02-parcours-et-ecrans.md
  */
 @Composable
 internal fun DiscardGuard(state: EntryUiState.Content, onDiscard: () -> Unit) {

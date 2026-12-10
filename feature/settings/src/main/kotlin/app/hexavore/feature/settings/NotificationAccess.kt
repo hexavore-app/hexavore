@@ -13,13 +13,11 @@ import androidx.core.app.NotificationManagerCompat
 /**
  * Les notifications d'Hexavore sonneront-elles ?
  *
- * **Ce que le système en dit, et non la seule permission** ([D163][decisions]). Avant
+ * **Ce que le système en dit, et non la seule permission**. Avant
  * Android 13, il n'y a pas de permission à accorder, mais on peut éteindre les
  * notifications d'une application dans ses réglages : la lecture de la permission les
  * déclarait permises, et l'écran se taisait sur des rappels qui ne sonneraient pas.
  * Depuis Android 13, la même lecture rend aussi compte de la permission.
- *
- * [decisions]: docs/11-decisions.md
  */
 internal fun Context.notificationsAllowed(): Boolean = NotificationManagerCompat.from(this).areNotificationsEnabled()
 
@@ -27,13 +25,11 @@ internal fun Context.notificationsAllowed(): Boolean = NotificationManagerCompat
  * Android rouvrira-t-il sa boîte si l'on redemande ?
  *
  * Refusée deux fois, la permission ne se redemande plus : Android rend « refusé » sans
- * rien afficher, et « Autoriser les notifications » ne faisait alors plus rien du tout
- * ([D163][decisions]). Ici, la question a toujours été posée avant — par l'onboarding, ou
+ * rien afficher, et « Autoriser les notifications » ne faisait alors plus rien du tout.
+ * Ici, la question a toujours été posée avant — par l'onboarding, ou
  * par l'accueil pour qui l'avait installé avant les rappels —, donc une réponse négative
  * veut dire « refusée pour de bon », ou « boîte balayée sans répondre » : dans les deux
  * cas, les réglages d'Android sont un chemin qui marche.
- *
- * [decisions]: docs/11-decisions.md
  */
 internal fun Context.mayAskNotifications(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
     findActivity()?.let(::willAskAgain) == true

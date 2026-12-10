@@ -84,16 +84,14 @@ internal fun Project.configureAndroidCommon(extension: CommonExtension<*, *, *, 
             // **Android n'a pas le `java.time` qu'on compile.** Celui de l'API 26 s'arrête
             // à Java 8 ; les ajouts de Java 9 n'arrivent qu'à l'API 31. Un appel comme
             // `LocalTime.ofInstant` compile, passe toute l'analyse statique, et lève un
-            // `NoSuchMethodError` sur un téléphone sous Android 11 — c'est arrivé
-            // ([D139][decisions]), et rien dans le dépôt ne pouvait l'attraper :
+            // `NoSuchMethodError` sur un téléphone sous Android 11 — c'est arrivé,
+            // et rien dans le dépôt ne pouvait l'attraper :
             // `NewApi` ne regarde pas `:domain`, qui est du Kotlin pur.
             //
             // D8 réécrit désormais ces appels vers une implémentation embarquée. Le
             // désucrage porte sur **tout ce qui est dexé**, donc sur les modules JVM
             // comme sur les autres : c'est ce qui en fait un garde-fou et non un
-            // rappel ([D140][decisions]).
-            //
-            // [decisions]: docs/11-decisions.md
+            // rappel.
             isCoreLibraryDesugaringEnabled = true
         }
     }
@@ -114,10 +112,8 @@ internal fun Project.configureAndroidCommon(extension: CommonExtension<*, *, *, 
  * JUnit 5 comme plateforme de test.
  *
  * `:core:database` y ajoute le moteur *vintage* pour `MigrationTestHelper`, qui est
- * une regle JUnit 4 ([D35][decisions]). Les deux moteurs cohabitent sous cette
+ * une regle JUnit 4. Les deux moteurs cohabitent sous cette
  * meme plateforme : la ligne ci-dessous reste vraie pour lui aussi.
- *
- * [decisions]: docs/11-decisions.md
  */
 internal fun Project.configureTestPlatform() {
     tasks.withType<Test>().configureEach {

@@ -16,7 +16,7 @@ data class MacroTotal(val value: Double, val complete: Boolean)
 /**
  * Les six cumuls d'une journée ou d'un repas.
  *
- * @see docs/07-modele-de-donnees.md
+ * @see docs/donnees.md
  */
 data class MacroTotals(
     val calories: MacroTotal,

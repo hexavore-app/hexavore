@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test
 
 /**
  * Un champ d'entiers refuse la virgule, et le dit tant que le chiffre qui suit peut en
- * être la suite (D172).
+ * être la suite.
  */
 class WholeNumberFieldTest {
     @Test

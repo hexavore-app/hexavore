@@ -14,12 +14,10 @@ import java.time.LocalDate
  *
  * **[today] n'a pas de valeur par defaut**, et c'est delibere : avec un `null`, un
  * appelant qui ne s'en souciait pas rangeait la date d'aujourd'hui la ou le vrai range
- * `null`. C'est exactement la forme de defaut que [D53][decisions] decrit -- un faux
+ * `null`. C'est exactement le defaut d'un faux
  * plus indulgent que le vrai -- et un parametre obligatoire la rend impossible.
  *
  * Les deux implementations sont eprouvees ensemble par `SelectedDayContract`.
- *
- * [decisions]: docs/11-decisions.md
  */
 class InMemorySelectedDay(private val today: LocalDate, initial: LocalDate? = null) : SelectedDay {
     private val day = MutableStateFlow(initial)

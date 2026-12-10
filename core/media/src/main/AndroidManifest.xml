@@ -4,7 +4,7 @@
 
     Il vit dans :core:media avec le reste de la plomberie photo. Deux ecrans prennent
     des images, l'analyse et la validation, et une autorite declaree deux fois ferait
-    echouer la fusion des manifestes (D156).
+    echouer la fusion des manifestes.
 
     L'autorite derive de l'applicationId, donc elle differe entre debug et release :
     deux variantes installees cote a cote ne peuvent pas se disputer la meme.

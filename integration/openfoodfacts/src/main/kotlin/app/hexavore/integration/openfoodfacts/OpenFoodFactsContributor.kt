@@ -31,7 +31,7 @@ import java.io.IOException
  *   une requête qui n'arriverait jamais. Une URL en dur dans une classe qui écrit
  *   dehors n'est pas un détail de câblage — c'est ce qui décide si un test est un test.
  *
- * @see docs/04-sources-de-donnees.md
+ * @see docs/aliments.md
  */
 internal class OpenFoodFactsContributor(
     private val api: ContributionApi,
@@ -76,14 +76,12 @@ internal class OpenFoodFactsContributor(
  * `code`, `product_name`, `brands`, `serving_size`, `nutrition_data_per`, et
  * `nutriment_<id>` avec son `nutriment_<id>_unit`. Les six identifiants de teneur
  * sont ceux que le module lit déjà en sens inverse — `energy-kcal`, `proteins`,
- * `carbohydrates`, `sugars`, `fat`, `fiber` —, donc éprouvés contre un vrai serveur
- * depuis [D63][decisions]. Les inventer aurait produit une fiche acceptée et vide.
+ * `carbohydrates`, `sugars`, `fat`, `fiber` —, donc éprouvés contre un vrai serveur.
+ * Les inventer aurait produit une fiche acceptée et vide.
  *
  * **Une valeur inconnue ne part pas.** Elle n'est pas envoyée à zéro : l'envoyer
  * écrirait dans une base publique une mesure que personne n'a faite, et c'est la
  * règle du projet appliquée là où elle sort de l'appareil.
- *
- * [decisions]: docs/11-decisions.md
  */
 private fun FoodContribution.asFields(account: OffAccount): Map<String, String> = buildMap {
     put("user_id", account.userId)

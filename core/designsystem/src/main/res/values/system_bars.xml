@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Les barres du systeme sous l'API 29, lues par `Theme.Hexavore` (D170).
+  Les barres du systeme sous l'API 29, lues par `Theme.Hexavore`.
 
   **Un voile sombre derriere la barre de navigation, quel que soit le theme.** Avant
   Android 10, le systeme ne sait pas garantir seul le contraste d'une barre
   transparente : il faut un fond. androidx en choisissait un clair ou un sombre selon le
-  mode du systeme, mais l'application peut se forcer a l'inverse de lui (D113), et un
+  mode du systeme, mais l'application peut se forcer a l'inverse de lui, et un
   theme de fenetre ne lit que le systeme. Le voile sombre, icones claires, se lit sur
   les deux ; c'est celui que posait androidx sur les versions sans icones sombres.
 

@@ -22,7 +22,7 @@ import java.time.ZoneId
  * une horloge figée dans un test se comporte comme l'horloge du système, elle
  * répond simplement toujours la même chose.
  *
- * @see docs/06-architecture.md
+ * @see docs/architecture.md
  */
 interface Clock {
     /** Instant courant, en UTC. Base de tout horodatage stocké. */

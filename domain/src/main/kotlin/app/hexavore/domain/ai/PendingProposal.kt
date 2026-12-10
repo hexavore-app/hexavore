@@ -17,8 +17,8 @@ import java.util.concurrent.atomic.AtomicReference
  * d'être faite. Il n'y a pas de file d'attente parce qu'il n'y a pas deux analyses en
  * vol — l'écran de capture attend la sienne avant de laisser en lancer une autre.
  *
- * **Ce qui est déposé est un brouillon, et non plus la réponse du modèle**
- * ([D176][decisions]). La résolution demande le catalogue, et aussi, pour ce qu'il ne
+ * **Ce qui est déposé est un brouillon, et non plus la réponse du modèle**.
+ * La résolution demande le catalogue, et aussi, pour ce qu'il ne
  * connaît pas, un second appel au fournisseur. Faite à l'ouverture de l'écran de
  * validation, elle le laissait noir le temps de cet appel — jusqu'à une minute, sans
  * rien pour le dire ni pour l'annuler. Elle se fait donc pendant l'analyse, sous
@@ -30,8 +30,6 @@ import java.util.concurrent.atomic.AtomicReference
  * a rien à valider. La persister demanderait de décider où, combien de temps, et sous
  * quelle forme une proposition périmée se relit — trois questions qu'aucun usage ne
  * pose aujourd'hui.
- *
- * [decisions]: docs/11-decisions.md
  */
 interface PendingProposal {
     /** Dépose le brouillon proposé. Un second remplace le premier. */

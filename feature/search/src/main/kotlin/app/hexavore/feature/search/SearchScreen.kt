@@ -97,13 +97,9 @@ internal fun SearchRoute(
  * une fiche : il se retrouve ensuite dans cette liste, se reprend en un tap, et sa
  * quantité recalcule ses valeurs comme celle de n'importe quel autre.
  *
- * **Le champ tient son propre texte** ([D45][decisions]) : faire transiter la frappe
+ * **Le champ tient son propre texte** : faire transiter la frappe
  * par un `StateFlow` fait reculer le curseur en frappe rapide, et c'est justement
  * ici que la frappe est rapide.
- *
- * [decisions]: docs/11-decisions.md
- *
- * @see docs/02-parcours-et-ecrans.md
  */
 @Composable
 internal fun SearchScreen(

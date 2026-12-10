@@ -33,12 +33,10 @@ import java.time.ZoneOffset
  * La progression vue de l'accueil, et **le palier qui ne se fête qu'une fois**.
  *
  * C'est le seul cas qui vaille ici, et il vient de l'usage : l'animation se rejouait à
- * chaque aller-retour vers l'écran de progression ([D135][decisions]). Le flux s'arrête
+ * chaque aller-retour vers l'écran de progression. Le flux s'arrête
  * quand on quitte l'accueil et repart quand on y revient ; sa première émission
  * repassait par la file, et la gerbe recommençait pour un palier obtenu la semaine
  * d'avant.
- *
- * [decisions]: docs/11-decisions.md
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class HomeProgressViewModelTest {

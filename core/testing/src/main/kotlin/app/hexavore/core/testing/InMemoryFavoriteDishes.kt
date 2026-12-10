@@ -17,10 +17,8 @@ import kotlinx.coroutines.flow.map
  * **Il compare les noms normalisés, comme la base.** C'est la propriété qu'un faux
  * indulgent laisserait passer : une comparaison sur la chaîne brute accepterait
  * « Petit-déj » à côté de « petit dej », et le second favori ne serait refusé que sur
- * l'appareil, par l'index unique — c'est-à-dire trop tard et sans message. C'est la
- * forme exacte du défaut que [D53][decisions] a nommée.
- *
- * [decisions]: docs/11-decisions.md
+ * l'appareil, par l'index unique — c'est-à-dire trop tard et sans message. C'est le
+ * défaut du faux plus indulgent que le vrai.
  */
 class InMemoryFavoriteDishes(initial: List<FavoriteDish> = emptyList(), var failure: Boolean = false) : FavoriteDishes {
     private val state = MutableStateFlow(initial.sortedByDescending { it.useCount })

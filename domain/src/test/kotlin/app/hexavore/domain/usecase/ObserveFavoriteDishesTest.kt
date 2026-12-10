@@ -16,13 +16,11 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
 /**
- * La liste des favoris nomme leurs composants comme l'éditeur ([D167][decisions]).
+ * La liste des favoris nomme leurs composants comme l'éditeur.
  *
  * Le défaut tenait en une ligne : la liste affichait le nom figé à l'enregistrement,
  * l'éditeur celui de la fiche vivante. Après un changement de langue, le même plat se
  * lisait en anglais d'un côté et en français de l'autre.
- *
- * [decisions]: docs/11-decisions.md
  */
 class ObserveFavoriteDishesTest {
     @Test

@@ -16,7 +16,7 @@ import dagger.hilt.components.SingletonComponent
  * Construction des cas d'usage de **l'image d'un brouillon** : la déposer, l'ouvrir, la
  * choisir, la rendre après la mort du processus, puis la ranger avec le plat.
  *
- * Séparés de [PhotoUseCaseModule] quand le cinquième est arrivé (D166) : ceux-ci suivent
+ * Séparés de [PhotoUseCaseModule] quand le cinquième est arrivé : ceux-ci suivent
  * un brouillon d'écran en écran, ceux-là gèrent un dossier et un réglage. Le seuil de
  * detekt a mordu, et la réponse est de découper selon ce que les choses sont.
  */
@@ -33,11 +33,11 @@ object DraftPhotoUseCaseModule {
     fun attachDishPhoto(photos: DishPhotos): AttachDishPhoto = AttachDishPhoto(photos)
 
     // Sans `PhotoSettings`, et c'est tout le sujet : un geste explicite l'emporte sur
-    // un reglage qui ne parle que de ce qu'on garde **automatiquement** (D156).
+    // un reglage qui ne parle que de ce qu'on garde **automatiquement**.
     @Provides
     fun chooseDishPhoto(photos: DishPhotos): ChooseDishPhoto = ChooseDishPhoto(photos)
 
-    /** L'image d'un brouillon rendu apres la mort du processus, si elle est encore la (D166). */
+    /** L'image d'un brouillon rendu apres la mort du processus, si elle est encore la. */
     @Provides
     fun keptDraftPhoto(photos: DishPhotos): KeptDraftPhoto = KeptDraftPhoto(photos)
 }

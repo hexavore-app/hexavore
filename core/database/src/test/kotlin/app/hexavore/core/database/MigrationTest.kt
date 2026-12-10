@@ -24,8 +24,6 @@ import org.robolectric.annotation.Config
  *
  * Ils tournent sous Robolectric et non sur un appareil : un test de migration qu'il
  * faut brancher un téléphone pour exécuter est un test qu'on n'exécute pas.
- *
- * @see docs/12-plan-de-developpement.md
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [ROBOLECTRIC_SDK])
@@ -225,7 +223,7 @@ class MigrationTest {
 
     @Test
     fun `deux objectifs actifs sont refuses par la base`() {
-        // L'invariant de D04, tenu par un index unique et non par une convention
+        // Un seul objectif ouvert, tenu par un index unique et non par une convention
         // d'ecriture. Deux NULL ne se heurtent jamais en SQLite : c'est `active_key`
         // qui les fait entrer en collision.
         helper.createDatabase(TEST_DATABASE, 1).close()
@@ -253,7 +251,7 @@ class MigrationTest {
 
     @Test
     fun `une journee est comparee a l objectif actif ce jour-la`() {
-        // La requete que D04 achete. Le 15 mai releve du premier objectif, le 15
+        // La requete que le versionnement des objectifs achete. Le 15 mai releve du premier objectif, le 15
         // juillet du second, et la borne de fin est exclue : le 1er juin appartient
         // au nouveau.
         helper.createDatabase(TEST_DATABASE, 1).close()
@@ -471,7 +469,7 @@ class MigrationTest {
     fun `l index qui interdit le doublon au double scan survit a la migration`() {
         // Un ALTER TABLE ne touche pas les index -- mais c'est une propriete du chemin
         // choisi, pas du resultat. Une migration future qui recopierait cette table la
-        // perdrait sans que la validation de schema le voie (D60), et le double scan
+        // perdrait sans que la validation de schema le voie, et le double scan
         // d'un meme produit ferait deux fiches.
         helper.createDatabase(TEST_DATABASE, 1).close()
 
@@ -555,7 +553,7 @@ class MigrationTest {
     fun `un ancien niveau d activite se traduit en metier et en seances`() {
         // La traduction est choisie sur le **facteur** : « modere » valait 1,55, et
         // « debout + trois seances » vaut exactement 1,55. L'objectif calcule ne bouge
-        // donc pas (D137).
+        // donc pas.
         helper.createDatabase(TEST_DATABASE, BEFORE_ACTIVITY_SPLIT).use { it.seedProfile(level = "MODERATE") }
 
         migrate().use { database ->
@@ -795,7 +793,7 @@ class MigrationTest {
  * `compileSdk` : ce test porte sur SQLite et sur le schéma, pas sur une API dont la
  * version importerait.
  */
-/** La derniere version qui portait un niveau d'activite unique (D137). */
+/** La derniere version qui portait un niveau d'activite unique. */
 private const val BEFORE_ACTIVITY_SPLIT = 8
 
 internal const val ROBOLECTRIC_SDK = 33

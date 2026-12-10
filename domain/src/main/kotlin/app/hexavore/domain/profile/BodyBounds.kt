@@ -11,7 +11,7 @@ import kotlin.math.floor
  *
  * Rien ne bornait la saisie : 1 cm, 120 ans ou 999 kg entraient tels quels dans
  * Mifflin-St Jeor, et l'objectif qui en sortait s'affichait avec l'autorité d'un chiffre
- * personnel ([D160][decisions]). Les bornes retenues sont celles de l'**impossible ou
+ * personnel. Les bornes retenues sont celles de l'**impossible ou
  * presque** : elles n'écartent pas un corps rare, elles écartent une faute de frappe — un
  * zéro de trop, deux champs intervertis, une taille tapée en mètres.
  *
@@ -25,8 +25,6 @@ import kotlin.math.floor
  * **Les bornes de poids sont des kilos entiers**, arrondis vers l'intérieur. Ce que
  * l'écran annonce est alors exactement ce que la règle accepte : un « 37 kg » affiché
  * qui laisserait passer 36,8 serait une règle que personne ne lit.
- *
- * [decisions]: docs/11-decisions.md
  */
 object BodyBounds {
     /**

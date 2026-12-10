@@ -12,7 +12,7 @@ import app.hexavore.domain.nutrition.Macro
  * Trois sont des cibles à atteindre et trois des limites à ne pas dépasser ; la
  * nature de chacun est portée par [Macro] et non répétée ici.
  *
- * @see docs/03-nutrition-calculs.md
+ * @see docs/nutrition.md
  */
 data class DailyGoal(
     val kcal: Double,
@@ -35,11 +35,9 @@ data class DailyGoal(
      * Remplace un compteur, les cinq autres inchangés.
      *
      * Sert à construire un objectif **manuel** compteur par compteur, au fil de la
-     * saisie ([D60][decisions]). Un objectif calculé, lui, n'est jamais retouché ainsi :
+     * saisie. Un objectif calculé, lui, n'est jamais retouché ainsi :
      * ses six chiffres sortent ensemble de `MacroDistributionPolicy`, et les prendre un
      * par un rendrait la répartition incohérente sans que rien ne le dise.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     fun with(macro: Macro, value: Double): DailyGoal = when (macro) {
         Macro.CALORIES -> copy(kcal = value)
@@ -55,10 +53,8 @@ data class DailyGoal(
      *
      * Les sucres n'y figurent pas : ils sont **inclus dans les glucides**, et les
      * compter en plus doublerait une partie du budget. C'est la même famille d'erreur
-     * que les fibres distribuées deux fois ([D24][decisions]), à l'endroit exact où
+     * que les fibres distribuées deux fois, à l'endroit exact où
      * elle se glisserait le plus facilement.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     val macroEnergy: Double
         get() = KCAL_PER_GRAM_PROTEIN * protein +

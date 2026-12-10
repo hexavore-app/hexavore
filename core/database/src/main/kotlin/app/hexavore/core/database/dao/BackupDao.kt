@@ -28,7 +28,7 @@ import app.hexavore.core.database.entity.WeightEntryEntity
  * interface — c'est un balayage de tables, et [eraseUserData][app.hexavore.core.database.eraseUserData]
  * le dit en six lignes là où huit méthodes Room l'auraient dit en trente.
  *
- * @see docs/09-donnees-et-sauvegarde.md
+ * @see docs/donnees.md
  */
 @Dao
 interface BackupReadDao {

@@ -5,7 +5,7 @@ import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
 
 /**
- * Ce qu'une saisie garde pour survivre à la mort du processus ([D166][decisions]).
+ * Ce qu'une saisie garde pour survivre à la mort du processus.
  *
  * Android tue volontiers une application en arrière-plan — pendant que l'appareil photo
  * du système est ouvert, c'est presque la règle — puis la recrée sur l'écran qu'on avait
@@ -14,7 +14,7 @@ import kotlinx.serialization.json.Json
  * comprise, qui ne se rejoue pas.
  *
  * **Dans le `SavedStateHandle` du `ViewModel`**, et pas dans celui de l'entrée de pile :
- * ce sont deux objets différents ([D52][decisions]). C'est celui-là qu'Android range avec
+ * ce sont deux objets différents. C'est celui-là qu'Android range avec
  * l'écran et rend à sa recréation.
  *
  * **Quelques kilo-octets, jamais une image.** Android plafonne ce qu'une application garde
@@ -24,8 +24,6 @@ import kotlinx.serialization.json.Json
  * **Une mémoire illisible ne vaut rien**, et c'est la règle qui la rend sûre : un état
  * écrit par une autre version, ou abîmé, fait repartir l'écran de sa route plutôt que de
  * le faire tomber à la réouverture.
- *
- * [decisions]: docs/11-decisions.md
  */
 class FormMemory<T>(
     private val handle: SavedStateHandle,

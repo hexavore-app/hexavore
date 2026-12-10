@@ -6,7 +6,7 @@ import java.time.LocalDate
 /**
  * Le journal alimentaire, en lecture et en écriture.
  *
- * Port au sens de [docs/06][archi] : le domaine déclare ce dont il a besoin, et un
+ * Port au sens de [docs/architecture.md][archi] : le domaine déclare ce dont il a besoin, et un
  * adaptateur le fournit — en mémoire pour les tests, depuis Room dans
  * l'application. Basculer de l'un à l'autre ne touche qu'une ligne du module Hilt,
  * et aucun appelant.
@@ -16,13 +16,13 @@ import java.time.LocalDate
  * qui rendrait un flux mélangerait commande et observation.
  *
  * **Une seule interface, et pas encore de découpage.** La ségrégation de
- * [docs/06][archi] concerne les interfaces vues par les clients ; ici, les deux
+ * [docs/architecture.md][archi] concerne les interfaces vues par les clients ; ici, les deux
  * écrans qui s'en servent utilisent chacun la lecture et au moins une écriture.
  * Découper maintenant produirait deux interfaces implémentées par la même classe
  * pour aucun appelant allégé. Le jour où un client dépendra de méthodes qu'il
  * n'appelle pas, ce sera le signal.
  *
- * [archi]: docs/06-architecture.md
+ * [archi]: docs/architecture.md
  */
 interface DiaryRepository {
     /**
@@ -39,10 +39,8 @@ interface DiaryRepository {
      *
      * **Les plats entiers, pas des totaux.** Agreger en base traiterait les valeurs
      * inconnues comme absentes, ce qui est juste arithmetiquement mais perd la trace
-     * de ce qui manquait ([D29][decisions]) -- et c'est le domaine qui totalise, en
+     * de ce qui manquait -- et c'est le domaine qui totalise, en
      * retenant quels totaux sont minores. Quelques centaines de lignes pour un mois.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     fun observeRange(from: LocalDate, to: LocalDate): Flow<List<Dish>>
 
@@ -84,9 +82,7 @@ interface DiaryRepository {
      * tombe, les lignes du plat restent intactes.
      *
      * C'est l'inverse d'une répercussion en chaîne, et c'est voulu : modifier un
-     * modèle ne touche à aucun repas déjà noté ([D05][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * modèle ne touche à aucun repas déjà noté.
      */
     suspend fun unlinkFavorite(favorite: FavoriteDishId)
 }

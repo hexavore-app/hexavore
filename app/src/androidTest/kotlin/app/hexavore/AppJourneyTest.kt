@@ -38,7 +38,7 @@ import app.hexavore.feature.settings.R as SettingsStrings
  *
  * **Il cherche les écrans qui ne s'ouvrent pas.** Un utilisateur sous Android 11 a vu la
  * saisie et l'édition se fermer d'un coup, là où les mêmes écrans tiennent sous Android
- * 15 ([D139][decisions]) : ce genre de panne ne se voit ni à la compilation, ni dans un
+ * 15 : ce genre de panne ne se voit ni à la compilation, ni dans un
  * test unitaire, ni dans un `lint` — elle ne se voit qu'en ouvrant l'écran sur la
  * version concernée.
  *
@@ -69,8 +69,6 @@ import app.hexavore.feature.settings.R as SettingsStrings
  * aucun des écrans visés n'est atteignable ; traverser les cinq questions à la main
  * rendrait chaque test otage de l'écran qui les pose. L'onboarding a sa propre classe,
  * qui tourne avant celle-ci sur une installation neuve.
- *
- * [decisions]: docs/11-decisions.md
  */
 @RunWith(AndroidJUnit4::class)
 class AppJourneyTest {
@@ -213,11 +211,9 @@ class AppJourneyTest {
      * Lance l'application, et attend le « + » de la barre du bas.
      *
      * **Et non le libelle du champ** : sans cle d'IA, la barre est verrouillee et dit
-     * autre chose ([D136][decisions]). C'est l'etat d'une installation neuve, donc celui
+     * autre chose. C'est l'etat d'une installation neuve, donc celui
      * de six emulateurs sur sept — un test accroche au libelle du champ n'arrivait
      * jamais a l'ecran suivant, et accusait la version d'Android.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     private fun ouvreLAccueil() {
         ActivityScenario.launch(MainActivity::class.java)
@@ -234,11 +230,9 @@ class AppJourneyTest {
     /**
      * Passe le tour guide s'il se presente.
      *
-     * **Une installation neuve le montre toujours** ([D141][decisions]), et son voile
+     * **Une installation neuve le montre toujours**, et son voile
      * avale les gestes : sans ce renvoi, chaque test de ce fichier parlerait a une
      * bulle. Le tour a son propre test, qui lui le regarde.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     private fun congedieLeTour() {
         val passer = By.textContains(texte(HomeStrings.string.tour_skip))
@@ -519,7 +513,7 @@ class AppJourneyTest {
          * Les entrees du hub qu'on ouvre une a une.
          *
          * Sans Open Food Facts, tenu en reserve tant qu'aucun envoi reel n'a atteint la
-         * vraie base (D158) : la section ne s'affiche plus, et la chercher ferait echouer
+         * vraie base : la section ne s'affiche plus, et la chercher ferait echouer
          * le parcours pour une absence voulue.
          */
         val SECTIONS = listOf(

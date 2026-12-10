@@ -30,7 +30,7 @@ import app.hexavore.domain.nutrition.NutrientValues
  * confier en même temps qu'identifier l'aliment doublerait les jetons pour une question
  * que la conversion sait déjà trancher.
  *
- * @see docs/04-sources-de-donnees.md
+ * @see docs/aliments.md
  */
 fun interface CatalogueTool {
     /**

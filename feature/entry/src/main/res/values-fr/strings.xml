@@ -21,13 +21,13 @@
 
     <!-- Ce qu'une ligne proposee par un modele annonce d'elle-meme. Deux
          incertitudes distinctes : ce que le modele a compris, et le fait que la
-         quantite vienne d'un forfait plutot que d'une portion mesuree (docs/04). -->
+         quantite vienne d'un forfait plutot que d'une portion mesuree (docs/aliments.md). -->
     <string name="entry_suggestion">Proposé par l\'IA · sûre à %1$d %%</string>
-    <!-- Sous 75 %, le seuil où le catalogue cesse lui aussi de remplir seul (D162) : la
+    <!-- Sous 75 %, le seuil où le catalogue cesse lui aussi de remplir seul : la
          phrase le dit, en plus de la couleur. -->
     <string name="entry_suggestion_unsure">Proposé par l\'IA · pas très sûre (%1$d %%), vérifie</string>
     <string name="entry_suggestion_quantity">quantité estimée</string>
-    <!-- Le badge que docs/04 exige sur le repli de l'etape 4 : ces chiffres ne
+    <!-- Le badge que docs/aliments.md exige sur le repli de l'etape 4 : ces chiffres ne
          viennent d'aucune base, et le dire est ce qui les rend utilisables. -->
     <string name="entry_suggestion_macros">valeurs estimées par l\'IA</string>
     <string name="entry_alternatives">Ou peut-être :</string>
@@ -95,7 +95,7 @@
     <string name="entry_favorite_confirm">Enregistrer</string>
     <string name="entry_favorite_cancel">Annuler</string>
     <!-- Le pendant d'Enregistrer. Il ferme sans rien demander : c'est le retour du
-         système, qui part souvent sans qu'on le veuille, qui demande (D161). Pas « Fermer » :
+         système, qui part souvent sans qu'on le veuille, qui demande. Pas « Fermer » :
          cette paire de boutons se lit ensemble, et « Annuler » dit ce qu'il advient
          de la saisie là où « Fermer » ne dit que ce qu'il advient de l'écran. -->
     <string name="entry_cancel">Annuler</string>
@@ -111,7 +111,7 @@
     <!-- La photo gardee avec le plat. Decorative a l'accueil, nommee ici :
          c'est le seul ecran ou l'on peut agir dessus. -->
     <!-- Trois gestes la ou il n'y avait qu'une croix : la photo d'un plat se remplace
-         et s'ajoute, elle ne fait plus que se supprimer (D156). -->
+         et s'ajoute, elle ne fait plus que se supprimer. -->
     <string name="entry_photo_a11y">La photo de ce plat</string>
     <string name="entry_photo_add">Ajouter une photo</string>
     <string name="entry_photo_shoot">Prendre une photo</string>
@@ -141,7 +141,7 @@
     <string name="entry_report_explain_cancel">Annuler</string>
     <string name="entry_report_no_mail_app">Pas d\'appli mail sur ce téléphone, rien n\'est parti.</string>
 
-    <!-- Le retour du système, sur un brouillon qui perdrait quelque chose (D161). Une
+    <!-- Le retour du système, sur un brouillon qui perdrait quelque chose. Une
          question, deux réponses, et rien derrière : « une fois, sans insister ». Le titre
          dit ce qui part, la saisie, et non le plat : relu puis modifié, il reste noté. -->
     <string name="entry_discard_title">Quitter sans enregistrer ?</string>

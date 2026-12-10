@@ -16,8 +16,7 @@ import kotlinx.coroutines.CoroutineDispatcher
  * même titre que [app.hexavore.domain.time.Clock]. La conséquence de l'ajouter
  * trop tard n'est pas une refonte, c'est une centaine d'appels à corriger un par un.
  *
- * @see docs/06-architecture.md
- * @see docs/12-plan-de-developpement.md
+ * @see docs/architecture.md
  */
 interface DispatcherProvider {
     /** Fil principal. Réservé à ce qui touche l'interface. */

@@ -31,7 +31,7 @@ annotation class SafetyCopy
 /**
  * Ce que ce module lie : les trois ports de la sauvegarde.
  *
- * @see docs/09-donnees-et-sauvegarde.md
+ * @see docs/donnees.md
  */
 @Module
 @InstallIn(SingletonComponent::class)

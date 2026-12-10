@@ -36,8 +36,8 @@ class MealCapture(val shoot: () -> Unit, val pick: () -> Unit)
  *
  * Il y vivait, et il y était bien tant qu'un seul écran prenait des photos. L'écran de
  * validation en prend maintenant aussi — l'image d'un plat se remplace et s'ajoute, pas
- * seulement se supprime ([D156][decisions]) — et faire dépendre `:feature:entry` de
- * `:feature:capture` aurait ouvert la porte que [D149][decisions] tient fermée : un
+ * seulement se supprime — et faire dépendre `:feature:entry` de
+ * `:feature:capture` aurait ouvert une porte qu'on tient fermée : un
  * module d'écran qui en importe un autre finit par devenir le carrefour de tous les
  * autres. Ce qui est partagé n'est d'ailleurs pas un écran : c'est le dialogue avec
  * l'appareil photo du système, le fournisseur de fichiers et la réduction JPEG — trois
@@ -45,8 +45,8 @@ class MealCapture(val shoot: () -> Unit, val pick: () -> Unit)
  *
  * ### Ce que la fonction fait, et pourquoi ainsi
  *
- * **L'appareil photo du système, pas un aperçu à nous.** [docs/02][parcours] décrit un
- * aperçu CameraX ; il demanderait une seconde implémentation — la première sert le
+ * **L'appareil photo du système, pas un aperçu à nous.** Un aperçu CameraX
+ * demanderait une seconde implémentation — la première sert le
  * scan, qui analyse un flux en continu — pour un écran dont le seul travail est de
  * remettre un JPEG. L'appareil du système apporte sa mise au point, son flash et son
  * zoom, et il écrit directement dans notre cache.
@@ -57,19 +57,17 @@ class MealCapture(val shoot: () -> Unit, val pick: () -> Unit)
  * lancer l'appareil photo, et sans ce chemin le déclencheur échouerait sans rien dire.
  *
  * **Le fichier meurt avec sa lecture**, dans un `finally` : succès, échec ou annulation
- * ([docs/05][ia] § Confidentialité). Une image choisie dans la galerie, elle, n'est
+ * ([docs/ia.md][ia] § Confidentialité). Une image choisie dans la galerie, elle, n'est
  * jamais supprimée — elle ne nous appartient pas.
  *
- * **Un refus définitif se signale** ([D162][decisions]). Refusée deux fois, la permission
+ * **Un refus définitif se signale**. Refusée deux fois, la permission
  * ne se redemande plus : Android rend « refusé » sans rien afficher, et « Prendre une
  * photo » ne faisait plus rien du tout. [onCameraRefused] est appelé quand Android ne
  * rouvrira plus sa boîte — pas au premier refus, qu'on vient de donner en connaissance de
  * cause. L'écran dit alors où se rend l'autorisation, par la boîte du design system
  * prévue pour cela, `CameraRefusedDialog`.
  *
- * [parcours]: docs/02-parcours-et-ecrans.md
- * [ia]: docs/05-ia.md
- * [decisions]: docs/11-decisions.md
+ * [ia]: docs/ia.md
  */
 @Composable
 fun rememberMealCapture(onJpeg: (ByteArray) -> Unit, onCameraRefused: () -> Unit): MealCapture {
@@ -80,7 +78,7 @@ fun rememberMealCapture(onJpeg: (ByteArray) -> Unit, onCameraRefused: () -> Unit
     // L'adresse ou l'appareil photo du systeme ecrira. Nulle des que le fichier est
     // lu : c'est elle qui dit s'il y a quelque chose a supprimer.
     //
-    // **Sauvee, et pas seulement retenue** (D163). Pendant la prise de vue, Hexavore
+    // **Sauvee, et pas seulement retenue**. Pendant la prise de vue, Hexavore
     // est en arriere-plan, et Android peut le tuer -- c'est courant sur un telephone a
     // court de memoire, l'appareil photo en consomme beaucoup. Le resultat revenait a
     // une activite recreee dont l'adresse etait nulle : la photo prise et validee
@@ -111,7 +109,7 @@ fun rememberMealCapture(onJpeg: (ByteArray) -> Unit, onCameraRefused: () -> Unit
         when {
             granted -> taken?.let(takePicture::launch)
             // Android ne rouvrira plus sa boite : sans ce mot, l'appui ne produisait
-            // plus rien (D162).
+            // plus rien.
             !context.mayAskCameraAgain() -> refused()
         }
     }

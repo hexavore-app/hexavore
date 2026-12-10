@@ -17,7 +17,7 @@ import app.hexavore.domain.identity.IdGenerator
  * **C'est ici que le favori tient sa promesse de modèle vivant.** Une ligne qui cite
  * une fiche est reconstruite depuis la fiche **courante**, ramenée à la quantité du
  * favori : corriger les valeurs de ses flocons corrige tous les petits-déjeuners à
- * venir, ce que [docs/07][modele] demandait.
+ * venir, ce que [docs/donnees.md][modele] demandait.
  *
  * **Une fiche disparue ne fait pas disparaître la ligne.** Les valeurs enregistrées
  * avec le favori servent alors de repli, et la ligne rejoue ce qu'elle valait au jour
@@ -25,18 +25,16 @@ import app.hexavore.domain.identity.IdGenerator
  * seraient deux façons de perdre un favori pour un aliment supprimé.
  *
  * Le brouillon porte le lien vers son favori : c'est lui qui allume l'étoile, et il
- * tombera à la première ligne touchée ([D62][decisions]). **Il en porte aussi le nom**,
- * qui devient le titre du plat ([D118][decisions]) : c'est déjà le nom que l'utilisateur
+ * tombera à la première ligne touchée. **Il en porte aussi le nom**,
+ * qui devient le titre du plat : c'est déjà le nom que l'utilisateur
  * a choisi pour ce contenu.
  *
  * **Le brouillon est fabriqué par [CreateDraft] et non ici.** C'est elle qui sait sur
  * quel jour un brouillon s'écrit — celui qu'on regarde, sinon aujourd'hui —, et le
  * favori le datait d'aujourd'hui pour avoir bâti le sien à la main. Rejouer un plat
- * depuis la veille l'enregistrait alors sur le jour courant, en silence
- * ([D111][decisions]).
+ * depuis la veille l'enregistrait alors sur le jour courant, en silence.
  *
- * [modele]: docs/07-modele-de-donnees.md
- * [decisions]: docs/11-decisions.md
+ * [modele]: docs/donnees.md
  */
 class GetFavoriteDraft(
     private val favorites: FavoriteDishes,

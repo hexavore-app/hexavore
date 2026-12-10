@@ -1,0 +1,58 @@
+# Interface
+
+Le détail de chaque composant est dans son KDoc, dans `:core:designsystem`. Cette page porte les règles qui valent pour tous.
+
+## Le parti pris
+
+Néon sur noir profond, mais un néon **fonctionnel** : la lumière hiérarchise, elle ne décore pas.
+
+1. **Une seule chose brille à la fois par zone.**
+2. **Le fond reste sombre et neutre** : la couleur vit dans les traits, les anneaux et les lueurs, jamais en aplat large.
+3. **Une couleur porte un sens et un seul** : chaque macro a sa teinte, partout.
+
+## Couleurs
+
+| Macro | Teinte | Hex |
+|---|---|---|
+| Calories | cyan | `#00E5FF` |
+| Protéines | magenta | `#FF2D95` |
+| Glucides | violet | `#9D4EDD` |
+| Sucres | violet clair, dérivé des glucides dont ils sont une partie | `#D9A5FF` |
+| Lipides | ambre, seule teinte chaude | `#FFB020` |
+| Fibres | vert | `#39FF88` |
+
+Fond `#08080C` : le noir pur fait des bords durs autour des lueurs et bave au défilement sur OLED. Les déclinaisons (`glow`, `muted`) se dérivent par programme, jamais à la main. Les six teintes dépassent 7:1 sur le fond : elles portent du texte. **Jamais de texte foncé sur un aplat néon.**
+
+**La couleur ne porte jamais seule une information** (daltonisme : magenta et violet, cyan et vert se confondent). Chaque jauge porte un libellé ou une initiale. Là où rien ne tient, c'est la **position** : un seul ordre partout, celui de l'hexagone — **calories, protéines, fibres, glucides, sucres, lipides, dans le sens horaire depuis le haut**. Hexagone, pastilles du calendrier et barres le suivent, et il se déduit de la figure au lieu d'être recopié.
+
+**Une proposition de l'IA se distingue par la forme, jamais par une septième couleur** : contour en pointillés (mesuré en dp) et un glyphe. Les autres sources ont un contour plein et neutre. L'or est réservé à ce qui célèbre (journée parfaite, palier) et ne se compare jamais aux six.
+
+**Le thème clair** est fourni, mais secondaire : fonds inversés, macros assombries de 25 %, aucune lueur. **Lacune connue** : le cyan assombri (`#00ABBF`) tient 2,8:1 sur blanc, sous le AA, et il porte du texte (boutons, indicateurs). La corriger demande des teintes de texte propres au thème clair : c'est une décision de palette, pas un correctif d'écran. Un voile posé sur une image (l'aperçu du scan) est **sombre dans les deux thèmes**, et c'est une `Surface` (`ScrimSurface`), pour que l'encre suive le fond.
+
+## Objectifs et limites
+
+La distinction de [nutrition.md](nutrition.md#objectifs-et-limites) se lit sur les **barres**, qui portent la valeur : une barre pleine vaut l'objectif, une limite dépassée le montre. Dans l'hexagone, les six quartiers se traitent pareil, sinon une figure où trois quartiers s'allument et trois non se lirait comme un défaut. Le contour de l'objectif est tracé par-dessus et n'est jamais masqué. Un dépassement fait rétrécir l'hexagone cible, et à 150 % le quartier s'arrête en dents de scie.
+
+Une journée tenue de bout en bout vaut **une** couleur dans le calendrier, et c'est la seule.
+
+## Typographie, espace, mouvement
+
+- **Inter**, embarquée, seule police. **Chiffres tabulaires** sur tout compteur, pour qu'un total qui passe de 1 199 à 1 200 ne fasse pas sauter la mise en page.
+- Grille de 4 dp, marge d'écran 16 dp. Cible tactile **48 × 48 dp** minimum, même quand le visuel est plus petit.
+- Durées et courbes dans `Motion` : jauge 400 ms, feuille 300 ms, appui 100 ms. **Aucune animation en boucle**, sauf pendant l'attente d'une analyse. Quand le système demande zéro animation, elles tombent à zéro. Les délais qui ne sont pas des animations (annulation d'une suppression, lecture d'une célébration) vivent dans `Timing` et ne tombent pas à zéro.
+
+## Accessibilité
+
+- Contraste AA partout, AAA sur les compteurs principaux.
+- Une jauge annonce une phrase utile (« Protéines, 87 grammes sur 144 »), pas « barre de progression ».
+- Une ligne du journal est **un** nœud, avec ses actions (modifier, supprimer). L'hexagone, lui, propose six actions (une par macro) mais n'annonce aucune valeur : ce sont les barres, juste en dessous, qui les disent. Si les barres disparaissent, l'hexagone doit reprendre l'annonce.
+- La mise en page tient à 200 % de police (`sp` partout, aucune hauteur fixe sur un conteneur de texte).
+- Une action destructrice ne s'atteint jamais par le seul balayage : le balayage change de jour.
+
+## Ressources
+
+Seul `:core:designsystem` définit une couleur (`MacroColors.kt`, `NeonTheme.kt`) ou une durée (`Motion.kt`). Hors de ce module, la règle detekt `HardcodedColor` le refuse. Les dimensions et les durées en dur ne sont tenues que par la relecture : une règle sur les `.dp` faisait autant de faux positifs que de vrais.
+
+`values/colors.xml` répète les six teintes et deux fonds, parce que l'icône de lancement et le fond de fenêtre se lisent avant Compose. `LauncherIconTest` tient cette répétition et la géométrie de l'icône (les six quartiers séparés par une fente, dans le disque visible sous tous les masques).
+
+Les barres système se règlent **dans le thème de fenêtre**, jamais dans le code : Android 15 a rendu obsolètes les appels qui les colorent, et le Play Store les signale. La règle `DeprecatedSystemBars` le vérifie.

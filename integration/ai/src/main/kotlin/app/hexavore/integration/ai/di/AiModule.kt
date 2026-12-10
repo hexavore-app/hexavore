@@ -38,12 +38,12 @@ import javax.inject.Singleton
  * du projet, et le premier appelant pressé y aurait branché autre chose.
  *
  * **[NetworkLog] vient de `:app`**, comme `ClientIdentity` pour Open Food Facts :
- * c'est l'application qui sait si elle est en `debug`, et [docs/05][ia] veut qu'un
+ * c'est l'application qui sait si elle est en `debug`, et [docs/ia.md][ia] veut qu'un
  * journal réseau détaillé n'existe que là. Ce module n'a pas à connaître les
  * variantes de build.
  *
- * [ia]: docs/05-ia.md
- * @see docs/06-architecture.md
+ * [ia]: docs/ia.md
+ * @see docs/architecture.md
  */
 @Module
 @InstallIn(SingletonComponent::class)

@@ -5,8 +5,8 @@ import java.time.LocalTime
 /**
  * Le moment de la journée auquel un plat se rattache.
  *
- * **Ce n'est pas le retour des repas nommés de [D06][decisions].** Ce que [D31][decisions]
- * a écarté est la **case à choisir avant d'enregistrer**, pour répondre à une question
+ * **Ce n'est pas un retour des repas nommés.** Ce qu'on a écarté est la
+ * **case à choisir avant d'enregistrer**, pour répondre à une question
  * que personne ne se pose. Ici, personne ne choisit rien : le moment se déduit de
  * l'heure, il ne coûte aucun geste, et il ne range le plat nulle part — les plats
  * restent une liste chronologique. Il sert à **nommer** un plat pour qu'une liste
@@ -14,8 +14,6 @@ import java.time.LocalTime
  *
  * La correction, elle, reste possible : un dîner noté le lendemain matin porterait
  * sinon le nom du petit-déjeuner, puisque l'heure d'un plat est celle de sa saisie.
- *
- * [decisions]: docs/11-decisions.md
  */
 enum class MealMoment {
     BREAKFAST,

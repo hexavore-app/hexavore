@@ -35,10 +35,10 @@ import dagger.hilt.components.SingletonComponent
  * **Séparé de [GoalUseCaseModule] puis de [FoodUseCaseModule]**, chaque fois parce
  * qu'un seul module atteignait le seuil de fonctions de detekt. La réponse du projet
  * est de découper selon ce que les choses sont, pas de relever le seuil
- * ([docs/10][qualite]) — et les deux fois, la coupure existait déjà dans la lecture :
+ * ([docs/developpement.md][qualite]) — et les deux fois, la coupure existait déjà dans la lecture :
  * ces cas d'usage parlent de plats, les autres d'objectifs et de fiches.
  *
- * [qualite]: docs/10-qualite-et-livraison.md
+ * [qualite]: docs/developpement.md
  */
 @Module
 @InstallIn(SingletonComponent::class)
@@ -87,9 +87,7 @@ object DomainModule {
      *
      * Elle a besoin d'une horloge et d'un générateur d'identifiants parce que la copie
      * est **un autre plat** : son heure est celle de la copie, et ses identifiants sont
-     * neufs ([D143][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * neufs.
      */
     @Provides
     fun copyDishToDate(diary: DiaryRepository, clock: Clock, ids: IdGenerator): CopyDishToDate =

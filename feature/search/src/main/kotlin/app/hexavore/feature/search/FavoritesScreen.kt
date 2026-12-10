@@ -57,9 +57,7 @@ internal fun FavoritesRoute(
  * Choisir un plat déjà composé, pour le rejouer.
  *
  * **Un appui long y ouvre « Modifier » et « Supprimer »**, comme sur un plat de
- * l'accueil. C'est un revirement sur [D62][decisions], qui réservait ces gestes à
- * l'étoile de l'écran de validation pour n'avoir qu'un endroit à tenir : la liste est
- * pourtant le seul endroit où l'on regarde ses favoris **en tant que liste**, donc le
+ * l'accueil. La liste est le seul endroit où l'on regarde ses favoris **en tant que liste**, donc le
  * seul où l'on s'aperçoit qu'il y en a un de trop ou un à corriger — et y arriver par
  * l'étoile demandait de rejouer le favori, c'est-à-dire d'ouvrir un repas qu'on ne
  * voulait pas noter.
@@ -67,8 +65,6 @@ internal fun FavoritesRoute(
  * Choisir ouvre l'écran de validation **prérempli et modifiable** : un favori est un
  * modèle, pas un raccourci d'écriture. Corriger la quantité avant d'enregistrer est le
  * cas courant, pas l'exception.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 internal fun FavoritesScreen(
@@ -84,7 +80,7 @@ internal fun FavoritesScreen(
             modifier = Modifier
                 .fillMaxSize()
                 // Comme la recherche, sa voisine : sans cela, le titre passait sous
-                // l'heure et « Retour » sous la barre de geste (D163).
+                // l'heure et « Retour » sous la barre de geste.
                 .safeDrawingPadding()
                 .padding(horizontal = Spacing.screenMargin),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),

@@ -18,8 +18,7 @@ import androidx.room.PrimaryKey
  * triable en SQL, lisible à l'œil dans un export. `loggedAt` est l'instant en
  * millisecondes UTC, et sert au classement à l'intérieur d'une journée.
  *
- * @see docs/07-modele-de-donnees.md
- * @see docs/11-decisions.md — D31, D32
+ * @see docs/donnees.md
  */
 @Entity(
     tableName = "dish",
@@ -51,9 +50,7 @@ data class DishEntity(
      * En `SET NULL` : supprimer un favori **délie** les plats qui en venaient au lieu
      * de les effacer. Un journal est un registre d'événements, et le modèle qui a servi
      * à composer un repas n'a pas à emporter le repas en disparaissant — c'est la même
-     * règle que pour un aliment personnel supprimé ([D62][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * règle que pour un aliment personnel supprimé.
      */
     @ColumnInfo(name = "favorite_id")
     val favoriteId: String? = null,

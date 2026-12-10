@@ -12,7 +12,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 /**
- * La case de la tendance sous la courbe de poids : allumée d'abord, puis retenue (D159).
+ * La case de la tendance sous la courbe de poids : allumée d'abord, puis retenue.
  *
  * Sur de vraies `SharedPreferences`, sous Robolectric : ce qui s'éprouve est qu'un
  * choix **survit** à l'objet qui l'a écrit — c'est-à-dire à la fermeture de l'écran, et

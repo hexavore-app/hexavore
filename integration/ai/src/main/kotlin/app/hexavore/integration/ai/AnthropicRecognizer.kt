@@ -16,11 +16,11 @@ import java.net.SocketTimeoutException
 import java.util.Base64
 
 /**
- * Anthropic, et les trois arbitrages que son API impose à [docs/05][ia].
+ * Anthropic, et les trois arbitrages que son API impose à [docs/ia.md][ia].
  *
  * ### Le raisonnement reste actif, et l'économie passe par l'effort
  *
- * [docs/05][ia] écrit « pas de raisonnement demandé — il coûterait des jetons sans
+ * [docs/ia.md][ia] écrit « pas de raisonnement demandé — il coûterait des jetons sans
  * améliorer une tâche de perception ». L'intention est juste ; le moyen ne l'est
  * plus. Sur les modèles actuels le raisonnement est **actif par défaut**, et le
  * levier recommandé pour dépenser moins est de baisser l'effort, pas de le couper :
@@ -37,18 +37,16 @@ import java.util.Base64
  *
  * `temperature` est retirée de l'API et rend un `400` ; [MAX_TOKENS] est large parce
  * que le plafond couvre le raisonnement **et** la réponse — les 1 024 jetons de
- * [docs/05][ia] tronqueraient le JSON en silence.
+ * [docs/ia.md][ia] tronqueraient le JSON en silence.
  *
  * ### Un refus n'est pas une réponse illisible
  *
  * Les classificateurs peuvent décliner une requête : la réponse est alors un `200`
  * parfaitement lisible, sans contenu. La ranger dans `Unparseable` annoncerait un
  * défaut technique là où il n'y en a pas, et inviterait à réessayer à l'identique ce
- * qui vient d'être refusé. C'est [AiError.NothingRecognized] — le raisonnement de
- * [D72][decisions], appliqué à une issue qu'il n'avait pas prévue.
+ * qui vient d'être refusé. C'est [AiError.NothingRecognized].
  *
- * [ia]: docs/05-ia.md
- * [decisions]: docs/11-decisions.md
+ * [ia]: docs/ia.md
  */
 internal class AnthropicRecognizer(
     private val api: AnthropicApi,
@@ -206,7 +204,7 @@ internal fun Response<AnthropicResponse>.toAiError(): AiError = when (code()) {
     PAYMENT_REQUIRED, TOO_MANY_REQUESTS -> AiError.QuotaExceeded
     // **Deux codes pour un seul etat.** Anthropic a le sien -- `529`, `overloaded_error`
     // -- en plus du `503` que tout le monde rend. Les traduire ensemble evite que le
-    // meme embouteillage se lise de deux facons selon le fournisseur (D156).
+    // meme embouteillage se lise de deux facons selon le fournisseur.
     SERVICE_UNAVAILABLE, OVERLOADED -> AiError.ProviderBusy
     else -> AiError.Server(code(), detail())
 }

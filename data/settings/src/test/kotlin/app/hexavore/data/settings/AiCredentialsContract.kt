@@ -17,15 +17,13 @@ import org.junit.Test
  *
  * Le port naît avec deux implémentations — celle en mémoire, contre laquelle l'écran
  * est écrit, et celle qui chiffre — donc il rejoint un contrat **dès sa naissance**,
- * sans attendre qu'un défaut le rappelle ([D53][decisions]).
+ * sans attendre qu'un défaut le rappelle.
  *
  * **Ce qu'il ne prouve pas, et qui compte ici plus qu'ailleurs : le chiffrement.** Les
  * cas éprouvent le magasin, pas l'algorithme — la clé enregistrée se relit, un
  * effacement efface, un fournisseur actif le reste. Que la clé soit illisible sur le
  * disque et que le trousseau matériel la protège ne se vérifie que sur un appareil.
  * C'est la couture qu'ouvre `SecretCipher`, et elle est écrite plutôt que subie.
- *
- * [decisions]: docs/11-decisions.md
  */
 abstract class AiCredentialsContract {
     /** Le magasin sous test, vide. Tout ce que les cas contiennent y entre par les ports. */

@@ -31,15 +31,13 @@ import javax.inject.Inject
  * **Le profil, la pesée et l'objectif sont lus une seule fois**, à l'ouverture, et non
  * observés. Un flux ferait revenir l'état enregistré par-dessus une saisie en cours :
  * il suffirait que l'écriture aboutisse pendant qu'on tape pour que le champ reparte en
- * arrière. C'est le même raisonnement qu'en [D56][decisions] pour la destination de
+ * arrière. C'est le même raisonnement que pour la destination de
  * départ — ce qui se décide à l'ouverture se lit à l'ouverture.
  *
- * **Deux modes, et un seul décide des six chiffres** ([D60][decisions]). En calculé,
+ * **Deux modes, et un seul décide des six chiffres**. En calculé,
  * ils suivent le profil en direct ; en manuel, ils viennent de la saisie et **aucun
  * recalcul n'y touche**. Le plan continue d'être calculé dans les deux cas, parce que
  * revenir au calcul ne doit pas demander de quitter l'écran.
- *
- * [decisions]: docs/11-decisions.md
  */
 @HiltViewModel
 internal class ProfileViewModel @Inject constructor(
@@ -55,11 +53,9 @@ internal class ProfileViewModel @Inject constructor(
     val uiState: StateFlow<ProfileUiState> = state
 
     /**
-     * Les corrections pas encore enregistrées, gardées à travers la mort du processus
-     * ([D166][decisions]). L'objectif enregistré, lui, se relit toujours dans la base :
+     * Les corrections pas encore enregistrées, gardées à travers la mort du processus.
+     * L'objectif enregistré, lui, se relit toujours dans la base :
      * c'est contre lui que la boîte de confirmation compare.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     private val memory = FormMemory(savedStateHandle, MEMORY_KEY, ProfileMemory.serializer())
 
@@ -83,7 +79,7 @@ internal class ProfileViewModel @Inject constructor(
                             )
                             .planned(calculate)
                     },
-                    // Un echec de lecture se dit (D39). Presenter un formulaire vide
+                    // Un echec de lecture se dit. Presenter un formulaire vide
                     // laisserait croire qu'aucun profil n'existe, et l'enregistrer
                     // ecraserait celui qui est en base.
                     onFailure = { current.copy(loaded = true, unreadable = true) },
@@ -214,7 +210,7 @@ internal class ProfileViewModel @Inject constructor(
 
 // Hors de la classe : ce sont des conversions d'etat, pas des capacites de l'ecran.
 // C'est aussi la reponse du projet au seuil de fonctions de detekt -- sortir ce qui
-// n'appartient pas au type plutot que relever le seuil (docs/10).
+// n'appartient pas au type plutot que relever le seuil (docs/developpement.md).
 
 /**
  * Ce que le calcul propose pour ce formulaire, ou `null` s'il y manque une réponse.

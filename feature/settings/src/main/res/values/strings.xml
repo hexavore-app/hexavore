@@ -7,7 +7,7 @@
     <string name="profile_edit">Edit</string>
     <string name="profile_cancel">Discard changes</string>
 
-    <!-- D04 made visible: correcting a target changes none of them, it opens a new one.
+    <!-- Correcting a target changes none of them, it opens a new one.
          Without this sentence, the user would think they were repainting their month. -->
     <string name="profile_history_note">If you change your targets, days already logged keep the ones that applied that day.</string>
 
@@ -25,7 +25,7 @@
     <!-- A weight reading is a dated fact: opening this screen does not create one. -->
     <string name="profile_weight_note">Correcting this weight adds a weigh-in dated today. Leave it and nothing\'s added.</string>
 
-    <!-- Deux questions la ou il n'y en avait qu'une (D137). -->
+    <!-- Deux questions la ou il n'y en avait qu'une. -->
     <string name="profile_privacy">Everything here stays on your phone. No account, no server, nothing sent anywhere.</string>
     <string name="profile_work_title">Your working day</string>
     <string name="profile_work_body">What you do most of the time, on weekdays. Workouts go just below, once and for all.</string>
@@ -57,9 +57,9 @@
     <string name="profile_horizon_twelve">In 12 months</string>
     <string name="profile_horizon_reachable">At a healthy pace: %1$s</string>
     <string name="profile_pace">About %1$.2f kg a week.</string>
-    <!-- The same pace in pounds, for imperial (D162). -->
+    <!-- The same pace in pounds, for imperial. -->
     <string name="profile_pace_pounds">About %1$.2f lb a week.</string>
-    <!-- The estimated expenditure is already below the floor: no deficit fits (D160). -->
+    <!-- The estimated expenditure is already below the floor: no deficit fits. -->
     <string name="profile_no_deficit">Your estimated burn (%1$d kcal) is already below the recommended minimum of %2$d kcal, so no deficit: your target stays at your burn. Have a chat with a health professional.</string>
     <string name="profile_capped">Too fast for your health. At a healthy pace, you\'d reach your target weight around %1$s.</string>
     <string name="profile_carbs_low">At this calorie level there\'s little room left for carbs. A slightly higher target would be easier to stick to.</string>
@@ -132,7 +132,7 @@
     <string name="profile_unreadable_title">Oops, can\'t load your profile</string>
     <string name="profile_unreadable_body">Nothing\'s lost, your profile and target are still there. Try again.</string>
 
-    <!-- The hub, born with its second section (D59). -->
+    <!-- The hub, born with its second section. -->
     <!-- The cross of the two screens that were silent to the screen reader. -->
     <string name="settings_close">Close the settings</string>
     <string name="ai_close">Close</string>
@@ -163,15 +163,15 @@
     <!-- The providers screen. -->
     <string name="ai_title">AI</string>
     <!-- Ce que personne ne lit dans un paragraphe : c'est gratuit. La reponse qui
-         decide si quelqu'un configure une cle ou referme l'ecran (D138). -->
+         decide si quelqu'un configure une cle ou referme l'ecran. -->
     <string name="ai_free_title">%1$s is free</string>
-    <!-- In everyday words (D178): "tier" and "everyday use" did not say that a day's meals
+    <!-- In everyday words: "tier" and "everyday use" did not say that a day's meals
          fit in it with room to spare. -->
     <string name="ai_free_body">An account is all you need, and the free tier easily covers a day of meals. No subscription, no card. The key (a personal code to paste here) takes two minutes to get, once.</string>
-    <!-- What a key is, before saying where it stays (D178). -->
+    <!-- What a key is, before saying where it stays. -->
     <string name="ai_intro">A key is a personal code linking Hexavore to your account with an AI provider. It stays encrypted on your phone, and requests go straight to the provider: Hexavore has no server.</string>
 
-    <!-- The usage counter. The date of the reading accompanies the amount: docs/05 wants
+    <!-- The usage counter. The date of the reading accompanies the amount: docs/ia.md wants
          the price table dated and flagged as indicative, because an out-of-date estimate
          presented as exact would be worse than no estimate at all. -->
     <string name="ai_usage_billing">Hexavore doesn\'t estimate costs. Only your provider\'s bill counts.</string>
@@ -195,25 +195,25 @@
     <string name="ai_reveal">Show the key</string>
     <string name="ai_hide">Hide the key</string>
     <!-- One gesture where there were two: validating tests, then saves, and stops at the
-         first refusal (D156). "Test" and "Erase the key" are gone. -->
+         first refusal. "Test" and "Erase the key" are gone. -->
     <string name="ai_validate">Validate the key</string>
     <string name="ai_validating">Checking…</string>
     <string name="ai_in_use">In use</string>
     <string name="ai_advanced">Advanced settings</string>
 
     <!-- The button that opens the retrieval screen. The one wall every tester stopped at
-         was a small underlined link (D156). -->
+         was a small underlined link. -->
     <string name="ai_key_get">Get the key</string>
 
     <!-- Pasting takes a long press then a system bubble to aim at, on a field masked by
          dots: the gesture testers miss on their way back from the browser. A button
-         reduces it to one tap (D157). -->
+         reduces it to one tap. -->
     <string name="ai_key_paste">Paste the key</string>
     <string name="ai_key_paste_empty">Nothing to paste. Copy the key on the site first, then come back.</string>
 
     <!-- ===== Getting a key =========================================================
          A screen, not a discreet link: it announces that you are leaving the app, says
-         nobody can do this step for you, and that it is done only once (D156). The steps
+         nobody can do this step for you, and that it is done only once. The steps
          are short and depend on no exact label: consoles change shape several times a
          year. -->
     <string name="ai_get_title">Get a key</string>
@@ -237,7 +237,7 @@
 
     <!-- ===== Backup ================================================================
          The project\'s guarantee of reversibility: an open format, an export that works,
-         and an erase that keeps its promise (docs/09). -->
+         and an erase that keeps its promise (docs/donnees.md). -->
     <string name="settings_backup_title">Backup</string>
     <string name="settings_backup_subtitle">Export, restore or erase everything</string>
 
@@ -260,7 +260,7 @@
     <string name="backup_restore_confirm_title">Replace all your data?</string>
     <string name="backup_restore_confirm_body">The file replaces everything on this phone, no merging. We keep a copy just before: if you picked the wrong file, you can go back from this screen.</string>
     <string name="backup_restore_confirm_accept">Choose a file</string>
-    <!-- Plurals: a backup holding a single food read "1 foods noted" (D162). -->
+    <!-- Plurals: a backup holding a single food read "1 foods noted". -->
     <plurals name="backup_restored">
         <item quantity="one">Restored, %1$d food noted</item>
         <item quantity="other">Restored, %1$d foods noted</item>
@@ -269,7 +269,7 @@
     <string name="backup_unreadable">Can\'t read this file. Nothing changed.</string>
     <string name="backup_restore_failed">The restore failed. A copy of your previous data is on the phone.</string>
 
-    <!-- Going back to the safety copy (D162): the restore dialog promised it, and no
+    <!-- Going back to the safety copy: the restore dialog promised it, and no
          screen offered it. The card only shows after a restore, which leaves the copy. -->
     <string name="backup_undo_title">Go back</string>
     <string name="backup_undo_body">Puts your log back as it was before the %1$s restore. Photos only come back if the app hasn\'t been restarted since.</string>
@@ -282,7 +282,7 @@
     </plurals>
 
     <string name="backup_erase_title">Erase all my data</string>
-    <!-- The copy kept before a restore is named (D162): it survived the erase, and the
+    <!-- The copy kept before a restore is named: it survived the erase, and the
          whole log stayed on the phone. -->
     <string name="backup_erase_body">Deletes your log, photos, profile, targets, weigh-ins, keys and accounts, plus the copy kept before the last restore. Files you already exported stay put.</string>
     <string name="backup_erase_action">Erase everything</string>
@@ -296,8 +296,7 @@
     <string name="backup_erased">Everything\'s been erased</string>
 
     <!-- ===== Appearance ===========================================================
-         The section docs/02 announced and that opened nothing. It opens the theme, the
-         units, the dish style and the language. -->
+         It opens the theme, the units, the dish style and the language. -->
     <!-- Photos kept with dishes: the setting, what they weigh, and a way to erase them.
          A section of their own rather than a checkbox in Appearance: what it decides is
          not what you see but what gets written to disk. -->
@@ -364,26 +363,26 @@
 
     <string name="notices_title">Notifications</string>
     <string name="notices_close">Close</string>
-    <!-- The dots, and the dots alone (D162): the screen also holds the reminders, which
+    <!-- The dots, and the dots alone: the screen also holds the reminders, which
          ring and need a permission, and the sentence seemed to speak of them. -->
     <string name="notices_intro">Dots are just coloured marks in the app: no sound, nothing on the lock screen, no permission. Each one goes away once the issue is sorted. Only the reminders, further down, ring outside the app.</string>
     <string name="settings_section_flagged">Something to sort out here</string>
     <string name="notices_active_now">On right now</string>
 
     <string name="notices_ai_absent_title">No AI set up</string>
-    <!-- The bar is no longer dimmed without a key: it turns red and says what is missing (D162). -->
+    <!-- The bar is no longer dimmed without a key: it turns red and says what is missing. -->
     <string name="notices_ai_absent_body">On the profile icon, as long as there\'s no key. Without one, the analysis bar turns red and says what\'s missing.</string>
 
     <string name="notices_ai_rejected_title">AI key rejected</string>
     <string name="notices_ai_rejected_body">On the profile icon, when the last analysis was rejected. Otherwise analysis would stop working without a word.</string>
 
     <string name="notices_weight_title">No weigh-in for a week</string>
-    <!-- The trend no longer falls silent since D159: it is the adjustment that lacks ground (D162). -->
+    <!-- The trend does not fall silent: it is the adjustment that lacks ground. -->
     <string name="notices_weight_body">On the weight icon. Without regular weigh-ins, the weekly adjustment has nothing to go on.</string>
 
     <string name="notices_yesterday_title">Nothing logged yesterday</string>
     <string name="notices_yesterday_body">On yesterday\'s dot in the calendar. Tap that day to add the meal you forgot.</string>
-    <!-- The way back from "Don't show tips again" (D179). -->
+    <!-- The way back from "Don't show tips again". -->
     <string name="notices_tips_title">Tips when the app opens</string>
     <string name="notices_tips_body">Now and then, when you open the app, a tip you might not guess. Each one once, never two at a time.</string>
 
@@ -415,14 +414,14 @@
     <string name="settings_contact_site">The site</string>
     <string name="settings_contact_github">The code and issues</string>
     <string name="settings_contact_mail">Write to us</string>
-    <!-- The rating request from the opening, always within reach (D179). -->
+    <!-- The rating request from the opening, always within reach. -->
     <string name="settings_contact_rate">Rate Hexavore on the Play Store</string>
-    <!-- When nothing on the phone can open a card's address, in Contact as in About
-         (D162). It points to the address, written on the card for that reason. -->
+    <!-- When nothing on the phone can open a card's address, in Contact as in About.
+         It points to the address, written on the card for that reason. -->
     <string name="settings_link_unavailable">No app on this phone can open this link. The address is on the card, so you can copy it.</string>
 
     <!-- ===== About ================================================================
-         What the app is, and what it owes to others (D161): the privacy policy that
+         What the app is, and what it owes to others: the privacy policy that
          Google Play wants reachable from inside the app, the medical warning, where the
          nutrition data comes from, and the licences of what the APK carries. -->
     <string name="settings_about_title">About</string>

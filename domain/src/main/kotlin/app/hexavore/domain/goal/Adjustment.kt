@@ -19,9 +19,9 @@ const val SIGNIFICANT_GAP_KG_PER_WEEK = 0.15
  * La correction maximale d'un seul ajustement, en kcal par jour.
  *
  * Plus brutal, le système surcorrige : l'utilisateur voit son objectif osciller et perd
- * confiance ([docs/03][calculs]).
+ * confiance ([docs/nutrition.md][calculs]).
  *
- * [calculs]: docs/03-nutrition-calculs.md
+ * [calculs]: docs/nutrition.md
  */
 const val MAX_ADJUSTMENT_KCAL = 150.0
 
@@ -45,7 +45,7 @@ private const val DAYS_PER_WEEK = 7.0
 /**
  * L'écart **persistant** entre le rythme annoncé et le rythme réel, en kg par semaine.
  *
- * Positif quand on va moins vite qu'annoncé — la convention de [docs/03][calculs] :
+ * Positif quand on va moins vite qu'annoncé — la convention de [docs/nutrition.md][calculs] :
  * `écart = pente visée − pente réelle`.
  *
  * **Deux semaines consécutives, et dans le même sens.** Une seule semaine ne prouve
@@ -56,7 +56,7 @@ private const val DAYS_PER_WEEK = 7.0
  * `null` dès qu'une des deux pentes manque — sous trois pesées par fenêtre, il n'y en a
  * pas — ou dès que l'écart n'est pas significatif deux fois de suite.
  *
- * [calculs]: docs/03-nutrition-calculs.md
+ * [calculs]: docs/nutrition.md
  */
 fun List<WeightEntry>.persistentGap(aimedWeeklyKg: Double, on: LocalDate): Double? {
     val now = gapOn(aimedWeeklyKg, on)

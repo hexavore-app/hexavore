@@ -21,7 +21,7 @@ import java.time.LocalDate
  * permet d'isoler **un** garde-fou à la fois. Avec un profil réel, deux d'entre eux
  * mordent souvent ensemble, et le test ne dirait plus lequel.
  *
- * @see docs/03-nutrition-calculs.md
+ * @see docs/nutrition.md
  */
 class GoalSafetyPolicyTest {
     // --- 1. Vitesse : 1 % du poids par semaine en perte, 0,5 % en prise ---------
@@ -110,7 +110,7 @@ class GoalSafetyPolicyTest {
 
     @Test
     fun `sous le plancher, une perte tombe a zero au lieu de devenir une prise`() {
-        // D160. Femme, depense de 1 000 kcal : le plancher a 1 200 remontait l'objectif
+        // Femme, depense de 1 000 kcal : le plancher a 1 200 remontait l'objectif
         // de 200 kcal au-dessus de la depense, et faisait d'une perte une prise.
         val budget = apply(rawDeltaKcal = -150.0, tdee = 1_000.0, currentWeightKg = 45.0, sex = Sex.FEMALE)
 
@@ -142,7 +142,7 @@ class GoalSafetyPolicyTest {
 
     @Test
     fun `au-dessus du plancher, il ne retient qu une part du deficit et n annonce rien`() {
-        // Le cas d'avant D160, inchange : le deficit est reduit, pas annule, et une date
+        // Le cas ordinaire : le deficit est reduit, pas annule, et une date
         // reste a proposer.
         val budget = apply(rawDeltaKcal = -350.0, tdee = 1_500.0, currentWeightKg = 60.0, sex = Sex.FEMALE)
 
@@ -178,8 +178,7 @@ class GoalSafetyPolicyTest {
         // personne ne le verrait -- l'objectif resterait plausible.
         //
         // Sur trois depenses, dont deux sous le plancher d'un homme : c'est la que la
-        // propriete ne tenait pas, et un seul TDEE confortable ne pouvait pas le voir
-        // (D160).
+        // propriete ne tenait pas, et un seul TDEE confortable ne pouvait pas le voir.
         val demandes = listOf(-2_000.0, -900.0, -350.0, -10.0, 0.0, 10.0, 350.0, 900.0, 2_000.0)
         val depenses = listOf(900.0, 1_400.0, 2_400.0)
 

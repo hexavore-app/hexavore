@@ -16,7 +16,7 @@ import app.hexavore.domain.time.Clock
  *
  * Un tour qui désigne un hexagone sans aires et six compteurs à zéro explique des
  * dessins vides. Ce qu'on veut montrer — *voici ce que devient une journée notée* — a
- * besoin d'une journée notée ([D141][decisions]).
+ * besoin d'une journée notée.
  *
  * ### Écrites, puis effacées
  *
@@ -30,8 +30,6 @@ import app.hexavore.domain.time.Clock
  * c'est ce qui permet de les retrouver au lancement suivant si l'application a été
  * fermée pendant le tour, plutôt que de laisser trois plats fantômes dans le journal de
  * quelqu'un.
- *
- * [decisions]: docs/11-decisions.md
  */
 class ShowTourSample(private val diary: DiaryRepository, private val clock: Clock) {
     suspend operator fun invoke() {
@@ -83,7 +81,7 @@ class HideTourSample(private val diary: DiaryRepository) {
 /**
  * Ce plat est-il l'un de ceux que le tour a posés ?
  *
- * **La progression s'en sert pour ne pas les compter** ([D158][decisions]). Ils passent
+ * **La progression s'en sert pour ne pas les compter**. Ils passent
  * par le vrai journal — c'est ce qui permet au tour de montrer l'application en train de
  * fonctionner —, donc tout ce qui lit le journal les voit. L'hexagone et la liste
  * doivent les voir ; la progression, non : elle décernait « Première photo » et
@@ -92,8 +90,6 @@ class HideTourSample(private val diary: DiaryRepository) {
  *
  * Reconnus à leur identifiant, qui est fixe pour cette raison même : c'est déjà lui qui
  * permet de les retrouver pour les effacer au lancement suivant.
- *
- * [decisions]: docs/11-decisions.md
  */
 internal fun Dish.isTourSample(): Boolean = id.value in TOUR_DISH_IDS
 

@@ -15,7 +15,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
 
     // Le jour regarde a deux implementations -- celle-ci et le faux de :core:testing --
-    // et D53 veut qu'un seul jeu de cas les eprouve toutes les deux.
+    // et un seul jeu de cas les eprouve toutes les deux.
     testImplementation(projects.core.testing)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.junit.jupiter)

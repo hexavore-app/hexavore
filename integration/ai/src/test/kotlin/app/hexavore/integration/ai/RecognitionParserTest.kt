@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
 /**
- * Les cas que `docs/10` déclare obligatoires : JSON entouré de texte, tronqué, unité
+ * Les cas que `docs/developpement.md` déclare obligatoires : JSON entouré de texte, tronqué, unité
  * inconnue, confiance hors bornes, tableau vide.
  *
  * C'est la seule règle de ce module qui s'éprouve sans réseau — tout le reste est
@@ -83,7 +83,7 @@ class RecognitionParserTest {
 
     @Test
     fun `un tableau vide n est pas un succes silencieux`() {
-        // La promesse de docs/05 : jamais de liste vide. Sans ce cas, l'ecran de
+        // La promesse de docs/ia.md : jamais de liste vide. Sans ce cas, l'ecran de
         // validation s'ouvrirait sans aucune ligne et sans rien dire.
         assertEquals(RecognitionOutcome.Failed(AiError.NothingRecognized), parseRecognition("[]"))
     }

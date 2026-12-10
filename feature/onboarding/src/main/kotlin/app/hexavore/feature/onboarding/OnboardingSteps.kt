@@ -31,22 +31,20 @@ import kotlin.math.roundToInt
 /**
  * **2. Vous.** Date de naissance, sexe, taille, poids actuel.
  *
- * Rien n'est pré-rempli, et **tout est exigé** ([D56][decisions]). Une valeur plausible
+ * Rien n'est pré-rempli, et **tout est exigé**. Une valeur plausible
  * affichée dans un champ serait acceptée par distraction, et une valeur par défaut
  * appliquée en silence donnerait l'objectif de quelqu'un d'autre.
  *
- * **Et tout est borné** ([D160][decisions]) : la naissance par le sélecteur lui-même, la
+ * **Et tout est borné** : la naissance par le sélecteur lui-même, la
  * taille et le poids par une phrase sous le champ, qui donne la plage en chiffres. Le
  * poids se juge sur la taille — c'est leur couple qui fait un IMC impossible.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 internal fun AboutYouStep(answers: OnboardingAnswers, today: LocalDate, onAnswers: (OnboardingAnswers) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
         StepTitle(stringResource(R.string.onboarding_you_title))
         // **A l'endroit ou l'on commence a saisir**, et une seule fois : ce qu'on
-        // demande ici ne part nulle part, et personne n'a a le deviner (D137).
+        // demande ici ne part nulle part, et personne n'a a le deviner.
         Body(stringResource(R.string.onboarding_privacy))
 
         BirthDateField(
@@ -69,7 +67,7 @@ internal fun AboutYouStep(answers: OnboardingAnswers, today: LocalDate, onAnswer
         if (answers.sex == Sex.UNSPECIFIED) Body(stringResource(R.string.onboarding_sex_unspecified_note))
 
         // Les champs du design system, en metrique : ce sont ceux du profil et du
-        // journal, et leurs bornes se disent avec les memes phrases (D160).
+        // journal, et leurs bornes se disent avec les memes phrases.
         HeightFields(
             centimetres = answers.heightCm,
             units = UnitSystem.METRIC,
@@ -90,15 +88,13 @@ internal fun AboutYouStep(answers: OnboardingAnswers, today: LocalDate, onAnswer
 /**
  * **3. Activité.** Deux questions : le métier, puis le sport.
  *
- * **Une seule question mélangeait deux choses** ([D137][decisions]). Un maçon qui ne
+ * **Une seule question mélangeait deux choses**. Un maçon qui ne
  * fait aucun sport dépense davantage qu'un cadre qui court trois fois par semaine, et
  * les deux se reconnaissaient dans « modérément actif » : chacun choisissait au jugé.
  *
  * Le métier se dit par un exemple concret et non par un adjectif — « debout, sans
  * porter de charge » se répond en une seconde. Le sport se compte en séances, ce qui
  * ne demande de se comparer à personne.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 internal fun ActivityStep(answers: OnboardingAnswers, onAnswers: (OnboardingAnswers) -> Unit) {
@@ -128,12 +124,10 @@ internal fun ActivityStep(answers: OnboardingAnswers, onAnswers: (OnboardingAnsw
 /**
  * **4. Objectif.** Trois cartes, puis poids cible et échéance.
  *
- * L'échéance est **trois pastilles** et non un calendrier ([D56][decisions]) : une date
+ * L'échéance est **trois pastilles** et non un calendrier : une date
  * exacte n'a aucune valeur en soi, ce qui compte est le rythme. Une quatrième pastille
  * apparaît quand les garde-fous ont calculé une date atteignable — c'est ce qui
  * remplace la « date libre » que la conception prévoyait.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 internal fun ObjectiveStep(
@@ -184,7 +178,7 @@ internal fun ObjectiveStep(
                 )
             }
 
-            // L'apercu de rythme que docs/02 demande. Il vient du plan et non d'un
+            // L'apercu de rythme. Il vient du plan et non d'un
             // calcul local : deux calculs du meme nombre finissent par diverger, et
             // celui-ci doit dire la meme chose que l'ecran suivant. Il se tait sur un
             // poids vise refuse : son rythme serait celui d'un objectif qu'on ne
@@ -197,11 +191,9 @@ internal fun ObjectiveStep(
 /**
  * Le rythme que l'objectif produit — ou pourquoi il n'en produit aucun.
  *
- * Quand la dépense estimée est déjà sous le plancher calorique, aucun déficit ne tient
- * ([D160][decisions]) : l'aperçu annonçait alors « 0,00 kg par semaine » sous « Perdre du
+ * Quand la dépense estimée est déjà sous le plancher calorique, aucun déficit ne tient:
+ * l'aperçu annonçait alors « 0,00 kg par semaine » sous « Perdre du
  * poids », ce qui se lisait comme une panne.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 internal fun Pace(plan: GoalPlan) {

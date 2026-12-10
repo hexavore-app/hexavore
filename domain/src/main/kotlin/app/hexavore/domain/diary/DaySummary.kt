@@ -33,8 +33,6 @@ data class DishSummary(
  * [logged] distingue « rien noté » de « rien mangé ». Une journée sans saisie n'est
  * pas une journée à zéro : la compter comme telle fausserait les moyennes du
  * calendrier et déclencherait des suggestions d'ajustement absurdes.
- *
- * @see docs/02-parcours-et-ecrans.md
  */
 data class DaySummary(
     val date: LocalDate,
@@ -48,22 +46,20 @@ data class DaySummary(
      */
     val zone: ZoneId,
     /**
-     * L'objectif **actif ce jour-là**, et non celui d'aujourd'hui ([D04][decisions]).
+     * L'objectif **actif ce jour-là**, et non celui d'aujourd'hui.
      *
      * `null` pour une journée antérieure au premier objectif — avant l'onboarding, ou
      * pour une journée notée avant qu'un objectif ait été posé. Ce n'est pas un cas
      * d'erreur : une telle journée n'a rien à quoi se comparer, et lui appliquer
      * l'objectif courant serait la juger sur une règle qu'elle n'avait pas. L'accueil
      * affiche alors les six totaux sans jauge.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     val goal: DailyGoal?,
     val totals: MacroTotals,
     val dishes: List<DishSummary>,
     /**
      * `true` quand cette journée n'a pas d'objectif **alors qu'un objectif court
-     * aujourd'hui** : elle précède le premier ([D161][decisions]).
+     * aujourd'hui** : elle précède le premier.
      *
      * Ce n'est pas la même absence que celle d'une installation sans objectif, et
      * l'accueil ne doit pas dire la même chose. Sans objectif du tout, il invite à
@@ -71,10 +67,8 @@ data class DaySummary(
      * quelqu'un qui y avait déjà répondu, sur chaque jour où il venait rattraper un
      * repas d'avant son installation.
      *
-     * Les objectifs se succèdent sans trou ([D04][decisions]) : une journée sans
+     * Les objectifs se succèdent sans trou : une journée sans
      * objectif, quand un objectif court, ne peut donc être qu'antérieure au premier.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     val beforeFirstGoal: Boolean = false,
 ) {

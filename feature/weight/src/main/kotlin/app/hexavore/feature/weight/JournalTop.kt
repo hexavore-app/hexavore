@@ -9,7 +9,7 @@ import androidx.compose.runtime.remember
 import java.time.LocalDate
 
 /**
- * La liste des pesées remonte-t-elle en tête ? ([D169][decisions])
+ * La liste des pesées remonte-t-elle en tête ?
  *
  * **Oui quand une pesée plus récente que la première ligne vient d'y entrer, et que la
  * liste était lue depuis son haut.** Une liste paresseuse garde sa première ligne visible
@@ -20,8 +20,6 @@ import java.time.LocalDate
  * **Pas quand on a fait défiler** : qui relit septembre n'a pas à être ramené en octobre
  * parce qu'une pesée est arrivée. **Pas quand la tête n'a pas changé** : une pesée plus
  * ancienne s'insère plus bas, à sa place, et une valeur corrigée ne déplace rien.
- *
- * [decisions]: docs/11-decisions.md
  */
 internal fun keepsNewestInView(shownNewest: LocalDate?, newest: LocalDate?, atTop: Boolean): Boolean =
     atTop && shownNewest != null && newest != null && newest > shownNewest

@@ -56,7 +56,7 @@ class SteadyBarcodeTest {
     fun `apres une confirmation, la rafale s arrete`() {
         // La moitie de la regle qu'on oublie : le decodeur rend une lecture par image.
         // Sans ce verrou, l'ecran redemanderait le meme produit trente fois par
-        // seconde -- le clignotement que docs/02 decrit.
+        // seconde, et l'ecran clignoterait.
         val steady = SteadyBarcode()
         steady.read(nutella)
         steady.read(nutella)
@@ -82,7 +82,7 @@ class SteadyBarcodeTest {
 
     @Test
     fun `un UPC-A et son ecriture EAN-13 se confirment l un l autre`() {
-        // Les deux designent le meme produit apres mise sous forme canonique (D63).
+        // Les deux designent le meme produit apres mise sous forme canonique.
         // Deux images d'un meme paquet ne doivent pas se contredire pour une
         // difference d'ecriture.
         val steady = SteadyBarcode()

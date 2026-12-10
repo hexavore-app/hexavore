@@ -15,7 +15,7 @@ import app.hexavore.domain.nutrition.Macro
  */
 @Immutable
 data class MacroPalette(
-    /** La valeur du tableau de docs/08-design-system.md, ajustée au thème. */
+    /** La valeur du tableau de docs/interface.md, ajustée au thème. */
     val base: Color,
     /** Lueur portée. Transparente en thème clair : un halo sur fond blanc ressemble à un défaut d'affichage. */
     val glow: Color,
@@ -50,7 +50,7 @@ data class MacroColorScheme(
 }
 
 /**
- * Les six teintes de référence, telles qu'écrites dans docs/08-design-system.md.
+ * Les six teintes de référence, telles qu'écrites dans docs/interface.md.
  *
  * Le violet clair des sucres est **dérivé** de celui des glucides : les sucres en
  * sont un sous-ensemble, et cette parenté doit se voir sans légende. C'est ce qui

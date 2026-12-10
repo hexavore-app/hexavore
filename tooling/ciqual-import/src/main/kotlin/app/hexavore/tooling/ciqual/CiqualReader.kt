@@ -101,11 +101,9 @@ internal class CiqualReader(private val archive: CiqualArchive) {
      * sous-groupe, qui n'aurait alors aucun rayon sans que personne l'ait décidé :
      * un silence qui ressemble en tout point à un arbitrage.
      *
-     * Les deux arrêtent l'import. C'est le même raisonnement qu'en [D49][decisions]
+     * Les deux arrêtent l'import. C'est le même raisonnement que
      * pour une écriture de teneur inconnue : un repli silencieux se découvre des mois
      * plus tard, et sur l'appareil de quelqu'un.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     private fun verifyCategories(groups: Map<String, String>) {
         val drifted = CiqualCategories.drifted(groups)

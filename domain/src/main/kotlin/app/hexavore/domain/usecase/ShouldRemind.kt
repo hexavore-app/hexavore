@@ -16,7 +16,7 @@ import java.time.LocalDate
  * placé la veille à minuit ne peut pas savoir ce qui sera noté à midi ; c'est en
  * arrivant qu'il regarde, et qu'il se tait le plus souvent.
  *
- * C'est la contrepartie qui rend ces notifications tenables ([D134][decisions]). Un
+ * C'est la contrepartie qui rend ces notifications tenables. Un
  * rappel qui sonne tous les jours à la même heure quoi qu'on fasse devient prévisible,
  * donc ignoré, puis coupé au niveau du système — et l'on perd alors le canal entier, y
  * compris celui qui aurait servi.
@@ -25,13 +25,11 @@ import java.time.LocalDate
  *
  * 1. Le rappel est éteint dans les réglages.
  * 2. Le repas qu'il couvre est **déjà noté** — c'est [MealMoment] qui le dit, celui-là
- *    même qui nomme les plats de l'accueil ([D118][decisions]), donc rien de neuf à
+ *    même qui nomme les plats de l'accueil, donc rien de neuf à
  *    décider et rien qui puisse diverger de ce qui est affiché.
  * 3. Pour la série : la journée est déjà notée — il n'y a plus rien en danger — ou
  *    aucune série ne court, auquel cas il réclamerait une saisie à quelqu'un qui n'a
  *    rien commencé.
- *
- * [decisions]: docs/11-decisions.md
  */
 class ShouldRemind(
     private val diary: DiaryRepository,

@@ -8,11 +8,9 @@ import org.junit.jupiter.api.Test
 /**
  * Les deux invraisemblances vues à l'usage, et ce qui leur ressemble sans en être.
  *
- * Ce fichier ne juge pas la valeur du seuil — elle est assumée dans [D138][decisions].
+ * Ce fichier ne juge pas la valeur du seuil, qui est un choix.
  * Il tient les deux frontières qui, si elles bougeaient, feraient signaler du juste :
  * **zéro n'est pas un poids suspect**, et **une valeur inconnue n'est pas un zéro**.
- *
- * [decisions]: docs/11-decisions.md
  */
 class PlausibleLineTest {
     @Test

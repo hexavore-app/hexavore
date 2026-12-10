@@ -25,20 +25,19 @@ import app.hexavore.domain.nutrition.Macro
 /**
  * Les six macros sur un seul anneau, un quartier chacune.
  *
- * **C'est l'hexagone réduit à ce qui survit à 44 dp.** [docs/02][parcours] le demande
- * pour la pastille du bandeau et la case du mois : à cette taille, les six quartiers
- * d'un hexagone ne se distinguent plus, alors que six arcs de cercle restent lisibles.
- * L'ordre angulaire est celui de l'hexagone et des barres de l'accueil — la position
- * sert de second canal en cas de daltonisme, et elle ne renseigne que si elle est la
- * même partout ([08][design]). Il se lit dans [macroDialOrder], qui le **déduit** de la
- * géométrie : ce composant suivait l'ordre de déclaration de l'énumération, et montrait
- * donc les six mêmes couleurs dans un autre ordre que la figure juste au-dessus
- * ([D145][decisions]).
+ * **C'est l'hexagone réduit à ce qui survit à 44 dp**, pour la pastille du bandeau et la
+ * case du mois : à cette taille, les six quartiers d'un hexagone ne se distinguent plus,
+ * alors que six arcs de cercle restent lisibles. L'ordre angulaire est celui de
+ * l'hexagone et des barres de l'accueil — la position sert de second canal en cas de
+ * daltonisme, et elle ne renseigne que si elle est la même partout ([docs/interface.md][design]). Il se
+ * lit dans [macroDialOrder], qui le **déduit** de la géométrie : ce composant suivait
+ * l'ordre de déclaration de l'énumération, et montrait donc les six mêmes couleurs dans
+ * un autre ordre que la figure juste au-dessus.
  *
  * **Une journée tenue de bout en bout ne se dit pas ici non plus.** L'or qui la
  * récompense se pose **autour** de cet anneau, dans la cellule du calendrier : les six
  * couleurs restent ce qu'elles étaient, et la récompense se lit par-dessus sans rien
- * leur retirer ([D150][decisions]). Remplacer les segments par un cercle d'or effaçait
+ * leur retirer. Remplacer les segments par un cercle d'or effaçait
  * ce que la journée disait, et la rendait difficile à distinguer d'un jour vide.
  *
  * **Une journée sans saisie ne s'appelle pas ici.** Ce composant dessine des
@@ -47,9 +46,7 @@ import app.hexavore.domain.nutrition.Macro
  * celui d'un jour de jeûne, et c'est exactement la confusion que la tranche 7 existe
  * pour éviter.
  *
- * [parcours]: docs/02-parcours-et-ecrans.md
- * [design]: docs/08-design-system.md
- * [decisions]: docs/11-decisions.md
+ * [design]: docs/interface.md
  */
 @Composable
 fun MacroSegmentRing(
@@ -82,7 +79,7 @@ fun MacroSegmentRing(
             val stroke = strokeWidth.toPx()
             // L'ordre du cadran, et non celui de l'enumeration : six couleurs posees
             // dans un autre ordre que l'hexagone juste au-dessus retirent a la
-            // position toute valeur d'indice (D145).
+            // position toute valeur d'indice.
             macroDialOrder.forEachIndexed { index, macro ->
                 val start = START_ANGLE + index * SEGMENT_SWEEP
                 drawSegment(trackColor, start, SEGMENT_SWEEP - SEGMENT_GAP, stroke)

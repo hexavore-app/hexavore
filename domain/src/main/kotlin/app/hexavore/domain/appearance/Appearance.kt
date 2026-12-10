@@ -36,16 +36,13 @@ enum class ThemeMode {
 /**
  * Ce que l'utilisateur a réglé sur l'apparence de l'application.
  *
- * **Une préférence d'appareil, et elle ne voyage pas.** [D96][decisions] a fixé que la
+ * **Une préférence d'appareil, et elle ne voyage pas.** La
  * sauvegarde ne porte que ce que la base tient ; un thème vit dans les préférences, et
  * restaurer un export sur un autre téléphone n'a aucune raison d'y imposer le thème du
  * premier. Le système d'unités, lui, est une propriété du profil et voyage avec lui.
  *
  * **Son propre fichier de préférences.** Effacer ses clés d'IA remet à zéro les réglages
  * d'IA ; l'apparence n'a rien à voir avec elles et n'a pas à disparaître avec.
- *
- * [decisions]: docs/11-decisions.md
- * @see docs/02-parcours-et-ecrans.md
  */
 interface AppearanceSettings {
     fun observeTheme(): Flow<ThemeMode>
@@ -62,12 +59,10 @@ interface AppearanceSettings {
      * **Allumée par défaut** : c'est elle qui porte l'information de la courbe. La case
      * qui l'éteint vit sous le graphique, à côté de la légende qui dit ce qu'elle est —
      * et le choix est retenu, parce qu'une courbe qu'on rallume à chaque visite n'est pas
-     * un réglage mais une corvée ([D159][decisions]).
+     * un réglage mais une corvée.
      *
      * Une préférence d'affichage comme le style des plats : elle ne dit rien de ce qui a
      * été pesé, et ne voyage pas dans la sauvegarde.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     fun observeWeightTrend(): Flow<Boolean>
 
@@ -82,10 +77,8 @@ interface AppearanceSettings {
  * mangé et combien ça pèse » ; le détaillé répond à « de quoi était-ce fait ». Une
  * échelle de densité aurait fait croire qu'il existe un entre-deux.
  *
- * **Une préférence d'appareil, comme le thème** ([D113][decisions]) : elle ne voyage pas
+ * **Une préférence d'appareil, comme le thème** : elle ne voyage pas
  * dans la sauvegarde, parce qu'elle ne dit rien de ce qui a été mangé.
- *
- * [decisions]: docs/11-decisions.md
  */
 enum class DishDisplayStyle {
     /**

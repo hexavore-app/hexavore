@@ -17,15 +17,13 @@ import java.time.LocalDate
  * Ils vivaient dans le `ViewModel`, qui a fini par dépasser le seuil de fonctions —
  * lequel dit précisément qu'une classe fait trop de choses à la fois. Le découpage suit
  * ce que les choses sont : copier, supprimer et signaler portent tous sur **le plat
- * entier**, là où le reste du `ViewModel` modifie des lignes ([D143][decisions]).
+ * entier**, là où le reste du `ViewModel` modifie des lignes.
  *
  * ### Les trois referment l'écran, ou s'en vont
  *
  * Copier écrit ailleurs, supprimer efface, signaler ouvre un courriel. Aucun des trois
  * ne laisse l'écran dans un état qu'on voudrait continuer de modifier — et c'est
  * pourquoi les deux premiers le ferment.
- *
- * [decisions]: docs/11-decisions.md
  */
 internal class DraftHeaderActions(
     private val filing: DraftFiling,
@@ -60,12 +58,10 @@ internal class DraftHeaderActions(
      * raisonnement : la suppression ferme parce qu'il n'y a plus rien à montrer, alors
      * qu'une copie **ne touche pas** le plat ouvert. Rester permet d'ailleurs ce que le
      * geste sert à faire — recopier le même petit-déjeuner sur trois matins — là où
-     * fermer obligeait à rouvrir le plat entre chaque jour ([D144][decisions]).
+     * fermer obligeait à rouvrir le plat entre chaque jour.
      *
      * Le jour atteint est annoncé, parce qu'une copie ne se voit nulle part : elle
      * atterrit sur un écran qu'on ne regarde pas.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     fun copyTo(date: LocalDate) {
         val source = dishId ?: return
@@ -81,11 +77,9 @@ internal class DraftHeaderActions(
     /**
      * Supprime ce plat.
      *
-     * Le même geste que vider ses lignes une à une ([D61][decisions]), en un bouton :
+     * Le même geste que vider ses lignes une à une, en un bouton :
      * c'était le seul chemin, et il demandait de comprendre qu'un plat vide se
      * supprime.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     fun delete() {
         val source = dishId ?: return
@@ -99,7 +93,7 @@ internal class DraftHeaderActions(
      * Signale la proposition affichée.
      *
      * **Ce qui part est ce que le mode debug montre déjà** : l'échange entier et la
-     * photo ([D138][decisions]). Rien ne part sans un geste — l'application ouvre un
+     * photo. Rien ne part sans un geste — l'application ouvre un
      * courriel prérempli, et c'est l'utilisateur qui appuie sur « envoyer ».
      *
      * **Les libellés viennent de l'écran** : ce porteur ne connaît pas de ressources.
@@ -108,10 +102,8 @@ internal class DraftHeaderActions(
      * bouton d'entraide serait un reproche de plus à quelqu'un qui rendait service. Sauf
      * que sans application de messagerie, le système ne dit rien non plus : l'appui ne
      * produisait alors **rien du tout**, et un bouton qui ne fait rien se signale bien
-     * plus mal qu'une ligne de texte ([D153][decisions]). La barre nomme le manque, elle
+     * plus mal qu'une ligne de texte. La barre nomme le manque, elle
      * ne reproche rien.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     fun report(subject: String, body: String) {
         val current = form.value ?: return

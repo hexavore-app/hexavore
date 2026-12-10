@@ -14,8 +14,7 @@ import kotlin.math.floor
 import kotlin.math.roundToInt
 
 /*
- * Ce que les champs du corps disent quand une valeur sort de ce qu'un corps peut etre
- * (D160).
+ * Ce que les champs du corps disent quand une valeur sort de ce qu'un corps peut etre.
  *
  * Les phrases vivent ici, a cote des champs qui les portent : l'onboarding, le profil et
  * le journal de poids posent la meme question, et trois copies de "entre 37 et 245 kg"

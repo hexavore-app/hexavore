@@ -9,25 +9,20 @@ import androidx.compose.runtime.Composable
  * Deux des trois boîtes de l'en-tête : la suppression, et le signalement.
  *
  * Elles vivent ensemble parce qu'elles répondent à la même règle : **un geste qui sort
- * de l'écran demande d'abord si c'est bien ce qu'on voulait** ([D143][decisions]).
+ * de l'écran demande d'abord si c'est bien ce qu'on voulait**.
  * Supprimer efface, signaler ouvre un courriel — aucun des deux ne se défait d'un retour
  * en arrière.
  *
  * La troisième, le calendrier de la copie, est partie dans le design system quand
- * l'accueil a appris à copier un plat lui aussi ([D157][decisions]) : deux écrans, une
+ * l'accueil a appris à copier un plat lui aussi : deux écrans, une
  * seule boîte.
- *
- * [decisions]: docs/11-decisions.md
  */
 
 /**
  * La confirmation d'une suppression.
  *
  * Un dialogue et non une barre annulable : ce n'est pas l'irréversibilité qui le
- * justifie mais le **volume** — un plat entier disparaît, pas une ligne
- * ([D61][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * justifie mais le **volume** — un plat entier disparaît, pas une ligne.
  */
 @Composable
 internal fun DeleteDishDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
@@ -49,9 +44,7 @@ internal fun DeleteDishDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
  *
  * **Personne ne clique sur une icône qu'il ne comprend pas**, et ceux qui le font ne
  * savent pas qu'un courriel va s'ouvrir avec leur photo en pièce jointe. La boîte dit
- * les deux : à quoi ça sert, et ce qui part ([D143][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * les deux : à quoi ça sert, et ce qui part.
  */
 @Composable
 internal fun ReportDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {

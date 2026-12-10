@@ -32,8 +32,6 @@ import javax.inject.Inject
  * Un seul modèle pour la semaine et le mois : ils posent la même question à une plage
  * près, et deux modèles auraient fait deux lectures de la même table et deux occasions
  * de traiter différemment une journée vide.
- *
- * @see docs/02-parcours-et-ecrans.md
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -119,11 +117,9 @@ internal data class CalendarUiState(
     /**
      * `true` pour un jour qui n'est pas encore arrivé.
      *
-     * Il s'affiche en retrait et ne s'ouvre pas : [docs/02][parcours] interdit la
-     * saisie dans le futur, et un écran Journée d'un jour à venir ne pourrait rien
+     * Il s'affiche en retrait et ne s'ouvre pas : on ne note rien
+     * dans le futur, et un écran Journée d'un jour à venir ne pourrait rien
      * proposer d'utile tout en laissant croire le contraire.
-     *
-     * [parcours]: docs/02-parcours-et-ecrans.md
      */
     fun isFuture(date: LocalDate): Boolean = date.isAfter(today)
 }

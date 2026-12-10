@@ -22,10 +22,8 @@ data class CiqualFoodRow(
      * Les noms courants de la fiche, **normalisés** — vide pour presque toutes.
      *
      * Les noms sous lesquels on demande la forme qu'on mange : « riz » pour le riz cuit,
-     * « café » pour le café prêt à boire ([D164][decisions]). Ils ne s'affichent pas ;
+     * « café » pour le café prêt à boire. Ils ne s'affichent pas ;
      * le classement les pèse comme le libellé.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     val commonNames: Set<String> = emptySet(),
     /** Le rayon du bandeau, sous le nom de l'énumération du domaine. `null` s'il n'en a pas. */
@@ -79,14 +77,11 @@ data class CiqualServingRow(val label: String, val grams: Double, val isDefault:
  * bandeau et le titre court. `null` sur les deux derniers est une réponse — une huile
  * n'a pas de rayon, un libellé déjà lisible n'a pas de titre court.
  *
- * **Le libellé en fait partie depuis que la table est bilingue**, et c'est [D54][decisions]
- * poussée d'un cran : la copie fige le nom du jour où elle a été faite, donc de la langue
- * de ce jour-là. Une fiche copiée en français puis relue en anglais portait un titre court
- * anglais sur un nom français. Le nom est une propriété de la **référence** ; ce que la
- * copie garde est le lien, et ce que le journal fige est ce qui était affiché quand on l'a
- * écrit ([D05][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * **Le libellé en fait partie depuis que la table est bilingue** : la copie fige le nom
+ * du jour où elle a été faite, donc de la langue de ce jour-là. Une fiche copiée en
+ * français puis relue en anglais portait un titre court anglais sur un nom français. Le
+ * nom est une propriété de la **référence** ; ce que la copie garde est le lien, et ce
+ * que le journal fige est ce qui était affiché quand on l'a écrit.
  */
 data class CiqualAnnotations(
     val name: String,
@@ -95,9 +90,7 @@ data class CiqualAnnotations(
     /**
      * Les noms courants, relus par code comme le titre court : une copie les figerait
      * au jour où elle a été faite, et une fiche déjà mangée ne profiterait jamais d'une
-     * table corrigée ([D164][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * table corrigée.
      */
     val commonNames: Set<String> = emptySet(),
 )
@@ -107,7 +100,7 @@ data class CiqualAnnotations(
  *
  * **Pas de Room ici.** Cette base n'est pas gérée par l'application : elle est
  * produite par `:tooling:ciqual-import`, livrée telle quelle et jamais migrée —
- * remplacée en bloc à chaque publication ([docs/07][modele]). Room validerait son
+ * remplacée en bloc à chaque publication ([docs/donnees.md][modele]). Room validerait son
  * schéma contre des entités, ce qui obligerait à décrire en annotations une table
  * virtuelle sans contenu qu'il ne sait pas exprimer, pour ne rien gagner : il n'y a
  * ni écriture, ni migration, ni invalidation à observer.
@@ -118,7 +111,7 @@ data class CiqualAnnotations(
  * éditions précédentes sont retirées. Comparer des dates de modification aurait
  * échoué au premier appareil dont l'horloge recule.
  *
- * [modele]: docs/07-modele-de-donnees.md
+ * [modele]: docs/donnees.md
  */
 class CiqualDatabase(private val context: Context) {
     private val database: SQLiteDatabase by lazy { open() }
@@ -132,7 +125,7 @@ class CiqualDatabase(private val context: Context) {
      * elle ne peut pas être vérifiée d'ici. Une requête vide ne rend rien : feuilleter
      * un rayon, c'est [browse].
      *
-     * **Sans borne, et c'est la correction de [D161][decisions].** La recherche gardait
+     * **Sans borne.** La recherche gardait
      * les N premières correspondances **dans l'ordre de l'index**, c'est-à-dire des
      * codes de l'ANSES lus comme du texte, et le classement du domaine ne triait que
      * ce reste. Sur un mot courant, la fiche que tout le monde cherche n'y arrivait
@@ -148,8 +141,6 @@ class CiqualDatabase(private val context: Context) {
      * Le filtre de rayon, lui, reste en SQL : la règle est celle du domaine —
      * `FoodFilter` la porte, et le contrat de `FoodSearch` vérifie que les deux disent
      * la même chose.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     fun search(
         normalisedQuery: String,
@@ -216,18 +207,16 @@ class CiqualDatabase(private val context: Context) {
      * Ce que la table de référence sait de plusieurs fiches, en une requête.
      *
      * Une fiche copiée dans le catalogue **ne stocke ni son rayon ni son titre
-     * court** : les deux se relisent ici, par code, comme les portions
-     * ([D54][decisions]). Une copie figerait la correspondance du jour où elle a été
+     * court** : les deux se relisent ici, par code, comme les portions.
+     * Une copie figerait la correspondance du jour où elle a été
      * faite — corriger un rayon ou un titre à rallonge ne l'atteindrait jamais, et
      * une migration ne pourrait pas le rattraper, les deux bases étant deux fichiers.
      * Ce sont des propriétés de la **référence**, pas de la copie, contrairement aux
-     * six valeurs, que le journal fige exprès ([D05][decisions]).
+     * six valeurs, que le journal fige exprès.
      *
      * Les deux ensemble et non deux appels : ce sont deux questions posées à la même
      * table pour les mêmes codes, et les séparer ferait deux allers-retours par
      * affichage.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     fun annotationsOf(codes: Collection<String>, language: String): Map<String, CiqualAnnotations> {
         if (codes.isEmpty()) return emptyMap()
@@ -264,13 +253,11 @@ class CiqualDatabase(private val context: Context) {
      * y lit une base vide, et chaque recherche répond alors « catalogue illisible »,
      * pour toujours — l'ancienne condition ne regardait que l'existence, donc personne
      * ne recopiait jamais. C'est arrivé sous Android 11, après qu'un plantage a
-     * emporté le processus pendant la première copie ([D139][decisions]).
+     * emporté le processus pendant la première copie.
      *
      * La taille plutôt qu'une vérification du schéma : c'est le seul état qu'on a vu,
      * il coûte un appel système, et une base à moitié écrite ne peut pas arriver — la
      * copie passe par un fichier temporaire que le renommage publie d'un bloc.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     private fun open(): SQLiteDatabase {
         val target = File(context.filesDir, FILE_NAME)
@@ -357,14 +344,12 @@ class CiqualDatabase(private val context: Context) {
         fun Set<String>.placeholders(): String = if (isEmpty()) "" else " AND f.category IN (${joinToString { "?" }})"
 
         /**
-         * La recherche par mots, **sans `LIMIT`** ([D161][decisions]).
+         * La recherche par mots, **sans `LIMIT`**.
          *
          * Il y en avait un, et sans `ORDER BY` : SQLite rendait les lignes dans l'ordre
          * de l'index, et la borne gardait celles-là. Le remettre ici serait refaire le
          * défaut ; trier ici d'abord demanderait d'écrire en SQL un second classement,
-         * qui finirait par ne plus dire la même chose que `FoodRanking` ([D74][decisions]).
-         *
-         * [decisions]: docs/11-decisions.md
+         * qui finirait par ne plus dire la même chose que `FoodRanking`.
          */
         fun searchSql(filter: String) =
             """

@@ -7,10 +7,10 @@ import app.hexavore.domain.food.Barcode
  * consécutives**, et une seule fois.
  *
  * Sans lui, le décodeur rend une lecture par image — trente par seconde — et l'écran
- * clignote pendant que l'application redemande le même produit. La règle est dans
- * [docs/02][parcours] et elle a deux moitiés qu'on oublie facilement de distinguer :
- * **deux lectures d'accord** écartent la lecture douteuse, **puis on s'arrête**
- * jusqu'à ce que l'écran redemande. La seconde est ce qui empêche la rafale.
+ * clignote pendant que l'application redemande le même produit. La règle a deux moitiés
+ * qu'on oublie facilement de distinguer : **deux lectures d'accord** écartent la lecture
+ * douteuse, **puis on s'arrête** jusqu'à ce que l'écran redemande. La seconde est ce qui
+ * empêche la rafale.
  *
  * **Une lecture que [Barcode] refuse ne compte pas, et casse la suite.** Elle n'est
  * pas « rien » : c'est une lecture, et deux codes valides séparés par une lecture
@@ -22,8 +22,6 @@ import app.hexavore.domain.food.Barcode
  *
  * **Rien n'y est synchronisé** : un seul fil s'en sert, celui de l'analyse, et
  * [CameraSession] y envoie jusqu'à la reprise.
- *
- * [parcours]: docs/02-parcours-et-ecrans.md
  */
 class SteadyBarcode {
     private var previous: Barcode? = null

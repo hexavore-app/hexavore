@@ -20,9 +20,7 @@ import java.time.Instant
  * cascade, un `ORDER BY`, un `REAL` qui peut être `NULL` — n'était vérifié nulle part.
  *
  * Sous Robolectric, donc sans appareil : un test qu'il faut brancher un téléphone pour
- * exécuter est un test qu'on n'exécute pas ([D35][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * exécuter est un test qu'on n'exécute pas.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [ROBOLECTRIC_SDK])

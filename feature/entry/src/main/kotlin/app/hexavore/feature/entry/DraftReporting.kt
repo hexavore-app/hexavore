@@ -23,9 +23,7 @@ import javax.inject.Inject
  *
  * **Le corps du courriel dit ce que l'écran montrait**, ligne par ligne : c'est la seule
  * chose que les pièces jointes ne disent pas — elles portent ce que le modèle a rendu,
- * pas ce que la résolution en a fait ([D138][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * pas ce que la résolution en a fait.
  */
 class DraftReporting @Inject constructor(
     private val reportAnalysis: ReportAnalysis,
@@ -43,7 +41,7 @@ class DraftReporting @Inject constructor(
         // **`firstOrNull` et non `lastOrNull`** : le journal est rendu du plus recent au
         // plus ancien. Trois signalements ont ainsi joint le *premier* tour d'une
         // analyse profonde -- l'appel au catalogue -- la ou le defaut se voyait au
-        // dernier (D142).
+        // dernier.
         val exchange = runCatching { exchanges.observe().first().firstOrNull() }.getOrNull()
         val bytes = photo?.let { runCatching { photos.of(it) }.getOrNull() }
 

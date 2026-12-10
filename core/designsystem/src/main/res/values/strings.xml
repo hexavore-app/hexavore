@@ -57,7 +57,7 @@
     <string name="ds_unit_kcal_short">kcal</string>
     <string name="ds_unit_kcal_spoken">kilocalories</string>
 
-    <!-- The six initials, read by the hexagon and by the dish chips alike (D162).
+    <!-- The six initials, read by the hexagon and by the dish chips alike.
          Protein, Carbs, Sugars, Fat and Fibre have to be told apart from each other, and
          they are. Calories carry "kcal" rather than a letter: a "C" would read as Carbs,
          and the hexagon shows both. -->
@@ -68,7 +68,7 @@
     <string name="ds_macro_initial_fat">F</string>
     <string name="ds_macro_initial_fiber">Fb</string>
 
-    <!-- The camera refused for good (D162): Android no longer asks, and the button did
+    <!-- The camera refused for good: Android no longer asks, and the button did
          nothing. The sentence says where to allow it, and names the gallery, which works
          without any permission. -->
     <string name="ds_camera_refused_title">No camera access</string>
@@ -76,17 +76,17 @@
     <string name="ds_camera_refused_settings">Open settings</string>
     <string name="ds_camera_refused_close">Close</string>
 
-    <!-- Under a whole-number field, once a decimal separator has been refused (D172): the
+    <!-- Under a whole-number field, once a decimal separator has been refused: the
          keyboard offers it, and swallowing it in silence turned "8.5" into "85". -->
     <string name="ds_whole_number_hint">Whole numbers only, no decimals. Round it: 8.5 becomes 9.</string>
 
-    <!-- The body's bounds (D160), in figures and in the chosen system: "between 37 and
+    <!-- The body's bounds, in figures and in the chosen system: "between 37 and
          245 kg" can be fixed, "invalid value" does not say which way to go. -->
     <string name="ds_body_height_range">Enter a height between %1$s and %2$s.</string>
     <string name="ds_body_weight_range">Enter a weight between %1$s and %2$s.</string>
     <string name="ds_body_weight_range_for_height">For %1$s, enter a weight between %2$s and %3$s.</string>
     <!-- The target weight follows the direction of the goal, and a loss stops at the
-         underweight threshold (D160). -->
+         underweight threshold. -->
     <string name="ds_target_not_below">To lose weight, aim below your current weight (%1$s).</string>
     <string name="ds_target_not_above">To gain weight, aim above your current weight (%1$s).</string>
     <string name="ds_target_below_lean">For %1$s, aim for at least %2$s: below that, your BMI would drop under %3$s, the underweight threshold.</string>
@@ -107,15 +107,15 @@
          carries the information in their place. -->
     <string name="ds_source_proposed_a11y">%1$s, suggested, worth checking</string>
 
-    <!-- What an AI outcome tells the user. Here rather than in a screen: docs/02 calls
-         for the same messages in both capture dialogs, and the "Test" button in the
+    <!-- What an AI outcome tells the user. Here rather than in a screen: both capture
+         dialogs share the same messages, and the "Test" button in the
          settings asks the same question of the same port. Every sentence says what
          happened and what can be done about it, never a code. -->
     <string name="ds_ai_error_invalid_key">Your key was rejected. Check it and test again.</string>
     <string name="ds_ai_error_quota">This account is out of quota or credits.</string>
-    <!-- What the screen we come back to announces, home as well as the hub (D157). The
+    <!-- What the screen we come back to announces, home as well as the hub. The
          sentence says what is now possible: that is the only thing this key was for. -->
-    <!-- The copy calendar, shared by the entry screen and home (D157). -->
+    <!-- The copy calendar, shared by the entry screen and home. -->
     <string name="ds_copy_title">Copy to another day</string>
     <string name="ds_copy_explain">The original stays where it is.</string>
     <string name="ds_copy_confirm">Copy</string>
@@ -130,7 +130,7 @@
     <string name="ds_ai_error_unreadable">The provider sent back something unexpected.</string>
     <string name="ds_ai_error_server">The service is down. Try again later.</string>
 
-    <!-- The note that appears when the AI takes more than ten seconds (D177). It answers
+    <!-- The note that appears when the AI takes more than ten seconds. It answers
          "is it working?" and says there is nothing to do. "The price of free" is only said
          to a free tier: a paid key is not given a lower priority. -->
     <string name="ds_ai_slow_free">%1$s is taking its time. It happens on the free tier: your requests aren\'t prioritised. The analysis carries on.</string>
@@ -138,7 +138,7 @@
     <string name="ds_ai_slow_unnamed">The AI</string>
 
     <!-- The weekly adjustment card. Three outcomes, and nothing is ever applied without
-         explicit agreement (docs/02). -->
+         explicit agreement. -->
     <string name="ds_adjustment_title">Adjust your target?</string>
     <!-- The pace is written signed rather than told: "you are losing 0.2 kg a week,
          against 0.5 aimed for" becomes false as soon as the two paces point in
@@ -146,7 +146,7 @@
     <string name="ds_adjustment_body">Over the last three weeks: %1$s. The target was %2$s.</string>
     <string name="ds_adjustment_pace_loss">−%1$.1f kg a week</string>
     <string name="ds_adjustment_pace_gain">+%1$.1f kg a week</string>
-    <!-- The same paces in pounds, for the imperial system (D162): the card spoke in
+    <!-- The same paces in pounds, for the imperial system: the card spoke in
          kilograms right next to a weigh-in list written in pounds. -->
     <string name="ds_adjustment_pace_loss_pounds">−%1$.1f lb a week</string>
     <string name="ds_adjustment_pace_gain_pounds">+%1$.1f lb a week</string>
@@ -161,9 +161,9 @@
 
     <!-- The medical disclaimer, written once. The welcome screen has it read before the
          first question, and "About" keeps it within reach afterwards: two copies of a
-         sentence that commits the project would end up saying two different things
-         (D161). Its two sentences are the ones Google Play requires of a health app
-         that is not a medical device, and the store listing repeats them (D168). -->
+         sentence that commits the project would end up saying two different things.
+         Its two sentences are the ones Google Play requires of a health app
+         that is not a medical device, and the store listing repeats them. -->
     <string name="ds_medical_disclaimer">Hexavore is a personal tracking tool. It is not a medical device and does not diagnose, treat, cure, or prevent any medical condition. Consult a healthcare professional for medical advice, diagnosis, or treatment.</string>
 
 </resources>

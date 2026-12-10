@@ -5,21 +5,21 @@ import kotlinx.coroutines.flow.Flow
 /**
  * Ce que les analyses ont consommé, par fournisseur et par modèle.
  *
- * **L'utilisateur paie ses appels : il a le droit de savoir combien** ([docs/05][ia]
+ * **L'utilisateur paie ses appels : il a le droit de savoir combien** ([docs/ia.md][ia]
  * § Coût). C'est le seul endroit du projet où l'application tient un compte de ce
  * qu'elle a fait faire à quelqu'un d'autre.
  *
- * **Par modèle et pas seulement par fournisseur**, alors que [docs/05][ia] ne demande
+ * **Par modèle et pas seulement par fournisseur**, alors que [docs/ia.md][ia] ne demande
  * qu'un compteur par fournisseur : les tarifs sont attachés aux modèles, et un compte
  * agrégé ne pourrait plus se convertir en argent. L'écran, lui, regroupe par
  * fournisseur — c'est une question d'affichage, pas de mesure.
  *
  * **Rien ne sort de l'appareil.** Ce compteur n'est pas une télémétrie : personne
- * d'autre que son propriétaire ne le lit, et [docs/01][perimetre] interdit d'ailleurs
+ * d'autre que son propriétaire ne le lit, et [docs/produit.md][perimetre] interdit d'ailleurs
  * toute remontée.
  *
- * [ia]: docs/05-ia.md
- * [perimetre]: docs/01-perimetre.md
+ * [ia]: docs/ia.md
+ * [perimetre]: docs/produit.md
  */
 interface AiUsageLog {
     /**

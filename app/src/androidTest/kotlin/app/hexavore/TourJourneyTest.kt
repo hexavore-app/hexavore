@@ -245,14 +245,14 @@ class TourJourneyTest {
      *
      * Que la bulle **annoncée** est bien celle qui s'affiche, et que son bouton reste
      * **entièrement à l'écran**. La deuxième n'est pas une coquetterie : la bulle se
-     * place par un calcul qui a déjà déraillé deux fois (D150, D151), et une bulle dont
+     * place par un calcul qui a déjà déraillé deux fois, et une bulle dont
      * le bas sort de l'écran emporte ses deux boutons avec elle — ce qui, vu du
      * téléphone, est le même blocage que celui qu'on corrige ici.
      *
      * ### Sans clé, le tour finit par l'étape dégradée
      *
      * Une installation neuve n'a pas de clé d'IA, donc l'étape de l'IA — « Une IA
-     * gratuite, avec votre compte Google » depuis D178 — propose « Plus tard », et le
+     * gratuite, avec votre compte Google » — propose « Plus tard », et le
      * tour enchaîne sur ce que ce refus coûte. C'est le chemin que prend l'écrasante
      * majorité des premiers lancements, et donc celui que ce test parcourt.
      */
@@ -310,7 +310,7 @@ class TourJourneyTest {
     /**
      * Le garde-fou de la correction : **le voile retient toujours ce qui est dessous**.
      *
-     * Pendant un tour, les seuls boutons qui répondent sont ceux de la bulle (D141). Une
+     * Pendant un tour, les seuls boutons qui répondent sont ceux de la bulle. Une
      * correction qui rendrait la bulle cliquable en laissant passer le reste ouvrirait la
      * recherche au milieu d'une phrase qui parle d'autre chose — et ce test-ci est celui
      * qui s'y opposerait.
@@ -362,7 +362,7 @@ class TourJourneyTest {
     private fun exigeUnBoutonEntierementVisible(bouton: String, etape: String) {
         // **On attend le bouton avant de le mesurer.** La bulle se pose en deux temps :
         // elle se place a zero le temps d'une image, puis se repositionne une fois sa
-        // hauteur connue (D147). Mesurer sans attendre, c'est mesurer pendant ce
+        // hauteur connue. Mesurer sans attendre, c'est mesurer pendant ce
         // battement -- et l'etape de l'IA, la seule qui ne designe rien et se centre, est
         // celle ou il se voyait.
         ecran.attendLeLibelle(bouton)

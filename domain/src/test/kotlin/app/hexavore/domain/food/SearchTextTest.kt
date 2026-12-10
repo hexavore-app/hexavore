@@ -13,7 +13,6 @@ import org.junit.jupiter.params.provider.CsvSource
 class SearchTextTest {
     @Test
     fun `creme brulee trouve creme brulee`() {
-        // Le critere de fin de tranche, ecrit dans docs/12.
         assertEquals(SearchText.normalise("Crème brûlée"), SearchText.normalise("creme brulee"))
     }
 

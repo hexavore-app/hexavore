@@ -39,11 +39,9 @@ import kotlinx.coroutines.withContext
  * @param revision ce qui change quand **le contenu du fichier** change sans que son
  *   chemin bouge. Le dépôt des brouillons n'a qu'un emplacement : remplacer l'image d'un
  *   plat avant de l'enregistrer réécrit le même fichier, et la mémoire par chemin — qui
- *   est tout l'intérêt de ce composant — montrerait l'ancienne ([D156][decisions]). Zéro
+ *   est tout l'intérêt de ce composant — montrerait l'ancienne. Zéro
  *   pour les photos rangées, dont le chemin suffit à identifier le contenu.
  * @see app.hexavore.domain.diary.DishPhotos
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 fun DishPhoto(path: String, contentDescription: String?, modifier: Modifier = Modifier, revision: Int = 0) {

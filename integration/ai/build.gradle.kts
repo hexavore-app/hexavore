@@ -16,7 +16,7 @@ dependencies {
 
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.serialization.json)
-    // La meme pile que pour Open Food Facts, et c'est l'argument de D73 : six
+    // La meme pile que pour Open Food Facts : six
     // fournisseurs derriere un seul client, donc un seul intercepteur de redaction.
     implementation(libs.retrofit)
     implementation(libs.retrofit.kotlinx.serialization)
@@ -39,7 +39,7 @@ dependencies {
 
 // `PromptAssetsTest` lit les prompts dans le depot, et un test JVM ne declare que ses
 // classes : un fichier retire laissait Gradle juger le test a jour. Les assets sont donc
-// une entree de la tache (D168).
+// une entree de la tache.
 tasks.withType<Test>().configureEach {
     inputs.dir("src/main/assets").withPropertyName("assets").withPathSensitivity(PathSensitivity.RELATIVE)
 }

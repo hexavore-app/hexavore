@@ -63,7 +63,7 @@ internal fun ProfileRoute(onClose: () -> Unit, viewModel: ProfileViewModel = hil
 }
 
 /**
- * **On consulte par défaut ; le crayon ouvre la modification** ([D60][decisions]).
+ * **On consulte par défaut ; le crayon ouvre la modification**.
  *
  * Un écran de réglages en édition permanente invite à corriger ce qu'on venait relire,
  * et il n'offre aucun moment où l'on puisse simplement vérifier un chiffre. Le crayon
@@ -71,11 +71,9 @@ internal fun ProfileRoute(onClose: () -> Unit, viewModel: ProfileViewModel = hil
  * fait de la bascule calculé/manuel une modification qui ne se déclare pas.
  *
  * Le refus se voit : appuyer sur « Enregistrer » alors qu'il manque quelque chose
- * affiche une barre qui dit **quoi** ([D28][decisions]), par le canal que
- * [D56][decisions] a retenu — ce qui interrompt le regard est ce qui se lit. Il referme
- * aussi le clavier : le champ qu'on quitte se colore et dit sa plage ([D160][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * affiche une barre qui dit **quoi**, par une barre —
+ * ce qui interrompt le regard est ce qui se lit. Il referme
+ * aussi le clavier : le champ qu'on quitte se colore et dit sa plage.
  */
 @Composable
 internal fun ProfileScreen(state: ProfileUiState, actions: ProfileActions) {
@@ -198,7 +196,7 @@ private fun ActionArea(state: ProfileUiState, actions: ProfileActions, onBlocked
             NeonButton(
                 text = stringResource(if (state.saving) R.string.profile_saving else R.string.profile_save),
                 // Le bouton indisponible reagit et **repond** : c'est lui qui declenche
-                // l'explication, pas un texte permanent (D28, D56).
+                // l'explication, pas un texte permanent.
                 onClick = { if (state.canSave) actions.onSave() else onBlocked() },
                 modifier = Modifier.fillMaxWidth(),
                 style = NeonButtonStyle.FILLED,
@@ -225,11 +223,9 @@ private fun ActionArea(state: ProfileUiState, actions: ProfileActions, onBlocked
 /**
  * La phrase de la barre, pour ce qui bloque.
  *
- * **Une valeur invraisemblable reprend la phrase de son champ** ([D160][decisions]) : la
+ * **Une valeur invraisemblable reprend la phrase de son champ** : la
  * barre et le rouge sous le champ disent la même plage, dans les mêmes unités, parce
  * qu'ils la tiennent de la même fonction.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 private fun blockerMessage(blocker: ProfileBlocker, state: ProfileUiState): String {

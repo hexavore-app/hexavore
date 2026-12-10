@@ -11,9 +11,9 @@ import kotlin.math.roundToLong
  *
  * ≈ 7 000 kcal de lipides purs, plus la fraction d'eau et de protéines du tissu.
  * C'est une approximation **linéaire**, qui perd en validité au-delà de six mois —
- * d'où l'adaptation hebdomadaire ([docs/03][calculs]).
+ * d'où l'adaptation hebdomadaire ([docs/nutrition.md][calculs]).
  *
- * [calculs]: docs/03-nutrition-calculs.md
+ * [calculs]: docs/nutrition.md
  */
 const val KCAL_PER_KILOGRAM = 7_700.0
 
@@ -30,9 +30,7 @@ enum class GoalGuard {
     /**
      * 1 200 kcal (femme) · 1 500 (homme) · 1 350 (non précisé).
      *
-     * Il retient un déficit, et ne crée jamais de surplus ([D160][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * Il retient un déficit, et ne crée jamais de surplus.
      */
     FLOOR,
 
@@ -51,9 +49,7 @@ enum class GoalGuard {
  * [withholdingFloorKcal] est le plancher qui a retenu **tout** le déficit, quand la
  * dépense estimée était déjà dessous ; `null` le reste du temps. Il n'y a alors pas de
  * date à proposer — aucun rythme n'atteint le poids visé sans passer sous le plancher —,
- * et l'écran doit dire pourquoi la perte demandée ne produit rien ([D160][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * et l'écran doit dire pourquoi la perte demandée ne produit rien.
  */
 data class SafeEnergyBudget(
     val dailyDeltaKcal: Double,
@@ -75,9 +71,9 @@ data class SafeEnergyBudget(
  * **L'application ne refuse jamais.** Quand un garde-fou mord, elle recalcule la date
  * atteignable et la propose. L'interdiction pure et simple pousse les gens à mentir
  * sur leur poids pour contourner l'outil ; expliquer et proposer fonctionne mieux
- * ([docs/03][calculs]).
+ * ([docs/nutrition.md][calculs]).
  *
- * [calculs]: docs/03-nutrition-calculs.md
+ * [calculs]: docs/nutrition.md
  */
 object GoalSafetyPolicy {
     /**
@@ -144,7 +140,7 @@ object GoalSafetyPolicy {
      * supplémentation. Il s'exprime sur l'objectif final, donc la borne sur l'écart
      * dépend du TDEE.
      *
-     * **Il retient un déficit, il ne crée jamais de surplus** ([D160][decisions]). Quand
+     * **Il retient un déficit, il ne crée jamais de surplus**. Quand
      * la dépense estimée est déjà sous le plancher — un petit gabarit, un grand âge, ou
      * une taille de 1 cm —, la borne tombe à zéro. Elle remontait jusqu'au plancher, et
      * faisait d'une perte une **prise**, sous l'étiquette « perdre », dépassant au passage
@@ -153,8 +149,6 @@ object GoalSafetyPolicy {
      * corrigeait un écart qui ne venait pas d'elle. Un maintien devenait une prise de la
      * même façon. C'est la propriété commune aux quatre — réduire l'ambition, jamais
      * l'augmenter — qui ne valait jusqu'ici que pour une dépense au-dessus du plancher.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     private fun Double.cappedByFloor(tdee: Double, sex: Sex, guards: MutableSet<GoalGuard>): Double =
         coerceInto(minOf(sex.kcalFloor - tdee, 0.0), Double.POSITIVE_INFINITY, GoalGuard.FLOOR, guards)

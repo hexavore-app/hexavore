@@ -28,9 +28,9 @@ sealed interface FavoriteOutcome {
  *
  * **Le favori est un modèle, pas une copie du journal.** Chaque ligne y entre avec la
  * fiche dont elle vient quand elle en vient d'une, pour que « mes flocons du matin »
- * reflète la fiche courante au prochain rejeu ([docs/07][modele]) ; ses valeurs sont
+ * reflète la fiche courante au prochain rejeu ([docs/donnees.md][modele]) ; ses valeurs sont
  * enregistrées en plus, comme contenu d'une ligne tapée à la main et comme repli le
- * jour où la fiche citée aura disparu ([D62][decisions]).
+ * jour où la fiche citée aura disparu.
  *
  * **Sauf pour une ligne corrigée à la main**, qui entre **déliée** de sa fiche. Le
  * modèle vivant est une bonne règle tant que la fiche dit vrai ; celui qui a complété
@@ -41,8 +41,7 @@ sealed interface FavoriteOutcome {
  * choisir devient un pari. La vérification est faite ici, et la base la double d'un
  * index : une règle d'unicité tenue par la seule discipline d'écriture n'en est pas une.
  *
- * [modele]: docs/07-modele-de-donnees.md
- * [decisions]: docs/11-decisions.md
+ * [modele]: docs/donnees.md
  */
 class SaveFavoriteDish(private val favorites: FavoriteDishes, private val ids: IdGenerator) {
     /**
@@ -79,8 +78,8 @@ private fun EntryDraft.toComponents(): List<FavoriteComponent> = lines.map { lin
     FavoriteComponent(
         // **Une ligne corrigee a la main se delie de sa fiche.** Le favori est un
         // modele vivant : une ligne qui cite une fiche se rejoue depuis la fiche
-        // courante, et corriger ses flocons corrige tous les petits-dejeuners a venir
-        // (D62). Mais celui qui a complete lui-meme les valeurs d'une fiche
+        // courante, et corriger ses flocons corrige tous les petits-dejeuners a venir.
+        // Mais celui qui a complete lui-meme les valeurs d'une fiche
         // incomplete -- la feta, les capres, une ligne proposee par un modele --
         // n'attend pas qu'on les lui reprenne au rejeu. Sa correction gagne, et le
         // lien tombe : c'est la meme regle que `edited` fait deja respecter au

@@ -21,13 +21,11 @@ import javax.inject.Singleton
  *
  * **Une seule profondeur** : le dernier échange, celui qu'un signalement joint
  * ([REPORTABLE_HISTORY]). Ne rien garder du tout rendait le bouton de signalement
- * menteur, puisqu'il promet d'envoyer l'échange ([D153][decisions]).
+ * menteur, puisqu'il promet d'envoyer l'échange.
  *
  * Il y en avait deux — vingt, mode de mise au point allumé — et la seconde est partie
  * avec cet interrupteur : un écran pour relire les échanges à la main ne servait plus
- * personne depuis qu'un signalement les emporte tout seul ([D156][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * personne depuis qu'un signalement les emporte tout seul.
  *
  * `MutableStateFlow` et non une liste synchronisée : les écritures viennent du fil
  * d'OkHttp et la lecture d'un écran, donc de deux fils différents. `update` est

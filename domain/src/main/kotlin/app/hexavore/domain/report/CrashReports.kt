@@ -11,8 +11,7 @@ package app.hexavore.domain.report
  * provoque pas un second plantage par-dessus le premier.
  *
  * Ce qui se fait sur le moment tient en une ligne : **écrire la trace**. La proposition
- * arrive au lancement suivant, où l'application est entière et où quelqu'un regarde
- * ([D138][decisions]).
+ * arrive au lancement suivant, où l'application est entière et où quelqu'un regarde.
  *
  * ### Ce qu'une trace contient, et ce qu'elle ne contient pas
  *
@@ -20,8 +19,6 @@ package app.hexavore.domain.report
  * d'Android. **Aucune donnée de journal** : ni aliment, ni poids, ni clé. Ce n'est pas
  * une précaution qu'on prend, c'est ce qu'est une trace de pile — et le rapport se lit
  * avant d'être envoyé, donc cela se vérifie.
- *
- * [decisions]: docs/11-decisions.md
  */
 interface CrashReports {
     /**

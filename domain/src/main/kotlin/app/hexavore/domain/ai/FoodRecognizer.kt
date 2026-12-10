@@ -4,7 +4,7 @@ package app.hexavore.domain.ai
  * Extrait une liste d'aliments consommés à partir d'une photo ou d'une description.
  *
  * **Il ne produit aucune valeur nutritionnelle**, et c'est la décision la plus
- * structurante de [docs/05][ia] : le modèle identifie et estime des quantités, le
+ * structurante de [docs/ia.md][ia] : le modèle identifie et estime des quantités, le
  * résolveur calcule les macros à partir de bases traçables. Ce découpage rend les
  * résultats reproductibles — deux analyses de la même assiette donnent les mêmes
  * calories —, sourçables, et moins coûteux.
@@ -15,11 +15,10 @@ package app.hexavore.domain.ai
  *
  * **Aucune exception ne franchit cette frontière** : une clé refusée, un quota
  * épuisé ou une réponse illisible sont des réponses possibles du port, pas des
- * accidents. Elles ont leurs cas dans [AiError] — le raisonnement de [D63][decisions]
- * pour `ProductSource`, appliqué une seconde fois.
+ * accidents. Elles ont leurs cas dans [AiError], comme `ProductSource` a
+ * les siens.
  *
- * [ia]: docs/05-ia.md
- * [decisions]: docs/11-decisions.md
+ * [ia]: docs/ia.md
  */
 fun interface FoodRecognizer {
     suspend fun recognize(input: RecognitionInput): RecognitionOutcome
@@ -38,9 +37,9 @@ sealed interface RecognitionInput {
      *
      * [note] est le levier de précision le moins coûteux qui existe — « l'assiette
      * fait 24 cm », « la sauce est allégée » — parce qu'un modèle voit mal les
-     * quantités sans référence d'échelle ([docs/05][ia] § Limites assumées).
+     * quantités sans référence d'échelle ([docs/ia.md][ia] § Limites assumées).
      *
-     * [ia]: docs/05-ia.md
+     * [ia]: docs/ia.md
      */
     class Photo(val jpeg: ByteArray, val note: String?) : RecognitionInput
 
@@ -53,11 +52,11 @@ sealed interface RecognitionInput {
  *
  * Deux cas et non un `Result` : [kotlin.Result] exige une `Throwable` en échec, ce
  * qui obligerait [AiError] à être une exception. Or ces issues sont **attendues** —
- * un quota épuisé n'est pas un accident de programmation — et [docs/06][architecture]
+ * un quota épuisé n'est pas un accident de programmation — et [docs/architecture.md][architecture]
  * § L interdit qu'une implémentation en lève une. C'est la forme de `ProductLookup`,
  * pour la même raison.
  *
- * [architecture]: docs/06-architecture.md
+ * [architecture]: docs/architecture.md
  */
 sealed interface RecognitionOutcome {
     /** Au moins une ligne exploitable. Jamais zéro : voir [AiError.NothingRecognized]. */

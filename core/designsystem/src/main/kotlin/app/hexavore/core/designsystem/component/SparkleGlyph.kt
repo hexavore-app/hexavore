@@ -17,8 +17,8 @@ import androidx.compose.ui.unit.dp
 /**
  * Deux étincelles : le signe de ce qui est **proposé par un modèle**.
  *
- * **`material-icons-core` n'en a pas**, et c'est la quatrième fois — après `StarBorder`
- * ([D62][decisions]), le code-barres et l'appareil photo, la réponse ne change pas :
+ * **`material-icons-core` n'en a pas**, et c'est la quatrième fois — après `StarBorder`,
+ * le code-barres et l'appareil photo, la réponse ne change pas :
  * vingt lignes de tracé plutôt que `material-icons-extended`, qui embarque plusieurs
  * milliers d'icônes pour en utiliser une.
  *
@@ -28,8 +28,6 @@ import androidx.compose.ui.unit.dp
  *
  * Chaque étincelle est un losange à côtés creusés : quatre pointes fines, obtenues en
  * tirant les côtés vers le centre plutôt qu'en traçant huit segments.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 fun SparkleGlyph(contentDescription: String, modifier: Modifier = Modifier, size: Dp = SparkleGlyphSize) {

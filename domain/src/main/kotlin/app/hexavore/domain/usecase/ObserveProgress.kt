@@ -34,8 +34,8 @@ import java.time.LocalDate
  * monter les points dans la seconde, sans qu'aucune écriture n'ait à réussir d'abord.
  *
  * Ce que le journal ne peut pas redire — les paliers déjà pris, et les meilleurs scores
- * atteints — vient de [ProgressStore], et la lecture garde **le plus grand des deux**
- * ([D132][decisions]). Un plat corrigé l'an dernier ne doit pas coûter un niveau ; sans
+ * atteints — vient de [ProgressStore], et la lecture garde **le plus grand des deux**.
+ * Un plat corrigé l'an dernier ne doit pas coûter un niveau ; sans
  * ce plancher, corriger une erreur serait puni.
  *
  * ### La fenêtre, et pourquoi elle ne ment pas
@@ -50,10 +50,8 @@ import java.time.LocalDate
  *
  * **Les plats d'exemple du tour guidé.** Ils sont dans le vrai journal le temps du tour,
  * et la progression les comptait : deux paliers de découverte décernés et figés au
- * premier lancement, pour des plats que personne n'avait notés ([D158][decisions]). Ce
+ * premier lancement, pour des plats que personne n'avait notés. Ce
  * qui se range ne se reprend pas, donc le tri se fait ici, avant tout calcul.
- *
- * [decisions]: docs/11-decisions.md
  */
 class ObserveProgress(
     private val diary: DiaryRepository,
@@ -109,12 +107,10 @@ class ObserveProgress(
     /**
      * Une journée close est-elle restée dans sa fourchette ?
      *
-     * L'objectif consulté est **celui qui valait ce jour-là** ([D04][decisions]), avec
+     * L'objectif consulté est **celui qui valait ce jour-là**, avec
      * sa stratégie : c'est elle qui décide de quel côté la fourchette penche, et juger
      * une journée de perte sur la fourchette d'une prise de masse dirait l'inverse de la
      * vérité.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     private fun isPerfect(ofDay: List<Dish>, allGoals: List<Goal>): Boolean {
         val goal = allGoals.activeOn(ofDay.first().date) ?: return false
@@ -146,12 +142,10 @@ class ObserveProgress(
     /**
      * Les modes de saisie déjà essayés, lus dans les plats eux-mêmes.
      *
-     * Rien à ranger : l'origine d'un plat est un fait qui ne se réécrit jamais
-     * ([D32][decisions]), donc le journal sait déjà ce qui a été essayé. Un favori se
+     * Rien à ranger : l'origine d'un plat est un fait qui ne se réécrit jamais,
+     * donc le journal sait déjà ce qui a été essayé. Un favori se
      * reconnaît à son lien, et non à sa source — un plat rejoué porte `FAVORITE`, mais
      * c'est celui qu'on a **enregistré** qui prouve qu'on sait le faire.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     private fun discoveries(dishes: List<Dish>): Set<Badge> = buildSet {
         if (dishes.any { it.source == EntrySource.BARCODE }) add(Badge.FIRST_SCAN)

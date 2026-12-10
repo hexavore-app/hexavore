@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Les rappels de repas (D134). Demandee a l'execution sur Android 13 et
+    <!-- Les rappels de repas. Demandee a l'execution sur Android 13 et
          au-dela ; en dessous, poster une notification ne demande rien. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
@@ -24,7 +24,7 @@
           posait donc par-dessus une marge de clavier qui s'ajoutait a un
           retrecissement deja fait, et la barre du bas remontait de deux hauteurs de
           clavier. Le defaut se corrige en declarant ce sur quoi on s'appuie, pas en
-          compensant ce qu'on n'a pas declare (D153).
+          compensant ce qu'on n'a pas declare.
         -->
         <activity
             android:name=".MainActivity"

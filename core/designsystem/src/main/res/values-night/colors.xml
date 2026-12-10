@@ -4,7 +4,7 @@
 
   Une seule pour l'instant : la teinte des notifications. Le theme n'assombrit
   les six neons que pour le mode clair, et une notification posee sur un volet
-  sombre doit retrouver le neon d'origine (D152).
+  sombre doit retrouver le neon d'origine.
 -->
 <resources>
     <color name="neon_notification">#FF00E5FF</color>

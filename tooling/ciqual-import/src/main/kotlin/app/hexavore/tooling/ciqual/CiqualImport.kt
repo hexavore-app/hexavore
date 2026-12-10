@@ -82,14 +82,12 @@ internal data class CatalogueFiles(val directory: File, val output: File) {
     fun shortNames(language: ContentLanguage): File = directory.resolve("short-names-${language.tag}.csv")
 
     /**
-     * Les noms courants d'une langue ([D164][decisions]).
+     * Les noms courants d'une langue.
      *
      * Un fichier par langue pour la raison des titres courts : « riz » et « rice » ne
      * se traduisent pas l'un l'autre ligne a ligne, et une langue peut avoir un nom
      * courant la ou l'autre n'en a pas -- « chips » n'en a pas en anglais, parce
      * qu'il y designe deux choses.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     fun commonNames(language: ContentLanguage): File = directory.resolve("common-names-${language.tag}.csv")
 
@@ -112,7 +110,7 @@ internal data class CatalogueFiles(val directory: File, val output: File) {
 }
 
 /**
- * Le controle d'empreinte demande par docs/04.
+ * Le controle d'empreinte demande par docs/aliments.md.
  *
  * Il porte sur la **source** et non sur la base produite. Une base SQLite n'est pas
  * garantie octet pour octet d'une execution a l'autre -- l'ordre des pages depend

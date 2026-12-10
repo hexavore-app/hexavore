@@ -10,11 +10,11 @@ import okhttp3.Response
  * Où va la description d'une requête, quand quelqu'un veut la voir.
  *
  * **Ne rien journaliser est le défaut**, et c'est ce que rend [Silent]. Un journal
- * réseau détaillé n'existe que dans la variante `debug` ([docs/05][ia] § Sécurité des
+ * réseau détaillé n'existe que dans la variante `debug` ([docs/ia.md][ia] § Sécurité des
  * clés) ; en release, il n'y a pas de journal à assainir parce qu'il n'y a pas de
  * journal.
  *
- * [ia]: docs/05-ia.md
+ * [ia]: docs/ia.md
  */
 fun interface NetworkLog {
     fun record(line: String)
@@ -43,7 +43,7 @@ fun interface NetworkLog {
  * précisément pourquoi personne ne penserait à vérifier ce point le jour où l'un
  * d'eux s'y met.
  *
- * @see docs/05-ia.md § Sécurité des clés
+ * @see docs/ia.md § Sécurité des clés
  */
 internal class RedactionInterceptor(private val log: NetworkLog) : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {

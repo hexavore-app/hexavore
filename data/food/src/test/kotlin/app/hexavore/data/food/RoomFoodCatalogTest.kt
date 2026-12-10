@@ -34,12 +34,10 @@ import java.time.Instant
  * C'est le côté qui manquait. Les tests de la tranche 3 ne connaissaient que le faux,
  * qui rendait des fiches déjà écrites ; celui-ci fabrique des fiches qui ne sont pas
  * encore au catalogue, avec des identifiants provisoires — et c'est exactement là que
- * deux défauts sont passés ([D53][decisions]).
+ * deux défauts sont passés.
  *
  * Sous Robolectric, donc sans appareil : un test qu'il faut brancher un téléphone
- * pour exécuter est un test qu'on n'exécute pas ([D35][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * pour exécuter est un test qu'on n'exécute pas.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [ROBOLECTRIC_SDK])
@@ -156,7 +154,7 @@ class RoomFoodCatalogTest : FoodCatalogContract() {
     }
 
     /**
-     * Une eau-de-vie complétée porte l'énergie de son alcool (D162).
+     * Une eau-de-vie complétée porte l'énergie de son alcool.
      *
      * Le calcul sur quatre teneurs ne voit pas l'alcool, 7 kcal par gramme : le calvados
      * valait 0 kcal, et le pastis allongé 2. L'ANSES ne chiffrant pas leur alcool, leur
@@ -252,15 +250,13 @@ class RoomFoodCatalogTest : FoodCatalogContract() {
     }
 
     /**
-     * Un mot courant garde la fiche que tout le monde cherche ([D161][decisions]).
+     * Un mot courant garde la fiche que tout le monde cherche.
      *
      * La table livrée, interrogée avec les bornes de ceux qui l'interrogent : vingt pour
      * le résolveur de l'IA, trente pour l'écran. « pain » compte 81 correspondances,
      * « bread » 84, « lait » 188 ; la recherche gardait les premières **dans l'ordre de
      * l'index** avant de les classer, et la fiche générique n'y était jamais — c'est
      * ainsi qu'« une tranche de pain » est devenue un sandwich panini aux trois fromages.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     @Test
     fun `un mot courant garde sa fiche generique dans la borne`() {
@@ -298,17 +294,15 @@ class RoomFoodCatalogTest : FoodCatalogContract() {
         }
     }
 
-    // --- Les noms courants (D164) ----------------------------------------------
+    // --- Les noms courants ----------------------------------------------
 
     /**
-     * La forme qu'on mange, en premier, sur la table livrée ([D164][decisions]).
+     * La forme qu'on mange, en premier, sur la table livrée.
      *
-     * Le défaut de D163, mot pour mot : « riz » rendait le riz cru, « café » le café
+     * Le défaut d'origine, mot pour mot : « riz » rendait le riz cru, « café » le café
      * moulu, « avocat » l'huile d'avocat, « lait » le lait de coco ; « chicken » la
      * graisse de poulet, « salmon » l'huile de saumon. La couture entière est en jeu :
      * le CSV, la colonne, l'index, la lecture, le mapper et le classement.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     @Test
     fun `un nom courant rend la forme qu on mange en premier`() {
@@ -321,10 +315,8 @@ class RoomFoodCatalogTest : FoodCatalogContract() {
      * Le résolveur de l'IA, sur les mêmes mots : il remplit la ligne sans rien demander.
      *
      * C'est la raison d'être de la table. Le modèle écrit « riz », et le score qui
-     * classe est celui qui décide ([D74][decisions]) : sans nom courant, ces six mots
+     * classe est celui qui décide : sans nom courant, ces six mots
      * n'arrivaient qu'en relecture, et sur la mauvaise fiche.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     @Test
     fun `le resolveur remplit la forme qu on mange`() {
@@ -466,7 +458,7 @@ class RoomFoodCatalogTest : FoodCatalogContract() {
         const val CODE_CAFE = "18004"
 
         /**
-         * Les mots de D163, et la fiche que chacun doit rendre en premier.
+         * Les mots simples, et la fiche que chacun doit rendre en premier.
          *
          * Ce qu'ils rendaient avant la table : le riz cru, le café moulu, le lait de coco,
          * l'huile d'avocat, la graisse de poulet, l'huile de saumon.

@@ -168,7 +168,7 @@ class OpenFoodFactsContributorTest {
     @Test
     fun `l en-tete d identification part aussi sur une ecriture`() = runTest {
         // Open Food Facts bloque les clients anonymes, et un refus ne ressemble pas a
-        // un refus (D26). L'intercepteur vaut pour toutes les requetes, celle-ci
+        // un refus. L'intercepteur vaut pour toutes les requetes, celle-ci
         // comprise -- c'est justement pour ca qu'il est un intercepteur.
         server.enqueue(saved())
 

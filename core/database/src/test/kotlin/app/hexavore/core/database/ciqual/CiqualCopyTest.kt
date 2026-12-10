@@ -15,14 +15,12 @@ import java.io.File
  * Un fichier de zéro octet s'ouvre sans broncher : SQLite y lit une base vide. Tant que
  * la condition de recopie ne regardait que l'existence du fichier, cet état ne se
  * réparait **jamais** — chaque recherche répondait « catalogue illisible », et
- * réinstaller était le seul recours ([D139][decisions]).
+ * réinstaller était le seul recours.
  *
  * On l'a vu sous Android 11, où un plantage a emporté le processus pendant la première
  * copie. La cause du plantage est corrigée ailleurs ; ce test tient l'autre moitié, qui
  * est que l'application sache se remettre d'une copie ratée, quelle qu'en soit la
  * raison.
- *
- * [decisions]: docs/11-decisions.md
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [ROBOLECTRIC_SDK])

@@ -12,7 +12,7 @@ import java.time.temporal.ChronoUnit
  * Les déduire du journal des objectifs ne marcherait pas — un refus n'écrit rien, et
  * c'est précisément ce qu'il faut se rappeler.
  *
- * @see docs/03-nutrition-calculs.md
+ * @see docs/nutrition.md
  */
 interface AdjustmentSettings {
     /**

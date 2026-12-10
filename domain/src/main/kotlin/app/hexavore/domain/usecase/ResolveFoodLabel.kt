@@ -19,9 +19,9 @@ import kotlinx.coroutines.flow.first
  * dépluraliser d'emblée ferait perdre « haricots verts », que la requête telle qu'elle
  * vient trouve. Le second essai ne coûte donc rien dans le cas courant, où il n'a pas
  * lieu, et ne peut rien dégrader dans l'autre, où la première requête n'avait rien
- * rendu ([D74][decisions], [D75][decisions]).
+ * rendu.
  *
- * **Ce cas d'usage n'est pas encore le `NutritionResolver` de [docs/04][sources]**,
+ * **Ce cas d'usage n'est pas encore le `NutritionResolver` de [docs/aliments.md][sources]**,
  * et ne porte pas son nom pour cette raison : il en tient les étapes 1 à 3 — normaliser,
  * chercher des candidats, décider — et laisse la quatrième, le repli IA groupé, à la
  * livraison qui aura un fournisseur à appeler. Un nom qui promet quatre étapes pour
@@ -29,11 +29,10 @@ import kotlinx.coroutines.flow.first
  *
  * **Une fiche de l'ANSES rendue ici peut porter un identifiant provisoire**, comme
  * n'importe quel résultat de recherche : c'est `FoodStore.place` qui la rend
- * désignable par une entrée de journal, et c'est l'écran de validation qui l'appellera
- * ([D51][decisions]). Rien n'est écrit ici — résoudre est une lecture.
+ * désignable par une entrée de journal, et c'est l'écran de validation qui l'appellera.
+ * Rien n'est écrit ici — résoudre est une lecture.
  *
- * [decisions]: docs/11-decisions.md
- * [sources]: docs/04-sources-de-donnees.md
+ * [sources]: docs/aliments.md
  */
 class ResolveFoodLabel(private val foods: FoodSearch, private val languages: ContentLanguages) {
     suspend operator fun invoke(label: String): LabelMatch {

@@ -26,7 +26,7 @@ import javax.inject.Singleton
  * Il emprunte le chiffrement à [AiSettingsModule], qui le fournit : c'est la clé d'API
  * qui l'a rendu nécessaire, et le mot de passe s'en sert au même titre.
  *
- * @see docs/04-sources-de-donnees.md
+ * @see docs/aliments.md
  */
 @Module
 @InstallIn(SingletonComponent::class)
@@ -59,9 +59,7 @@ internal object ContributionSettingsModule {
  * Le fichier du compte Open Food Facts.
  *
  * Distinct de celui des clés d'IA : les deux portent un secret, mais pas le secret du
- * même service, et on doit pouvoir oublier l'un sans perdre l'autre ([D86][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * même service, et on doit pouvoir oublier l'un sans perdre l'autre.
  */
 private const val CONTRIBUTION_PREFERENCES_FILE = "contribution_settings"
 

@@ -14,7 +14,7 @@ import kotlinx.serialization.Serializable
 import java.time.Instant
 
 // Les pieces d'une ligne que l'ecran ne saisit pas -- la fiche, sa suggestion, ses
-// unites, ses valeurs --, gardees avec elle pour survivre a la mort du processus (D166).
+// unites, ses valeurs --, gardees avec elle pour survivre a la mort du processus.
 // A part de EntryMemory.kt pour la seule raison du seuil de fonctions par fichier : la
 // regle de la memoire est la-bas.
 

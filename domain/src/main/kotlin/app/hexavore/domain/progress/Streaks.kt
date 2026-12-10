@@ -7,10 +7,10 @@ import java.time.LocalDate
  *
  * Deux séries courent en parallèle, et elles ne mesurent pas la même chose : l'une dit
  * qu'on **note**, l'autre qu'on **tient**. La première est celle qui combat l'abandon —
- * c'est la raison d'être du projet ([01][perimetre]) — la seconde récompense la
+ * c'est la raison d'être du projet ([docs/produit.md][perimetre]) — la seconde récompense la
  * journée qui est restée dans sa fourchette ([PerfectDay]).
  *
- * [perimetre]: docs/01-perimetre.md
+ * [perimetre]: docs/produit.md
  */
 data class Streaks(
     /** Jours consécutifs portant au moins un plat. */

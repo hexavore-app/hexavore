@@ -196,7 +196,7 @@ internal fun ButtonSection() = GallerySection(R.string.gallery_section_button) {
         NeonButton(text = "Ajouter une ligne", onClick = {})
         NeonButton(text = "Créer cet aliment", onClick = {}, macro = Macro.FIBER)
 
-        // Indisponible mais tapable : c'est le cas de docs/02 pour les modes IA
+        // Indisponible mais tapable : c'est le cas des modes IA
         // sans clé. L'appui doit se voir, puis expliquer.
         NeonButton(
             text = "Analyser",

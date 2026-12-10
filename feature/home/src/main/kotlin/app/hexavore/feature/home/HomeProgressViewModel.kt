@@ -30,9 +30,7 @@ import javax.inject.Inject
  * Faire avancer écrit dans le dépôt, qui réémet, ce qui relance le calcul, qui fait
  * avancer de nouveau. Elle se termine en un tour parce que le second relevé n'a plus
  * rien à monter : le dépôt n'écrit que si un plancher monte, et un palier déjà rangé
- * ne se range pas deux fois ([D132][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * ne se range pas deux fois.
  */
 @HiltViewModel
 class HomeProgressViewModel @Inject constructor(
@@ -52,8 +50,8 @@ class HomeProgressViewModel @Inject constructor(
     /**
      * Ce qui a **déjà été fêté**, et ne le sera plus.
      *
-     * **La correction d'une animation qui se rejouait à chaque retour sur l'accueil**
-     * ([D135][decisions]). Le flux s'arrête quand on ouvre l'écran de progression et
+     * **La correction d'une animation qui se rejouait à chaque retour sur l'accueil**.
+     * Le flux s'arrête quand on ouvre l'écran de progression et
      * repart quand on revient ; sa première émission repasse alors par ici, et un
      * palier fêté dont l'animation n'était pas allée jusqu'au bout — ce qui est le cas
      * dès qu'on navigue pendant — revenait dans la file. La gerbe se rejouait, à chaque
@@ -62,8 +60,6 @@ class HomeProgressViewModel @Inject constructor(
      * Une mémoire de session suffit, et c'est exactement la bonne portée : un palier
      * déjà rangé ne peut plus retomber au lancement suivant, puisque le calcul le voit
      * dans le dépôt.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     private val celebrated = mutableSetOf<Badge>()
 

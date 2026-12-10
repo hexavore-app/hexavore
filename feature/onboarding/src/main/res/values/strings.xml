@@ -4,21 +4,20 @@
     <!-- 1. Welcome. The warning has to be accepted to go on: it is the only blocking
          step of the five. -->
     <string name="onboarding_welcome_title">Hi, welcome!</string>
-    <!-- D56: the "Skip" is gone, and this sentence was still promising it. A target
+    <!-- No "Skip": a target
          worked out from default values is someone else's target, shown with the
          authority of a personal figure. -->
     <string name="onboarding_welcome_body">Five questions, one minute, and we\'ll set up your six counters.</string>
     <!-- The warning itself lives in the design system (ds_medical_disclaimer): "About"
-         shows it too, and the two must not drift apart (D161). -->
+         shows it too, and the two must not drift apart. -->
     <!-- The checkbox label, one line long: the paragraph above is the information, this
-         is the agreement (D158). -->
+         is the agreement. -->
     <string name="onboarding_disclaimer_accept">I\'ve read and understood</string>
 
     <!-- 2. You. Nothing is prefilled: a plausible value on display would be accepted by
          inattention, and the target would be someone else's. -->
     <string name="onboarding_you_title">You</string>
-    <!-- D56: the field opens a picker, it is not typed. The format was still being asked
-         for under a field that accepts no keystrokes. -->
+    <!-- The field opens a picker, it is not typed: no format to ask for. -->
     <string name="onboarding_birth_date">Date of birth</string>
     <string name="onboarding_sex_label">Sex</string>
     <string name="onboarding_sex_male">Male</string>
@@ -26,7 +25,7 @@
     <string name="onboarding_sex_unspecified">I\'d rather not say</string>
     <string name="onboarding_sex_unspecified_note">We\'ll use an in-between estimate. You can tweak it later.</string>
     <!-- No unit: the design system field adds it, and it is the one that will change it
-         the day onboarding speaks imperial (D160). -->
+         the day onboarding speaks imperial. -->
     <string name="onboarding_height">Height</string>
     <string name="onboarding_weight">Current weight</string>
 
@@ -65,7 +64,7 @@
     <!-- The real pace, after the safety limits, not the one you hoped for. -->
     <string name="onboarding_pace">About %1$.2f kg a week.</string>
     <!-- The estimated expenditure is already below the floor: no deficit fits, and the
-         preview used to say "0.00 kg a week" without saying why (D160). -->
+         preview used to say "0.00 kg a week" without saying why. -->
     <string name="onboarding_no_deficit">Your estimated burn (%1$d kcal) is already below the recommended minimum of %2$d kcal, so no deficit: your target stays at your burn. Have a chat with a health professional.</string>
 
     <!-- 5. Your targets. The application never refuses: it explains and suggests. -->
@@ -85,7 +84,7 @@
     <!-- One sentence per counter: a figure without a reason is a figure you ignore. -->
     <string name="onboarding_why_calories">Your estimated burn, adjusted to your deadline.</string>
     <string name="onboarding_why_protein">Based on your target weight, to keep your muscle.</string>
-    <!-- The same, for maintenance (D162): it has neither deadline nor target weight, and
+    <!-- The same, for maintenance: it has neither deadline nor target weight, and
          its protein is worked out on the current weight. -->
     <string name="onboarding_why_calories_maintain">Your estimated burn: enough to hold your weight.</string>
     <string name="onboarding_why_protein_maintain">Based on your current weight, to keep your muscle.</string>

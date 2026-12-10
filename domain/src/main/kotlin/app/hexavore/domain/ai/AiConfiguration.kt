@@ -15,9 +15,9 @@ package app.hexavore.domain.ai
  * **Une `value class`, et elle ne traverse jamais Dagger** : elle arrive par
  * [AiSettings] au moment de l'appel, pas par une liaison. Le nom décoré d'un
  * `@Provides` qui prend une classe en ligne n'est pas un identifiant Java valide
- * ([docs/10][qualite] § Gradle).
+ * ([docs/developpement.md][qualite] § Gradle).
  *
- * [qualite]: docs/10-qualite-et-livraison.md
+ * [qualite]: docs/developpement.md
  */
 @JvmInline
 value class ApiKey(val value: String) {
@@ -30,10 +30,10 @@ value class ApiKey(val value: String) {
  * **`baseUrl` est ici plutôt que lu sur [AiProvider]**, parce que l'utilisateur peut
  * l'avoir changée. C'est ce qui rend branchables un relais, un modèle local ou un
  * fournisseur qui n'existe pas encore — l'assurance-vie du projet, dit
- * [docs/05][ia]. Le défaut vient de `provider.defaultBaseUrl` au moment de la
+ * [docs/ia.md][ia]. Le défaut vient de `provider.defaultBaseUrl` au moment de la
  * saisie, pas ici.
  *
- * [ia]: docs/05-ia.md
+ * [ia]: docs/ia.md
  */
 data class AiConfiguration(
     val provider: AiProvider,
@@ -47,12 +47,10 @@ data class AiConfiguration(
      * sa position « éteinte » était toujours la mauvaise : sans elle, le modèle rend
      * des libellés que le catalogue ne rejoint pas toujours, et les lignes arrivent
      * sans valeurs. Un interrupteur dont une position est toujours moins bonne n'est
-     * pas un choix ([D142][decisions]).
+     * pas un choix.
      *
      * Le calcul se fait une fois, ici, plutôt que dans chaque reconnaisseur — trois
      * copies d'une même condition divergent au premier fournisseur ajouté.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     val deepAnalysis: Boolean = false,
 )

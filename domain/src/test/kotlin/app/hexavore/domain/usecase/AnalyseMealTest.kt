@@ -38,13 +38,11 @@ import java.time.LocalDate
  * Ce qui s'éprouve ici est ce que le cas d'usage décide **à leur place** : la source du
  * plat, le sort de la photo, et le fait que rien ne soit déposé quand le modèle échoue.
  * Ces trois règles vivaient dans l'écran d'IA tant qu'il était seul à analyser ; la
- * barre du bas en a fait des règles du domaine ([D131][decisions]).
+ * barre du bas en a fait des règles du domaine.
  *
- * **Et ce qui est déposé est un brouillon résolu** ([D176][decisions]) : l'estimation de
+ * **Et ce qui est déposé est un brouillon résolu** : l'estimation de
  * ce que le catalogue ne connaît pas se fait ici, sous l'indicateur qui attend déjà, et
  * non plus derrière un écran de validation resté noir.
- *
- * [decisions]: docs/11-decisions.md
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class AnalyseMealTest {
@@ -131,7 +129,7 @@ internal class AnalyseMealTest {
     }
 
     /**
-     * L'étape 4 se fait **avant le dépôt**, et ce qui est déposé porte ses valeurs (D176).
+     * L'étape 4 se fait **avant le dépôt**, et ce qui est déposé porte ses valeurs.
      *
      * C'est la règle qui fait disparaître l'écran noir : l'écran de validation n'a plus
      * rien à demander au fournisseur, il ouvre un brouillon déjà complet.
@@ -146,7 +144,7 @@ internal class AnalyseMealTest {
         assertEquals(180.0, pending.take()?.lines?.single()?.values?.kcal)
     }
 
-    /** L'estimation s'annonce : c'est elle qu'on attend, et l'écran le dit (D176). */
+    /** L'estimation s'annonce : c'est elle qu'on attend, et l'écran le dit. */
     @Test
     fun `l estimation s annonce a l ecran qui attend`() = runTest {
         outcome = RecognitionOutcome.Recognized(Recognition(listOf(TOFU)))
@@ -184,7 +182,7 @@ internal class AnalyseMealTest {
     }
 
     /**
-     * Passé dix secondes, l'attente **s'annonce, une fois** (D177).
+     * Passé dix secondes, l'attente **s'annonce, une fois**.
      *
      * L'horloge virtuelle de `runTest` saute l'attente : ce qui s'éprouve est le seuil et
      * le compte, pas trente secondes.
@@ -202,7 +200,7 @@ internal class AnalyseMealTest {
     @Test
     fun `neuf secondes ne s annoncent pas`() = runTest {
         // Le seuil est celui que l'auteur a demande : une analyse lente mais ordinaire
-        // n'a pas a s'excuser (D177).
+        // n'a pas a s'excuser.
         latence = SLOW_ANALYSIS_MILLIS - 1_000
         val lenteurs = compteur()
 
@@ -238,7 +236,7 @@ internal class AnalyseMealTest {
      * Les modeles gratuits les plus demandes rendent `503` aux heures de repas,
      * c'est-a-dire exactement quand on photographie une assiette ; l'embouteillage dure
      * quelques secondes, et rien n'est facture. Afficher une erreur reviendrait a
-     * demander un geste que la machine peut refaire seule (D156).
+     * demander un geste que la machine peut refaire seule.
      *
      * **L'attente est sautee par l'horloge virtuelle de `runTest`** : ce que le cas
      * eprouve est la relance, pas trois secondes.

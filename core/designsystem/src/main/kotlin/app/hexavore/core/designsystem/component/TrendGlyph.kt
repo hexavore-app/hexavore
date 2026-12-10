@@ -21,7 +21,7 @@ import app.hexavore.core.designsystem.preview.PreviewSurface
  * Une courbe qui descend, ponctuée de ses mesures.
  *
  * **`material-icons-core` n'a pas de graphique**, comme il n'avait pas de code-barres
- * ni de `StarBorder` ([D62][decisions]) : le jeu embarqué compte une trentaine
+ * ni de `StarBorder` : le jeu embarqué compte une trentaine
  * d'icônes. Même réponse qu'à chaque fois — dessiner le glyphe plutôt qu'embarquer la
  * bibliothèque étendue pour un seul trait, ou détourner une icône qui veut dire autre
  * chose.
@@ -30,8 +30,6 @@ import app.hexavore.core.designsystem.preview.PreviewSurface
  * poids : c'est la seule pente qu'un glyphe de vingt-quatre points lit sans ambiguïté
  * à côté d'un titre. Une ligne plate dirait « égaliseur », une ligne montante dirait
  * « statistiques ».
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 fun TrendGlyph(contentDescription: String, modifier: Modifier = Modifier, size: Dp = GlyphSize) {

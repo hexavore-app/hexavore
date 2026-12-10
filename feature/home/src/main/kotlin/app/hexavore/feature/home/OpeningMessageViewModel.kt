@@ -13,7 +13,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
- * Le message de cette ouverture, et ce qu'on y répond ([D179][decisions]).
+ * Le message de cette ouverture, et ce qu'on y répond.
  *
  * **L'accueil prévient, le cas d'usage décide.** Ce modèle ne sait ni ce qu'est une
  * ouverture ni quand un message est dû : il dit quand l'accueil paraît et s'efface, et
@@ -25,8 +25,6 @@ import javax.inject.Inject
  *
  * **Un échec ne se voit pas.** Un message manqué n'est rien ; une ouverture qui ferait
  * tomber l'accueil pour lui serait tout.
- *
- * [decisions]: docs/11-decisions.md
  */
 @HiltViewModel
 internal class OpeningMessageViewModel @Inject constructor(private val messages: OpeningMessages) : ViewModel() {

@@ -9,14 +9,11 @@ import app.hexavore.domain.ai.AiProvider
  * **Une liste, alors qu'il n'y a qu'un fournisseur.** L'écran est écrit contre
  * l'énumération et non contre Anthropic : le jour où le deuxième arrive, il apparaît
  * sans qu'une ligne d'affichage bouge. Un écran écrit pour un seul aurait demandé
- * d'être généralisé, et [docs/12][plan] rappelle que ce genre de généralisation se
- * fait trois fois.
+ * d'être généralisé, et ce genre de généralisation se fait trois fois.
  *
  * **Un seul formulaire ouvert à la fois** ([open]). Six formulaires dépliés feraient
  * un écran où l'on ne trouve plus le sien, et l'état « lequel est ouvert » est une
  * information de moins à tenir que six états d'ouverture.
- *
- * [plan]: docs/12-plan-de-developpement.md
  */
 data class AiSettingsUiState(
     val rows: List<ProviderRow> = emptyList(),
@@ -24,11 +21,9 @@ data class AiSettingsUiState(
      * Le fournisseur déplié, **gratuit d'abord et ouvert d'office**.
      *
      * Tout était replié, et il fallait deviner qu'une carte se déplie avant de voir
-     * qu'il y a une clé à coller. Aucun testeur ne l'a deviné : c'est le premier des
-     * trois murs que [D156][decisions] retire. Celui qu'on met en avant est donc ouvert
+     * qu'il y a une clé à coller. Aucun testeur ne l'a deviné : c'était le premier
+     * mur de la mise en route. Celui qu'on met en avant est donc ouvert
      * dès l'arrivée, et l'autre reste une carte qu'on déplie si on la cherche.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     val open: AiProvider? = null,
     val form: ProviderForm = ProviderForm(),
@@ -37,11 +32,9 @@ data class AiSettingsUiState(
     /**
      * Ce que les analyses ont consommé, regroupé par fournisseur.
      *
-     * En bas de l'écran, comme [docs/02][parcours] le prévoit, et **sous** la liste
+     * En bas de l'écran, et **sous** la liste
      * des clés : on vient ici pour brancher un fournisseur, on repart en sachant ce
      * qu'il a coûté.
-     *
-     * [parcours]: docs/02-parcours-et-ecrans.md
      */
     val usage: List<UsageRow> = emptyList(),
     /**
@@ -62,9 +55,7 @@ data class AiSettingsUiState(
      *
      * **La nouvelle n'est pas ici.** Elle est partie par `KeyAcceptance`, vers l'écran
      * sur lequel on revient — qui n'est pas toujours le même, et que cet écran-ci n'a
-     * pas à connaître ([D157][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * pas à connaître.
      */
     val validated: Boolean = false,
 )
@@ -101,12 +92,12 @@ data class ProviderRow(
 /**
  * Le formulaire ouvert.
  *
- * [revealed] tient la révélation temporaire que [docs/05][ia] demande : le champ est
+ * [revealed] tient la révélation temporaire que [docs/ia.md][ia] demande : le champ est
  * masqué, et un œil le découvre le temps de vérifier une clé qu'on vient de coller.
  * Il retombe à `false` dès qu'on change de fournisseur — une clé révélée qui le reste
  * finirait par l'être devant quelqu'un.
  *
- * [ia]: docs/05-ia.md
+ * [ia]: docs/ia.md
  */
 data class ProviderForm(
     val apiKey: String = "",
@@ -119,11 +110,9 @@ data class ProviderForm(
      *
      * Le modèle et l'URL comptent autant que la clé : un modèle vide rend un `404`
      * que l'utilisateur lirait comme une clé refusée. Les deux sont désormais
-     * préremplis et rangés sous « Réglages avancés » ([D156][decisions]), donc cette
+     * préremplis et rangés sous « Réglages avancés », donc cette
      * condition ne barre en pratique que la clé — mais elle reste écrite, parce que
      * c'est elle qui tient la promesse.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     val complete: Boolean get() = apiKey.isNotBlank() && model.isNotBlank() && baseUrl.isNotBlank()
 }
@@ -135,12 +124,10 @@ data class ProviderForm(
  * « Utiliser », et c'était un piège : tester sans enregistrer laissait quelqu'un sur
  * un « clé valide » en croyant avoir fini, et enregistrer sans tester laissait
  * découvrir le refus devant une assiette. Valider fait les deux dans cet ordre, et
- * n'enregistre que ce que le fournisseur a accepté ([D156][decisions]).
+ * n'enregistre que ce que le fournisseur a accepté.
  *
  * Il n'y a donc **pas d'état « réussi »** : une clé acceptée est une clé enregistrée,
  * et l'écran cède la place. Ce qui reste à montrer ici est l'attente, et le refus.
- *
- * [decisions]: docs/11-decisions.md
  */
 sealed interface KeyCheck {
     data object Idle : KeyCheck

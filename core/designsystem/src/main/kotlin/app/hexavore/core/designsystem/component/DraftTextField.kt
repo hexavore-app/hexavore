@@ -52,8 +52,8 @@ import app.hexavore.core.designsystem.theme.Radius
  * prévenu ensuite et ne renvoie rien. Il n'y a plus qu'un seul écrivain, donc plus
  * de course.
  *
- * **Il vit dans le design system parce que la règle vaut pour tout champ du projet**
- * ([D45][decisions]), et qu'une seconde copie dans un autre écran divergerait le
+ * **Il vit dans le design system parce que la règle vaut pour tout champ du projet**,
+ * et qu'une seconde copie dans un autre écran divergerait le
  * jour où l'une des deux apprendrait quelque chose que l'autre ignore.
  *
  * [initial] n'est lu qu'à la première composition. C'est voulu et suffisant : chaque
@@ -61,18 +61,16 @@ import app.hexavore.core.designsystem.theme.Radius
  * formulaire le reconstruit avec le bon texte, et rien d'autre ne réécrit ce que
  * l'utilisateur tape.
  *
- * [decisions]: docs/11-decisions.md
- *
  * @param accept ce que le champ laisse entrer. Une frappe refusée ne change rien —
  *   ni ici, ni dans le brouillon —, ce qui évite qu'une saisie devienne
  *   silencieusement invalide à cause d'un caractère parasite.
  * @param visualTransformation ce qui s'affiche à la place de ce qui est saisi. Elle
- *   masque une clé d'API sans la remplacer : [docs/05][ia] veut un champ masqué qui se
+ *   masque une clé d'API sans la remplacer : [docs/ia.md][ia] veut un champ masqué qui se
  *   révèle à la demande, donc un texte qu'on peut relire mais qui ne traîne pas à
  *   l'écran. Une chaîne d'astérisques stockée à la place aurait fait enregistrer les
  *   astérisques.
  *
- * [ia]: docs/05-ia.md
+ * [ia]: docs/ia.md
  */
 @Composable
 fun DraftTextField(
@@ -118,13 +116,11 @@ fun DraftTextField(
      * `true` quand la valeur affichée **vient d'un modèle et non d'une mesure**.
      *
      * Le champ prend alors un contour en pointillés, la forme que le projet réserve
-     * depuis [D25][decisions] à ce qui a été estimé — jamais une couleur, qui
+     * à ce qui a été estimé — jamais une couleur, qui
      * travaillerait seule et ne dirait rien à qui ne distingue pas les teintes.
      *
      * Elle disparaît dès que l'utilisateur touche au champ : la valeur est alors la
      * sienne, et continuer à la présenter comme incertaine serait faux.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     estimated: Boolean = false,
     /**
@@ -133,10 +129,8 @@ fun DraftTextField(
      * **Le défaut reste une règle et non un choix** : un champ d'une ligne emmène au
      * champ suivant, un champ qui en tolère plusieurs saute une ligne. Ce paramètre
      * existe pour le seul cas où la touche a quelque chose à déclencher — la barre du
-     * bas, où écrire *est* l'action ([D131][decisions]) — et il vient toujours avec
+     * bas, où écrire *est* l'action — et il vient toujours avec
      * [onImeAction], sans quoi la touche promettrait ce qu'elle ne fait pas.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     imeAction: ImeAction? = null,
     onImeAction: () -> Unit = {},
@@ -154,13 +148,11 @@ fun DraftTextField(
      * Material réserve 56 dp à un champ, et son libellé flottant occupe le haut de
      * cette hauteur. C'est juste dans un formulaire, où le libellé dit ce que la ligne
      * attend une fois remplie ; c'est trop dans une barre qu'on voit en permanence
-     * au-dessus du pouce ([D135][decisions]).
+     * au-dessus du pouce.
      *
      * Le libellé devient alors un **texte d'invite** — il ne sert qu'à vide, puisque la
      * barre n'a qu'un champ et qu'on ne se demande pas ce qu'il attend — et la marge
      * intérieure se resserre. Le champ descend à [CompactHeight].
-     *
-     * [decisions]: docs/11-decisions.md
      */
     compact: Boolean = false,
     /**
@@ -171,12 +163,10 @@ fun DraftTextField(
      * espace ni sens, masquée par des points : on ne la modifie jamais, on en colle une
      * autre. Sans cela, il fallait effacer trente-neuf points un par un, ou viser une
      * poignée de sélection sur du texte illisible — et c'est ce qui a remplacé le bouton
-     * « Effacer la clé » ([D156][decisions]).
+     * « Effacer la clé ».
      *
      * **Faux par défaut**, et il doit le rester : sur un champ qu'on corrige — un nom,
      * une quantité — tout sélectionner fait perdre la valeur à la première frappe.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     selectAllOnFocus: Boolean = false,
     accept: (String) -> Boolean = { true },
@@ -185,10 +175,8 @@ fun DraftTextField(
      *
      * Un refus est muet, et c'est juste tant que ce qui est refusé n'a aucun sens dans
      * le champ. Ce n'est pas vrai d'une virgule dans un champ d'entiers : le clavier
-     * l'offre, et l'avaler sans rien dire changeait « 8,5 » en « 85 » ([D172][decisions]).
+     * l'offre, et l'avaler sans rien dire changeait « 8,5 » en « 85 ».
      * Le texte refusé est passé tel qu'il aurait été.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     onRefused: (String) -> Unit = {},
 ) {
@@ -373,12 +361,9 @@ private fun CompactField(
                         // **Un fond, et non un simple contour.** Le champ compact vit
                         // dans la barre du bas, sur `surfaceContainerHigh` : un
                         // contour seul s'y fondait, et beaucoup de gens ne voyaient
-                        // pas qu'on pouvait ecrire la ([D143][decisions]). Le ton le
-                        // plus bas s'en detache dans les deux themes -- plus clair sur
-                        // le clair, plus sombre sur le sombre -- sans devenir un
-                        // bouton.
-                        //
-                        // [decisions]: docs/11-decisions.md
+                        // pas qu'on pouvait ecrire la. Le ton le plus bas s'en detache
+                        // dans les deux themes -- plus clair sur le clair, plus sombre
+                        // sur le sombre -- sans devenir un bouton.
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
                             unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
@@ -429,9 +414,7 @@ private val CompactPadding: Dp = 12.dp
  * focus, de l'erreur et du libellé flottant.
  *
  * Le trait est plus épais que celui du champ : un pointillé fin se lit comme un défaut
- * de rendu, et il doit se voir pour signaler quelque chose ([D25][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * de rendu, et il doit se voir pour signaler quelque chose.
  */
 private fun Modifier.dashedOutline(color: Color): Modifier = drawWithContent {
     drawContent()
@@ -475,15 +458,13 @@ fun String.isNumberField(): Boolean =
  * de lipides, et une décimale affichée est une précision promise que la source ne
  * tient pas — CIQUAL donne 0,25 g de protéines pour une pomme parce que la mesure
  * est en dessous du seuil de quantification, pas parce qu'elle vaut un quart de
- * gramme ([D52][decisions]).
+ * gramme.
  *
  * Le séparateur décimal est refusé : laisser taper « 12,5 » pour l'arrondir ensuite
  * obligerait à réécrire le texte affiché, donc à repositionner le curseur — exactement
  * ce que [DraftTextField] évite. ~~Il disparaît aussi du clavier~~ : le clavier
  * numérique d'Android montre « , » et « . » quand même, et le refus muet changeait
- * « 8,5 » en « 85 ». C'est [WholeNumberField] qui le dit ([D172][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * « 8,5 » en « 85 ». C'est [WholeNumberField] qui le dit.
  */
 fun String.isWholeNumberField(): Boolean = all { it.isDigit() }
 

@@ -78,7 +78,7 @@ internal fun CustomFoodRoute(
  * ce qui rend cet écran utile plutôt que consolant — sans réutilisation, créer un
  * aliment ne vaudrait pas mieux que de le retaper.
  *
- * @see docs/04-sources-de-donnees.md
+ * @see docs/aliments.md
  */
 @Composable
 internal fun CustomFoodScreen(state: CustomFoodUiState, actions: CustomFoodActions, modifier: Modifier = Modifier) {
@@ -176,7 +176,7 @@ private fun ColumnScope.NutrientFields(form: CustomFoodForm, actions: CustomFood
     FORM_MACROS.forEach { macro ->
         // Des entiers, comme sur l'ecran de saisie : les deux ecrans decrivent les memes
         // six valeurs, et deux regles pour la meme chose divergent. Le champ dit pourquoi
-        // il refuse la virgule qu'on tape en recopiant une etiquette (D172).
+        // il refuse la virgule qu'on tape en recopiant une etiquette.
         WholeNumberField(
             initial = form.macros[macro].orEmpty(),
             onValueChange = { actions.onMacroChange(macro, it) },
@@ -191,10 +191,8 @@ private fun ColumnScope.NutrientFields(form: CustomFoodForm, actions: CustomFood
  * Les deux issues, et l'explication de ce qui manque.
  *
  * L'explication est la **réponse** du bouton indisponible à un appui, comme sur
- * l'écran de validation ([D28][decisions]) : affichée en permanence, elle occuperait
+ * l'écran de validation : affichée en permanence, elle occuperait
  * quatre lignes à chaque fiche neuve pour dire ce que les champs vides disent déjà.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 private fun ColumnScope.FormActions(state: CustomFoodUiState.Editing, actions: CustomFoodActions) {

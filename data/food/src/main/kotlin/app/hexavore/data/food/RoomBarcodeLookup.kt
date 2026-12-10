@@ -21,7 +21,7 @@ import javax.inject.Inject
  * **Aucune portion n'est relue.** Un produit scanné n'en a pas dans la table de
  * l'ANSES, et sa portion d'emballage vit déjà dans `default_serving_g`.
  *
- * @see docs/06-architecture.md
+ * @see docs/architecture.md
  */
 class RoomBarcodeLookup @Inject constructor(private val dao: FoodDao, private val dispatchers: DispatcherProvider) :
     BarcodeLookup {

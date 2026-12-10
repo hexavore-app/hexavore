@@ -27,8 +27,6 @@ import javax.inject.Singleton
  * survivent à un effacement des clés — ce sont des préférences d'affichage, pas des
  * secrets — tandis que le souvenir d'un refus porte sur une clé précise et doit partir
  * avec elle. Il vit donc dans le fichier des réglages d'IA.
- *
- * @see docs/02-parcours-et-ecrans.md
  */
 @Module
 @InstallIn(SingletonComponent::class)
@@ -66,7 +64,7 @@ internal object NoticeModule {
     fun tour(stored: StoredTourSettings): TourSettings = stored
 
     /**
-     * Le registre des ouvertures et l'interrupteur des astuces (D179), dans le même fichier
+     * Le registre des ouvertures et l'interrupteur des astuces, dans le même fichier
      * que le tour : l'état de ce que l'écran a déjà dit, qui ne part pas avec une clé.
      *
      * **Une seule instance pour les deux ports** : l'interrupteur qu'une astuce éteint doit

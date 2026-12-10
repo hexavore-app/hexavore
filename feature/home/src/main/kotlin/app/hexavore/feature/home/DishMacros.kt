@@ -90,10 +90,8 @@ private fun MacroChip(macro: Macro, total: MacroTotal) {
  * grille régulière aurait fait un tableau, donc quelque chose à lire.
  *
  * `null` quand la journée n'a pas d'objectif : une barre suppose une cible, et une
- * journée antérieure au premier objectif n'en a aucune ([D55][decisions]). Le chiffre,
+ * journée antérieure au premier objectif n'en a aucune. Le chiffre,
  * lui, reste exact et reste affiché.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 internal fun Shared(macro: Macro, share: Float?, value: @Composable () -> Unit) {

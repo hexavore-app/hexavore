@@ -29,9 +29,7 @@ import app.hexavore.core.designsystem.theme.Spacing
  *
  * Ce qu'elle porte est en revanche identique, et volontairement : un nom **proposé**
  * depuis les aliments du plat, et un nom déjà pris qui laisse la boîte ouverte avec le
- * texte refusé dedans, pour qu'on le corrige au lieu de tout retaper ([D62][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * texte refusé dedans, pour qu'on le corrige au lieu de tout retaper.
  */
 @Composable
 internal fun FavoriteNameDialog(

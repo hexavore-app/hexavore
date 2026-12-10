@@ -21,13 +21,12 @@ import app.hexavore.core.designsystem.R
 import app.hexavore.core.designsystem.theme.Spacing
 
 /**
- * Un champ qui n'accepte que des entiers, **et qui dit pourquoi il refuse une virgule**
- * ([D172][decisions]).
+ * Un champ qui n'accepte que des entiers, **et qui dit pourquoi il refuse une virgule**.
  *
  * ### Le défaut
  *
  * Les six valeurs d'une ligne, celles d'un aliment personnel et les compteurs du profil
- * sont des entiers ([D52][decisions]). Le champ refusait donc la virgule, en silence. Or
+ * sont des entiers. Le champ refusait donc la virgule, en silence. Or
  * le clavier numérique d'Android la montre, et on la tape en recopiant une étiquette :
  * « 8,5 » devenait « 85 », dix fois trop, sans que rien ne le signale.
  *
@@ -38,8 +37,6 @@ import app.hexavore.core.designsystem.theme.Spacing
  * reste tant que le texte n'est pas revenu avant l'endroit du refus, c'est-à-dire tant
  * que ce qui a été tapé ensuite peut être la suite d'une décimale — c'est précisément
  * le « 85 » qu'il faut voir. Le lecteur d'écran l'annonce dès qu'elle paraît.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 fun WholeNumberField(

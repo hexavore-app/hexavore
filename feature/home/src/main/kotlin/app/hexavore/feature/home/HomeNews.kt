@@ -17,11 +17,9 @@ import java.time.format.FormatStyle
  *
  * **Deux nouvelles, un seul paramètre** : elles se disent au même endroit, de la même
  * façon, et ne concernent ni la journée ni ses compteurs. Les passer une par une aurait
- * ajouté quatre paramètres à un écran qui en compte déjà vingt ([D157][decisions]).
+ * ajouté quatre paramètres à un écran qui en compte déjà vingt.
  *
  * Vides par défaut : les aperçus n'ont rien à annoncer.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Immutable
 data class HomeNews(
@@ -51,18 +49,14 @@ internal fun AnnonceLesNouvelles(news: HomeNews, host: SnackbarHostState) {
  *
  * **Une copie ne se voit nulle part** : elle atterrit sur une journée qu'on ne regarde
  * pas, et l'accueil n'a pas bougé d'un pixel. Sans ce mot, l'appui sur « Copier » ne
- * produirait aucun signe, et on s'y reprendrait à deux fois — ce qui ferait deux copies
- * ([D144][decisions]).
+ * produirait aucun signe, et on s'y reprendrait à deux fois — ce qui ferait deux copies.
  *
  * **Sans bouton « Voir »** : on reste sur le jour qu'on regardait, ce qui permet de
- * recopier le même plat sur plusieurs jours de suite sans revenir le chercher
- * ([D157][decisions]).
+ * recopier le même plat sur plusieurs jours de suite sans revenir le chercher.
  *
  * Le modèle est prévenu **à la fin**, dans un `finally`, pour la raison que l'écran de
  * saisie a apprise à ses dépens : le prévenir d'abord change la clé de cet effet, donc
  * l'annule, donc annule l'affichage qu'il demandait.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 private fun AnnonceLaCopie(jour: LocalDate?, host: SnackbarHostState, onShown: () -> Unit) {

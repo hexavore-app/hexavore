@@ -16,12 +16,10 @@ import kotlin.math.roundToInt
  * Ce qu'on voit en arrivant : son profil, son objectif, ses six compteurs — **en
  * lecture**.
  *
- * Aucun champ, aucune bordure, aucun bouton par ligne ([D60][decisions]). Un écran de
+ * Aucun champ, aucune bordure, aucun bouton par ligne. Un écran de
  * réglages dont tout est saisissable en permanence invite à corriger ce qu'on venait
  * seulement relire, et ne laisse aucun moment où l'on puisse simplement vérifier un
  * chiffre. Le crayon, en tête d'écran, est la seule porte.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 internal fun ProfileSummary(state: ProfileUiState) {

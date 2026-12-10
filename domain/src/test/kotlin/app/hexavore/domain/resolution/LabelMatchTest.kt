@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 /**
- * Les étapes 2 et 3 de [docs/04][sources] : ce qu'on fait d'une liste de candidats.
+ * Les étapes 2 et 3 de [docs/aliments.md][sources] : ce qu'on fait d'une liste de candidats.
  *
  * Les libellés sont ceux de la table de l'ANSES, et le chorizo n'est pas une
  * plaisanterie : c'est ce que `LIKE '%riz%'` ramène, et c'est exactement le candidat
@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Test
  * Ce que valent les seuils eux-mêmes se juge ailleurs — `MatchVerdictTest` pour les
  * bornes, `FoodRankingTest` pour l'échelle. Ici on tient ce que le résolveur en fait.
  *
- * [sources]: docs/04-sources-de-donnees.md
+ * [sources]: docs/aliments.md
  */
 class LabelMatchTest {
     @Test
@@ -52,7 +52,7 @@ class LabelMatchTest {
 
     @Test
     fun `une alternative qu on refuserait comme correspondance n est pas proposee`() {
-        // L'arbitrage de D75 : le seuil des alternatives est celui de la decision, et
+        // Le seuil des alternatives est celui de la decision, et
         // non un second ecrit a cote. Le chorizo est sous 0,40 — le proposer
         // remplirait la liste de bruit.
         val rendu = matchFor(listOf(RIZ_BLANC_CUIT, RIZ_COMPLET_CRU, CHORIZO), "riz")
@@ -72,7 +72,7 @@ class LabelMatchTest {
         val rendu = matchFor(listOf(CHORIZO), "riz")
 
         assertEquals(MatchVerdict.NONE, rendu.verdict)
-        assertNull(rendu.food, "en dessous de 0,40, docs/04 ne retient personne")
+        assertNull(rendu.food, "en dessous de 0,40, docs/aliments.md ne retient personne")
         assertTrue(rendu.confidence > 0.0, "la confiance dit de combien on a manque, et sert au calibrage")
     }
 

@@ -19,13 +19,10 @@ internal data class BackupUiState(
     val busy: Boolean = false,
     val message: BackupMessage? = null,
     /**
-     * Quand la copie de sécurité a été prise, ou `null` s'il n'y en a pas
-     * ([D162][decisions]).
+     * Quand la copie de sécurité a été prise, ou `null` s'il n'y en a pas.
      *
      * Elle n'existe qu'après une restauration, et c'est elle qui fait paraître la carte
      * du retour en arrière : un bouton qui n'aurait rien à remettre ne se montre pas.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     val undoSince: LocalDateTime? = null,
 )

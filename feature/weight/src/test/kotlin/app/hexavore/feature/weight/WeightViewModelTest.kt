@@ -34,13 +34,11 @@ import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
 /**
- * Retirer une pesée depuis le journal, et la rendre ([D165][decisions]).
+ * Retirer une pesée depuis le journal, et la rendre.
  *
  * L'écran n'est pas composé ici — il n'y a pas d'émulateur. Ce qui l'est, c'est ce dont
  * la barre d'annulation dépend : la pesée part tout de suite, l'annulation la rend telle
  * qu'elle était, et la fenêtre passée, il n'y a plus rien à rendre.
- *
- * [decisions]: docs/11-decisions.md
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class WeightViewModelTest {

@@ -43,8 +43,6 @@ import javax.inject.Inject
  * demain une proposition de modèle ou un produit scanné : tous arrivent sous la
  * forme d'un [app.hexavore.domain.diary.EntryDraft], et rien ici ne teste la
  * provenance. C'est ce qui évite d'avoir à généraliser cet écran trois fois.
- *
- * @see docs/12-plan-de-developpement.md
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -70,13 +68,11 @@ internal class EntryViewModel @Inject constructor(
     private val status = MutableStateFlow(Status.LOADING)
 
     /**
-     * Le brouillon tel qu'Android l'avait quand il a tué l'application ([D166][decisions]).
+     * Le brouillon tel qu'Android l'avait quand il a tué l'application.
      *
      * Relu **avant** toute ouverture depuis la route : une proposition d'IA ne s'ouvre
      * qu'une fois — le dépôt se vide à la première lecture —, et la rouvrir après la mort
      * du processus rendait un écran « plus disponible » à la place du repas payé.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     private val memory = FormMemory(savedStateHandle, MEMORY_KEY, EntryMemory.serializer())
 
@@ -84,9 +80,7 @@ internal class EntryViewModel @Inject constructor(
      * Le formulaire tel qu'il s'est ouvert.
      *
      * Il ne sert qu'à une question : quitter perdrait-il quelque chose sur un plat déjà
-     * écrit ([losesOnExit], [D161][decisions]) ?
-     *
-     * [decisions]: docs/11-decisions.md
+     * écrit ([losesOnExit]) ?
      */
     private var opened: EntryForm? = null
 
@@ -110,9 +104,7 @@ internal class EntryViewModel @Inject constructor(
      * **Un compteur et non un booléen** : le dépôt n'a qu'un emplacement, donc deux
      * images choisies de suite portent le même chemin, et le composant qui les affiche
      * mémorise son décodage par chemin. Ce qui change doit donc changer à **chaque**
-     * choix, pas une seule fois ([D156][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * choix, pas une seule fois.
      */
     private val photoChoices = MutableStateFlow(0)
 
@@ -131,7 +123,7 @@ internal class EntryViewModel @Inject constructor(
      * Comme [favorite], et pour la meme raison : ils forment un tout, et les
      * laisser au premier plan poussait ce `ViewModel` au-dela du seuil de
      * fonctions -- un seuil qui dit precisement qu'une classe fait trop de
-     * choses a la fois (D143).
+     * choses a la fois.
      */
     val filing = DraftHeaderActions(dishActions, dishId, viewModelScope, form, photo, status)
 
@@ -142,12 +134,10 @@ internal class EntryViewModel @Inject constructor(
      * `distinctUntilChanged`, chaque frappe relancerait une lecture de la base pour
      * un chiffre qui n'a pas bougé.
      *
-     * **Le brouillon n'attend pas la journée** ([D181][decisions]). Elle ne se lit
+     * **Le brouillon n'attend pas la journée**. Elle ne se lit
      * qu'une fois la date connue, donc après le brouillon : deux lectures de la base à
      * la suite, et l'écran restait vide tout ce temps, à chaque ouverture. Il paraît
      * désormais dès que le brouillon est prêt, et le restant le rejoint.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     private val day: Flow<DaySummary?> =
         form
@@ -202,12 +192,12 @@ internal class EntryViewModel @Inject constructor(
                 if (state is EntryUiState.Content) state.copy(copiedTo = jour) else state
             }
             // Et l'echec d'un signalement, pour la meme raison : une nouvelle a dire une
-            // fois, pas une piece de plus de l'etat (D153).
+            // fois, pas une piece de plus de l'etat.
             .combine(filing.reportFailed) { state, rate ->
                 if (state is EntryUiState.Content) state.copy(reportFailed = rate) else state
             }
             // Ce que quitter perdrait, en dernier : la regle lit le formulaire, l'image,
-            // et le souvenir de l'avoir retiree, que rien d'autre ne lit (D161).
+            // et le souvenir de l'avoir retiree, que rien d'autre ne lit.
             .map { state ->
                 if (state is EntryUiState.Content) {
                     state.copy(unsaved = state.losesOnExit(opened, photoRemoved))
@@ -227,14 +217,12 @@ internal class EntryViewModel @Inject constructor(
             )
 
     /**
-     * L'ouverture du brouillon, gardée pour qu'une photo puisse l'attendre ([D163][decisions]).
+     * L'ouverture du brouillon, gardée pour qu'une photo puisse l'attendre.
      *
      * Ouvrir un brouillon qui ne vient ni d'une analyse ni d'un scan **vide le dépôt des
      * photos**. Quand Android a tué Hexavore pendant la prise de vue, l'image revient à
      * un écran recréé, donc pendant cette ouverture : déposée d'abord, elle était jetée
      * juste après.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     private val opening: Job = viewModelScope.launch {
         // Le brouillon garde d'abord ; la route seulement s'il n'y en a pas, ou qu'il ne
@@ -276,16 +264,13 @@ internal class EntryViewModel @Inject constructor(
      *
      * L'écran la lui passe plutôt que de la lire ici : le `SavedStateHandle` d'un
      * `ViewModel` et celui d'une entrée de pile sont deux objets différents, et
-     * l'observer d'ici revenait à écouter une clé que personne ne remplissait
-     * ([D52][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * l'observer d'ici revenait à écouter une clé que personne ne remplissait.
      */
     fun onFoodPicked(id: FoodId) {
         viewModelScope.launch {
             val line = composition.line(id) ?: return@launch
             // Ajouter une ligne detache du favori : le plat n'est plus celui que le
-            // favori decrit (D62).
+            // favori decrit.
             form.update { current ->
                 current?.copy(lines = current.lines + EntryFormLine.of(line), favoriteId = null)
             }
@@ -298,7 +283,7 @@ internal class EntryViewModel @Inject constructor(
 
     fun onRemoveLine(id: DraftLineId) {
         // Retirer une ligne detache aussi du favori : le plat n'est plus celui que
-        // le favori decrit (D62).
+        // le favori decrit.
         form.update { current -> current?.copy(lines = current.lines.filterNot { it.id == id }, favoriteId = null) }
     }
 
@@ -307,9 +292,7 @@ internal class EntryViewModel @Inject constructor(
      *
      * Aucune retenue sur le lien au favori, contrairement aux gestes sur les lignes :
      * renommer un plat ne change pas ce qu'il contient, donc il reste celui que le
-     * favori décrit ([D62][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * favori décrit.
      */
     fun onTitle(text: String) {
         form.update { it?.copy(title = text.trim().takeIf(String::isNotEmpty)) }
@@ -348,7 +331,7 @@ internal class EntryViewModel @Inject constructor(
      * **Elle efface le souvenir d'avoir retiré la précédente**, et c'est la ligne qui
      * compte : sans elle, retirer une image puis en choisir une autre déposerait la
      * nouvelle et l'enregistrement la jetterait aussitôt, parce qu'il croirait obéir à
-     * la suppression ([D156][decisions]).
+     * la suppression.
      *
      * **Rien n'est attaché au plat ici** : l'image va au dépôt, et l'enregistrement la
      * range. Un écran qu'on quitte sans enregistrer ne laisse donc que le dépôt, qu'une
@@ -356,8 +339,6 @@ internal class EntryViewModel @Inject constructor(
      *
      * Le réglage « garder les photos » n'est pas consulté : il dit *n'en garde pas
      * automatiquement*, pas *refuse celles que je te donne*.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     fun onPhotoChosen(jpeg: ByteArray) {
         viewModelScope.launch {
@@ -384,8 +365,8 @@ internal class EntryViewModel @Inject constructor(
         status.value = Status.SAVING
         viewModelScope.launch {
             // `favoriteId` vient de la route et non du brouillon : le lien que celui-ci
-            // porte tombe a la premiere ligne touchee (D62), c'est-a-dire au geste meme
-            // qu'on vient faire ici (D135).
+            // porte tombe a la premiere ligne touchee, c'est-a-dire au geste meme
+            // qu'on vient faire ici.
             val written = runCatching {
                 val editing = favoriteId.takeIf { editingFavorite }
                 if (editing != null) favorites.rewrite(draft, editing).let { null } else saveDraft(draft)
@@ -466,7 +447,7 @@ private fun origin(
 }
 
 /**
- * Quitter l'écran perdrait-il quelque chose ? ([D161][decisions])
+ * Quitter l'écran perdrait-il quelque chose ?
  *
  * **Deux questions, selon ce que le brouillon prolonge.** Un repas pas encore noté
  * n'existe nulle part ailleurs : tout ce qu'il porte se perd, même intact — c'est le cas
@@ -479,8 +460,6 @@ private fun origin(
  *
  * Hors de la classe, comme [origin] : c'est une règle sur l'état, pas un geste de
  * l'écran, et le seuil de fonctions n'a pas à la compter.
- *
- * [decisions]: docs/11-decisions.md
  */
 private fun EntryUiState.Content.losesOnExit(opened: EntryForm?, photoRemoved: Boolean): Boolean =
     if (form.dishId == null && !editingFavorite) {

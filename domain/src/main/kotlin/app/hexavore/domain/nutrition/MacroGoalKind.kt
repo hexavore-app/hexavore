@@ -8,7 +8,7 @@ package app.hexavore.domain.nutrition
  * décider produirait tôt ou tard une jauge de sucres qui se remplit comme une
  * récompense — exactement le contresens qu'on veut éviter.
  *
- * @see docs/03-nutrition-calculs.md
+ * @see docs/nutrition.md
  */
 enum class MacroGoalKind {
     /**

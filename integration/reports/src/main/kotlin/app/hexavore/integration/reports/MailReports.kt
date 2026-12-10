@@ -21,7 +21,7 @@ import javax.inject.Singleton
  *
  * `ACTION_SENDTO` avec une adresse `mailto:` garantit qu'un client de courriel réponde,
  * mais il ne sait pas porter de pièce jointe — or le rapport d'analyse en porte deux,
- * dont la photo qui est précisément ce qu'on veut voir ([D138][decisions]).
+ * dont la photo qui est précisément ce qu'on veut voir.
  * `ACTION_SEND` les porte, et l'adresse voyage dans `EXTRA_EMAIL`.
  *
  * ### Les fichiers vivent dans un cache à eux
@@ -34,8 +34,6 @@ import javax.inject.Singleton
  * Le dossier est **vidé avant chaque rapport** : ce qui n'a pas été envoyé hier n'a pas
  * à partir aujourd'hui, et un cache qui grossit d'une photo par signalement finirait
  * par se remarquer.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Singleton
 class MailReports @Inject constructor(

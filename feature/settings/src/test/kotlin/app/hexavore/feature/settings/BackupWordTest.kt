@@ -10,11 +10,11 @@ import java.time.LocalDate
  *
  * **Taper un mot est le seul verrou qui demande de lire.** L'effacement est le seul
  * geste du projet qu'aucune barre d'annulation ne rattrape, et une double confirmation
- * par boutons s'apprend à traverser en deux frappes ([docs/09][donnees]).
+ * par boutons s'apprend à traverser en deux frappes ([docs/donnees.md][donnees]).
  *
  * Ce qui se juge ici est la **tolérance** : elle est délibérée, et elle a une limite.
  *
- * [donnees]: docs/09-donnees-et-sauvegarde.md
+ * [donnees]: docs/donnees.md
  */
 class BackupWordTest {
     @Test

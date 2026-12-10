@@ -42,12 +42,10 @@ internal sealed interface FavoritesUiState {
  * **Le filtrage se fait ici et non dans le port.** La liste tient sur un écran ;
  * demander une requête à la base pour trier vingt lignes aurait exigé un index et une
  * normalisation de plus, pour un gain qui n'existe pas. La comparaison utilise la même
- * normalisation que la recherche d'aliments — « creme » trouve « Crème » ([D49][decisions]).
+ * normalisation que la recherche d'aliments — « creme » trouve « Crème ».
  *
  * **Les composants portent le nom de leur fiche d'aujourd'hui**, celui que l'éditeur
- * montre ([D167][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * montre.
  */
 @HiltViewModel
 internal class FavoritesViewModel @Inject constructor(
@@ -75,16 +73,13 @@ internal class FavoritesViewModel @Inject constructor(
     /**
      * Retire un favori de la liste.
      *
-     * **Un second chemin vers la même décision**, et c'est un revirement assumé :
-     * [D62][decisions] réservait la suppression à l'étoile de l'écran de validation,
-     * pour n'avoir qu'un endroit à tenir. La liste est pourtant le seul endroit où
+     * **Un second chemin vers la même décision**, à côté de l'étoile de l'écran de
+     * validation. La liste est le seul endroit où
      * l'on regarde ses favoris en tant que liste, donc le seul où l'on s'aperçoit
      * qu'il y en a un de trop — et l'atteindre par l'étoile demandait de le rejouer
      * d'abord, c'est-à-dire d'ouvrir un repas qu'on ne voulait pas noter.
      *
      * La liste ne se recharge pas : elle observe, et le favori disparaît de lui-même.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     fun onDelete(id: FavoriteDishId) {
         viewModelScope.launch { runCatching { removeFavoriteDish(id) } }

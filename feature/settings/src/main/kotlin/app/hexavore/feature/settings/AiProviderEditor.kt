@@ -65,12 +65,10 @@ import app.hexavore.domain.ai.AiProvider
  *
  * **Le modèle et l'URL** : repliés sous « Réglages avancés ». Préremplis, ils n'avaient
  * rien à demander à quelqu'un qui ne peut ni les connaître ni les vérifier — c'est le
- * raisonnement de [D143][decisions] sur l'URL de base, appliqué au champ voisin.
+ * raisonnement de l'URL de base, appliqué au champ voisin.
  *
  * Reste un champ, et trois boutons qui disent ce qu'ils font, dans l'ordre où on s'en
- * sert : en obtenir une, la coller, la valider ([D156][decisions], [D157][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * sert : en obtenir une, la coller, la valider.
  */
 @Composable
 internal fun ProviderEditor(
@@ -85,7 +83,7 @@ internal fun ProviderEditor(
     // **Saveable**, et c'est ce qui le fait survivre au detour : la navigation garde
     // l'etat sauvegardable d'un ecran pendant qu'un autre est par-dessus. Au retour du
     // navigateur, il dit donc encore qu'on est parti chercher une cle -- et que le geste
-    // suivant est de la coller (D157).
+    // suivant est de la coller.
     var wentForKey by rememberSaveable { mutableStateOf(false) }
     var paste by remember { mutableStateOf(PasteState()) }
     val clipboard = LocalClipboardManager.current
@@ -135,13 +133,11 @@ internal fun ProviderEditor(
 /**
  * Ce que le bouton « Coller la clé » vient de poser dans le champ.
  *
- * **Le champ garde sa propre valeur** ([DraftTextField], [D45][decisions]) et ne relit
+ * **Le champ garde sa propre valeur** ([DraftTextField]) et ne relit
  * `initial` qu'en naissant : écrire dans le modèle ne change donc pas ce qu'il affiche.
  * Un collage le fait **renaître**, avec le texte collé comme valeur de départ — [count]
  * est la clé de cette renaissance, et le texte voyage avec elle plutôt que d'être relu
  * dans le modèle, qui pourrait ne pas l'avoir encore reçu à la recomposition suivante.
- *
- * [decisions]: docs/11-decisions.md
  */
 private data class PasteState(
     val text: String? = null,
@@ -156,16 +152,15 @@ private enum class KeyStep { GET, PASTE, VALIDATE }
 /**
  * Le champ de la clé : masqué, révélable, et **tout sélectionné au toucher**.
  *
- * Le masquage est ce que [docs/05][ia] demande — on doit pouvoir vérifier une clé sans
+ * Le masquage est ce que [docs/ia.md][ia] demande — on doit pouvoir vérifier une clé sans
  * la recoller, mais pas la laisser traîner à l'écran.
  *
  * La sélection totale est ce qui remplace le bouton « Effacer la clé » : une clé est
  * une chaîne de trente-neuf caractères sans sens qu'on ne corrige jamais, on la
  * remplace. La sélectionner d'office rend le collage écrasant, ce qui est le seul geste
- * qu'on ait sur ce champ ([D156][decisions]).
+ * qu'on ait sur ce champ.
  *
- * [ia]: docs/05-ia.md
- * [decisions]: docs/11-decisions.md
+ * [ia]: docs/ia.md
  */
 @Composable
 private fun KeyField(form: ProviderForm, actions: AiSettingsActions, paste: PasteState, onTyped: () -> Unit) {
@@ -199,7 +194,7 @@ private fun KeyField(form: ProviderForm, actions: AiSettingsActions, paste: Past
  * Coller dans un champ demande un appui long, puis de viser une bulle du système — sur un
  * champ masqué par des points, où l'on ne voit même pas si le texte est arrivé. C'est le
  * geste que les testeurs ratent, au moment précis où ils reviennent du navigateur avec la
- * clé en poche ([D157][decisions]). Un bouton le réduit à un appui.
+ * clé en poche. Un bouton le réduit à un appui.
  *
  * ### Celui qui brille suit l'étape
  *
@@ -210,8 +205,6 @@ private fun KeyField(form: ProviderForm, actions: AiSettingsActions, paste: Past
  *
  * « Récupérer » est absent quand il n'y a pas de console unique à ouvrir — c'est le cas
  * du relais générique — et « Coller » prend alors toute la largeur.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 private fun KeyButtons(provider: AiProvider, emphasis: KeyStep, onGetKey: () -> Unit, onPaste: () -> Unit) {
@@ -239,14 +232,12 @@ private fun KeyButtons(provider: AiProvider, emphasis: KeyStep, onGetKey: () -> 
  * Les deux sont préremplis et justes pour tout le monde sauf celui qui monte un relais.
  * Les laisser au premier plan faisait d'un écran à un champ un formulaire à trois, dont
  * deux que personne ne peut vérifier — et un champ qu'on ne peut que casser n'est pas un
- * réglage ([D143][decisions]).
+ * réglage.
  *
  * **Ils ne disparaissent pas pour autant.** Changer de modèle est le seul recours quand
  * celui qu'on utilise est saturé une heure durant, et c'est un recours réel : il vit
  * maintenant là où on le cherche — sous « Réglages avancés » — au lieu d'être le
  * deuxième champ d'une mise en route.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 private fun AdvancedSettings(
@@ -279,7 +270,7 @@ private fun AdvancedSettings(
             ModelField(provider, form, actions)
 
             // Rien a regler quand l'adresse est unique : Gemini et Claude en ont une
-            // seule, et un champ qu'on ne peut que casser n'est pas un reglage (D143).
+            // seule, et un champ qu'on ne peut que casser n'est pas un reglage.
             if (provider.editableBaseUrl) {
                 BaseUrlField(form, actions)
             }
@@ -294,9 +285,7 @@ private fun AdvancedSettings(
  * `gemini-3.5-flash-lite`, qui ne se devine pas et ne se vérifie nulle part — un
  * modèle mal écrit ne se voit qu'au premier repas photographié. Mais les
  * fournisseurs en publient de nouveaux chaque mois, et une liste fermée aurait
- * empêché d'utiliser le modèle sorti hier ([D143][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * empêché d'utiliser le modèle sorti hier.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -348,9 +337,7 @@ private fun BaseUrlField(form: ProviderForm, actions: AiSettingsActions) {
  * Pas une boîte à fermer : il faudrait la fermer pour revoir la clé, et le message
  * disparaîtrait au moment où l'on s'en sert. Ici il reste lisible pendant la
  * correction, et s'efface à la première frappe — ce qui est vrai, puisqu'il ne
- * concerne plus ce qui est écrit ([D156][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * concerne plus ce qui est écrit.
  */
 @Composable
 private fun Refusal(check: KeyCheck) {

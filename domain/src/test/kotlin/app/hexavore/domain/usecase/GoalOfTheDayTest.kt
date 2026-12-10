@@ -20,16 +20,14 @@ import java.time.LocalDate
 /**
  * **Une journée est comparée à l'objectif actif ce jour-là**, et non à celui d'aujourd'hui.
  *
- * C'est ce que [D04][decisions] achète, et c'est le critère de fin de la tranche 4.
- * Sans lui, le jour où l'on passe de 2 500 à 2 200 kcal, tout le mois écoulé se
- * repeindrait en dépassement — et l'historique deviendrait incompréhensible au moment
- * exact où l'on cherche à comprendre ce qui a marché.
+ * C'est ce que le versionnement des objectifs achète. Sans lui, le jour où l'on passe de
+ * 2 500 à 2 200 kcal, tout le mois écoulé se repeindrait en dépassement — et l'historique
+ * deviendrait incompréhensible au moment exact où l'on cherche à comprendre ce qui a
+ * marché.
  *
  * Le raccourci que ce test interdit tient en une ligne : lire l'objectif **courant**
  * plutôt que celui de la date. Il marche parfaitement tant qu'on n'a jamais changé
  * d'objectif, c'est-à-dire pendant tout le développement.
- *
- * [decisions]: docs/11-decisions.md
  */
 class GoalOfTheDayTest {
     private val diary = InMemoryDiaryRepository()
@@ -76,7 +74,7 @@ class GoalOfTheDayTest {
 
     @Test
     fun `une journee anterieure au premier objectif le sait`() = runTest {
-        // D161 : sans cette marque, l'accueil invitait a repondre aux cinq questions sur
+        // Sans cette marque, l'accueil invitait a repondre aux cinq questions sur
         // chaque jour d'avant l'installation -- chez quelqu'un qui venait d'y repondre,
         // et qui relancait l'onboarding en touchant le bouton.
         val summary = summaryOn(LocalDate.of(2025, 12, 31), InMemoryGoals(listOf(courant)))

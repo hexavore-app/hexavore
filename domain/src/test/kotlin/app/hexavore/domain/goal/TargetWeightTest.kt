@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test
 
 /**
  * Le poids visé : il suit le sens de la stratégie, et une perte s'arrête au seuil de la
- * maigreur (D160).
+ * maigreur.
  *
  * Chaque refus porte son chiffre, et c'est aussi ce qui s'éprouve : un refus qui ne dirait
  * pas « au moins 62 kg » laisserait l'écran sans rien à proposer.

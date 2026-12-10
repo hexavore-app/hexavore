@@ -27,7 +27,7 @@ import app.hexavore.domain.food.FoodTrait
  * d'un côté du trait, ce qui se cumule en OU de l'autre. Trois signaux la portent,
  * parce qu'aucun ne suffit seul — la **position** dans le bandeau, le **trait** qui
  * sépare, et la **forme** de la pastille : ronde avec une icône pour une qualité,
- * rectangle de texte pour un rayon ([D54][decisions]).
+ * rectangle de texte pour un rayon.
  *
  * Les qualités en tête et non à la fin : ce sont les deux seules pastilles qui
  * s'appliquent quel que soit le rayon, et le bandeau défile — mettre à la fin ce qui
@@ -36,8 +36,6 @@ import app.hexavore.domain.food.FoodTrait
  * **Il reste à l'écran dans les cinq états.** Le retirer pendant une recherche ou sur
  * une erreur ferait sauter la mise en page à chaque frappe, et surtout retirerait le
  * seul moyen de défaire un filtre qui ne rend rien.
- *
- * [decisions]: docs/11-decisions.md
  */
 @Composable
 internal fun FilterBand(filter: FoodFilter, actions: SearchActions, modifier: Modifier = Modifier) {

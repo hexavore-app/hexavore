@@ -20,15 +20,13 @@ import java.io.File
  * `extractPromptVersion`. Pendant cinq semaines, l'extraction a tourné sur l'ancien
  * texte et **l'estimation n'a jamais eu lieu**, puisqu'elle demandait un fichier absent.
  * Toutes les lignes que le catalogue ne rejoignait pas arrivaient vides, et le
- * garde-fou censé les remplir était mort sans un bruit ([D153][decisions]).
+ * garde-fou censé les remplir était mort sans un bruit.
  *
  * ### Pourquoi lire le dossier plutôt que les assets
  *
  * C'est un test JVM : il n'y a pas de `Context`, donc pas d'`AssetManager`. Il lit le
  * dépôt, comme `LauncherIconTest`, et c'est même ce qu'on veut — ce qui est éprouvé ici
  * est ce qui est écrit dans le dépôt, pas ce qu'un empaquetage en aurait fait.
- *
- * [decisions]: docs/11-decisions.md
  */
 class PromptAssetsTest {
     @Test

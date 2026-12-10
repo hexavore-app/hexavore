@@ -6,11 +6,11 @@ import app.hexavore.domain.nutrition.NutrientValues
  * Où reverser une fiche saisie à la main, pour qu'elle cesse de rester sur un seul
  * téléphone.
  *
- * **La première écriture sortante de l'application**, et [01][perimetre] n'en prévoit
+ * **La première écriture sortante de l'application**, et [docs/produit.md][perimetre] n'en prévoit
  * aucune : tout le reste ne fait que lire. C'est ce qui justifie la prudence de tout
  * ce fichier — ce qui part est public, définitif, et relu par d'autres.
  *
- * La raison d'être est mesurée plutôt que supposée ([D70][decisions]) : Open Food
+ * La raison d'être est mesurée plutôt que supposée : Open Food
  * Facts compte 1 257 548 produits en France contre 10 911 en Thaïlande. Hors d'Europe,
  * le produit absent n'est pas l'exception mais le cas courant, et créer la fiche à la
  * main devient la route principale. Contribuer est ce qui empêche la même saisie
@@ -19,9 +19,8 @@ import app.hexavore.domain.nutrition.NutrientValues
  * **Aucune exception ne franchit cette frontière**, comme pour [ProductSource] : une
  * panne réseau est une réponse possible du port, pas un accident.
  *
- * [perimetre]: docs/01-perimetre.md
- * [decisions]: docs/11-decisions.md
- * @see docs/04-sources-de-donnees.md
+ * [perimetre]: docs/produit.md
+ * @see docs/aliments.md
  */
 fun interface FoodContributionTarget {
     /**
@@ -40,12 +39,10 @@ fun interface FoodContributionTarget {
  * **Le compte de l'utilisateur, et non un compte de l'application.** Open Food Facts
  * accepte les deux, mais un compte global d'application aurait son mot de passe dans
  * l'APK — c'est-à-dire publié, puisque le code de ce projet l'est. Le premier qui le
- * lirait écrirait dans la base au nom de tout le monde ([D90][decisions]).
+ * lirait écrirait dans la base au nom de tout le monde.
  *
  * L'identifiant est un **nom d'utilisateur** et non une adresse électronique : c'est
  * ce que le service attend, et c'est la confusion la plus courante à l'inscription.
- *
- * [decisions]: docs/11-decisions.md
  */
 data class OffAccount(val userId: String, val password: String) {
     /** `true` quand les deux champs sont renseignés. Un compte à moitié saisi n'ouvre rien. */
@@ -57,9 +54,7 @@ data class OffAccount(val userId: String, val password: String) {
      * L'identifiant est public sur le site, mais il est **la moitié d'un secret** : le
      * publier dans un journal de plantage réduirait le mot de passe au seul obstacle.
      * C'est la même règle que pour les clés d'IA, appliquée avant qu'un journal ne la
-     * trahisse ([D77][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * trahisse.
      */
     override fun toString(): String = "OffAccount(redacted)"
 }
@@ -69,13 +64,11 @@ data class OffAccount(val userId: String, val password: String) {
  *
  * Un type distinct de [Food] parce que **tout ce qu'une fiche porte n'est pas
  * contribuable** : ni les compteurs d'usage, qui ne regardent personne, ni les valeurs
- * complétées par un modèle ([D89][decisions]), qui n'ont été mesurées nulle part. Une
+ * complétées par un modèle, qui n'ont été mesurées nulle part. Une
  * base collaborative ne se remplit pas de chiffres qu'aucune étiquette n'a portés.
  *
  * Le construire depuis une fiche est le rôle de [FoodContribution.of], et c'est là que
  * la règle se tient — pas dans l'écran, qui l'oublierait.
- *
- * [decisions]: docs/11-decisions.md
  */
 data class FoodContribution(
     val barcode: Barcode,
@@ -150,9 +143,7 @@ sealed interface ContributionOutcome {
      * [reason] est son propre message, repris tel quel. Le traduire demanderait de
      * connaître à l'avance ce qu'il peut refuser ; le taire laisserait devant un échec
      * sans cause. C'est la même règle que pour les fournisseurs d'IA — le service
-     * garde la parole ([D78][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * garde la parole.
      */
     data class Refused(val reason: String) : ContributionOutcome
 }

@@ -2,7 +2,7 @@
 """Une base juste assez remplie pour que l'application s'ouvre sur l'accueil.
 
 **Pourquoi ce detour.** L'application ouvre sur l'onboarding tant qu'aucun
-objectif ne court (D56), et l'onboarding n'a pas de sortie vers les reglages :
+objectif ne court, et l'onboarding n'a pas de sortie vers les reglages :
 on ne peut donc pas atteindre l'import de sauvegarde sans avoir d'abord repondu
 aux cinq questions, dont une par selecteur de date. Automatiser ce selecteur
 serait le maillon le plus fragile de toute la chaine de capture.
@@ -35,7 +35,7 @@ REPO = Path(__file__).resolve().parents[2]
 SCHEMAS = REPO / "core" / "database" / "schemas" / "app.hexavore.core.database.HexavoreDatabase"
 
 # ProfileEntity.SINGLETON et GoalEntity.ACTIVE : la ligne unique du profil, et la
-# valeur d'`active_key` d'un objectif qui court (D55).
+# valeur d'`active_key` d'un objectif qui court.
 SINGLETON = "singleton"
 ACTIVE = "1"
 
@@ -74,7 +74,7 @@ def build(destination: Path) -> None:
     # semaine. « Debout » et trois seances, c'est ce que la migration 8 -> 9 fait de
     # l'ancien « moderement actif » que ce profil portait. Le schema est lu dans le
     # depot, mais les valeurs ne le sont pas : une colonne neuve fait echouer ce script
-    # sur une contrainte NOT NULL, et c'est ainsi qu'on l'apprend (D180).
+    # sur une contrainte NOT NULL, et c'est ainsi qu'on l'apprend.
     db.execute(
         """INSERT INTO profile (id, birth_date, sex, height_cm, activity_level, leisure_sessions,
                                 unit_system, created_at, updated_at)

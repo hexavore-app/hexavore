@@ -27,7 +27,7 @@ import kotlinx.coroutines.flow.Flow
  *
  * @property tag l'étiquette BCP 47 de la langue, celle des ressources et celle du
  *   système. Elle n'a pas de région : on traduit une langue, pas un pays.
- * @see docs/04-sources-de-donnees.md
+ * @see docs/aliments.md
  */
 enum class ContentLanguage(val tag: String) {
     ENGLISH("en"),
@@ -126,14 +126,12 @@ sealed interface LanguageMode {
  * Quelle langue lire, le réglage et le téléphone étant ce qu'ils sont.
  *
  * **Une fonction pure, et le système arrive en paramètre** — c'est
- * [app.hexavore.domain.appearance.ThemeMode.isDark] appliquée telle quelle
- * ([D113][decisions]). La détection automatique s'éprouve alors sans écran et sans
+ * [app.hexavore.domain.appearance.ThemeMode.isDark] appliquée telle quelle.
+ * La détection automatique s'éprouve alors sans écran et sans
  * appareil, et il n'y a qu'un endroit qui sache ce que « suivre le système » veut dire.
  *
  * @param systemLanguages les langues du système, dans l'ordre de préférence, en
  *   étiquettes BCP 47.
- *
- * [decisions]: docs/11-decisions.md
  */
 fun LanguageMode.resolve(systemLanguages: List<String>): ContentLanguage = when (this) {
     is LanguageMode.Chosen -> language
@@ -184,10 +182,6 @@ fun interface ContentLanguages {
  * réglages. Il y a donc deux portes, et une seule vérité possible : celle que la
  * plateforme applique. Ranger ce réglage avec le thème aurait fait croire à une
  * préférence comme les autres, que l'on pourrait lire dans un fichier à nous.
- *
- * Voir [D129][decisions] pour ce que cela coûte et ce que cela évite.
- *
- * [decisions]: docs/11-decisions.md
  */
 interface LanguageSettings {
     /**

@@ -28,12 +28,10 @@ data class HomeActions(
      * Supprime le plat entier, ses *n* lignes avec lui.
      *
      * Atteint par l'appui long, et **confirmé par un dialogue** : il emporte *n*
-     * lignes d'un coup et mérite d'être voulu ([D61][decisions]). La barre
+     * lignes d'un coup et mérite d'être voulu. La barre
      * d'annulation reste offerte ensuite — la confirmation évite l'accident, la barre
      * rattrape le regret. C'est désormais la seule suppression qui parte de l'accueil :
-     * une ligne se retire en ouvrant le plat ([D117][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * une ligne se retire en ouvrant le plat.
      */
     val onDeleteDish: (Dish) -> Unit,
     /**
@@ -48,23 +46,19 @@ data class HomeActions(
      * Recopie le plat sur le jour choisi. L'original reste, et l'accueil aussi.
      *
      * Atteint par l'appui long, comme les trois autres gestes sur un plat : il
-     * manquait à ce menu alors que l'écran de saisie l'offrait déjà ([D157][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * manquait à ce menu alors que l'écran de saisie l'offrait déjà.
      */
     val onCopyDish: (DishId, LocalDate) -> Unit,
     /**
      * Ouvre l'écran d'IA — une photo, une phrase, ou les deux.
      *
      * **Appelée seulement quand une clé existe.** Sans clé, le bouton reste visible et
-     * grisé, et l'appui ouvre l'explication plutôt que l'écran ([D73][decisions]) : un
+     * grisé, et l'appui ouvre l'explication plutôt que l'écran : un
      * mode d'IA caché ne s'apprend jamais, un mode d'IA qui échoue sans dire pourquoi
      * ne s'utilise qu'une fois.
      *
-     * Un seul rappel là où il y en avait deux ([D120][decisions]) : les deux écrans
+     * Un seul rappel là où il y en avait deux : les deux écrans
      * n'en font plus qu'un.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     val onAnalyse: () -> Unit,
     /**
@@ -72,10 +66,7 @@ data class HomeActions(
      *
      * Distincte de [onAnalyse] malgré la même destination, parce que ce n'est pas la
      * même intention : celui qui appuie sur l'appareil photo de la barre du bas a déjà
-     * demandé une photo, et lui présenter un cadre vide le lui ferait redemander
-     * ([D131][decisions]).
-     *
-     * [decisions]: docs/11-decisions.md
+     * demandé une photo, et lui présenter un cadre vide le lui ferait redemander.
      */
     val onShoot: () -> Unit,
     /** Ouvre la liste des plats favoris, pour en rejouer un. */
@@ -88,16 +79,12 @@ data class HomeActions(
     /**
      * Vers « Profil et objectifs ».
      *
-     * Directement, sans écran de réglages au-dessus : les quatre autres sections que
-     * [docs/02][parcours] prévoit dépendent de tranches à venir, et un écran de transit
-     * qui ne désigne qu'une destination est un écran de trop ([D59][decisions]).
-     *
-     * [parcours]: docs/02-parcours-et-ecrans.md
-     * [decisions]: docs/11-decisions.md
+     * Directement, sans écran de réglages au-dessus : un écran de transit qui ne
+     * désigne qu'une destination est un écran de trop.
      */
     val onOpenSettings: () -> Unit,
     /**
-     * Ouvre **le guide de la clé gratuite**, posé sur les réglages d'IA ([D178][decisions]).
+     * Ouvre **le guide de la clé gratuite**, posé sur les réglages d'IA.
      *
      * Une route à part parce que la destination est à part : quelqu'un qui appuie sur
      * l'appareil photo sans avoir de clé cherche l'endroit où en mettre une, pas la
@@ -105,8 +92,6 @@ data class HomeActions(
      * alors qu'il en faisait déjà un ; le déposer sur la liste des fournisseurs, un mot
      * qu'il ne connaît pas. Le guide dit quoi faire, et le retour mène là où se colle la
      * clé.
-     *
-     * [decisions]: docs/11-decisions.md
      */
     val onConfigureAi: () -> Unit,
     /**
@@ -122,13 +107,10 @@ data class HomeActions(
 /**
  * Les actions de l'accueil : ce que les routes ouvrent, ce que le modele fait.
  *
- * **Ecrite une fois, ici, et pas dans l'ecran qui l'appelle.** Elle datait des deux
- * ecrans de journee ([D101][decisions] en a supprime un) et avait survecu sans
- * appelant, pendant que [HomeRoute] en tenait une copie : les deux listes ont diverge
- * au premier geste ajoute d'un seul cote, ce qui est exactement ce qu'elle existait
- * pour empecher.
- *
- * [decisions]: docs/11-decisions.md
+ * **Ecrite une fois, ici, et pas dans l'ecran qui l'appelle.** Elle datait de
+ * l'ancien ecran Journee et avait survecu sans appelant, pendant que [HomeRoute] en
+ * tenait une copie : les deux listes ont diverge au premier geste ajoute d'un seul cote,
+ * ce qui est exactement ce qu'elle existait pour empecher.
  */
 internal fun HomeRoutes.toActions(viewModel: HomeViewModel) = HomeActions(
     onAddDish = onAddDish,

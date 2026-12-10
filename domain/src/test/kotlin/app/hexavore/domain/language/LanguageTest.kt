@@ -8,14 +8,12 @@ import org.junit.jupiter.api.Test
  *
  * **C'est la seule règle du réglage de langue qui soit une règle**, et elle est ici plutôt
  * que dans un `Context` : les langues du système arrivent en paramètre, exactement comme
- * le thème d'Android arrive en paramètre de `ThemeMode.isDark` ([D113][decisions]). Ce qui
+ * le thème d'Android arrive en paramètre de `ThemeMode.isDark`. Ce qui
  * s'éprouve donc sans appareil est précisément ce qui décide de ce qu'on lit.
  *
  * **Ce qui n'est pas ici** : que la langue s'applique vraiment. Aucun cas ne monte de
  * ressources, et aucun ne dit que `values-fr/` a été choisi — ça se vérifie en ouvrant
- * l'application, pas autrement ([D129][decisions]).
- *
- * [decisions]: docs/11-decisions.md
+ * l'application, pas autrement.
  */
 class LanguageTest {
     @Test
