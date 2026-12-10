@@ -39,7 +39,6 @@ class ErasablePreferencesTest {
 
         override fun decrypt(encoded: String): String? = encoded.reversed()
     }
-    private val deep = StoredDeepAnalysisSettings(aiFile, dispatchers)
     private val credentials = StoredAiCredentials(aiFile, cipher, dispatchers)
     private val contribution = StoredContributionSettings(contributionFile, cipher, dispatchers)
     private val adjustment = StoredAdjustmentSettings(adjustmentFile, dispatchers)
@@ -54,7 +53,7 @@ class ErasablePreferencesTest {
     private val openings = StoredOpeningLedger(noticeFile, dispatchers)
 
     private val erasable = ErasablePreferences(
-        stores = FlowBackedStores(credentials, contribution, adjustment, notices, deep, reminders, openings),
+        stores = FlowBackedStores(credentials, contribution, adjustment, notices, reminders, openings),
         files = listOf(aiFile, adjustmentFile, contributionFile, noticeFile),
         dispatchers = dispatchers,
     )
@@ -120,16 +119,6 @@ class ErasablePreferencesTest {
         erasable.erase()
 
         assertTrue("toutes les pastilles se rallument", Notice.WEIGHT_STALE in notices.observe().first())
-    }
-
-    @Test
-    fun `l analyse approfondie repart decochee`() = runTest {
-        // L'analyse approfondie aussi.
-        deep.setEnabled(enabled = true)
-
-        erasable.erase()
-
-        assertEquals(false, deep.enabled())
     }
 
     @Test
