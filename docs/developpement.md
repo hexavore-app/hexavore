@@ -45,6 +45,12 @@ Toutes les versions sont dans `gradle/libs.versions.toml`, aucune dans un `build
 ./gradlew :app:bornesGroupDebugAndroidTest    # API 26 et 36 seules
 ```
 
+**L'IA réelle se vérifie à part.** `IaJourneyTest` appelle vraiment Gemini. La clé se pose dans `.env` à la racine (modèle : `.env.example`, ignoré par git), et ces tests ne tournent qu'avec `-Pia` : la matrice les écarte, ils consomment le quota de la clé.
+
+```
+./gradlew :app:api36DebugAndroidTest -Pia
+```
+
 `tooling/revue-versions/` fait la même chose sur des AVD locaux, avec une installation neuve et le journal des plantages à chaque version.
 
 **Pièges des tests**

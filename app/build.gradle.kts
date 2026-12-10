@@ -16,6 +16,29 @@ val signingProperties: Properties? =
         ?.let { file -> Properties().apply { file.inputStream().use { stream -> load(stream) } } }
 
 /**
+ * La cle Gemini des tests d'IA reelle, lue dans `.env` (ignore par git, modele dans
+ * `.env.example`). Elle ne part dans aucun APK : elle passe en argument d'instrumentation.
+ */
+val cleGemini: String? =
+    providers
+        .fileContents(rootProject.layout.projectDirectory.file(".env"))
+        .asText
+        .orNull
+        ?.lineSequence()
+        ?.map { it.trim() }
+        ?.firstOrNull { it.startsWith("GEMINI_API_KEY=") }
+        ?.substringAfter('=')
+        ?.trim()
+        ?.removeSurrounding("\"")
+        ?.takeIf { it.isNotEmpty() }
+
+/**
+ * Les tests d'IA reelle, seulement avec `-Pia` : ils appellent Gemini et consomment le
+ * quota de la cle, la matrice les jouerait sept fois.
+ */
+val iaReelle: Boolean = providers.gradleProperty("ia").isPresent
+
+/**
  * Les paliers d'Android verifies : 26 (minSdk), 30 (stockage cloisonne), 31 (alarmes,
  * materiel graphique), 33 (notifications, langue par application), 34 (services en
  * avant-plan), 35 (bord-a-bord impose), 36 (cible).
@@ -60,6 +83,15 @@ android {
         // Chaque methode part d'une installation neuve : le tour ne se montre qu'une fois,
         // et les plats d'une methode restaient dans la suivante.
         testInstrumentationRunnerArguments["clearPackageData"] = "true"
+
+        // Sans `-Pia`, les tests d'IA reelle sont ecartes ; avec, ils sont seuls a
+        // tourner, et la cle de `.env` les accompagne.
+        if (iaReelle) {
+            testInstrumentationRunnerArguments["annotation"] = "app.hexavore.IaReelle"
+            cleGemini?.let { testInstrumentationRunnerArguments["geminiApiKey"] = it }
+        } else {
+            testInstrumentationRunnerArguments["notAnnotation"] = "app.hexavore.IaReelle"
+        }
     }
 
     // La langue par application, generee par AGP depuis les `values-<langue>/`.
