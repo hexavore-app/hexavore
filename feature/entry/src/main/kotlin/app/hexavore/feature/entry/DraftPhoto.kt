@@ -32,7 +32,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
@@ -41,6 +40,8 @@ import androidx.compose.ui.unit.dp
 import app.hexavore.core.designsystem.component.CameraGlyph
 import app.hexavore.core.designsystem.component.DishPhoto
 import app.hexavore.core.designsystem.component.GalleryGlyph
+import app.hexavore.core.designsystem.component.PhotoViewer
+import app.hexavore.core.designsystem.component.PhotoViewerAction
 import app.hexavore.core.designsystem.theme.Radius
 import app.hexavore.core.designsystem.theme.Spacing
 import app.hexavore.domain.diary.PhotoFile
@@ -48,10 +49,10 @@ import app.hexavore.domain.diary.PhotoFile
 /**
  * L'image du plat : la regarder, la remplacer, la retirer, en ajouter une.
  *
- * Appuyer sur l'image ouvre une feuille de choix (pas d'icônes dans une vignette de 132 dp,
- * pas d'appui long invisible). Sans image, un cadre en pointillés ouvre la même feuille
- * sans « Supprimer ». Rien n'est effacé avant l'enregistrement : annuler rend le plat avec
- * sa photo.
+ * Appuyer sur l'image l'ouvre en grand, avec ses trois gestes dessous (pas d'icônes dans
+ * une vignette de 132 dp, pas d'appui long invisible). Sans image, un cadre en pointillés
+ * ouvre une feuille : prendre ou choisir. Rien n'est effacé avant l'enregistrement :
+ * annuler rend le plat avec sa photo.
  */
 @Composable
 internal fun DraftPhoto(
@@ -68,20 +69,51 @@ internal fun DraftPhoto(
     modifier: Modifier = Modifier,
 ) {
     var choosing by remember { mutableStateOf(false) }
+    var viewing by remember { mutableStateOf(false) }
 
     if (photo == null) {
         AddFrame(modifier) { choosing = true }
     } else {
-        Thumbnail(photo, revision, modifier) { choosing = true }
+        Thumbnail(photo, revision, modifier) { viewing = true }
+    }
+
+    if (viewing && photo != null) {
+        PhotoViewer(
+            path = photo.path,
+            contentDescription = stringResource(R.string.entry_photo_a11y),
+            revision = revision,
+            onDismiss = { viewing = false },
+        ) {
+            PhotoViewerAction(
+                label = stringResource(R.string.entry_photo_shoot),
+                onClick = {
+                    viewing = false
+                    onShoot()
+                },
+            ) { CameraGlyph(contentDescription = "") }
+            PhotoViewerAction(
+                label = stringResource(R.string.entry_photo_pick),
+                onClick = {
+                    viewing = false
+                    onPick()
+                },
+            ) { GalleryGlyph(contentDescription = "") }
+            PhotoViewerAction(
+                label = stringResource(R.string.entry_photo_remove),
+                destructive = true,
+                onClick = {
+                    viewing = false
+                    onRemove()
+                },
+            ) { Icon(Icons.Filled.Delete, contentDescription = null) }
+        }
     }
 
     if (choosing) {
         PhotoChoices(
-            removable = photo != null,
             onDismiss = { choosing = false },
             onShoot = onShoot,
             onPick = onPick,
-            onRemove = onRemove,
         )
     }
 }
@@ -131,18 +163,12 @@ private fun AddFrame(modifier: Modifier, onClick: () -> Unit) {
 }
 
 /**
- * Les gestes dans une feuille du bas. « Supprimer » seulement s'il y a une image. Chaque
- * choix referme la feuille avant d'agir.
+ * Ajouter une image, dans une feuille du bas. Chaque choix referme la feuille avant
+ * d'agir.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun PhotoChoices(
-    removable: Boolean,
-    onDismiss: () -> Unit,
-    onShoot: () -> Unit,
-    onPick: () -> Unit,
-    onRemove: () -> Unit,
-) {
+private fun PhotoChoices(onDismiss: () -> Unit, onShoot: () -> Unit, onPick: () -> Unit) {
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState()) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(bottom = Spacing.xl),
@@ -150,47 +176,25 @@ private fun PhotoChoices(
         ) {
             Choice(
                 label = stringResource(R.string.entry_photo_shoot),
-                glyph = { CameraGlyph(contentDescription = "") },
                 onClick = {
                     onDismiss()
                     onShoot()
                 },
-            )
+            ) { CameraGlyph(contentDescription = "") }
             Choice(
                 label = stringResource(R.string.entry_photo_pick),
-                glyph = { GalleryGlyph(contentDescription = "") },
                 onClick = {
                     onDismiss()
                     onPick()
                 },
-            )
-            if (removable) {
-                Choice(
-                    label = stringResource(R.string.entry_photo_remove),
-                    icon = Icons.Filled.Delete,
-                    destructive = true,
-                    onClick = {
-                        onDismiss()
-                        onRemove()
-                    },
-                )
-            }
+            ) { GalleryGlyph(contentDescription = "") }
         }
     }
 }
 
 /** Une ligne de la feuille : son signe, son mot, et toute la largeur pour le doigt. */
 @Composable
-private fun Choice(
-    label: String,
-    onClick: () -> Unit,
-    icon: ImageVector? = null,
-    glyph: (@Composable () -> Unit)? = null,
-    destructive: Boolean = false,
-) {
-    // Le rouge accompagne un mot : la couleur ne travaille jamais seule.
-    val ink = if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
-
+private fun Choice(label: String, onClick: () -> Unit, glyph: @Composable () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -199,12 +203,8 @@ private fun Choice(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
-        if (icon != null) {
-            Icon(imageVector = icon, contentDescription = null, tint = ink)
-        } else {
-            glyph?.invoke()
-        }
-        Text(text = label, style = MaterialTheme.typography.bodyLarge, color = ink)
+        glyph()
+        Text(text = label, style = MaterialTheme.typography.bodyLarge)
     }
 }
 

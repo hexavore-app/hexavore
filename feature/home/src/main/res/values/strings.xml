@@ -77,6 +77,10 @@
     <!-- The whole dish is tappable. This label is what TalkBack announces after
          "double-tap to": without it, it would say "activate". -->
     <string name="home_dish_edit">edit this dish</string>
+    <!-- The dish photo opens full screen; its only button leads to the dish. -->
+    <string name="home_dish_photo">Photo of the dish</string>
+    <string name="home_dish_photo_open">see the photo</string>
+    <string name="home_dish_photo_edit">Edit the dish</string>
 
     <!-- The long press doubles the tap rather than replacing it: the tap opens editing,
          the menu gives access to what has no place on the dish itself. -->

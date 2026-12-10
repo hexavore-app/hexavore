@@ -74,6 +74,9 @@
     <string name="ds_camera_refused_settings">Ouvrir les réglages</string>
     <string name="ds_camera_refused_close">Fermer</string>
 
+    <!-- Le bouton qui ferme une photo affichée en plein écran. -->
+    <string name="ds_photo_viewer_close">Fermer la photo</string>
+
     <!-- Sous un champ d'entiers, une fois un separateur decimal refuse : le clavier
          l'offre, et l'avaler sans rien dire changeait « 8,5 » en « 85 ». -->
     <string name="ds_whole_number_hint">Nombres entiers seulement, sans virgule. Arrondis : 8,5 devient 9.</string>
