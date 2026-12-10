@@ -91,6 +91,14 @@ internal class PerfectDayTest {
     fun `un objectif a zero ne se rate pas`() {
         // Une cible nulle ne peut pas etre manquee.
         assertTrue(PerfectDay.within(value = 0.0, target = 0.0, macro = Macro.PROTEIN, strategy = GoalStrategy.LOSE))
+        assertTrue(PerfectDay.within(value = 30.0, target = 0.0, macro = Macro.PROTEIN, strategy = GoalStrategy.LOSE))
+    }
+
+    @Test
+    fun `les bords de la fourchette en font partie`() {
+        // Un quart d'ecart, pour des bornes que le calcul en virgule flottante tombe juste.
+        assertTrue(PerfectDay.within(2500.0, target = 2000.0, macro = Macro.CALORIES, strategy = GoalStrategy.GAIN))
+        assertTrue(PerfectDay.within(1500.0, target = 2000.0, macro = Macro.CALORIES, strategy = GoalStrategy.LOSE))
     }
 
     private fun perfect(kcal: Double, protein: Double, strategy: GoalStrategy): Boolean =

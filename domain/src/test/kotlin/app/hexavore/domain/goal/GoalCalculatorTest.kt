@@ -128,6 +128,17 @@ class GoalCalculatorTest {
     }
 
     @Test
+    fun `une echeance deja la ne calcule aucun ecart`() {
+        // Aujourd'hui ou hier : il ne reste aucun jour pour repartir l'ecart.
+        listOf(AUJOURD_HUI, AUJOURD_HUI.minusDays(1)).forEach { date ->
+            val plan = calculate(HOMME, REFERENCE.copy(targetDate = date))
+
+            assertEquals(0.0, plan.weeklyWeightChangeKg, RYTHME_TOLERANCE)
+            assertFalse(plan.capped)
+        }
+    }
+
+    @Test
     fun `prendre vers un poids plus bas ne calcule pas une perte`() {
         val plan = calculate(HOMME, REFERENCE.copy(strategy = GoalStrategy.GAIN))
 

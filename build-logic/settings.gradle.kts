@@ -33,5 +33,7 @@ rootProject.name = "build-logic"
 
 include(":detekt-rules")
 
+include(":pitest-kotlin")
+
 // Les plugins de convention, du code pour la JVM de Gradle comme les regles detekt.
 include(":convention")

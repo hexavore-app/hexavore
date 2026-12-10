@@ -95,6 +95,10 @@ detekt = "1.23.8"
 ktlintPlugin = "12.1.2"
 ktlint = "1.3.1"
 kover = "0.9.11"
+# PIT mute le code de :domain et compte les mutants que les tests laissent vivre.
+pitestPlugin = "1.19.0"
+pitest = "1.30.2"
+pitestJunit5 = "1.2.3"
 junit = "5.11.3"
 junitPlatform = "1.11.3"
 # JUnit 4 n'est pas un retour en arriere : MigrationTestHelper de Room est une
@@ -196,6 +200,8 @@ hilt-gradlePlugin = { module = "com.google.dagger:hilt-android-gradle-plugin", v
 detekt-api = { module = "io.gitlab.arturbosch.detekt:detekt-api", version.ref = "detekt" }
 detekt-test = { module = "io.gitlab.arturbosch.detekt:detekt-test", version.ref = "detekt" }
 detekt-test-utils = { module = "io.gitlab.arturbosch.detekt:detekt-test-utils", version.ref = "detekt" }
+pitest-entry = { module = "org.pitest:pitest-entry", version.ref = "pitest" }
+hexavore-pitest-kotlin = { module = "app.hexavore.buildlogic:pitest-kotlin", version.ref = "buildLogic" }
 hexavore-detekt-rules = { module = "app.hexavore.buildlogic:detekt-rules", version.ref = "buildLogic" }
 
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit" }
@@ -229,3 +235,4 @@ hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
 ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlintPlugin" }
 kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }
+pitest = { id = "info.solidsoft.pitest", version.ref = "pitestPlugin" }

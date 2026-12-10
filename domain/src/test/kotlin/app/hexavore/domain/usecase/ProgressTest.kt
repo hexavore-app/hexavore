@@ -8,6 +8,7 @@ import app.hexavore.domain.diary.Dish
 import app.hexavore.domain.diary.DishId
 import app.hexavore.domain.diary.EntryId
 import app.hexavore.domain.diary.EntrySource
+import app.hexavore.domain.diary.FavoriteDishId
 import app.hexavore.domain.diary.FoodEntry
 import app.hexavore.domain.goal.DailyGoal
 import app.hexavore.domain.goal.Goal
@@ -89,6 +90,74 @@ internal class ProgressTest {
 
         assertTrue(Badge.FIRST_SCAN in progress.tally.discovered)
         assertFalse(Badge.FIRST_PHOTO in progress.tally.discovered)
+    }
+
+    @Test
+    fun `chaque mode de saisie a sa decouverte`() = runTest {
+        val dishes = dishesOn(TODAY, count = 1, source = EntrySource.PHOTO_AI) +
+            dishesOn(TODAY.minusDays(1), count = 1, source = EntrySource.TEXT_AI)
+
+        val progress = observe(dishes)
+
+        assertEquals(setOf(Badge.FIRST_PHOTO, Badge.FIRST_TEXT), progress.tally.discovered)
+    }
+
+    @Test
+    fun `un plat ne a partir d'un favori prouve qu'on sait les enregistrer`() = runTest {
+        val dish = dishesOn(TODAY, count = 1).single().copy(favoriteId = FavoriteDishId("favori"))
+
+        val progress = observe(listOf(dish))
+
+        assertEquals(setOf(Badge.FIRST_FAVORITE), progress.tally.discovered)
+    }
+
+    @Test
+    fun `les paliers deja pris s'ajoutent aux points du journal`() = runTest {
+        val store = InMemoryProgressStore(StoredProgress(unlocked = mapOf(Badge.STREAK_3 to TODAY)))
+
+        val progress = ObserveProgress(
+            InMemoryDiaryRepository(dishesOn(TODAY, count = 1)),
+            InMemoryGoals(listOf(GOAL)),
+            store,
+            clock,
+        )().first()
+
+        assertEquals(Points.PER_DISH.toLong() + Badge.STREAK_3.reward, progress.points)
+    }
+
+    // --- Le prochain palier ----------------------------------------------------
+
+    @Test
+    fun `sans rien de fait, le prochain palier est la premiere serie`() = runTest {
+        assertEquals(Badge.STREAK_3, observe(emptyList()).next)
+    }
+
+    @Test
+    fun `le prochain palier est celui dont il manque le moins, rapporte a son seuil`() = runTest {
+        // Il manque 1 jour sur 7 a la serie (14 %), 5 plats sur 50 au volume (10 %),
+        // et tout le seuil au premier jour parfait : c'est le volume qui est le plus pres.
+        val store = InMemoryProgressStore(
+            StoredProgress(bestStreak = 6, unlocked = mapOf(Badge.STREAK_3 to TODAY, Badge.DISHES_10 to TODAY)),
+        )
+
+        val progress = ObserveProgress(
+            InMemoryDiaryRepository(dishesOn(TODAY, count = 45)),
+            InMemoryGoals(listOf(GOAL)),
+            store,
+            clock,
+        )().first()
+
+        assertEquals(Badge.DISHES_50, progress.next)
+    }
+
+    @Test
+    fun `une decouverte n'est jamais annoncee comme le prochain palier`() = runTest {
+        val allButDiscoveries = Badge.entries.filter { it.family != Badge.Family.DISCOVERY }
+        val store = InMemoryProgressStore(StoredProgress(unlocked = allButDiscoveries.associateWith { TODAY }))
+
+        val progress = ObserveProgress(InMemoryDiaryRepository(), InMemoryGoals(listOf(GOAL)), store, clock)().first()
+
+        assertEquals(null, progress.next)
     }
 
     // --- Ce qui se range ---------------------------------------------------------
