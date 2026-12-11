@@ -5,8 +5,14 @@ import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.hexavore.core.designsystem.component.ScreenFrame
 import app.hexavore.core.designsystem.theme.NeonTheme
@@ -23,6 +29,8 @@ import dagger.hilt.android.AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
     private val theme: ThemeViewModel by viewModels()
 
+    // `testTagsAsResourceId` est encore marque experimental.
+    @OptIn(ExperimentalComposeUiApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Avant la premiere image, le mode du systeme, celui du theme de fenetre.
@@ -42,7 +50,10 @@ class MainActivity : AppCompatActivity() {
             NeonTheme(darkTheme = dark) {
                 // L'encoche et la barre de navigation laterale, une fois pour tous.
                 ScreenFrame {
-                    HexavoreNavHost()
+                    // Les `testTag` deviennent des identifiants : UiAutomator les voit aussi.
+                    Box(Modifier.fillMaxSize().semantics { testTagsAsResourceId = true }) {
+                        HexavoreNavHost()
+                    }
                 }
             }
         }

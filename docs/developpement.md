@@ -38,6 +38,12 @@ Toutes les versions sont dans `gradle/libs.versions.toml`, aucune dans un `build
 
 **Parcours qui ne doivent jamais casser** : (1) onboarding → objectifs affichés ; (2) recherche → ajout → totaux du jour ; (3) correction d'une ligne → totaux à jour ; (4) jour passé → ajout → retour à aujourd'hui ; (5) export → effacement → import → état identique.
 
+**Les parcours 3, 4 et 5** sont `ParcoursJourneyTest`. Ils jugent les totaux par le vrai graphe (`JourneyGraph`), et lisent le chiffre restant et le champ de quantité par leur testTag : `MainActivity` expose les testTags à UiAutomator comme identifiants de ressource. L'export et l'import ne passent pas par le sélecteur de documents : le test lui répond d'avance avec un fichier du cache.
+
+```
+./gradlew :app:bornesGroupDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=app.hexavore.ParcoursJourneyTest
+```
+
 **Le tour d'écrans** (`AppJourneyTest`) ouvre chaque écran sur **chaque version d'Android** de la matrice et ne juge qu'une chose : est-ce que ça s'ouvre. Un appel Java 9 compilait, passait l'analyse statique, et fermait l'application sous Android 11. La matrice est déclarée dans `app/build.gradle.kts` (API 26 à 36) ; Gradle télécharge et crée ses émulateurs.
 
 ```
@@ -124,7 +130,9 @@ detekt analyse **tout** `src`, `debug` et `androidTest` compris.
 - les tests des scripts de la fiche, en Python ;
 - `actionlint` sur les workflows, avec `shellcheck` sur leurs blocs `run:`.
 
-**Rien d'autre** : les tests instrumentés, le bundle signé et les notes de version se font à la main. Ce fichier décrit ce que la CI fait, pas ce qu'on souhaiterait qu'elle fasse.
+Après chaque fusion sur `main` seulement, un cinquième : les parcours 3, 4 et 5 sur API 26 et 36 (le groupe `bornes`). Une régression s'y voit après coup, pas sur la pull request.
+
+**Rien d'autre** : le tour d'écrans, les autres tests instrumentés, le bundle signé et les notes de version se font à la main. Ce fichier décrit ce que la CI fait, pas ce qu'on souhaiterait qu'elle fasse.
 
 `politique.yml` demande au site de se republier quand `confidentialite/` change.
 

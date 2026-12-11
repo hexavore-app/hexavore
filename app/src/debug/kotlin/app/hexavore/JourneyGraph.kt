@@ -1,6 +1,7 @@
 package app.hexavore
 
 import app.hexavore.domain.ai.AiCredentials
+import app.hexavore.domain.backup.SnapshotStore
 import app.hexavore.domain.diary.DiaryRepository
 import app.hexavore.domain.goal.Goals
 import app.hexavore.domain.identity.IdGenerator
@@ -37,4 +38,7 @@ internal interface JourneyGraph {
      * souvient dans le processus).
      */
     fun tour(): TourSettings
+
+    /** Tout ce que la sauvegarde emporte, pour comparer avant l'export et après l'import. */
+    fun snapshots(): SnapshotStore
 }

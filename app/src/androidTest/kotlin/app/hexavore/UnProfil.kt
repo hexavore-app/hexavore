@@ -14,9 +14,10 @@ import kotlinx.coroutines.runBlocking
 
 /**
  * Un profil et un objectif, écrits par le vrai graphe : sans objectif, l'application
- * s'ouvre sur l'onboarding, qui a ses propres tests.
+ * s'ouvre sur l'onboarding, qui a ses propres tests. [joursAvant] recule le début de
+ * l'objectif : un jour d'avant n'a ni hexagone ni chiffre.
  */
-internal fun JourneyGraph.ecritUnProfilEtUnObjectif() = runBlocking {
+internal fun JourneyGraph.ecritUnProfilEtUnObjectif(joursAvant: Long = 0) = runBlocking {
     val aujourdHui = clock().today()
     profiles().save(
         UserProfile(
@@ -30,7 +31,7 @@ internal fun JourneyGraph.ecritUnProfilEtUnObjectif() = runBlocking {
     goals().replace(
         Goal(
             id = GoalId(ids().next()),
-            startedAt = aujourdHui,
+            startedAt = aujourdHui.minusDays(joursAvant),
             origin = GoalOrigin.CALCULATED,
             strategy = GoalStrategy.MAINTAIN,
             daily = DailyGoal(
