@@ -80,6 +80,7 @@
 
 
     <!-- Ce qui pousse, en tête de l'écran. Le choix est dans Réglages › Apparence. -->
+    <string name="progress_growth_bounce">Le faire rebondir</string>
     <string name="progress_growth_stage">Étape %1$d sur %2$d</string>
     <string name="progress_growth_next">Prochaine étape au niveau %1$d : %2$s</string>
     <string name="progress_growth_last">Toutes les étapes sont là.</string>
