@@ -35,6 +35,16 @@ jobs:
       - name: Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      # Robolectric telecharge sa bibliotheque Android (une par niveau d'API) pendant
+      # les tests, hors du cache Gradle : sans ce cache, chaque PR la redemande a
+      # Maven Central, qui coupe parfois, et des tests sains tombent sur une IOException.
+      - name: Cache Robolectric
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: robolectric-
+
       - name: Verification
         # `check` couvre ktlint, detekt, Android Lint, les tests JVM du domaine et
         # les tests des regles detekt maison. `assembleDebug` verifie en plus que
