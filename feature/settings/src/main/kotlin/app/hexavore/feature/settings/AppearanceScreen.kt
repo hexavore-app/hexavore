@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -54,7 +55,7 @@ internal fun AppearanceRoute(onClose: () -> Unit, viewModel: AppearanceViewModel
 }
 
 @Composable
-private fun AppearanceScreen(
+internal fun AppearanceScreen(
     state: AppearanceUiState,
     onLanguage: (LanguageMode) -> Unit,
     onTheme: (ThemeMode) -> Unit,
@@ -153,6 +154,7 @@ private fun <T> ChoiceSection(
                     labelRes = labelOf(option),
                     selected = option == selected,
                     onSelect = { onSelect(option) },
+                    tag = SettingsTestTags.choice(option),
                 )
             }
         }
@@ -163,10 +165,11 @@ private fun <T> ChoiceSection(
 
 /** Une ligne à choix unique. Les deux réglages posent la même question, et la posent pareil. */
 @Composable
-private fun ChoiceRow(labelRes: Int, selected: Boolean, onSelect: () -> Unit) {
+private fun ChoiceRow(labelRes: Int, selected: Boolean, onSelect: () -> Unit, tag: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .testTag(tag)
             .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect)
             .padding(vertical = Spacing.xs),
         verticalAlignment = Alignment.CenterVertically,

@@ -13,6 +13,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import app.hexavore.core.designsystem.component.DraftTextField
 import app.hexavore.core.designsystem.theme.Spacing
@@ -28,10 +29,14 @@ internal fun RestoreWarningDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) 
         title = { Text(stringResource(R.string.backup_restore_confirm_title)) },
         text = { Text(stringResource(R.string.backup_restore_confirm_body)) },
         confirmButton = {
-            TextButton(onClick = onConfirm) { Text(stringResource(R.string.backup_restore_confirm_accept)) }
+            TextButton(onClick = onConfirm, modifier = Modifier.testTag(SettingsTestTags.DIALOG_CONFIRM)) {
+                Text(stringResource(R.string.backup_restore_confirm_accept))
+            }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.backup_cancel)) }
+            TextButton(onClick = onDismiss, modifier = Modifier.testTag(SettingsTestTags.DIALOG_CANCEL)) {
+                Text(stringResource(R.string.backup_cancel))
+            }
         },
     )
 }
@@ -44,10 +49,14 @@ internal fun UndoWarningDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
         title = { Text(stringResource(R.string.backup_undo_confirm_title)) },
         text = { Text(stringResource(R.string.backup_undo_confirm_body)) },
         confirmButton = {
-            TextButton(onClick = onConfirm) { Text(stringResource(R.string.backup_undo_action)) }
+            TextButton(onClick = onConfirm, modifier = Modifier.testTag(SettingsTestTags.DIALOG_CONFIRM)) {
+                Text(stringResource(R.string.backup_undo_action))
+            }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.backup_cancel)) }
+            TextButton(onClick = onDismiss, modifier = Modifier.testTag(SettingsTestTags.DIALOG_CANCEL)) {
+                Text(stringResource(R.string.backup_cancel))
+            }
         },
     )
 }
@@ -74,17 +83,23 @@ internal fun EraseConfirmDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
                     initial = "",
                     onValueChange = { typed = it },
                     label = word,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().testTag(SettingsTestTags.ERASE_WORD),
                 )
             }
         },
         confirmButton = {
-            TextButton(onClick = onConfirm, enabled = typed.matches(word)) {
+            TextButton(
+                onClick = onConfirm,
+                enabled = typed.matches(word),
+                modifier = Modifier.testTag(SettingsTestTags.DIALOG_CONFIRM),
+            ) {
                 Text(stringResource(R.string.backup_erase_confirm_accept))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.backup_cancel)) }
+            TextButton(onClick = onDismiss, modifier = Modifier.testTag(SettingsTestTags.DIALOG_CANCEL)) {
+                Text(stringResource(R.string.backup_cancel))
+            }
         },
     )
 }

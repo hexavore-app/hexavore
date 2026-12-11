@@ -7,6 +7,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import app.hexavore.core.designsystem.component.BirthDateField
 import app.hexavore.core.designsystem.component.BodyWeightField
@@ -88,7 +89,7 @@ internal fun ActivityStep(answers: OnboardingAnswers, onAnswers: (OnboardingAnsw
                     label = stringResource(work.labelRes),
                     selected = work == answers.work,
                     onClick = { onAnswers(answers.copy(work = work)) },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().testTag(OnboardingTestTags.work(work)),
                 )
             }
         }
@@ -193,9 +194,10 @@ internal fun StepTitle(text: String) {
 }
 
 @Composable
-internal fun Body(text: String) {
+internal fun Body(text: String, tag: String? = null) {
     Text(
         text = text,
+        modifier = if (tag == null) Modifier else Modifier.testTag(tag),
         style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )

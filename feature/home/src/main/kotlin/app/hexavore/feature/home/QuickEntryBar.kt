@@ -41,7 +41,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.ImeAction
@@ -121,7 +123,7 @@ internal fun QuickEntryBar(
                 ShootAction(aiConfigured = aiConfigured, onShoot = actions.onShoot, onExplain = { explaining = true })
             }
             Box(modifier = Modifier.tourAnchorOrNot(anchors, TourTarget.MORE)) {
-                BarAction(onClick = onMore, available = true) {
+                BarAction(onClick = onMore, available = true, tag = HomeTestTags.MORE) {
                     Icon(imageVector = Icons.Filled.Add, contentDescription = stringResource(R.string.home_more_ways))
                 }
             }
@@ -216,7 +218,11 @@ private fun ShootAction(aiConfigured: Boolean?, onShoot: () -> Unit, onExplain: 
     // Inconnu vaut disponible.
     val verrouille = aiConfigured == false
 
-    BarAction(onClick = { if (verrouille) onExplain() else onShoot() }, available = !verrouille) {
+    BarAction(
+        onClick = { if (verrouille) onExplain() else onShoot() },
+        available = !verrouille,
+        tag = HomeTestTags.SHOOT,
+    ) {
         CameraGlyph(contentDescription = stringResource(R.string.home_shoot))
         if (verrouille) {
             Icon(
@@ -276,7 +282,7 @@ private fun LockedField(onClick: () -> Unit) {
             .clip(RoundedCornerShape(Radius.field))
             .background(MaterialTheme.colorScheme.errorContainer)
             .border(LockedBorder, MaterialTheme.colorScheme.error, RoundedCornerShape(Radius.field))
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .semantics { stateDescription = unavailable }
             .padding(horizontal = Spacing.md),
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
@@ -298,10 +304,10 @@ private fun LockedField(onClick: () -> Unit) {
 
 /** Un bouton de la barre, toujours tapable : plein quand il sert, rouge et marqué sans clé. */
 @Composable
-private fun BarAction(onClick: () -> Unit, available: Boolean, content: @Composable () -> Unit) {
+private fun BarAction(onClick: () -> Unit, available: Boolean, tag: String, content: @Composable () -> Unit) {
     FilledIconButton(
         onClick = onClick,
-        modifier = Modifier.size(ActionSize),
+        modifier = Modifier.size(ActionSize).testTag(tag),
         colors = IconButtonDefaults.filledIconButtonColors(
             containerColor = if (available) {
                 MaterialTheme.colorScheme.secondaryContainer

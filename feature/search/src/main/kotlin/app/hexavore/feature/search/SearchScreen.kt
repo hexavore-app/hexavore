@@ -24,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -118,7 +119,9 @@ internal fun SearchScreen(
             Box(modifier = Modifier.weight(1f)) {
                 when (state) {
                     is SearchUiState.Shortcuts -> Shortcuts(state, actions)
-                    SearchUiState.Searching -> LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                    SearchUiState.Searching -> LinearProgressIndicator(
+                        modifier = Modifier.fillMaxWidth().testTag(SearchTestTags.SEARCHING),
+                    )
                     is SearchUiState.Results -> FoodList(state.foods, remote, actions)
                     is SearchUiState.Empty -> NoResult(state.query, remote, actions)
                     SearchUiState.Error -> ReadFailed(actions.onClose)
@@ -144,6 +147,7 @@ private fun ManualEntry(state: SearchUiState, query: String, onManualEntry: (Str
         onClick = { onManualEntry(query.trim()) },
         modifier = Modifier
             .fillMaxWidth()
+            .testTag(SearchTestTags.MANUAL_ENTRY)
             .padding(bottom = Spacing.md),
         style = if (named) NeonButtonStyle.FILLED else NeonButtonStyle.OUTLINED,
     )
@@ -167,6 +171,7 @@ private fun QueryField(onQueryChange: (String) -> Unit) {
         singleLine = true,
         modifier = Modifier
             .fillMaxWidth()
+            .testTag(SearchTestTags.QUERY)
             .focusRequester(focus),
         keyboardOptions = KeyboardOptions(
             capitalization = KeyboardCapitalization.None,
@@ -179,6 +184,7 @@ private fun QueryField(onQueryChange: (String) -> Unit) {
 private fun Shortcuts(state: SearchUiState.Shortcuts, actions: SearchActions) {
     if (state.recent.isEmpty() && state.favorites.isEmpty()) {
         Empty(
+            tag = SearchTestTags.FIRST_TIME,
             title = stringResource(R.string.search_first_title),
             body = stringResource(R.string.search_first_body),
         )
@@ -208,7 +214,10 @@ private fun FoodList(foods: List<Food>, remote: RemoteSearch, actions: SearchAct
 @Composable
 private fun NoResult(query: String, remote: RemoteSearch, actions: SearchActions) {
     // Une liste : la ligne Open Food Facts se pose dessous.
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+    LazyColumn(
+        modifier = Modifier.testTag(SearchTestTags.NO_RESULT),
+        verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+    ) {
         item {
             Text(
                 text = if (query.isBlank()) {
@@ -226,7 +235,10 @@ private fun NoResult(query: String, remote: RemoteSearch, actions: SearchActions
 
 @Composable
 private fun ReadFailed(onClose: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+    Column(
+        modifier = Modifier.testTag(SearchTestTags.READ_FAILED),
+        verticalArrangement = Arrangement.spacedBy(Spacing.md),
+    ) {
         Text(
             text = stringResource(R.string.search_error_title),
             style = MaterialTheme.typography.titleMedium,
@@ -237,13 +249,17 @@ private fun ReadFailed(onClose: () -> Unit) {
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        NeonButton(text = stringResource(R.string.search_close), onClick = onClose)
+        NeonButton(
+            text = stringResource(R.string.search_close),
+            onClick = onClose,
+            modifier = Modifier.testTag(SearchTestTags.CLOSE),
+        )
     }
 }
 
 @Composable
-private fun Empty(title: String, body: String) {
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+private fun Empty(tag: String, title: String, body: String) {
+    Column(modifier = Modifier.testTag(tag), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         Text(text = title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
         Text(
             text = body,

@@ -24,6 +24,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -129,7 +130,7 @@ private fun Header(state: ProfileUiState, onEdit: () -> Unit) {
             color = MaterialTheme.colorScheme.onSurface,
         )
         if (state.loaded && !state.unreadable && !state.editing) {
-            IconButton(onClick = onEdit) {
+            IconButton(onClick = onEdit, modifier = Modifier.testTag(SettingsTestTags.PROFILE_EDIT)) {
                 Icon(
                     imageVector = Icons.Filled.Edit,
                     contentDescription = stringResource(R.string.profile_edit),
@@ -157,7 +158,10 @@ private fun Sections(state: ProfileUiState, actions: ProfileActions) {
  */
 @Composable
 private fun Unreadable() {
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+    Column(
+        modifier = Modifier.testTag(SettingsTestTags.PROFILE_UNREADABLE),
+        verticalArrangement = Arrangement.spacedBy(Spacing.md),
+    ) {
         Text(
             text = stringResource(R.string.profile_unreadable_title),
             style = MaterialTheme.typography.titleMedium,
@@ -181,7 +185,7 @@ private fun ActionArea(state: ProfileUiState, actions: ProfileActions, onBlocked
                 text = stringResource(if (state.saving) R.string.profile_saving else R.string.profile_save),
                 // Le bouton indisponible repond par la barre.
                 onClick = { if (state.canSave) actions.onSave() else onBlocked() },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag(SettingsTestTags.PROFILE_SAVE),
                 style = NeonButtonStyle.FILLED,
                 availability = when {
                     state.saving -> NeonButtonAvailability.DISABLED
@@ -195,7 +199,7 @@ private fun ActionArea(state: ProfileUiState, actions: ProfileActions, onBlocked
             // affichees.
             text = stringResource(if (state.editing) R.string.profile_cancel else R.string.profile_close),
             onClick = actions.onClose,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().testTag(SettingsTestTags.PROFILE_CLOSE),
             style = NeonButtonStyle.OUTLINED,
         )
     }

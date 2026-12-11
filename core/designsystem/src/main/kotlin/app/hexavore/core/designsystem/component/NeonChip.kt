@@ -16,6 +16,7 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,6 +51,8 @@ fun NeonChip(
 
     Row(
         modifier = modifier
+            // 48 dp au toucher, 40 dp au dessin.
+            .minimumInteractiveComponentSize()
             .defaultMinSize(minHeight = TouchTarget)
             .background(if (selected) accent.copy(alpha = SELECTED_FILL_ALPHA) else Color.Transparent, shape)
             .border(if (selected) SelectedBorder else RestingBorder, ink.copy(alpha = borderAlpha(selected)), shape)
@@ -95,6 +98,8 @@ fun NeonChipDivider(modifier: Modifier = Modifier) {
 private val ChipRadius: Dp = 8.dp
 private val RoundChipRadius: Dp = 20.dp
 private val IconSize: Dp = 16.dp
+
+/** La hauteur dessinée ; la cible, elle, fait 48 dp. */
 private val TouchTarget: Dp = 40.dp
 private val SelectedBorder: Dp = 1.5.dp
 private val RestingBorder: Dp = 1.dp

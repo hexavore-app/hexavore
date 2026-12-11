@@ -29,6 +29,17 @@ dependencies {
     // Le filtre des champs numeriques se teste sans Compose.
     testImplementation(libs.junit.jupiter)
     testRuntimeOnly(libs.junit.platform.launcher)
+
+    // Les composants se rendent sous Robolectric, comme les ecrans des modules feature.
+    testImplementation(projects.core.uiTesting)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(libs.androidx.compose.ui.test.manifest)
+    testRuntimeOnly(libs.junit.vintage.engine)
+}
+
+android {
+    testOptions.unitTests.isIncludeAndroidResources = true
 }
 
 // Les ressources lues par `LauncherIconTest`, entree de la tache.

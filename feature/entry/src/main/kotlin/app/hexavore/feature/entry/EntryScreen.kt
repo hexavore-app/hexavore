@@ -32,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -259,7 +260,7 @@ private fun DraftFooter(state: EntryUiState.Content, actions: EntryActions) {
         NeonButton(
             text = stringResource(R.string.entry_add_line),
             onClick = actions.onAddFood,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().testTag(EntryTestTags.ADD_LINE),
         )
 
         HorizontalDivider(color = MaterialTheme.colorScheme.outline)
@@ -288,7 +289,7 @@ private fun DraftActions(
                 NeonButton(
                     text = stringResource(R.string.entry_cancel),
                     onClick = actions.onClose,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).testTag(EntryTestTags.CANCEL),
                     availability = if (state.saving) {
                         NeonButtonAvailability.DISABLED
                     } else {
@@ -306,7 +307,7 @@ private fun DraftActions(
                         },
                     ),
                     onClick = { if (state.saveable) actions.onSave() else onIncomplete() },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).testTag(EntryTestTags.SAVE),
                     style = NeonButtonStyle.FILLED,
                     availability = when {
                         // Pendant l'ecriture, desactive.
@@ -358,6 +359,7 @@ private fun Totals(impact: DraftImpact) {
 @Composable
 private fun UnavailableDish(onClose: () -> Unit) {
     Message(
+        tag = EntryTestTags.UNAVAILABLE,
         title = stringResource(R.string.entry_unavailable_title),
         body = stringResource(R.string.entry_unavailable_body),
         action = stringResource(R.string.entry_close),
@@ -370,6 +372,7 @@ private fun WriteFailed(onRetry: () -> Unit, onClose: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .testTag(EntryTestTags.WRITE_FAILED)
             .safeDrawingPadding()
             .padding(Spacing.screenMargin),
         verticalArrangement = Arrangement.spacedBy(Spacing.md),
@@ -388,16 +391,22 @@ private fun WriteFailed(onRetry: () -> Unit, onClose: () -> Unit) {
             text = stringResource(R.string.entry_error_retry),
             onClick = onRetry,
             style = NeonButtonStyle.FILLED,
+            modifier = Modifier.testTag(EntryTestTags.RETRY),
         )
-        NeonButton(text = stringResource(R.string.entry_close), onClick = onClose)
+        NeonButton(
+            text = stringResource(R.string.entry_close),
+            onClick = onClose,
+            modifier = Modifier.testTag(EntryTestTags.CLOSE),
+        )
     }
 }
 
 @Composable
-private fun Message(title: String, body: String, action: String, onAction: () -> Unit) {
+private fun Message(tag: String, title: String, body: String, action: String, onAction: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .testTag(tag)
             .safeDrawingPadding()
             .padding(Spacing.screenMargin),
         verticalArrangement = Arrangement.spacedBy(Spacing.md),
@@ -408,6 +417,6 @@ private fun Message(title: String, body: String, action: String, onAction: () ->
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        NeonButton(text = action, onClick = onAction)
+        NeonButton(text = action, onClick = onAction, modifier = Modifier.testTag(EntryTestTags.CLOSE))
     }
 }

@@ -9,6 +9,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 
 /**
@@ -18,7 +19,10 @@ import androidx.compose.ui.res.stringResource
 internal fun LazyListScope.remoteSection(remote: RemoteSearch, actions: SearchActions) {
     when (remote) {
         RemoteSearch.Offered -> item {
-            TextButton(onClick = actions.onSearchRemotely, modifier = Modifier.fillMaxWidth()) {
+            TextButton(
+                onClick = actions.onSearchRemotely,
+                modifier = Modifier.fillMaxWidth().testTag(SearchTestTags.REMOTE),
+            ) {
                 Text(stringResource(R.string.search_ask_open_food_facts))
             }
         }
@@ -44,7 +48,10 @@ internal fun LazyListScope.remoteSection(remote: RemoteSearch, actions: SearchAc
             }
             // Et « Reessayer » : le service est indisponible par intermittence.
             item {
-                TextButton(onClick = actions.onSearchRemotely, modifier = Modifier.fillMaxWidth()) {
+                TextButton(
+                    onClick = actions.onSearchRemotely,
+                    modifier = Modifier.fillMaxWidth().testTag(SearchTestTags.REMOTE),
+                ) {
                     Text(stringResource(R.string.search_open_food_facts_retry))
                 }
             }

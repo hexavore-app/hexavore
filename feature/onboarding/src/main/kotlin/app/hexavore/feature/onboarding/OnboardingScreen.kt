@@ -25,6 +25,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -129,7 +130,7 @@ internal fun OnboardingScreen(state: OnboardingUiState, actions: OnboardingActio
 
                     OnboardingStep.RESULT -> ResultStep(state.plan, state.answers.strategy, actions)
                 }
-                if (state.failed) Body(stringResource(R.string.onboarding_save_failed))
+                if (state.failed) Body(stringResource(R.string.onboarding_save_failed), OnboardingTestTags.SAVE_FAILED)
             }
 
             Navigation(
@@ -160,7 +161,7 @@ private fun Navigation(state: OnboardingUiState, actions: OnboardingActions, onB
             NeonButton(
                 text = stringResource(R.string.onboarding_start),
                 onClick = actions.onFinish,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag(OnboardingTestTags.FINISH),
                 style = NeonButtonStyle.FILLED,
                 availability = if (state.saving) {
                     NeonButtonAvailability.DISABLED
@@ -173,7 +174,7 @@ private fun Navigation(state: OnboardingUiState, actions: OnboardingActions, onB
                 text = stringResource(R.string.onboarding_next),
                 // Le bouton indisponible repond par l'explication.
                 onClick = { if (state.canContinue) actions.onNext() else onBlocked() },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag(OnboardingTestTags.NEXT),
                 style = NeonButtonStyle.FILLED,
                 availability = if (state.canContinue) {
                     NeonButtonAvailability.AVAILABLE
@@ -186,7 +187,7 @@ private fun Navigation(state: OnboardingUiState, actions: OnboardingActions, onB
             NeonButton(
                 text = stringResource(R.string.onboarding_back),
                 onClick = actions.onBack,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag(OnboardingTestTags.BACK),
                 style = NeonButtonStyle.OUTLINED,
             )
         }
@@ -200,7 +201,7 @@ private fun Navigation(state: OnboardingUiState, actions: OnboardingActions, onB
 @Composable
 private fun ResultStep(plan: GoalPlan?, strategy: GoalStrategy?, actions: OnboardingActions) {
     if (plan == null) {
-        Body(stringResource(R.string.onboarding_result_unavailable))
+        Body(stringResource(R.string.onboarding_result_unavailable), OnboardingTestTags.RESULT_UNAVAILABLE)
         return
     }
 
@@ -213,6 +214,7 @@ private fun ResultStep(plan: GoalPlan?, strategy: GoalStrategy?, actions: Onboar
                 text = stringResource(R.string.onboarding_use_reachable_date),
                 onClick = actions.onUseReachableDate,
                 style = NeonButtonStyle.OUTLINED,
+                modifier = Modifier.testTag(OnboardingTestTags.USE_REACHABLE),
             )
         }
         // Le plancher a retenu tout le deficit : pas de date a proposer, et l'ecran le dit.

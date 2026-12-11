@@ -25,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -83,14 +84,14 @@ internal fun AiKeyRetrievalScreen(provider: AiProvider, onClose: () -> Unit) {
             NeonButton(
                 text = stringResource(R.string.ai_get_open, provider.displayName),
                 onClick = { runCatching { uriHandler.openUri(provider.consoleUrl) }.onSuccess { onClose() } },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag(SettingsTestTags.KEY_OPEN_SITE),
                 style = NeonButtonStyle.FILLED,
             )
 
             NeonButton(
                 text = stringResource(R.string.ai_get_back),
                 onClick = onClose,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag(SettingsTestTags.KEY_BACK),
             )
 
             // De l'air sous le dernier bouton : il colle au bord bas et se manque.

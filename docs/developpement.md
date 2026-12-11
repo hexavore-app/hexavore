@@ -29,10 +29,13 @@ Toutes les versions sont dans `gradle/libs.versions.toml`, aucune dans un `build
 |---|---|---|
 | Unitaires JVM | `:domain`, mappeurs, parseurs, `ViewModel` | JUnit 5 |
 | Adaptateurs Android | base, préférences, rappels, rapports | Robolectric (JUnit 4, via `junit-vintage`) |
+| Écrans | chaque écran des `feature.*`, les composants de `:core:designsystem` | Compose sous Robolectric, aides de `:core:ui-testing` |
 | Contrats | un jeu de cas sur l'implémentation Room **et** la mémoire | voir [architecture.md](architecture.md#ports-et-adaptateurs) |
 | Instrumentés | `:app/src/androidTest`, sur le vrai graphe | UiAutomator, émulateurs gérés par Gradle |
 
-**Couverture** (Kover, dans `check`) : plancher de 95 % des lignes sur `:domain`, 42 % sur l'ensemble. Rapport : `./gradlew :koverHtmlReportHexavore`.
+**Couverture** (Kover, dans `check`) : plancher de 95 % des lignes sur `:domain`, 75 % sur l'ensemble. Rapport : `./gradlew :koverHtmlReportHexavore`.
+
+**Les tests d'écrans** jugent trois choses : chaque état du modèle s'affiche, chaque geste appelle la bonne action, et chaque élément actionnable est accessible. `assertAccessible` (`:core:ui-testing`) le vérifie sur tout l'écran : un nom pour le lecteur d'écran, un rôle, une cible d'au moins 48 dp. Une exemption se passe par testTag, avec sa raison écrite à côté : elle ne vaut que pour une cible qu'agrandir déplacerait de plus que quelques dp. `setEcran` monte l'écran dans le thème de l'application, `Appels` et `Compteur` relèvent ce que les rappels ont reçu.
 
 **Ce qui doit être couvert sans exception** : le parseur CIQUAL (`traces`, `<`, `-`, virgule), chaque garde-fou de l'objectif et l'exemple complet de [nutrition.md](nutrition.md), les conversions d'unités, la correspondance Open Food Facts (kJ seuls, champs absents), la robustesse du parseur d'IA, la chaîne complète des migrations sur une base peuplée, l'aller-retour export-import, et la frontière de minuit, changement d'heure compris.
 
@@ -72,6 +75,8 @@ python -m unittest discover -s tooling/fiche/tests
 - Un test qui lit un fichier du dépôt doit le **déclarer en entrée** de sa tâche, sinon Gradle le croit à jour quand seul le fichier a changé.
 - Room refuse à la compilation une requête dont un paramètre nommé ne sert plus.
 - L'ordre des champs d'un objet JSON ne veut rien dire, celui d'un tableau si : un test déplie le JSON au lieu de comparer des positions de sous-chaînes.
+- **Un champ de saisie dans une fenêtre de dialogue ne laisse jamais Compose se poser sous Robolectric** (`AppNotIdleException`), quelle que soit la version d'Android ou de Robolectric essayée. Le contenu d'une telle boîte vit dans son propre composable (`RecordWeightFields`), testé hors de la fenêtre ; l'écran, lui, n'ouvre jamais la boîte dans un test.
+- Sous Robolectric, une ligne en bas de fenêtre ou sous une barre ne reçoit pas le toucher simulé : `activeEnBas()` déclenche son action sémantique.
 - **Sous Windows, deux cas de `MailReportsTest` sont sautés** : `FileProvider` cherche sa racine avec `/`, et ne reconnaît aucun chemin Windows. La CI les joue.
 
 ## Analyse statique

@@ -12,7 +12,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -22,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -48,7 +48,7 @@ internal fun PhotoSettingsRoute(onClose: () -> Unit, viewModel: PhotoSettingsVie
 }
 
 @Composable
-private fun PhotoSettingsScreen(
+internal fun PhotoSettingsScreen(
     state: PhotoSettingsUiState,
     onKeeping: (Boolean) -> Unit,
     onPurge: () -> Unit,
@@ -106,7 +106,12 @@ private fun KeepingCard(keeping: Boolean, onKeeping: (Boolean) -> Unit) {
                     text = stringResource(R.string.photos_keeping_title),
                     style = MaterialTheme.typography.titleMedium,
                 )
-                Switch(checked = keeping, onCheckedChange = onKeeping)
+                NamedSwitch(
+                    name = stringResource(R.string.photos_keeping_title),
+                    checked = keeping,
+                    onCheckedChange = onKeeping,
+                    tag = SettingsTestTags.PHOTOS_KEEPING,
+                )
             }
             Text(
                 text = stringResource(R.string.photos_keeping_body),
@@ -131,7 +136,7 @@ private fun StorageCard(weight: PhotoWeight, onErase: () -> Unit) {
                 NeonButton(
                     text = stringResource(R.string.photos_erase_action),
                     onClick = onErase,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().testTag(SettingsTestTags.PHOTOS_ERASE),
                 )
             }
         }
@@ -144,8 +149,16 @@ private fun PurgeConfirmation(weight: PhotoWeight, onConfirm: () -> Unit, onDism
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.photos_erase_title)) },
         text = { Text(pluralStringResource(R.plurals.photos_erase_body, weight.count, weight.count)) },
-        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.photos_erase_confirm)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.photos_erase_cancel)) } },
+        confirmButton = {
+            TextButton(onClick = onConfirm, modifier = Modifier.testTag(SettingsTestTags.DIALOG_CONFIRM)) {
+                Text(stringResource(R.string.photos_erase_confirm))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, modifier = Modifier.testTag(SettingsTestTags.DIALOG_CANCEL)) {
+                Text(stringResource(R.string.photos_erase_cancel))
+            }
+        },
     )
 }
 

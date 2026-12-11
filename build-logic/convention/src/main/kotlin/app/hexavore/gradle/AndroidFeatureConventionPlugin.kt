@@ -1,7 +1,9 @@
 package app.hexavore.gradle
 
+import com.android.build.gradle.LibraryExtension
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.dependencies
 import org.gradle.kotlin.dsl.project
 
@@ -42,6 +44,19 @@ class AndroidFeatureConventionPlugin : Plugin<Project> {
                 "testImplementation"(catalogLibrary("junit-jupiter"))
                 "testImplementation"(catalogLibrary("kotlinx-coroutines-test"))
                 "testRuntimeOnly"(catalogLibrary("junit-platform-launcher"))
+
+                // Les tests d'ecrans : Compose sous Robolectric, en JUnit 4 par le moteur
+                // vintage. Le manifeste de test declare l'activite qui les accueille.
+                "testImplementation"(project(":core:ui-testing"))
+                "testImplementation"(catalogLibrary("robolectric"))
+                "testImplementation"(catalogLibrary("androidx-test-core"))
+                "testImplementation"(catalogLibrary("androidx-compose-ui-test-manifest"))
+                "testRuntimeOnly"(catalogLibrary("junit-vintage-engine"))
+            }
+
+            // Robolectric lit les ressources de l'ecran : chaines, dimensions, polices.
+            extensions.configure<LibraryExtension> {
+                testOptions.unitTests.isIncludeAndroidResources = true
             }
         }
     }

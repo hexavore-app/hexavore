@@ -18,6 +18,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -28,7 +29,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -36,6 +39,7 @@ import app.hexavore.core.designsystem.component.DraftTextField
 import app.hexavore.core.designsystem.component.NeonButton
 import app.hexavore.core.designsystem.component.NeonButtonAvailability
 import app.hexavore.core.designsystem.component.NeonButtonStyle
+import app.hexavore.core.designsystem.component.menuEntry
 import app.hexavore.core.designsystem.theme.Spacing
 import app.hexavore.domain.ai.AiProvider
 
@@ -130,7 +134,7 @@ private fun KeyField(form: ProviderForm, actions: AiSettingsActions, paste: Past
                     actions.onKey(it)
                 },
                 label = stringResource(R.string.ai_key_label),
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).testTag(SettingsTestTags.AI_KEY),
                 visualTransformation = if (form.revealed) VisualTransformation.None else PasswordVisualTransformation(),
                 selectAllOnFocus = true,
             )
@@ -138,7 +142,11 @@ private fun KeyField(form: ProviderForm, actions: AiSettingsActions, paste: Past
         Text(
             text = stringResource(if (form.revealed) R.string.ai_hide else R.string.ai_reveal),
             style = MaterialTheme.typography.labelSmall,
-            modifier = Modifier.clickable(onClick = actions.onReveal).padding(Spacing.sm),
+            modifier = Modifier
+                .testTag(SettingsTestTags.AI_REVEAL)
+                .minimumInteractiveComponentSize()
+                .clickable(role = Role.Button, onClick = actions.onReveal)
+                .padding(Spacing.sm),
         )
     }
 }
@@ -155,14 +163,14 @@ private fun KeyButtons(provider: AiProvider, emphasis: KeyStep, onGetKey: () -> 
             NeonButton(
                 text = stringResource(R.string.ai_key_get),
                 onClick = onGetKey,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).testTag(SettingsTestTags.AI_GET_KEY),
                 style = if (emphasis == KeyStep.GET) NeonButtonStyle.FILLED else NeonButtonStyle.OUTLINED,
             )
         }
         NeonButton(
             text = stringResource(R.string.ai_key_paste),
             onClick = onPaste,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).testTag(SettingsTestTags.AI_PASTE),
             style = if (emphasis == KeyStep.PASTE) NeonButtonStyle.FILLED else NeonButtonStyle.OUTLINED,
         )
     }
@@ -181,7 +189,11 @@ private fun AdvancedSettings(
     onToggle: () -> Unit,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onToggle).padding(vertical = Spacing.xs),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag(SettingsTestTags.AI_ADVANCED)
+            .clickable(role = Role.Button, onClick = onToggle)
+            .padding(vertical = Spacing.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -232,6 +244,7 @@ private fun ModelField(provider: AiProvider, form: ProviderForm, actions: AiSett
         ExposedDropdownMenu(expanded = deroule, onDismissRequest = { deroule = false }) {
             provider.suggestedModels.forEach { modele ->
                 DropdownMenuItem(
+                    modifier = Modifier.menuEntry(),
                     text = { Text(modele) },
                     onClick = {
                         actions.onModel(modele)
@@ -290,7 +303,7 @@ private fun ValidateButton(form: ProviderForm, check: KeyCheck, inUse: Boolean, 
     NeonButton(
         text = stringResource(label),
         onClick = actions.onValidate,
-        modifier = Modifier.fillMaxWidth().padding(top = Spacing.sm),
+        modifier = Modifier.fillMaxWidth().padding(top = Spacing.sm).testTag(SettingsTestTags.AI_VALIDATE),
         style = NeonButtonStyle.FILLED,
         availability = when {
             check == KeyCheck.Running || inUse -> NeonButtonAvailability.DISABLED

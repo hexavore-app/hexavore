@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -53,6 +54,7 @@ internal fun GrowthSection(progress: Progress, kind: GrowthKind) {
                 vitality = progress.vitality,
                 modifier = Modifier
                     .size(HeroSize)
+                    .testTag(ProgressTestTags.GROWTH)
                     .semantics { contentDescription = description },
             )
             Text(

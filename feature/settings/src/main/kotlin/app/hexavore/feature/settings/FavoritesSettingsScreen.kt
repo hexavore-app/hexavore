@@ -15,7 +15,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -78,11 +80,11 @@ internal fun FavoritesSettingsScreen(state: FavoritesUiState, onClose: () -> Uni
 private fun FavoriteCard(favori: FavoriteDish, onClick: () -> Unit) {
     val ouvrir = stringResource(R.string.settings_favorites_edit)
 
-    Card(modifier = Modifier.fillMaxWidth()) {
+    Card(modifier = Modifier.fillMaxWidth().testTag(SettingsTestTags.favorite(favori.id))) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable(onClickLabel = ouvrir, onClick = onClick)
+                .clickable(onClickLabel = ouvrir, role = Role.Button, onClick = onClick)
                 .padding(Spacing.cardPadding),
             verticalArrangement = Arrangement.spacedBy(Spacing.xs),
         ) {

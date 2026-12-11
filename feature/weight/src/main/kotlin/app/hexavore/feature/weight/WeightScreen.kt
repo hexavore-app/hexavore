@@ -27,13 +27,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.hexavore.core.designsystem.component.AdjustmentCard
 import app.hexavore.core.designsystem.component.ScreenTopBar
+import app.hexavore.core.designsystem.component.menuEntry
 import app.hexavore.core.designsystem.theme.Spacing
 import app.hexavore.domain.goal.AdjustmentSuggestion
 import app.hexavore.domain.profile.UnitSystem
@@ -94,7 +97,9 @@ internal fun WeightScreen(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(undoBar) },
         floatingActionButton = {
-            ExtendedFloatingActionButton(onClick = { recording = true }) {
+            ExtendedFloatingActionButton(onClick = {
+                recording = true
+            }, modifier = Modifier.testTag(WeightTestTags.ADD)) {
                 Icon(Icons.Default.Add, contentDescription = null)
                 Text(
                     text = stringResource(R.string.weight_add),
@@ -165,7 +170,7 @@ private fun Journal(state: WeightUiState.Loaded, onTrendShown: (Boolean) -> Unit
     }
 
     WeightChart(state.trend, state.units, trendShown = state.trendShown, onTrendShown = onTrendShown)
-    if (state.curveMissing) Note(stringResource(R.string.weight_curve_missing))
+    if (state.curveMissing) Note(stringResource(R.string.weight_curve_missing), WeightTestTags.CURVE_MISSING)
 
     val rows = state.trend.points.asReversed()
     // La plus recente en tete, et gardee en vue quand elle arrive.
@@ -203,8 +208,10 @@ private fun Weighing(point: TrendPoint, units: UnitSystem, onDelete: (TrendPoint
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .testTag(WeightTestTags.weighing(point.date))
             // Avant le noeud d'accessibilite, sinon le clic est efface avec le reste.
             .combinedClickable(
+                role = Role.Button,
                 onClickLabel = menuLabel,
                 onLongClickLabel = menuLabel,
                 onLongClick = { menuOpen = true },
@@ -216,6 +223,7 @@ private fun Weighing(point: TrendPoint, units: UnitSystem, onDelete: (TrendPoint
     ) {
         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
             DropdownMenuItem(
+                modifier = Modifier.testTag(WeightTestTags.DELETE).menuEntry(),
                 text = { Text(stringResource(R.string.weight_row_delete)) },
                 onClick = {
                     menuOpen = false
@@ -246,7 +254,7 @@ internal fun weightLabel(kilograms: Double, units: UnitSystem): String = when (u
 /** Une liste vide dit quoi faire, pas seulement qu'elle est vide. */
 @Composable
 private fun NothingWeighedYet() {
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+    Column(modifier = Modifier.testTag(WeightTestTags.EMPTY), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         Text(
             text = stringResource(R.string.weight_empty_title),
             style = MaterialTheme.typography.titleMedium,
@@ -259,7 +267,10 @@ private fun NothingWeighedYet() {
 /** Un échec de lecture se dit, pas un journal vide. */
 @Composable
 private fun Unreadable() {
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+    Column(
+        modifier = Modifier.testTag(WeightTestTags.UNREADABLE),
+        verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+    ) {
         Text(
             text = stringResource(R.string.weight_error_title),
             style = MaterialTheme.typography.titleMedium,
@@ -270,9 +281,10 @@ private fun Unreadable() {
 }
 
 @Composable
-private fun Note(text: String) {
+private fun Note(text: String, tag: String? = null) {
     Text(
         text = text,
+        modifier = if (tag == null) Modifier else Modifier.testTag(tag),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )

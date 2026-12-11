@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -23,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -131,11 +131,19 @@ private fun ReminderRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 // Grise quand le rappel est eteint, mais toujours tapable.
-                TextButton(onClick = { context.pickTime(time, onTime) }) {
+                TextButton(
+                    onClick = { context.pickTime(time, onTime) },
+                    modifier = Modifier.testTag(SettingsTestTags.reminderTime(reminder)),
+                ) {
                     Text(text = time.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)))
                 }
             }
-            Switch(checked = enabled, onCheckedChange = onToggle)
+            NamedSwitch(
+                name = stringResource(reminder.titleRes),
+                checked = enabled,
+                onCheckedChange = onToggle,
+                tag = SettingsTestTags.reminder(reminder),
+            )
         }
     }
 }

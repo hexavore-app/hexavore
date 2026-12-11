@@ -42,6 +42,7 @@ import app.hexavore.core.designsystem.component.DishPhoto
 import app.hexavore.core.designsystem.component.GalleryGlyph
 import app.hexavore.core.designsystem.component.PhotoViewer
 import app.hexavore.core.designsystem.component.PhotoViewerAction
+import app.hexavore.core.designsystem.component.SheetHandle
 import app.hexavore.core.designsystem.theme.Radius
 import app.hexavore.core.designsystem.theme.Spacing
 import app.hexavore.domain.diary.PhotoFile
@@ -169,11 +170,16 @@ private fun AddFrame(modifier: Modifier, onClick: () -> Unit) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PhotoChoices(onDismiss: () -> Unit, onShoot: () -> Unit, onPick: () -> Unit) {
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState()) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(),
+        dragHandle = null,
+    ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(bottom = Spacing.xl),
             verticalArrangement = Arrangement.spacedBy(Spacing.xs),
         ) {
+            SheetHandle(onClose = onDismiss)
             Choice(
                 label = stringResource(R.string.entry_photo_shoot),
                 onClick = {

@@ -126,7 +126,7 @@ kover {
         // script.
         variant("hexavore") {
             verify {
-                rule { minBound(42) }
+                rule { minBound(75) }
             }
         }
     }

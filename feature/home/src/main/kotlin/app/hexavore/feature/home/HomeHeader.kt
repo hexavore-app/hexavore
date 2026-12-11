@@ -116,9 +116,14 @@ private fun DayTitle(
         Row(verticalAlignment = Alignment.CenterVertically) {
             // Aujourd'hui seulement.
             if (day == null || day == today) {
-                LevelRing(progress = progress.progress, kind = progress.growthKind, onOpen = progress.onOpen)
+                LevelRing(
+                    progress = progress.progress,
+                    kind = progress.growthKind,
+                    onOpen = progress.onOpen,
+                    modifier = Modifier.testTag(HomeTestTags.LEVEL),
+                )
             }
-            IconButton(onClick = actions.onOpenWeight) {
+            IconButton(onClick = actions.onOpenWeight, modifier = Modifier.testTag(HomeTestTags.OPEN_WEIGHT)) {
                 WithNoticeDot(
                     visible = Notice.WEIGHT_STALE in notices,
                     label = stringResource(R.string.notice_weight_stale),
@@ -126,7 +131,7 @@ private fun DayTitle(
                     TrendGlyph(contentDescription = stringResource(R.string.home_open_weight))
                 }
             }
-            IconButton(onClick = actions.onOpenSettings) {
+            IconButton(onClick = actions.onOpenSettings, modifier = Modifier.testTag(HomeTestTags.OPEN_SETTINGS)) {
                 // Les deux pastilles d'IA au meme endroit : le meme geste.
                 WithNoticeDot(
                     visible = notices.any { it == Notice.AI_NOT_CONFIGURED || it == Notice.AI_KEY_REJECTED },

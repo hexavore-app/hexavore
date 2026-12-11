@@ -11,7 +11,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -47,7 +46,7 @@ internal fun NoticeSettingsRoute(onClose: () -> Unit, viewModel: NoticeSettingsV
 }
 
 @Composable
-private fun NoticeSettingsScreen(
+internal fun NoticeSettingsScreen(
     state: NoticeUiState,
     onToggle: (Notice, Boolean) -> Unit,
     onToggleTips: (Boolean) -> Unit,
@@ -123,7 +122,12 @@ private fun NoticeRow(notice: Notice, enabled: Boolean, active: Boolean, onToggl
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Switch(checked = enabled, onCheckedChange = onToggle)
+            NamedSwitch(
+                name = stringResource(notice.titleRes),
+                checked = enabled,
+                onCheckedChange = onToggle,
+                tag = SettingsTestTags.notice(notice),
+            )
         }
     }
 }
@@ -150,7 +154,12 @@ private fun TipsRow(enabled: Boolean, onToggle: (Boolean) -> Unit) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Switch(checked = enabled, onCheckedChange = onToggle)
+            NamedSwitch(
+                name = stringResource(R.string.notices_tips_title),
+                checked = enabled,
+                onCheckedChange = onToggle,
+                tag = SettingsTestTags.TIPS,
+            )
         }
     }
 }

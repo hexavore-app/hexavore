@@ -28,6 +28,7 @@ Le métier ne connaît personne, et tout le monde connaît le métier.
 | `:core:media` | Appareil photo du système, galerie, réduction JPEG. |
 | `:core:database` | Room, migrations, schémas exportés, et `ciqual.db` en lecture seule. |
 | `:core:testing` | Les implémentations en mémoire des ports, et les décors partagés. |
+| `:core:ui-testing` | Ce que partagent les tests d'écrans : montage dans le thème, relevé des rappels, contrôle d'accessibilité. |
 | `:data:diary` · `food` · `profile` · `progress` · `settings` · `backup` | Journal et photos · catalogue · profil, pesées, objectifs · ce que la progression fige · clés chiffrées et réglages · export, import, effacement. |
 | `:integration:openfoodfacts` · `scanner` · `ai` · `reminders` · `reports` | Open Food Facts · caméra et zxing-cpp · les six fournisseurs · rappels planifiés · rapports par courriel. |
 | `:feature:home` · `entry` · `search` · `scan` · `capture` · `weight` · `progress` · `settings` · `onboarding` | Un module par écran ou groupe d'écrans. `entry` est l'écran de validation où convergent tous les modes de saisie. |

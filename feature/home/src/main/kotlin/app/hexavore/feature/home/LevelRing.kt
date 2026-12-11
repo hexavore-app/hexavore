@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -20,6 +21,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
@@ -57,9 +59,11 @@ internal fun LevelRing(progress: Progress, kind: GrowthKind, onOpen: () -> Unit,
 
     Box(
         modifier = modifier
+            // 48 dp au toucher, 44 dp au dessin.
+            .minimumInteractiveComponentSize()
             .size(RingSize)
             .clip(CircleShape)
-            .clickable(onClick = onOpen)
+            .clickable(role = Role.Button, onClick = onOpen)
             // `semantics` et non `clearAndSetSemantics`, qui effacerait l'action de
             // `clickable`.
             .semantics(mergeDescendants = true) { contentDescription = label },
