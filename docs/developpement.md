@@ -53,6 +53,12 @@ Toutes les versions sont dans `gradle/libs.versions.toml`, aucune dans un `build
 
 `tooling/revue-versions/` fait la même chose sur des AVD locaux, avec une installation neuve et le journal des plantages à chaque version.
 
+**Les scripts de la fiche** ont leurs tests, en `unittest` et sans dépendance : `bootstrap_db.py` doit suivre le dernier schéma Room, et l'archive de `demo_data.py` le format d'import, champs lus dans `SnapshotDto.kt`. L'import ignore un champ inconnu et rabat un instant illisible sur 1970 : une faute dans le script fausserait les captures sans faire échouer quoi que ce soit.
+
+```
+python -m unittest discover -s tooling/fiche/tests
+```
+
 **Pièges des tests**
 
 - JUnit 4 prend le message **en premier**, JUnit 5 **en dernier**. `assertEquals("message", a, b)` compile des deux côtés.
@@ -60,6 +66,7 @@ Toutes les versions sont dans `gradle/libs.versions.toml`, aucune dans un `build
 - Un test qui lit un fichier du dépôt doit le **déclarer en entrée** de sa tâche, sinon Gradle le croit à jour quand seul le fichier a changé.
 - Room refuse à la compilation une requête dont un paramètre nommé ne sert plus.
 - L'ordre des champs d'un objet JSON ne veut rien dire, celui d'un tableau si : un test déplie le JSON au lieu de comparer des positions de sous-chaînes.
+- **Sous Windows, deux cas de `MailReportsTest` sont sautés** : `FileProvider` cherche sa racine avec `/`, et ne reconnaît aucun chemin Windows. La CI les joue.
 
 ## Analyse statique
 
@@ -110,7 +117,14 @@ detekt analyse **tout** `src`, `debug` et `androidTest` compris.
 
 ## Intégration continue
 
-`.github/workflows/ci.yml`, sur chaque pull request et sur `main` : `./gradlew check assembleDebug`. **Rien d'autre** : les tests instrumentés, le bundle signé et les notes de version se font à la main. Ce fichier décrit ce que la CI fait, pas ce qu'on souhaiterait qu'elle fasse.
+`.github/workflows/ci.yml`, sur chaque pull request et sur `main`, quatre jobs :
+
+- `./gradlew check assembleDebug` ;
+- la mutation du domaine (`:domain:pitest`) ;
+- les tests des scripts de la fiche, en Python ;
+- `actionlint` sur les workflows, avec `shellcheck` sur leurs blocs `run:`.
+
+**Rien d'autre** : les tests instrumentés, le bundle signé et les notes de version se font à la main. Ce fichier décrit ce que la CI fait, pas ce qu'on souhaiterait qu'elle fasse.
 
 `politique.yml` demande au site de se republier quand `confidentialite/` change.
 
@@ -126,14 +140,7 @@ detekt analyse **tout** `src`, `debug` et `androidTest` compris.
 
 1. La pull request de version est fusionnée, CI verte.
 2. `./gradlew clean check bundleRelease` depuis `main`.
-3. **Vérifier ce que le Play Store relève**, avant de téléverser (les trois dernières commandes ne doivent rien rendre ; `dexdump` est dans `build-tools/` du SDK) :
-   ```
-   unzip -o app/build/outputs/bundle/release/app-release.aab 'base/dex/*' -d dex
-   dexdump -d dex/base/dex/classes*.dex > dump.txt
-   grep "Window;.set\(StatusBarColor\|NavigationBarColor\|NavigationBarDividerColor\)" dump.txt
-   grep -B1 "layoutInDisplayCutoutMode:I" dump.txt | grep "#int 1 "
-   grep "EdgeToEdgeApi" app/build/outputs/mapping/release/mapping.txt
-   ```
+3. **Ce que le Play Store relève est vérifié par le build** : `verifyReleaseBundle` suit `bundleRelease` et le fait échouer si le bundle appelle `Window.setStatusBarColor`, `setNavigationBarColor` ou `setNavigationBarDividerColor`, écrit `layoutInDisplayCutoutMode = 1`, ou si le mapping garde `EdgeToEdgeApi`. Il passe par le `dexdump` du SDK et dit « Bundle vérifié » quand il n'a rien trouvé.
 4. Dans la Console : téléverser, coller les notes de version (fr-FR, fr-CA, en-GB, en-US) depuis [`tooling/fiche/fiche-play-store.md`](../tooling/fiche/fiche-play-store.md), déploiement progressif.
 
 Les notes de version s'écrivent pour des utilisateurs : « Le scan reconnaît les codes-barres à 8 chiffres », pas « refactor du BarcodeAnalyzer ». Les captures de la fiche se fabriquent avec `tooling/fiche/` (voir son README).

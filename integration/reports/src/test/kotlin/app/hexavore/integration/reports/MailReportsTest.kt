@@ -15,6 +15,7 @@ import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -57,6 +58,7 @@ class MailReportsTest {
 
     @Test
     fun `une piece jointe traverse par le fournisseur, lisible par la messagerie`() = runTest {
+        cheminsEnBarresObliques()
         reports.propose(Report(subject = "Sujet", body = "Corps", attachments = listOf(PIECE)))
 
         val intent = shadowOf(application).nextStartedActivity
@@ -71,6 +73,7 @@ class MailReportsTest {
 
     @Test
     fun `deux pieces jointes partent ensemble`() = runTest {
+        cheminsEnBarresObliques()
         val seconde = Attachment("photo.jpg", "image/jpeg", byteArrayOf(9))
 
         reports.propose(Report(subject = "Sujet", body = "Corps", attachments = listOf(PIECE, seconde)))
@@ -97,6 +100,14 @@ class MailReportsTest {
 
         assertFalse(reports.propose(Report(subject = "Sujet", body = "Corps")))
     }
+
+    /**
+     * `FileProvider` cherche sa racine avec `startsWith(racine + '/')`. Sous Windows, aucune ne
+     * contient le fichier et l'adaptateur retombe sur `mailto:`. Un téléphone n'a que `/`, la
+     * CI non plus.
+     */
+    private fun cheminsEnBarresObliques() =
+        assumeTrue("FileProvider ne reconnait que les chemins en /", File.separatorChar == '/')
 
     private companion object {
         val PIECE = Attachment("trace.txt", "text/plain", byteArrayOf(1, 2, 3))
