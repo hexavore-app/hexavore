@@ -107,8 +107,8 @@ def shoot(d: Driver, language: str, out: Path) -> list[Path]:
     #    quartier, elle se pose dessous et laisse la figure entiere. L'hexagone n'a
     #    pas de noeud d'accessibilite : on le situe entre deux libelles qui en
     #    ont, « Afficher le mois » au-dessus et « kcal restantes » dessous. Le
-    #    quartier des fibres est en bas a droite du centre ; sa bulle ne liste que
-    #    cinq aliments, sans ligne « n autres », et tient entiere en 1080x1920.
+    #    quartier des fibres est en bas a droite du centre ; sa bulle nomme cinq
+    #    aliments puis « n autres », et `fit_bubble` la fait tenir en 1080x1920.
     d.wait(labels["month"])
     top = d.find(labels["month"]).bounds[3]
     bottom = d.find(labels["kcal_left"]).bounds[1]

@@ -95,8 +95,11 @@ CODES = [
     "7200",   # Pain de mie blanc, preemballe
     "22011",  # Oeuf poche -- CIQUAL n'a pas d'oeuf au plat, ni frit ni poele
     "20385",  # Tomate sans precision, crue (aliment moyen)
-    "25502",  # Burger au poulet, de restauration rapide
-    "4032",   # Frites, surgelees, cuites en friteuse
+    "26036",  # Saumon, elevage, cru
+    "13004",  # Avocat, chair, cru
+    "20019",  # Concombre, chair et peau, cru
+    "15038",  # Sesame, grille, graine decortiquee
+    "11054",  # Mayonnaise -- la sauce du pot, pimentee mais sans fiche a part
     "6200",   # Boeuf, steak ou bifteck grille/poele
 ]
 
@@ -108,10 +111,8 @@ CODES = [
 # ce qu'on y voit. Un plat qui listerait autre chose que sa photo serait un
 # mensonge que la premiere personne a comparer les deux verrait.
 #
-# **Cinq aliments fibreux sur la journee, pas un de plus** (voir `summarise`) :
-# les tomates cerises du diner sont notees « Tomate », la meme fiche que celles du
-# petit-dejeuner, et ses jeunes pousses « Salade verte », celle du midi. Une
-# fiche de plus par repas ferait deborder la bulle de la capture 2.
+# Les tomates cerises du diner sont notees « Tomate », la meme fiche que celles du
+# petit-dejeuner : une ligne de moins dans les bulles.
 #
 # Le gouter n'a pas de photo, et c'est voulu : il vient d'un scan, et l'image
 # qu'un scan garde est la vue qui a lu le code-barres, pas une assiette.
@@ -121,8 +122,12 @@ TODAY = [
         [("7200", 90), ("22011", 60), ("20385", 60), ("17270", 5)],
     ),
     (
-        "LUNCH", "PHOTO_AI", "burger",
-        [("25502", 180), ("4032", 110), ("25604", 50), ("20385", 30)],
+        # Le poke bowl de la capture 1 : la meme photo ouvre la fiche et ce plat,
+        # pour que les captures 1 et 2 suivent un seul repas. CIQUAL n'a ni edamame
+        # (seulement la graine seche), ni wakame frais, ni radis jaune confit : ils
+        # ne sont pas notes, comme la sauce du steak.
+        "LUNCH", "PHOTO_AI", "poke",
+        [("26036", 90), ("9104", 160), ("13004", 45), ("20019", 50), ("15038", 3), ("11054", 15)],
     ),
     (
         "SNACK", "BARCODE", None,
@@ -526,18 +531,15 @@ def summarise(snapshot: dict, today: date) -> None:
         print(f"     {key:8} {value:7.1f} / {goal[key]:6.0f}  {100 * value / goal[key]:5.1f} %")
     print(f"     reste    {goal['kcal'] - totals['kcal']:7.0f} kcal")
 
-    # **Cinq contributeurs aux fibres, pas six.** La capture 2 ouvre la bulle de
-    # ce quartier, et `shoot.py` la recale d'un nombre de pixels calibre pour
-    # cinq lignes : au-dela, la bulle deborde d'un ecran 16:9, qui est plus court
-    # que n'importe quel telephone. Un sixieme aliment fibreux casse le cadrage
-    # sans casser le tir, donc rien ne le signalerait ici.
+    # La bulle d'un quartier nomme cinq aliments et regroupe le reste sur une ligne
+    # « N autres » (`MacroSources.DETAILED`) : six lignes au plus, ce que la
+    # capture 5 sait cadrer sur l'ecran 16:9 de tir.
     givers = {
         entry["displayName"]
         for entry in snapshot["entries"]
         if entry["dishId"] in kept and (entry["fiber"] or 0) > 0
     }
-    verdict = "ok" if len(givers) <= 5 else "TROP -- la bulle de la capture 2 va deborder"
-    print(f"     fibres : {len(givers)} aliment(s) contributeur(s), {verdict}")
+    print(f"     fibres : {len(givers)} aliment(s) contributeur(s)")
 
 
 if __name__ == "__main__":
