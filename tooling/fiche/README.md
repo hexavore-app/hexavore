@@ -16,7 +16,11 @@ astérisque y a son renvoi, sous `notes`, que `compose.py` pose en pied d'image.
    pesées, un objectif qui court, et les trois photos de `photos/` attachées aux
    repas qu'elles montrent. Il imprime les six compteurs de la journée visible :
    c'est le seul endroit où une erreur de portion se voit avant d'avoir refait
-   tout un tir.
+   tout un tir. L'archive porte aussi la progression que l'application en
+   tirerait (paliers datés, points, meilleures séries) : sans elle, l'import
+   fait tomber une dizaine de paliers d'un coup, et leurs célébrations masquent
+   l'accueil pendant le tir. Les règles sont recopiées de `:domain`, et le test
+   relit chaque constante dans le source Kotlin.
 2. **`bootstrap_db.py`** écrit une base minimale, profil et objectif, qui sert à
    franchir l'onboarding.
 3. **`shoot.py`** prépare l'émulateur, sème par l'import de sauvegarde, puis

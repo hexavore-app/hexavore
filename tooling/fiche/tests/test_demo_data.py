@@ -27,6 +27,7 @@ import demo_data  # noqa: E402
 REPO = Path(__file__).resolve().parents[3]
 DTO = REPO / "data" / "backup" / "src" / "main" / "kotlin" / "app" / "hexavore" / "data" / "backup" / "SnapshotDto.kt"
 SNAPSHOT = REPO / "domain" / "src" / "main" / "kotlin" / "app" / "hexavore" / "domain" / "backup" / "Snapshot.kt"
+PROGRESS = REPO / "domain" / "src" / "main" / "kotlin" / "app" / "hexavore" / "domain" / "progress"
 
 TODAY = date(2026, 12, 11)
 COUNTERS = ("kcal", "protein", "carbs", "sugars", "fat", "fiber")
@@ -176,6 +177,86 @@ class DemoArchiveTest(unittest.TestCase):
                 self.assertEqual(round(goal[counter]), int(shown.group(2)))
         rest = re.search(r"reste\s+(-?\d+) kcal", lines)
         self.assertEqual(round(goal["kcal"] - totals["kcal"]), int(rest.group(1)))
+
+
+def kotlin_const(file: Path, name: str) -> float:
+    """La valeur d'une constante `const val NAME = ...` du source Kotlin."""
+    found = re.search(rf"const val {name}(?:: \w+)? = ([\d.]+)L?", file.read_text(encoding="utf-8"))
+    if found is None:
+        raise AssertionError(f"{name} introuvable dans {file.name}")
+    return float(found.group(1))
+
+
+class DemoProgressTest(unittest.TestCase):
+    """La progression ecrite dans l'archive, celle que l'application rangerait.
+
+    Fausse par en dessous, l'import fait tomber des paliers et des niveaux : leurs
+    celebrations masquent l'accueil pendant le tir. Fausse par au-dessus, la grille des
+    trophees montre un palier que le journal ne merite pas.
+    """
+
+    def test_les_regles_recopiees_sont_celles_de_l_application(self) -> None:
+        level = PROGRESS / "Level.kt"
+        streaks = PROGRESS / "Streaks.kt"
+        perfect = PROGRESS / "PerfectDay.kt"
+        badge = PROGRESS / "Badge.kt"
+        pairs = {
+            "PER_DISH": (level, demo_data.POINTS_PER_DISH),
+            "DISHES_PER_DAY": (level, demo_data.POINTS_DISHES_PER_DAY),
+            "PER_LOGGED_DAY": (level, demo_data.POINTS_PER_LOGGED_DAY),
+            "PER_PERFECT_DAY": (level, demo_data.POINTS_PER_PERFECT_DAY),
+            "EARNED_EVERY": (streaks, demo_data.JOKER_EARNED_EVERY),
+            "MAX_HELD": (streaks, demo_data.JOKER_MAX_HELD),
+            "WIDE": (perfect, demo_data.TOLERANCE_UNDER),
+            "TIGHT": (perfect, demo_data.TOLERANCE_OVER),
+            "DISCOVERY_REWARD": (badge, demo_data.REWARD["DISCOVERY"]),
+            "STREAK_REWARD_PER_DAY": (badge, demo_data.REWARD["STREAK_PER_DAY"]),
+            "VOLUME_REWARD_PER_DISH": (badge, demo_data.REWARD["VOLUME_PER_DISH"]),
+            "PERFECT_REWARD_PER_DAY": (badge, demo_data.REWARD["PERFECT_PER_DAY"]),
+        }
+        for name, (file, copied) in pairs.items():
+            with self.subTest(constant=name):
+                self.assertEqual(kotlin_const(file, name), copied)
+
+        source = badge.read_text(encoding="utf-8")
+        declared = re.findall(r"^\s+([A-Z_0-9]+)\(Family\.(\w+), threshold = (\d+)\)", source, re.M)
+        self.assertEqual([(n, f, int(t)) for n, f, t in declared], demo_data.BADGES)
+
+    def test_la_serie_casse_sans_joker_et_tient_avec(self) -> None:
+        today = date(2026, 3, 20)
+        week = {today - demo_data.timedelta(days=n) for n in range(1, 8)}
+        # Sept jours notes donnent un joker : un trou juste avant aujourd'hui gele.
+        days, frozen = demo_data.logging_run(week - {today - demo_data.timedelta(days=1)}
+                                             | {today - demo_data.timedelta(days=n) for n in range(8, 10)}, today)
+        self.assertEqual((days, frozen), (8, {today - demo_data.timedelta(days=1)}))
+        # Un trou sans joker : la serie repart de zero, puis remonte.
+        days, frozen = demo_data.logging_run({today - demo_data.timedelta(days=n) for n in (1, 2, 4, 5)}, today)
+        self.assertEqual((days, frozen), (2, set()))
+
+    def test_la_fourchette_perdre_est_large_en_dessous_et_serree_au_dessus(self) -> None:
+        goal = {"kcal": 2000.0, "protein": 100.0}
+        self.assertTrue(demo_data.is_perfect({"kcal": 1500.0, "protein": 100.0}, goal))
+        self.assertFalse(demo_data.is_perfect({"kcal": 1499.0, "protein": 100.0}, goal))
+        self.assertTrue(demo_data.is_perfect({"kcal": 2200.0, "protein": 110.0}, goal))
+        self.assertFalse(demo_data.is_perfect({"kcal": 2201.0, "protein": 100.0}, goal))
+        self.assertFalse(demo_data.is_perfect({"kcal": 2000.0, "protein": 100.0}, None))
+
+    def test_l_archive_porte_chaque_palier_atteint_et_les_points_qui_vont_avec(self) -> None:
+        for language in ("fr", "en"):
+            with self.subTest(language=language):
+                snapshot = demo_data.build(language, TODAY)
+                progress = snapshot["progress"]
+                badges = progress["badges"]
+                # La semaine doree de la capture 3, une serie de sept semaines, trois decouvertes.
+                self.assertEqual(demo_data.GOLDEN_DAYS, progress["bestPerfectStreak"])
+                self.assertEqual(demo_data.HISTORY_DAYS + 1, progress["bestStreak"])
+                for name in ("STREAK_30", "DISHES_100", "PERFECT_3", "FIRST_SCAN", "FIRST_PHOTO", "FIRST_TEXT"):
+                    self.assertIn(name, badges)
+                for name in ("STREAK_100", "DISHES_500", "PERFECT_7"):
+                    self.assertNotIn(name, badges)
+                for name, on in badges.items():
+                    self.assertLessEqual(date.fromisoformat(on), TODAY, name)
+                self.assertGreater(progress["points"], 0)
 
 
 if __name__ == "__main__":
