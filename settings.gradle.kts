@@ -44,6 +44,9 @@ include(":core:designsystem")
 // Les faux des ports, premieres implementations.
 include(":core:testing")
 
+// La regle Compose sous Robolectric et les controles d'accessibilite des tests d'ecrans.
+include(":core:ui-testing")
+
 // Les implementations de Clock et DispatcherProvider.
 include(":core:common")
 include(":core:database")

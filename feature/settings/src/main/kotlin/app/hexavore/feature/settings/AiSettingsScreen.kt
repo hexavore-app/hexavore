@@ -29,7 +29,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -178,12 +180,18 @@ private fun ProviderCard(
     inUse: Boolean,
     actions: AiSettingsActions,
 ) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+    Card(modifier = Modifier.fillMaxWidth().testTag(SettingsTestTags.provider(row.provider))) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 // Une carte en reserve ne se deplie pas.
-                .then(if (row.suspended) Modifier else Modifier.clickable { actions.onOpen(row.provider) })
+                .then(
+                    if (row.suspended) {
+                        Modifier
+                    } else {
+                        Modifier.clickable(role = Role.Button) { actions.onOpen(row.provider) }
+                    },
+                )
                 .alpha(if (row.suspended) SUSPENDED_ALPHA else 1f)
                 .padding(Spacing.cardPadding),
             verticalArrangement = Arrangement.spacedBy(Spacing.sm),

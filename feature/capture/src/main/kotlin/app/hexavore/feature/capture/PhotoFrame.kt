@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -92,10 +93,10 @@ internal fun PhotoFrame(
             modifier = Modifier.align(Alignment.BottomCenter).padding(Spacing.lg),
             horizontalArrangement = Arrangement.spacedBy(Spacing.lg),
         ) {
-            RoundAction(onClick = capture.shoot) {
+            RoundAction(onClick = capture.shoot, tag = AnalyseTestTags.SHOOT) {
                 CameraGlyph(contentDescription = stringResource(R.string.analyse_shoot))
             }
-            RoundAction(onClick = capture.pick) {
+            RoundAction(onClick = capture.pick, tag = AnalyseTestTags.PICK) {
                 GalleryGlyph(contentDescription = stringResource(R.string.analyse_pick))
             }
         }
@@ -117,10 +118,10 @@ private fun Picture(photo: ReducedPhoto) {
 
 /** Un bouton plein, lisible sur n'importe quelle photo. */
 @Composable
-private fun RoundAction(onClick: () -> Unit, content: @Composable () -> Unit) {
+private fun RoundAction(onClick: () -> Unit, tag: String, content: @Composable () -> Unit) {
     FilledIconButton(
         onClick = onClick,
-        modifier = Modifier.size(RoundActionSize),
+        modifier = Modifier.size(RoundActionSize).testTag(tag),
         colors = IconButtonDefaults.filledIconButtonColors(
             containerColor = MaterialTheme.colorScheme.secondaryContainer,
             contentColor = MaterialTheme.colorScheme.onSecondaryContainer,

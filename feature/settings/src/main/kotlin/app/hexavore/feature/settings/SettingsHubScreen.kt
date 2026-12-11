@@ -36,7 +36,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.hexavore.core.designsystem.component.AnnounceKeyAcceptance
@@ -133,6 +135,7 @@ private fun HubSections(sections: SettingsSections, aiFlagged: Boolean) {
             icon = Icons.Filled.Person,
             subtitleRes = R.string.settings_profile_subtitle,
             onClick = sections.onOpenProfile,
+            tag = SettingsTestTags.SECTION_PROFILE,
         )
         // Les etincelles : l'etoile designe les favoris.
         SectionCard(
@@ -141,6 +144,7 @@ private fun HubSections(sections: SettingsSections, aiFlagged: Boolean) {
             glyph = { SparkleGlyph(contentDescription = "") },
             subtitleRes = R.string.settings_ai_subtitle,
             onClick = sections.onOpenAi,
+            tag = SettingsTestTags.SECTION_AI,
             flagged = aiFlagged,
         )
         SectionCard(
@@ -148,6 +152,7 @@ private fun HubSections(sections: SettingsSections, aiFlagged: Boolean) {
             icon = Icons.Filled.Star,
             subtitleRes = R.string.settings_favorites_subtitle,
             onClick = sections.onOpenFavorites,
+            tag = SettingsTestTags.SECTION_FAVORITES,
         )
         ContributionSection(onClick = sections.onOpenContribution)
         SectionCard(
@@ -155,6 +160,7 @@ private fun HubSections(sections: SettingsSections, aiFlagged: Boolean) {
             icon = Icons.Filled.Lock,
             subtitleRes = R.string.settings_backup_subtitle,
             onClick = sections.onOpenBackup,
+            tag = SettingsTestTags.SECTION_BACKUP,
         )
         // Juste apres la sauvegarde : ce qui est garde sur le telephone.
         SectionCard(
@@ -162,18 +168,21 @@ private fun HubSections(sections: SettingsSections, aiFlagged: Boolean) {
             icon = Icons.Filled.Face,
             subtitleRes = R.string.settings_photos_subtitle,
             onClick = sections.onOpenPhotos,
+            tag = SettingsTestTags.SECTION_PHOTOS,
         )
         SectionCard(
             titleRes = R.string.settings_notices_title,
             icon = Icons.Filled.Notifications,
             subtitleRes = R.string.settings_notices_subtitle,
             onClick = sections.onOpenNotices,
+            tag = SettingsTestTags.SECTION_NOTICES,
         )
         SectionCard(
             titleRes = R.string.settings_appearance_title,
             icon = Icons.Filled.Settings,
             subtitleRes = R.string.settings_appearance_subtitle,
             onClick = sections.onOpenAppearance,
+            tag = SettingsTestTags.SECTION_APPEARANCE,
         )
         ProjectSections(sections)
     }
@@ -187,6 +196,7 @@ private fun ProjectSections(sections: SettingsSections) {
         icon = Icons.Filled.MailOutline,
         subtitleRes = R.string.settings_contact_subtitle,
         onClick = sections.onOpenContact,
+        tag = SettingsTestTags.SECTION_CONTACT,
     )
     // A propos, la moins ouverte, en dernier.
     SectionCard(
@@ -194,6 +204,7 @@ private fun ProjectSections(sections: SettingsSections) {
         icon = Icons.Filled.Info,
         subtitleRes = R.string.settings_about_subtitle,
         onClick = sections.onOpenAbout,
+        tag = SettingsTestTags.SECTION_ABOUT,
     )
 }
 
@@ -210,6 +221,7 @@ private fun ContributionSection(onClick: () -> Unit) {
         icon = Icons.Filled.Share,
         subtitleRes = R.string.settings_contribution_subtitle,
         onClick = onClick,
+        tag = SettingsTestTags.SECTION_CONTRIBUTION,
     )
 }
 
@@ -223,10 +235,14 @@ private fun SectionCard(
     /** Le signe, quand `material-icons-core` n'en a pas (les étincelles de l'IA). */
     glyph: (@Composable () -> Unit)? = null,
     flagged: Boolean = false,
+    tag: String,
 ) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+    Card(modifier = Modifier.fillMaxWidth().testTag(tag)) {
         Column(
-            modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(Spacing.cardPadding),
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(role = Role.Button, onClick = onClick)
+                .padding(Spacing.cardPadding),
             verticalArrangement = Arrangement.spacedBy(Spacing.xs),
         ) {
             Row(

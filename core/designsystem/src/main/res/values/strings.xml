@@ -25,6 +25,8 @@
     <!-- Read by TalkBack on a dimmed button that still responds to a tap: without it,
          the button announces itself like any other and the tap seems to do nothing. -->
     <string name="ds_button_unavailable">unavailable</string>
+    <!-- The handle at the top of a bottom sheet, read by the screen reader. -->
+    <string name="ds_sheet_close">Close</string>
 
     <!-- Date picker. A date is chosen, not typed: asking for "YYYY-MM-DD" on a keyboard
          puts a format on the user that the machine can work out for itself. -->

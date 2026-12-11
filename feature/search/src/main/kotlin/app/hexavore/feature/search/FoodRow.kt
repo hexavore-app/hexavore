@@ -17,7 +17,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import app.hexavore.core.designsystem.theme.NeonTheme
 import app.hexavore.core.designsystem.theme.Spacing
 import app.hexavore.domain.food.Food
@@ -33,32 +35,13 @@ internal fun FoodRow(food: Food, actions: SearchActions) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { actions.onPick(food) }
+            .testTag(SearchTestTags.food(food.id))
+            .clickable(role = Role.Button) { actions.onPick(food) }
             .padding(vertical = Spacing.sm),
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = food.displayName,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            if (food.editable) {
-                Text(
-                    text = stringResource(R.string.search_own_food),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = NeonTheme.macros[Macro.PROTEIN].base,
-                )
-            }
-            food.brand?.let {
-                Text(
-                    text = it,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
+        FoodNames(food, Modifier.weight(1f))
         Text(
             text = food.per100g.kcal
                 ?.let { stringResource(R.string.search_kcal_per_100g, it.roundToInt()) }
@@ -66,7 +49,10 @@ internal fun FoodRow(food: Food, actions: SearchActions) {
             style = MaterialTheme.typography.labelSmall,
             color = NeonTheme.macros[Macro.CALORIES].base,
         )
-        IconButton(onClick = { actions.onToggleFavorite(food) }) {
+        IconButton(
+            onClick = { actions.onToggleFavorite(food) },
+            modifier = Modifier.testTag(SearchTestTags.pin(food.id)),
+        ) {
             Icon(
                 imageVector = if (food.favorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
                 contentDescription = stringResource(
@@ -77,13 +63,42 @@ internal fun FoodRow(food: Food, actions: SearchActions) {
             )
         }
         if (food.editable) {
-            IconButton(onClick = { actions.onDelete(food) }) {
+            IconButton(
+                onClick = { actions.onDelete(food) },
+                modifier = Modifier.testTag(SearchTestTags.delete(food.id)),
+            ) {
                 Icon(
                     imageVector = Icons.Filled.Delete,
                     contentDescription = stringResource(R.string.search_delete, food.displayName),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+        }
+    }
+}
+
+/** Le nom, la mention « mon aliment » et la marque, l'un sous l'autre. */
+@Composable
+private fun FoodNames(food: Food, modifier: Modifier) {
+    Column(modifier = modifier) {
+        Text(
+            text = food.displayName,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        if (food.editable) {
+            Text(
+                text = stringResource(R.string.search_own_food),
+                style = MaterialTheme.typography.labelSmall,
+                color = NeonTheme.macros[Macro.PROTEIN].base,
+            )
+        }
+        food.brand?.let {
+            Text(
+                text = it,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

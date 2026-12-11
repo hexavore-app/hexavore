@@ -6,6 +6,8 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import app.hexavore.core.designsystem.theme.Spacing
 import app.hexavore.domain.goal.DailyGoal
@@ -29,10 +31,14 @@ internal fun ConfirmationDialog(before: DailyGoal?, after: DailyGoal, onConfirm:
             }
         },
         confirmButton = {
-            TextButton(onClick = onConfirm) { Text(stringResource(R.string.profile_confirm_accept)) }
+            TextButton(onClick = onConfirm, modifier = Modifier.testTag(SettingsTestTags.DIALOG_CONFIRM)) {
+                Text(stringResource(R.string.profile_confirm_accept))
+            }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.profile_confirm_cancel)) }
+            TextButton(onClick = onDismiss, modifier = Modifier.testTag(SettingsTestTags.DIALOG_CANCEL)) {
+                Text(stringResource(R.string.profile_confirm_cancel))
+            }
         },
     )
 }

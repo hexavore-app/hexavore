@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
@@ -91,6 +92,7 @@ private fun DisclaimerCard(accepted: Boolean, onAccepted: (Boolean) -> Unit) {
                 color = if (accepted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
                 shape = shape,
             )
+            .testTag(OnboardingTestTags.DISCLAIMER)
             .toggleable(value = accepted, role = Role.Checkbox, onValueChange = onAccepted)
             .padding(Spacing.cardPadding),
         verticalArrangement = Arrangement.spacedBy(Spacing.md),

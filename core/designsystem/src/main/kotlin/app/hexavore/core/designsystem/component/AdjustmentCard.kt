@@ -12,7 +12,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import app.hexavore.core.designsystem.DesignSystemTestTags
 import app.hexavore.core.designsystem.R
 import app.hexavore.core.designsystem.preview.NeonPreviews
 import app.hexavore.core.designsystem.preview.PreviewSurface
@@ -86,11 +88,14 @@ private fun Answers(onAccept: () -> Unit, onIgnore: () -> Unit, onStop: () -> Un
                 onClick = onAccept,
                 macro = Macro.CALORIES,
                 style = NeonButtonStyle.FILLED,
+                modifier = Modifier.testTag(DesignSystemTestTags.ADJUST_ACCEPT),
             )
-            TextButton(onClick = onIgnore) { Text(stringResource(R.string.ds_adjustment_ignore)) }
+            TextButton(onClick = onIgnore, modifier = Modifier.testTag(DesignSystemTestTags.ADJUST_IGNORE)) {
+                Text(stringResource(R.string.ds_adjustment_ignore))
+            }
         }
         // Seule reponse durable : a part, pour ne pas la toucher en visant « Ignorer ».
-        TextButton(onClick = onStop) {
+        TextButton(onClick = onStop, modifier = Modifier.testTag(DesignSystemTestTags.ADJUST_STOP)) {
             Text(
                 text = stringResource(R.string.ds_adjustment_stop),
                 style = MaterialTheme.typography.labelMedium,

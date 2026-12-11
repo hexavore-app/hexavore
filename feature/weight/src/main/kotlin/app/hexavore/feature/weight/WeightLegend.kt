@@ -20,6 +20,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
@@ -93,6 +94,7 @@ private fun LegendEntry(label: String, modifier: Modifier = Modifier, swatch: @C
 private fun TrendEntry(color: Color, shown: Boolean, onShown: (Boolean) -> Unit, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
+            .testTag(WeightTestTags.TREND)
             .toggleable(value = shown, role = Role.Checkbox, onValueChange = onShown)
             .padding(end = Spacing.xs),
         verticalAlignment = Alignment.CenterVertically,

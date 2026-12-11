@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -67,7 +68,7 @@ internal fun BackupRoute(onClose: () -> Unit, viewModel: BackupViewModel = hiltV
 }
 
 @Composable
-private fun BackupScreen(
+internal fun BackupScreen(
     state: BackupUiState,
     onExport: () -> Unit,
     onImport: () -> Unit,
@@ -152,6 +153,7 @@ private fun BackupCards(
         action = stringResource(R.string.backup_export_action),
         enabled = enabled,
         onClick = onExport,
+        tag = SettingsTestTags.EXPORT,
     )
     ActionCard(
         title = stringResource(R.string.backup_import_title),
@@ -159,6 +161,7 @@ private fun BackupCards(
         action = stringResource(R.string.backup_import_action),
         enabled = enabled,
         onClick = { onAsk(BackupAsk.RESTORE) },
+        tag = SettingsTestTags.IMPORT,
     )
     undoSince?.let { since ->
         ActionCard(
@@ -167,6 +170,7 @@ private fun BackupCards(
             action = stringResource(R.string.backup_undo_action),
             enabled = enabled,
             onClick = { onAsk(BackupAsk.UNDO) },
+            tag = SettingsTestTags.UNDO,
         )
     }
     EraseCard(enabled = enabled, onClick = { onAsk(BackupAsk.ERASE) })
@@ -187,7 +191,14 @@ private fun BackupConfirmation(ask: BackupAsk, onConfirm: () -> Unit, onDismiss:
 
 /** Un titre, ce que le geste fait, et le bouton qui le fait. */
 @Composable
-private fun ActionCard(title: String, body: String, action: String, enabled: Boolean, onClick: () -> Unit) {
+private fun ActionCard(
+    title: String,
+    body: String,
+    action: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    tag: String,
+) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(Spacing.cardPadding),
@@ -199,7 +210,7 @@ private fun ActionCard(title: String, body: String, action: String, enabled: Boo
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Button(onClick = onClick, enabled = enabled) { Text(action) }
+            Button(onClick = onClick, enabled = enabled, modifier = Modifier.testTag(tag)) { Text(action) }
         }
     }
 }
@@ -222,7 +233,7 @@ private fun EraseCard(enabled: Boolean, onClick: () -> Unit) {
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            OutlinedButton(onClick = onClick, enabled = enabled) {
+            OutlinedButton(onClick = onClick, enabled = enabled, modifier = Modifier.testTag(SettingsTestTags.ERASE)) {
                 Text(
                     text = stringResource(R.string.backup_erase_action),
                     color = MaterialTheme.colorScheme.error,

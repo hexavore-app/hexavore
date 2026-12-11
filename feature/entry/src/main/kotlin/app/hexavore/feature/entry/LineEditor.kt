@@ -111,7 +111,9 @@ private fun NameRow(line: EntryFormLine, actions: EntryActions, flagged: Boolean
             maxLines = NAME_LINES,
             isError = flagged,
         )
-        IconButton(onClick = { actions.onRemoveLine(line.id) }) {
+        IconButton(onClick = {
+            actions.onRemoveLine(line.id)
+        }, modifier = Modifier.testTag(EntryTestTags.REMOVE_LINE)) {
             Icon(
                 imageVector = Icons.Filled.Delete,
                 contentDescription = stringResource(R.string.entry_remove_line_a11y, line.name),

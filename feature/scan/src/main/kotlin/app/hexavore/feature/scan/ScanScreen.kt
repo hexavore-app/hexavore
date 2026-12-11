@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -97,7 +98,7 @@ internal data class ScanActions(
 )
 
 @Composable
-private fun ScanScreen(state: ScanUiState, resumeKey: Int, actions: ScanActions) {
+internal fun ScanScreen(state: ScanUiState, resumeKey: Int, actions: ScanActions) {
     val context = LocalContext.current
     var granted by remember {
         mutableStateOf(
@@ -137,7 +138,7 @@ private fun ScanScreen(state: ScanUiState, resumeKey: Int, actions: ScanActions)
 
 @Composable
 private fun CloseButton(onClose: () -> Unit, modifier: Modifier = Modifier) {
-    TextButton(onClick = onClose, modifier = modifier) {
+    TextButton(onClick = onClose, modifier = modifier.testTag(ScanTestTags.CLOSE)) {
         Text(stringResource(R.string.scan_close))
     }
 }
@@ -147,15 +148,15 @@ private fun CloseButton(onClose: () -> Unit, modifier: Modifier = Modifier) {
  * figée posée par `BarcodeCamera`, jusqu'à la reprise.
  */
 @Composable
-private fun BoxScope.Viewfinder(
+internal fun BoxScope.Viewfinder(
     state: ScanUiState,
     onRetry: () -> Unit,
     onCreateFood: (Barcode) -> Unit,
     onSearchByName: () -> Unit,
 ) {
     when (state) {
-        ScanUiState.Scanning -> Hint(stringResource(R.string.scan_hint))
-        ScanUiState.Looking -> Overlay {
+        ScanUiState.Scanning -> Hint(stringResource(R.string.scan_hint), Modifier.testTag(ScanTestTags.HINT))
+        ScanUiState.Looking -> Overlay(Modifier.testTag(ScanTestTags.LOOKING)) {
             CircularProgressIndicator()
             Text(stringResource(R.string.scan_looking), style = MaterialTheme.typography.bodyMedium)
         }
@@ -196,19 +197,27 @@ private fun BoxScope.Outcome(
     onCreateFood: (Barcode) -> Unit,
     onSearchByName: () -> Unit,
 ) {
-    Overlay {
+    Overlay(Modifier.testTag(ScanTestTags.OUTCOME)) {
         Text(text = title, style = MaterialTheme.typography.titleMedium)
         Text(text = body, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
-        NeonButton(text = stringResource(R.string.scan_create), onClick = { onCreateFood(code) })
-        TextButton(onClick = onSearchByName) { Text(stringResource(R.string.scan_search_by_name)) }
-        TextButton(onClick = onRetry) { Text(stringResource(R.string.scan_retry)) }
+        NeonButton(
+            text = stringResource(R.string.scan_create),
+            onClick = { onCreateFood(code) },
+            modifier = Modifier.testTag(ScanTestTags.CREATE),
+        )
+        TextButton(onClick = onSearchByName, modifier = Modifier.testTag(ScanTestTags.SEARCH_BY_NAME)) {
+            Text(stringResource(R.string.scan_search_by_name))
+        }
+        TextButton(onClick = onRetry, modifier = Modifier.testTag(ScanTestTags.RETRY)) {
+            Text(stringResource(R.string.scan_retry))
+        }
     }
 }
 
 @Composable
 private fun PermissionRefused(onAsk: () -> Unit) {
     Column(
-        modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(Spacing.lg),
+        modifier = Modifier.fillMaxSize().testTag(ScanTestTags.PERMISSION).safeDrawingPadding().padding(Spacing.lg),
         verticalArrangement = Arrangement.spacedBy(Spacing.md, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -223,9 +232,9 @@ private fun PermissionRefused(onAsk: () -> Unit) {
 }
 
 @Composable
-private fun BoxScope.Hint(text: String) {
+private fun BoxScope.Hint(text: String, modifier: Modifier = Modifier) {
     ScrimSurface(
-        modifier = Modifier
+        modifier = modifier
             .align(Alignment.BottomCenter)
             .aboveNavigationBar()
             .padding(Spacing.lg),
@@ -240,9 +249,9 @@ private fun BoxScope.Hint(text: String) {
 }
 
 @Composable
-private fun BoxScope.Overlay(content: @Composable () -> Unit) {
+private fun BoxScope.Overlay(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     ScrimSurface(
-        modifier = Modifier
+        modifier = modifier
             .align(Alignment.BottomCenter)
             .fillMaxWidth(),
         // Coins hauts arrondis : une feuille posee sur l'image.

@@ -11,6 +11,8 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import app.hexavore.core.designsystem.component.BodyWeightField
 import app.hexavore.core.designsystem.component.NeonDateField
@@ -45,34 +47,66 @@ internal fun RecordWeightDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.weight_add_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-                BodyWeightField(
-                    // Le poids garde, relu seulement a la premiere composition.
-                    kilograms = weightKg,
-                    units = units,
-                    label = stringResource(R.string.weight_field),
-                    onKilograms = { weightKg = it },
-                    problem = weightProblem(weightKg, heightCm, units),
-                )
-                NeonDateField(
-                    value = date,
-                    onValueChange = { epochDay = it.toEpochDay() },
-                    label = stringResource(R.string.weight_date_field),
-                    yearRange = (today.year - JOURNAL_YEARS)..today.year,
-                    latest = today,
-                )
-            }
+            RecordWeightFields(
+                weightKg = weightKg,
+                date = date,
+                today = today,
+                units = units,
+                heightCm = heightCm,
+                onWeight = { weightKg = it },
+                onDate = { epochDay = it.toEpochDay() },
+            )
         },
         confirmButton = {
             // Desactive, avec la phrase qui dit pourquoi.
-            TextButton(onClick = { accepted?.let { onConfirm(date, it) } }, enabled = accepted != null) {
+            TextButton(
+                onClick = { accepted?.let { onConfirm(date, it) } },
+                enabled = accepted != null,
+                modifier = Modifier.testTag(WeightTestTags.CONFIRM),
+            ) {
                 Text(stringResource(R.string.weight_add_confirm))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.weight_add_cancel)) }
+            TextButton(onClick = onDismiss, modifier = Modifier.testTag(WeightTestTags.CANCEL)) {
+                Text(stringResource(R.string.weight_add_cancel))
+            }
         },
     )
+}
+
+/**
+ * Les deux champs de la boîte, à part : sous Robolectric, un champ de saisie dans une
+ * fenêtre de dialogue empêche Compose de se poser, et ils se testent donc hors d'elle.
+ */
+@Composable
+internal fun RecordWeightFields(
+    weightKg: Double?,
+    date: LocalDate,
+    today: LocalDate,
+    units: UnitSystem,
+    heightCm: Double?,
+    onWeight: (Double?) -> Unit,
+    onDate: (LocalDate) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+        BodyWeightField(
+            // Le poids garde, relu seulement a la premiere composition.
+            kilograms = weightKg,
+            units = units,
+            label = stringResource(R.string.weight_field),
+            onKilograms = onWeight,
+            problem = weightProblem(weightKg, heightCm, units),
+            modifier = Modifier.testTag(WeightTestTags.FIELD),
+        )
+        NeonDateField(
+            value = date,
+            onValueChange = onDate,
+            label = stringResource(R.string.weight_date_field),
+            yearRange = (today.year - JOURNAL_YEARS)..today.year,
+            latest = today,
+        )
+    }
 }
 
 /** Dix ans de journal : au-delà, la grille des années n'aide plus à retrouver un jour. */

@@ -25,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -143,7 +144,7 @@ internal fun AnalyseScreen(state: AnalyseUiState, capture: MealCapture, actions:
                 label = stringResource(
                     if (state.photo == null) R.string.analyse_describe_label else R.string.analyse_note_label,
                 ),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag(AnalyseTestTags.TEXT),
                 minLines = TEXT_LINES,
                 maxLines = TEXT_LINES,
                 // La touche du clavier ferme le clavier, au lieu d'un retour a la ligne qui
@@ -170,7 +171,7 @@ internal fun AnalyseScreen(state: AnalyseUiState, capture: MealCapture, actions:
 private fun Analysis(state: AnalyseUiState, onAnalyse: () -> Unit, onCancel: () -> Unit) {
     if (state.analysing) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().testTag(AnalyseTestTags.RUNNING),
             horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -187,7 +188,9 @@ private fun Analysis(state: AnalyseUiState, onAnalyse: () -> Unit, onCancel: () 
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.weight(1f),
             )
-            TextButton(onClick = onCancel) { Text(stringResource(R.string.analyse_cancel)) }
+            TextButton(onClick = onCancel, modifier = Modifier.testTag(AnalyseTestTags.CANCEL)) {
+                Text(stringResource(R.string.analyse_cancel))
+            }
         }
         // Sous l'indicateur : elle dit que l'attente est normale.
         state.slow?.let { SlowAnalysisNote(it) }
@@ -197,7 +200,7 @@ private fun Analysis(state: AnalyseUiState, onAnalyse: () -> Unit, onCancel: () 
     NeonButton(
         text = stringResource(R.string.analyse_submit),
         onClick = onAnalyse,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().testTag(AnalyseTestTags.SUBMIT),
         style = NeonButtonStyle.FILLED,
         availability = if (state.analysable) NeonButtonAvailability.AVAILABLE else NeonButtonAvailability.DISABLED,
     )
@@ -208,7 +211,11 @@ private fun Analysis(state: AnalyseUiState, onAnalyse: () -> Unit, onCancel: () 
 private fun Failure(state: AnalyseUiState, onManual: () -> Unit) {
     val error = state.error ?: return
 
-    Text(text = aiErrorMessage(error), style = MaterialTheme.typography.bodyMedium)
+    Text(
+        text = aiErrorMessage(error),
+        style = MaterialTheme.typography.bodyMedium,
+        modifier = Modifier.testTag(AnalyseTestTags.FAILURE),
+    )
     error.diagnostic?.let {
         Text(
             text = it,
@@ -216,7 +223,9 @@ private fun Failure(state: AnalyseUiState, onManual: () -> Unit) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
-    TextButton(onClick = onManual) { Text(stringResource(R.string.analyse_manual)) }
+    TextButton(onClick = onManual, modifier = Modifier.testTag(AnalyseTestTags.MANUAL)) {
+        Text(stringResource(R.string.analyse_manual))
+    }
 }
 
 /**
@@ -237,8 +246,16 @@ private fun ConsentDialog(provider: String, onAccept: () -> Unit, onDecline: () 
                 },
             )
         },
-        confirmButton = { TextButton(onClick = onAccept) { Text(stringResource(R.string.analyse_consent_accept)) } },
-        dismissButton = { TextButton(onClick = onDecline) { Text(stringResource(R.string.analyse_consent_decline)) } },
+        confirmButton = {
+            TextButton(onClick = onAccept, modifier = Modifier.testTag(AnalyseTestTags.CONSENT_ACCEPT)) {
+                Text(stringResource(R.string.analyse_consent_accept))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDecline, modifier = Modifier.testTag(AnalyseTestTags.CONSENT_DECLINE)) {
+                Text(stringResource(R.string.analyse_consent_decline))
+            }
+        },
     )
 }
 

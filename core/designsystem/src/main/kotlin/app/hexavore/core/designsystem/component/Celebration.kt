@@ -27,12 +27,14 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.hexavore.core.designsystem.DesignSystemTestTags
 import app.hexavore.core.designsystem.theme.NeonTheme
 import app.hexavore.core.designsystem.theme.Spacing
 import app.hexavore.core.designsystem.theme.Timing
@@ -92,6 +94,7 @@ fun Celebration(
     Box(
         modifier = modifier
             .fillMaxSize()
+            .testTag(DesignSystemTestTags.CELEBRATION)
             .pointerInput(Unit) { detectTapGestures { finish() } },
         contentAlignment = Alignment.Center,
     ) {

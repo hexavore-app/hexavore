@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
@@ -96,6 +97,8 @@ fun NeonButton(
                 interactionSource = interactionSource,
                 indication = LocalIndication.current,
                 enabled = clickable,
+                // TalkBack dit « bouton » : sans rôle, il ne dit pas ce que fait un toucher.
+                role = Role.Button,
                 onClick = onClick,
             ).defaultMinSize(minHeight = TouchTarget.min)
             .padding(horizontal = Spacing.xl, vertical = Spacing.md)

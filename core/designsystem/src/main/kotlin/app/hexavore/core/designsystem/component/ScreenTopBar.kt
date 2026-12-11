@@ -14,8 +14,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.hexavore.core.designsystem.DesignSystemTestTags
 import app.hexavore.core.designsystem.theme.Spacing
 
 /**
@@ -42,7 +44,7 @@ fun ScreenTopBar(
             .padding(horizontal = Spacing.screenMargin, vertical = TopBarBreathing),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(onClick = onClose) {
+        IconButton(onClick = onClose, modifier = Modifier.testTag(DesignSystemTestTags.CLOSE)) {
             Icon(Icons.Default.Close, contentDescription = closeLabel)
         }
         Text(

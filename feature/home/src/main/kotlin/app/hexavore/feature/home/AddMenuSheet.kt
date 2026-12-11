@@ -20,12 +20,14 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import app.hexavore.core.designsystem.component.BarcodeGlyph
+import app.hexavore.core.designsystem.component.SheetHandle
 import app.hexavore.core.designsystem.theme.Spacing
 
 /**
@@ -38,6 +40,7 @@ internal fun AddMenu(actions: HomeActions, onDismiss: () -> Unit) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(),
+        dragHandle = null,
     ) {
         Column(
             modifier = Modifier
@@ -45,9 +48,11 @@ internal fun AddMenu(actions: HomeActions, onDismiss: () -> Unit) {
                 .navigationBarsPadding()
                 .padding(bottom = Spacing.lg),
         ) {
+            SheetHandle(onClose = onDismiss)
             MenuEntry(
                 title = stringResource(R.string.home_scan),
                 subtitle = stringResource(R.string.home_scan_hint),
+                tag = HomeTestTags.ADD_SCAN,
                 onClick = {
                     onDismiss()
                     actions.onScan()
@@ -57,6 +62,7 @@ internal fun AddMenu(actions: HomeActions, onDismiss: () -> Unit) {
             MenuEntry(
                 title = stringResource(R.string.home_add_by_hand),
                 subtitle = stringResource(R.string.home_add_by_hand_hint),
+                tag = HomeTestTags.ADD_BY_HAND,
                 onClick = {
                     onDismiss()
                     actions.onAddDish()
@@ -66,6 +72,7 @@ internal fun AddMenu(actions: HomeActions, onDismiss: () -> Unit) {
             MenuEntry(
                 title = stringResource(R.string.home_open_favorites),
                 subtitle = stringResource(R.string.home_open_favorites_hint),
+                tag = HomeTestTags.ADD_FAVORITES,
                 onClick = {
                     onDismiss()
                     actions.onOpenFavorites()
@@ -77,10 +84,11 @@ internal fun AddMenu(actions: HomeActions, onDismiss: () -> Unit) {
 
 /** Une entrée : la ligne entière est la cible, et le lecteur d'écran n'entend qu'une phrase. */
 @Composable
-private fun MenuEntry(title: String, subtitle: String, onClick: () -> Unit, icon: @Composable () -> Unit) {
+private fun MenuEntry(title: String, subtitle: String, tag: String, onClick: () -> Unit, icon: @Composable () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .testTag(tag)
             .clickable(onClick = onClick)
             .padding(horizontal = Spacing.xl, vertical = Spacing.lg)
             .clearAndSetSemantics {
@@ -109,7 +117,11 @@ internal fun AiUnavailableDialog(onConfigure: () -> Unit, onDismiss: () -> Unit)
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.home_ai_title)) },
         text = { Text(stringResource(R.string.home_ai_explanation)) },
-        confirmButton = { TextButton(onClick = onConfigure) { Text(stringResource(R.string.home_ai_configure)) } },
+        confirmButton = {
+            TextButton(onClick = onConfigure, modifier = Modifier.testTag(HomeTestTags.AI_CONFIGURE)) {
+                Text(stringResource(R.string.home_ai_configure))
+            }
+        },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.home_ai_later)) } },
     )
 }

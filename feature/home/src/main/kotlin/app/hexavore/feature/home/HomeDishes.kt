@@ -20,6 +20,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -29,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -43,6 +45,7 @@ import app.hexavore.core.designsystem.component.PhotoViewer
 import app.hexavore.core.designsystem.component.PhotoViewerAction
 import app.hexavore.core.designsystem.component.SourceBadge
 import app.hexavore.core.designsystem.component.dishTitleText
+import app.hexavore.core.designsystem.component.menuEntry
 import app.hexavore.core.designsystem.theme.NeonTheme
 import app.hexavore.core.designsystem.theme.Radius
 import app.hexavore.core.designsystem.theme.Spacing
@@ -116,8 +119,11 @@ private fun DishBlock(
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .testTag(HomeTestTags.dish(summary.dish.id))
             // Aucun rognage : les coins coupaient la pastille et le total.
+            .minimumInteractiveComponentSize()
             .combinedClickable(
+                role = Role.Button,
                 onClickLabel = stringResource(R.string.home_dish_edit),
                 onLongClickLabel = stringResource(R.string.home_dish_menu),
                 onLongClick = { menuOpen = true },
@@ -305,6 +311,7 @@ private fun DishMenu(
 ) {
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
         DropdownMenuItem(
+            modifier = Modifier.menuEntry(),
             text = { Text(stringResource(R.string.home_dish_menu_edit)) },
             onClick = {
                 onDismiss()
@@ -312,6 +319,7 @@ private fun DishMenu(
             },
         )
         DropdownMenuItem(
+            modifier = Modifier.menuEntry(),
             text = { Text(stringResource(R.string.home_dish_menu_copy)) },
             onClick = {
                 onDismiss()
@@ -319,6 +327,7 @@ private fun DishMenu(
             },
         )
         DropdownMenuItem(
+            modifier = Modifier.menuEntry(),
             text = {
                 Text(
                     stringResource(
@@ -332,6 +341,7 @@ private fun DishMenu(
             },
         )
         DropdownMenuItem(
+            modifier = Modifier.menuEntry(),
             text = { Text(stringResource(R.string.home_dish_menu_delete)) },
             onClick = {
                 onDismiss()

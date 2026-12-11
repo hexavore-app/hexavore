@@ -7,6 +7,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import app.hexavore.core.designsystem.theme.Spacing
 import app.hexavore.domain.food.ContributionOutcome
@@ -34,12 +36,20 @@ private fun ContributionOffer(state: CustomFoodUiState.Offering, actions: Custom
         title = { Text(stringResource(R.string.contribute_title)) },
         text = { ContributionSummary(state.contribution) },
         confirmButton = {
-            TextButton(onClick = actions.onContribute, enabled = !state.sending) {
+            TextButton(
+                onClick = actions.onContribute,
+                enabled = !state.sending,
+                modifier = Modifier.testTag(SearchTestTags.CONTRIBUTE),
+            ) {
                 Text(stringResource(if (state.sending) R.string.contribute_sending else R.string.contribute_confirm))
             }
         },
         dismissButton = {
-            TextButton(onClick = actions.onDeclineContribution, enabled = !state.sending) {
+            TextButton(
+                onClick = actions.onDeclineContribution,
+                enabled = !state.sending,
+                modifier = Modifier.testTag(SearchTestTags.DECLINE),
+            ) {
                 Text(stringResource(R.string.contribute_decline))
             }
         },

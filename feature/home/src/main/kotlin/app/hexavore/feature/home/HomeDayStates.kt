@@ -7,6 +7,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import app.hexavore.core.designsystem.component.NeonButton
 import app.hexavore.core.designsystem.theme.Spacing
@@ -17,7 +18,7 @@ import kotlin.math.roundToInt
 /** Sans objectif : une invitation à le calculer, pas six jauges vides. */
 @Composable
 internal fun NoGoal(onSetUpGoal: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+    Column(modifier = Modifier.testTag(HomeTestTags.NO_GOAL), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
         Text(
             text = stringResource(R.string.home_no_goal_title),
             style = MaterialTheme.typography.titleMedium,
@@ -28,7 +29,11 @@ internal fun NoGoal(onSetUpGoal: () -> Unit) {
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        NeonButton(text = stringResource(R.string.home_no_goal_action), onClick = onSetUpGoal)
+        NeonButton(
+            text = stringResource(R.string.home_no_goal_action),
+            onClick = onSetUpGoal,
+            modifier = Modifier.testTag(HomeTestTags.SET_UP_GOAL),
+        )
     }
 }
 
@@ -38,7 +43,10 @@ internal fun NoGoal(onSetUpGoal: () -> Unit) {
  */
 @Composable
 internal fun BeforeFirstGoal() {
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+    Column(
+        modifier = Modifier.testTag(HomeTestTags.BEFORE_FIRST_GOAL),
+        verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+    ) {
         Text(
             text = stringResource(R.string.home_before_goal_title),
             style = MaterialTheme.typography.titleMedium,
@@ -80,7 +88,10 @@ internal fun MacroTotalsOnly(summary: DaySummary) {
  */
 @Composable
 internal fun UnreadableDay(onRetry: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+    Column(
+        modifier = Modifier.testTag(HomeTestTags.UNREADABLE_DAY),
+        verticalArrangement = Arrangement.spacedBy(Spacing.md),
+    ) {
         Text(
             text = stringResource(R.string.home_error_title),
             style = MaterialTheme.typography.titleMedium,
@@ -91,7 +102,11 @@ internal fun UnreadableDay(onRetry: () -> Unit) {
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        NeonButton(text = stringResource(R.string.home_error_retry), onClick = onRetry)
+        NeonButton(
+            text = stringResource(R.string.home_error_retry),
+            onClick = onRetry,
+            modifier = Modifier.testTag(HomeTestTags.RETRY),
+        )
     }
 }
 
@@ -102,7 +117,10 @@ internal fun UnreadableDay(onRetry: () -> Unit) {
  */
 @Composable
 internal fun EmptyDay(past: Boolean) {
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+    Column(
+        modifier = Modifier.testTag(if (past) HomeTestTags.EMPTY_PAST_DAY else HomeTestTags.EMPTY_DAY),
+        verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+    ) {
         Text(
             text = stringResource(if (past) R.string.home_empty_past_title else R.string.home_empty_title),
             style = MaterialTheme.typography.titleMedium,

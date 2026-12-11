@@ -24,6 +24,7 @@
     <!-- Lu par TalkBack sur un bouton grisé qui reste tapable : sans cela, il
          s'annonce comme n'importe quel bouton et l'appui semble sans effet. -->
     <string name="ds_button_unavailable">pas dispo</string>
+    <string name="ds_sheet_close">Fermer</string>
 
     <!-- Sélecteur de date. Une date se choisit, elle ne se tape pas : demander
          « AAAA-MM-JJ » au clavier fait porter à l'utilisateur un format que la

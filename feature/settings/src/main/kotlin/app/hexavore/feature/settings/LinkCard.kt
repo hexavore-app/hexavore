@@ -14,7 +14,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import app.hexavore.core.designsystem.theme.Spacing
 import kotlinx.coroutines.launch
 
@@ -24,9 +26,12 @@ import kotlinx.coroutines.launch
  */
 @Composable
 internal fun LinkCard(title: String, address: String, detail: String? = null, onClick: () -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+    Card(modifier = Modifier.fillMaxWidth().testTag(SettingsTestTags.link(address))) {
         Column(
-            modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(Spacing.cardPadding),
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(role = Role.Button, onClick = onClick)
+                .padding(Spacing.cardPadding),
             verticalArrangement = Arrangement.spacedBy(Spacing.xs),
         ) {
             Text(text = title, style = MaterialTheme.typography.titleMedium)

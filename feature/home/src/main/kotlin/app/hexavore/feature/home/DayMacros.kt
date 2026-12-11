@@ -20,6 +20,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import app.hexavore.core.designsystem.component.AnchoredBubble
 import app.hexavore.core.designsystem.component.MacroBar
 import app.hexavore.core.designsystem.component.MacroHexagon
@@ -165,8 +166,10 @@ private fun MacroBars(summary: DaySummary, goal: DailyGoal, focus: MacroFocus) {
                 unit = MacroUnit.GRAM,
                 // Muette quand la macro n'a rien a montrer.
                 modifier = Modifier
+                    .testTag(HomeTestTags.macroBar(macro))
                     .clickable(
                         enabled = !summary.sourcesOf(macro, MacroSources.DETAILED).isEmpty,
+                        role = Role.Button,
                         onClickLabel = ouvrir,
                     ) { focus.tapped(summary, macro) },
             )

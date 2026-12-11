@@ -21,6 +21,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -128,7 +129,7 @@ private fun ColumnScope.IdentityFields(form: CustomFoodForm, actions: CustomFood
         initial = form.name,
         onValueChange = actions.onNameChange,
         label = stringResource(R.string.custom_field_name),
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().testTag(SearchTestTags.CUSTOM_NAME),
         // Deux lignes pour un nom d'emballage.
         maxLines = NAME_LINES,
     )
@@ -177,6 +178,7 @@ private fun ColumnScope.FormActions(state: CustomFoodUiState.Editing, actions: C
 
     if (explaining && !state.saving) {
         Text(
+            modifier = Modifier.testTag(SearchTestTags.CUSTOM_INCOMPLETE),
             text = stringResource(R.string.custom_incomplete_hint),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -187,7 +189,7 @@ private fun ColumnScope.FormActions(state: CustomFoodUiState.Editing, actions: C
         NeonButton(
             text = stringResource(R.string.custom_cancel),
             onClick = actions.onClose,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).testTag(SearchTestTags.CUSTOM_CANCEL),
             availability = if (state.saving) {
                 NeonButtonAvailability.DISABLED
             } else {
@@ -197,7 +199,7 @@ private fun ColumnScope.FormActions(state: CustomFoodUiState.Editing, actions: C
         NeonButton(
             text = stringResource(R.string.custom_save),
             onClick = { if (complete) actions.onSave() else explaining = true },
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).testTag(SearchTestTags.CUSTOM_SAVE),
             style = NeonButtonStyle.FILLED,
             availability = when {
                 state.saving -> NeonButtonAvailability.DISABLED
@@ -213,6 +215,7 @@ private fun WriteFailed(actions: CustomFoodActions) {
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .testTag(SearchTestTags.CUSTOM_WRITE_FAILED)
             .safeDrawingPadding()
             .padding(Spacing.screenMargin),
         verticalArrangement = Arrangement.spacedBy(Spacing.md),
@@ -231,8 +234,13 @@ private fun WriteFailed(actions: CustomFoodActions) {
             text = stringResource(R.string.custom_error_retry),
             onClick = actions.onRetry,
             style = NeonButtonStyle.FILLED,
+            modifier = Modifier.testTag(SearchTestTags.CUSTOM_RETRY),
         )
-        NeonButton(text = stringResource(R.string.custom_cancel), onClick = actions.onClose)
+        NeonButton(
+            text = stringResource(R.string.custom_cancel),
+            onClick = actions.onClose,
+            modifier = Modifier.testTag(SearchTestTags.CUSTOM_CANCEL),
+        )
     }
 }
 

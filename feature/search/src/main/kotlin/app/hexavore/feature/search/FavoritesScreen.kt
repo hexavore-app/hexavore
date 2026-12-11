@@ -16,19 +16,23 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.hexavore.core.designsystem.component.DraftTextField
 import app.hexavore.core.designsystem.component.NeonButton
+import app.hexavore.core.designsystem.component.menuEntry
 import app.hexavore.core.designsystem.theme.Spacing
 import app.hexavore.domain.diary.FavoriteDish
 import app.hexavore.domain.diary.FavoriteDishId
@@ -84,13 +88,13 @@ internal fun FavoritesScreen(
 
             when (state) {
                 FavoritesUiState.Loading -> Unit
-                FavoritesUiState.Error -> Body(stringResource(R.string.favorites_error))
+                FavoritesUiState.Error -> Body(stringResource(R.string.favorites_error), SearchTestTags.FAVORITES_ERROR)
                 is FavoritesUiState.Content -> {
                     DraftTextField(
                         initial = state.query,
                         onValueChange = onQueryChange,
                         label = stringResource(R.string.favorites_search),
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().testTag(SearchTestTags.FAVORITES_QUERY),
                     )
                     FavoriteList(state, onPick, onEdit, onDelete)
                 }
@@ -101,6 +105,7 @@ internal fun FavoritesScreen(
                 onClick = onClose,
                 modifier = Modifier
                     .fillMaxWidth()
+                    .testTag(SearchTestTags.FAVORITES_CLOSE)
                     .padding(bottom = Spacing.md),
             )
         }
@@ -117,7 +122,10 @@ private fun ColumnScope.FavoriteList(
     if (state.favorites.isEmpty()) {
         // Une liste vide dit quoi faire, et distingue « rien ne correspond » de « aucun
         // favori ».
-        Body(stringResource(if (state.filteredOut) R.string.favorites_none_matching else R.string.favorites_empty))
+        Body(
+            stringResource(if (state.filteredOut) R.string.favorites_none_matching else R.string.favorites_empty),
+            if (state.filteredOut) SearchTestTags.FAVORITES_NONE_MATCHING else SearchTestTags.FAVORITES_EMPTY,
+        )
         return
     }
 
@@ -146,7 +154,10 @@ private fun FavoriteRow(favorite: FavoriteDish, onPick: () -> Unit, onEdit: () -
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .testTag(SearchTestTags.favorite(favorite.id))
+            .minimumInteractiveComponentSize()
             .combinedClickable(
+                role = Role.Button,
                 onClickLabel = stringResource(R.string.favorites_pick),
                 onLongClickLabel = stringResource(R.string.favorites_menu),
                 onLongClick = { menuOpen = true },
@@ -176,9 +187,10 @@ private fun FavoriteRow(favorite: FavoriteDish, onPick: () -> Unit, onEdit: () -
 }
 
 @Composable
-private fun Body(text: String) {
+private fun Body(text: String, tag: String) {
     Text(
         text = text,
+        modifier = Modifier.testTag(tag),
         style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -192,6 +204,7 @@ private fun Body(text: String) {
 private fun FavoriteMenu(expanded: Boolean, onDismiss: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit) {
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
         DropdownMenuItem(
+            modifier = Modifier.testTag(SearchTestTags.FAVORITE_EDIT).menuEntry(),
             text = { Text(stringResource(R.string.favorites_menu_edit)) },
             onClick = {
                 onDismiss()
@@ -199,6 +212,7 @@ private fun FavoriteMenu(expanded: Boolean, onDismiss: () -> Unit, onEdit: () ->
             },
         )
         DropdownMenuItem(
+            modifier = Modifier.testTag(SearchTestTags.FAVORITE_DELETE).menuEntry(),
             text = { Text(stringResource(R.string.favorites_menu_delete)) },
             onClick = {
                 onDismiss()
