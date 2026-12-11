@@ -24,6 +24,9 @@ astérisque y a son renvoi, sous `notes`, que `compose.py` pose en pied d'image.
 4. **`compose.py`** monte chaque capture sous sa phrase, et fabrique l'icône et
    l'image de présentation depuis les vecteurs du design system.
 
+Les deux premiers ont leurs tests dans `tests/`, joués par la CI :
+`python -m unittest discover -s tooling/fiche/tests`.
+
 ## Les partis pris, et pourquoi
 
 **Semer par l'import de sauvegarde, pas en écrivant la base.** Le format du

@@ -77,3 +77,32 @@ jobs:
           name: mutation
           path: domain/build/reports/pitest/
           retention-days: 7
+
+  scripts:
+    name: Scripts de la fiche
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # La bibliotheque standard suffit : ni pip ni dependance a installer.
+      - name: Tests
+        run: python -m unittest discover -s tooling/fiche/tests -v
+
+  workflows:
+    name: Workflows
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # L'image porte shellcheck : les blocs `run:` sont verifies aussi.
+      - name: actionlint
+        run: docker run --rm -v "$PWD:/repo" --workdir /repo rhysd/actionlint:1.7.7 -color
