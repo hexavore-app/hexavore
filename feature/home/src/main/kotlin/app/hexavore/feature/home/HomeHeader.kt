@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import app.hexavore.core.designsystem.component.TrendGlyph
@@ -72,6 +73,7 @@ internal fun DayHeader(
 private fun TodayChip(onBackToToday: () -> Unit) {
     AssistChip(
         onClick = onBackToToday,
+        modifier = Modifier.testTag(HomeTestTags.BACK_TO_TODAY),
         label = { Text(stringResource(R.string.home_back_to_today)) },
         leadingIcon = {
             Icon(

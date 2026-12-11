@@ -23,6 +23,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import app.hexavore.core.designsystem.component.DraftTextField
@@ -197,7 +198,9 @@ private fun QuantityRow(line: EntryFormLine, actions: EntryActions, units: UnitS
             initial = line.quantity,
             onValueChange = { actions.onLineEdit(line.id, LineEdit.Quantity(it)) },
             label = stringResource(R.string.entry_field_quantity),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag(EntryTestTags.QUANTITY),
             keyboardType = KeyboardType.Decimal,
             isError = flagged,
             accept = String::isNumberField,

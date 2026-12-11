@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import app.hexavore.core.designsystem.component.AnchoredBubble
@@ -120,6 +121,7 @@ private fun RemainingBlock(
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = abs(remaining).roundToInt().toString(),
+                modifier = Modifier.testTag(HomeTestTags.REMAINING),
                 style = MaterialTheme.typography.displayLarge,
                 color = MaterialTheme.colorScheme.onSurface,
             )
