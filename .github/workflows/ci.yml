@@ -77,6 +77,11 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
+      # L'emulateur d'abord : installe par Gradle, il arrivait pendant que les deux
+      # appareils se preparaient en parallele, et celui d'API 26 ne le trouvait pas.
+      - name: Emulateur
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install emulator > /dev/null
+
       - name: Parcours 3, 4 et 5 sur API 26 et 36
         run: >-
           ./gradlew :app:bornesGroupDebugAndroidTest --stacktrace
