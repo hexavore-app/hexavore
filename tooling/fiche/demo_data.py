@@ -224,6 +224,40 @@ WEIGHT_WEEKS = 11
 # Lundi, mercredi, vendredi, dimanche : les jours ou la balance sert.
 WEIGH_IN_DAYS = {0, 2, 4, 6}
 
+
+# La progression, recalculee comme l'application la calcule a l'ouverture.
+#
+# **Sans elle, l'import fait pleuvoir les celebrations** : le journal de demonstration
+# atteint d'un coup une dizaine de paliers et quelques niveaux, et leur file masque
+# l'accueil pendant tout le tir. L'archive porte donc les paliers deja tombes et les
+# points deja ranges ; `AdvanceProgress` n'y trouve plus rien de neuf.
+#
+# Recopie de `ObserveProgress`, `loggingRun`, `perfectStreak`, `PerfectDay` et `Badge`,
+# parce que rien ici ne tourne sur la JVM. Le test relit chaque constante dans le
+# source Kotlin : une regle changee la-bas le fait echouer ici.
+POINTS_PER_DISH = 10
+POINTS_DISHES_PER_DAY = 3
+POINTS_PER_LOGGED_DAY = 30
+POINTS_PER_PERFECT_DAY = 100
+JOKER_EARNED_EVERY = 7
+JOKER_MAX_HELD = 2
+# Objectif « perdre » : large en dessous, serre au-dessus. Calories et proteines seules.
+TOLERANCE_UNDER = 0.25
+TOLERANCE_OVER = 0.10
+JUDGED = ("kcal", "protein")
+BADGES = [
+    ("STREAK_3", "STREAK", 3), ("STREAK_7", "STREAK", 7), ("STREAK_14", "STREAK", 14),
+    ("STREAK_30", "STREAK", 30), ("STREAK_100", "STREAK", 100), ("STREAK_365", "STREAK", 365),
+    ("DISHES_10", "VOLUME", 10), ("DISHES_50", "VOLUME", 50), ("DISHES_100", "VOLUME", 100),
+    ("DISHES_500", "VOLUME", 500),
+    ("PERFECT_1", "PERFECT", 1), ("PERFECT_3", "PERFECT", 3), ("PERFECT_7", "PERFECT", 7),
+    ("PERFECT_30", "PERFECT", 30),
+    ("FIRST_SCAN", "DISCOVERY", 1), ("FIRST_PHOTO", "DISCOVERY", 1), ("FIRST_TEXT", "DISCOVERY", 1),
+    ("FIRST_FAVORITE", "DISCOVERY", 1),
+]
+REWARD = {"DISCOVERY": 25, "STREAK_PER_DAY": 10, "VOLUME_PER_DISH": 2, "PERFECT_PER_DAY": 20}
+DISCOVERED_BY_SOURCE = {"BARCODE": "FIRST_SCAN", "PHOTO_AI": "FIRST_PHOTO", "TEXT_AI": "FIRST_TEXT"}
+
 ATTRIBUTION = {
     "openFoodFacts": "Contient des donnees d'Open Food Facts, sous licence ODbL 1.0",
     "ciqual": "Table CIQUAL 2025 - ANSES, Licence Ouverte Etalab 2.0",
@@ -431,22 +465,24 @@ def build(language: str, today: date) -> dict:
         for code, grams in BREAKFASTS[0]
     ]
 
+    goals = [{
+        "id": "goal-current",
+        "startedAt": goal_start.isoformat(),
+        "endedAt": None,
+        "origin": "CALCULATED",
+        "strategy": "LOSE",
+        "targetWeightKg": 76.0,
+        "targetDate": (today + timedelta(weeks=14)).isoformat(),
+        **GOAL,
+    }]
+
     return {
         "formatVersion": FORMAT_VERSION,
         "appVersion": APP_VERSION,
         "exportedAt": instant(today, 9, 0),
         "attribution": ATTRIBUTION,
         "profile": PROFILE,
-        "goals": [{
-            "id": "goal-current",
-            "startedAt": goal_start.isoformat(),
-            "endedAt": None,
-            "origin": "CALCULATED",
-            "strategy": "LOSE",
-            "targetWeightKg": 76.0,
-            "targetDate": (today + timedelta(weeks=14)).isoformat(),
-            **GOAL,
-        }],
+        "goals": goals,
         "weights": weights,
         "dishes": dishes,
         "entries": entries,
@@ -458,7 +494,125 @@ def build(language: str, today: date) -> dict:
             "components": favorite_components,
         }],
         "adjustment": {"enabled": True, "lastAcceptedOn": None, "lastIgnoredOn": None},
+        "progress": progress_of(dishes, entries, goals, today),
     }
+
+
+
+def reward(family: str, threshold: int) -> int:
+    """Ce que rapporte un palier (`Badge.reward`)."""
+    return {
+        "DISCOVERY": REWARD["DISCOVERY"],
+        "STREAK": threshold * REWARD["STREAK_PER_DAY"],
+        "VOLUME": threshold * REWARD["VOLUME_PER_DISH"],
+        "PERFECT": threshold * REWARD["PERFECT_PER_DAY"],
+    }[family]
+
+
+def logging_run(logged: set[date], today: date) -> tuple[int, set[date]]:
+    """La serie de saisie et les jours geles (`loggingRun`)."""
+    days, jokers, frozen = 0, 0, set()
+
+    def count() -> None:
+        nonlocal days, jokers
+        days += 1
+        if days % JOKER_EARNED_EVERY == 0:
+            jokers = min(jokers + 1, JOKER_MAX_HELD)
+
+    day = min((d for d in logged if d < today), default=today)
+    while day < today:
+        if day in logged:
+            count()
+        elif jokers > 0:
+            jokers -= 1
+            frozen.add(day)
+        else:
+            days, frozen = 0, set()
+        day += timedelta(days=1)
+    if today in logged:
+        count()
+    return days, frozen
+
+
+def perfect_streak(perfect: set[date], today: date, frozen: set[date]) -> int:
+    """La serie parfaite, sur les jours clos (`perfectStreak`)."""
+    count, cursor = 0, today - timedelta(days=1)
+    while cursor in perfect or cursor in frozen:
+        if cursor in perfect:
+            count += 1
+        cursor -= timedelta(days=1)
+    return count
+
+
+def is_perfect(totals: dict[str, float], goal: dict | None) -> bool:
+    """Une journee dans sa fourchette (`PerfectDay.of`, strategie « perdre »)."""
+    if goal is None:
+        return False
+    for key in JUDGED:
+        target = goal[key]
+        if target > 0 and not target * (1 - TOLERANCE_UNDER) <= totals[key] <= target * (1 + TOLERANCE_OVER):
+            return False
+    return True
+
+
+def goal_on(goals: list[dict], day: date) -> dict | None:
+    """L'objectif qui valait ce jour-la (`Goal.coversOn`)."""
+    for goal in goals:
+        ended = goal["endedAt"]
+        if date.fromisoformat(goal["startedAt"]) <= day and (ended is None or day < date.fromisoformat(ended)):
+            return goal
+    return None
+
+
+def progress_of(dishes: list[dict], entries: list[dict], goals: list[dict], today: date) -> dict:
+    """Ce que l'application rangerait apres avoir vu ce journal, jour apres jour.
+
+    Chaque palier est date du jour ou il serait tombe : la grille des trophees montre
+    une histoire plausible, pas dix paliers gagnes le meme matin.
+    """
+    totals: dict[str, dict[str, float]] = {}
+    by_dish = {d["id"]: d["date"] for d in dishes}
+    for entry in entries:
+        day_totals = totals.setdefault(by_dish[entry["dishId"]], dict.fromkeys(JUDGED, 0.0))
+        for key in JUDGED:
+            day_totals[key] += entry[key] or 0.0
+    perfect_all = {
+        date.fromisoformat(day) for day, t in totals.items() if is_perfect(t, goal_on(goals, date.fromisoformat(day)))
+    }
+    dates = sorted({date.fromisoformat(d["date"]) for d in dishes})
+
+    unlocked: dict[str, str] = {}
+    best_streak = best_perfect = 0
+    day = dates[0]
+    while day <= today:
+        seen = [d for d in dishes if date.fromisoformat(d["date"]) <= day]
+        logged = {date.fromisoformat(d["date"]) for d in seen}
+        run, frozen = logging_run(logged, day)
+        best_streak = max(best_streak, run)
+        best_perfect = max(best_perfect, perfect_streak({p for p in perfect_all if p < day}, day, frozen))
+        discovered = {DISCOVERED_BY_SOURCE[d["source"]] for d in seen if d["source"] in DISCOVERED_BY_SOURCE}
+        if any(d.get("favoriteId") for d in seen):
+            discovered.add("FIRST_FAVORITE")
+        reached = {"STREAK": best_streak, "VOLUME": len(seen), "PERFECT": best_perfect}
+        for name, family, threshold in BADGES:
+            if name in unlocked:
+                continue
+            hit = name in discovered if family == "DISCOVERY" else reached[family] >= threshold
+            if hit:
+                unlocked[name] = day.isoformat()
+        day += timedelta(days=1)
+
+    per_day: dict[date, int] = {}
+    for d in dishes:
+        per_day[date.fromisoformat(d["date"])] = per_day.get(date.fromisoformat(d["date"]), 0) + 1
+    rewards = {name: reward(family, threshold) for name, family, threshold in BADGES}
+    points = (
+        sum(min(n, POINTS_DISHES_PER_DAY) for n in per_day.values()) * POINTS_PER_DISH
+        + sum(1 for d in per_day if d < today) * POINTS_PER_LOGGED_DAY
+        + sum(1 for p in perfect_all if p < today) * POINTS_PER_PERFECT_DAY
+        + sum(rewards[name] for name in unlocked)
+    )
+    return {"points": points, "bestStreak": best_streak, "bestPerfectStreak": best_perfect, "badges": unlocked}
 
 
 def write_archive(snapshot: dict, destination: Path, photos: dict[str, Path]) -> None:
@@ -540,6 +694,11 @@ def summarise(snapshot: dict, today: date) -> None:
         if entry["dishId"] in kept and (entry["fiber"] or 0) > 0
     }
     print(f"     fibres : {len(givers)} aliment(s) contributeur(s)")
+    progress = snapshot["progress"]
+    print(
+        f"   progression : {progress['points']} points, serie {progress['bestStreak']}, "
+        f"serie parfaite {progress['bestPerfectStreak']}, paliers {', '.join(progress['badges'])}"
+    )
 
 
 if __name__ == "__main__":
