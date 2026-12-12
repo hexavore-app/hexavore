@@ -53,6 +53,6 @@ Une journée tenue de bout en bout vaut **une** couleur dans le calendrier, et c
 
 Seul `:core:designsystem` définit une couleur (`MacroColors.kt`, `NeonTheme.kt`) ou une durée (`Motion.kt`). Hors de ce module, la règle detekt `HardcodedColor` le refuse. Les dimensions et les durées en dur ne sont tenues que par la relecture : une règle sur les `.dp` faisait autant de faux positifs que de vrais.
 
-`values/colors.xml` répète les six teintes et deux fonds, parce que l'icône de lancement et le fond de fenêtre se lisent avant Compose. `LauncherIconTest` tient cette répétition et la géométrie de l'icône (les six quartiers séparés par une fente, dans le disque visible sous tous les masques).
+`values/colors.xml` ne porte que les fonds (et la teinte des notifications), parce que le fond de l'icône de lancement et celui de la fenêtre se lisent avant Compose ; les six teintes des compteurs n'existent qu''en Kotlin. L'icône de lancement, six tranches de fruits en hexagone, est écrite par `tooling/icone/dessiner.py` ; `LauncherIconTest` vérifie qu''elle tient dans le disque visible sous tous les masques et que la variante thématique reprend les mêmes tranches.
 
 Les barres système se règlent **dans le thème de fenêtre**, jamais dans le code : Android 15 a rendu obsolètes les appels qui les colorent, et le Play Store les signale. La règle `DeprecatedSystemBars` le vérifie.
