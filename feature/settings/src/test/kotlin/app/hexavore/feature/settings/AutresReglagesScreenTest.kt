@@ -138,7 +138,7 @@ class AutresReglagesScreenTest {
 
     @Test
     fun `l a propos se lit`() {
-        compose.setEcran { AboutScreen(version = "1.3.0", onClose = {}) }
+        compose.setEcran { AboutScreen(version = "2.0.0", onClose = {}) }
         compose.assertAccessible()
     }
 

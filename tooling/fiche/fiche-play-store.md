@@ -217,7 +217,7 @@ La même règle veut qu'une application qui se sert d'un capteur de l'appareil, 
 
 ---
 
-## Notes de version 1.3.0 (500 max)
+## Notes de version 2.0.0 (500 max)
 
 fr-CA reprend fr-FR, en-US reprend en-GB, mot pour mot.
 
