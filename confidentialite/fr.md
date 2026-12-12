@@ -1,6 +1,6 @@
 # Politique de confidentialité
 
-*Dernière mise à jour : 25 octobre 2026*
+*Dernière mise à jour : 13 décembre 2026*
 
 Hexavore est une application Android de suivi alimentaire, libre et gratuite. Cette page dit quelles données l'application manipule, où elles vont, et comment les effacer.
 
@@ -49,7 +49,7 @@ Ces envois ne portent aucun identifiant : Open Food Facts ne peut pas les relier
 Seulement si vous avez enregistré une clé d'API, et à chaque analyse que vous lancez :
 
 - **la photo de votre repas**, réduite à 1 024 pixels, **et/ou la phrase que vous avez écrite** ;
-- en **analyse approfondie**, des extraits du catalogue d'aliments de l'application : des noms et des valeurs nutritionnelles, rien de personnel ;
+- quand le fournisseur vérifie ses estimations, des extraits du catalogue d'aliments de l'application : des noms et des valeurs nutritionnelles, rien de personnel ;
 - **votre clé d'API**, qui désigne votre compte chez ce fournisseur.
 
 L'envoi part directement de votre téléphone vers le fournisseur : le projet ne voit rien passer. Le fournisseur facture ces appels sur votre compte, et sa propre politique de confidentialité s'applique à ce qu'il reçoit. Selon votre choix, il s'agit de Google (Gemini) ou d'Anthropic.

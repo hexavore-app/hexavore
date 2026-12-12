@@ -78,7 +78,7 @@ Toujours à la suite d'un geste de l'utilisateur :
 
 Rien d'autre : pas d'analytics, pas de vérification de mise à jour, pas de « ping » au démarrage. Le scan décode localement (zxing-cpp), sans service Google. Les requêtes à Open Food Facts ne portent aucun identifiant d'utilisateur. Toutes les adresses intégrées sont en HTTPS.
 
-Le formulaire Data Safety en découle : aucune donnée collectée ni partagée par l'application. Les envois au fournisseur d'IA sont faits par l'utilisateur, avec ses propres identifiants.
+Le formulaire « Sécurité des données » de la Play Console en découle, avec la définition de Google : **toute donnée qui quitte l'appareil par l'application est collectée**, même vers un service tiers, même sans jamais passer par un serveur du projet. Les photos, les phrases et les recherches sont donc **collectées**. Elles ne sont **pas partagées** : chaque envoi suit un geste de l'utilisateur, vers un service qu'il a choisi, ce que Google exclut du partage. Le rapport et la sauvegarde ne comptent pas : ils partent par une autre application, que l'utilisateur choisit. Les réponses à donner, champ par champ, sont dans [`fiche-play-store.md`](../tooling/fiche/fiche-play-store.md#sécurité-des-données). Un nouvel envoi change ce tableau, la politique et ces réponses dans la même pull request.
 
 ## Suppression
 

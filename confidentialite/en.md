@@ -1,6 +1,6 @@
 # Privacy policy
 
-*Last updated: October 25, 2026*
+*Last updated: December 13, 2026*
 
 Hexavore is a free and open-source food tracking app for Android. This page explains which data the app handles, where it goes, and how to erase it.
 
@@ -49,7 +49,7 @@ These requests carry no identifier: Open Food Facts cannot link them to you. The
 Only if you saved an API key, and each time you start an analysis:
 
 - **the photo of your meal**, scaled down to 1,024 pixels, **and/or the sentence you wrote**;
-- in **deep analysis**, excerpts of the app's food catalog: food names and nutrition values, nothing personal;
+- when the provider checks its estimates, excerpts of the app's food catalog: food names and nutrition values, nothing personal;
 - **your API key**, which identifies your account with that provider.
 
 The request goes straight from your phone to the provider: the project sees nothing of it. The provider bills these calls to your account, and its own privacy policy applies to what it receives. Depending on your choice, that is Google (Gemini) or Anthropic.
