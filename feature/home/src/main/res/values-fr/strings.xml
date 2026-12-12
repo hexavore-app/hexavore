@@ -75,6 +75,7 @@
 
     <!-- Un plat : plusieurs aliments entrés en une fois, situés par leur heure. -->
     <string name="home_dish_kcal">%1$d kcal</string>
+    <string name="home_new_dish_kcal">+%1$d kcal</string>
     <!-- Le plat entier est tapable. Ce libellé est ce que TalkBack annonce après
          « appuyer deux fois pour » : sans lui, il dirait « activer ». -->
     <string name="home_dish_edit">modifier ce plat</string>

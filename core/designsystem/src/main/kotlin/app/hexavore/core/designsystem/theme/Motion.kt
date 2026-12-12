@@ -32,6 +32,8 @@ data class Motion(
     val daySwipeMillis: Int,
     /** Le rebond de ce qui pousse, quand on le touche. */
     val growthBounceMillis: Int,
+    /** Le halo de l'accueil, quand un nouveau plat vient d'être noté. */
+    val newDishHaloMillis: Int,
 ) {
     companion object {
         /** Le cadre nominal. */
@@ -44,6 +46,7 @@ data class Motion(
                 contentStaggerMillis = 30,
                 daySwipeMillis = 200,
                 growthBounceMillis = 640,
+                newDishHaloMillis = 900,
             )
 
         /** Toutes les durées à zéro : le réglage existe pour des raisons vestibulaires. */
@@ -56,6 +59,7 @@ data class Motion(
                 contentStaggerMillis = 0,
                 daySwipeMillis = 0,
                 growthBounceMillis = 0,
+                newDishHaloMillis = 0,
             )
 
         /** Courbe des jauges et des apparitions de contenu. */

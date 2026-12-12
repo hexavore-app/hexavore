@@ -8,11 +8,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
 import app.hexavore.core.designsystem.component.AnnounceKeyAcceptance
 import app.hexavore.domain.ai.AcceptedKey
+import app.hexavore.domain.diary.NewDish
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
-/** Ce que l'accueil annonce une fois, dans sa barre du bas. Vide par défaut. */
+/**
+ * Ce que l'accueil annonce une fois : dans sa barre du bas, ou par le halo de l'hexagone
+ * pour un plat neuf. Vide par défaut.
+ */
 @Immutable
 data class HomeNews(
     /** Le jour où la dernière copie est partie, tant qu'elle n'a pas été dite. */
@@ -21,6 +25,9 @@ data class HomeNews(
     /** Une clé vient d'être acceptée sur l'écran des clés, ouvert depuis l'accueil. */
     val keyAccepted: AcceptedKey? = null,
     val onKeyAcceptedShown: () -> Unit = {},
+    /** Un plat neuf vient d'être noté sur l'écran de validation. */
+    val newDish: NewDish? = null,
+    val onNewDishShown: () -> Unit = {},
 )
 
 /**

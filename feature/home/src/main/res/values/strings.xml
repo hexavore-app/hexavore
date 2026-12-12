@@ -74,6 +74,7 @@
 
     <!-- A dish: several foods entered at once, placed by their time. -->
     <string name="home_dish_kcal">%1$d kcal</string>
+    <string name="home_new_dish_kcal">+%1$d kcal</string>
     <!-- The whole dish is tappable. This label is what TalkBack announces after
          "double-tap to": without it, it would say "activate". -->
     <string name="home_dish_edit">edit this dish</string>

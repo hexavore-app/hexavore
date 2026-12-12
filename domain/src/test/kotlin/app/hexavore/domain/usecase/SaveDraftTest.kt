@@ -4,8 +4,10 @@ import app.hexavore.core.testing.FixedClock
 import app.hexavore.core.testing.InMemoryDiaryRepository
 import app.hexavore.core.testing.InMemoryFavoriteDishes
 import app.hexavore.core.testing.InMemoryFoodCatalog
+import app.hexavore.core.testing.InMemoryNewDishNews
 import app.hexavore.core.testing.SequentialIdGenerator
 import app.hexavore.domain.diary.JOUR
+import app.hexavore.domain.diary.NewDish
 import app.hexavore.domain.diary.brouillon
 import app.hexavore.domain.diary.ligne
 import kotlinx.coroutines.test.runTest
@@ -13,7 +15,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 
-/** Enregistrer un brouillon : noter un plat neuf, corriger un ancien, ou le vider. */
+/** Enregistrer un brouillon : noter un plat neuf, corriger un ancien, ou le vider. Seul le neuf s'annonce. */
 class SaveDraftTest {
     @Test
     fun `un brouillon neuf note un plat`() = runTest {
@@ -41,11 +43,28 @@ class SaveDraftTest {
         assertEquals(0, diary.dishes.size)
     }
 
+    @Test
+    fun `seul un plat neuf laisse une nouvelle, avec ses calories`() = runTest {
+        val id = save(brouillon(ligne("a")))!!
+        val noted = news.current
+        news.consume()
+
+        save(brouillon(ligne("b", nom = "Pois"), dishId = id))
+        val corrected = news.current
+        save(brouillon(dishId = id))
+
+        assertEquals(NewDish(kcal = brouillon(ligne("a")).kcal), noted)
+        assertNull(corrected, "une correction ne se fête pas")
+        assertNull(news.current, "un plat vidé non plus")
+    }
+
     private val diary = InMemoryDiaryRepository()
+    private val news = InMemoryNewDishNews()
     private val clock = FixedClock.atNoon(JOUR)
     private val ids = SequentialIdGenerator("draft")
     private val save = SaveDraft(
         log = LogDish(diary, InMemoryFoodCatalog(), InMemoryFavoriteDishes(), clock, ids),
         update = UpdateDish(diary, ids),
+        news = news,
     )
 }

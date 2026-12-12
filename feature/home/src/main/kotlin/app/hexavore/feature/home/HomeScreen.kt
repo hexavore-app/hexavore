@@ -84,6 +84,9 @@ fun HomeRoute(routes: HomeRoutes) {
     val accepted by acceptance.accepted.collectAsStateWithLifecycle()
     val noticeViewModel: NoticeViewModel = hiltViewModel()
     val notices by noticeViewModel.notices.collectAsStateWithLifecycle()
+    // Le plat neuf : on revient ici depuis la validation.
+    val newDishViewModel: NewDishViewModel = hiltViewModel()
+    val newDish by newDishViewModel.newDish.collectAsStateWithLifecycle()
 
     // Le tour guidé du premier lancement, posé sur cet écran ; les éléments déposent leur
     // position dans [anchors].
@@ -119,6 +122,8 @@ fun HomeRoute(routes: HomeRoutes) {
             onCopyShown = viewModel::onCopyShown,
             keyAccepted = accepted,
             onKeyAcceptedShown = acceptance::onShown,
+            newDish = newDish,
+            onNewDishShown = newDishViewModel::onShown,
         ),
     )
 }
@@ -209,6 +214,9 @@ fun HomeScreen(
     val swipe = rememberDaySwipe()
     val snackbarHostState = rememberUndoBar(pendingUndo, actions.onUndo, actions.onUndoExpired)
     AnnonceLesNouvelles(news, snackbarHostState)
+    // Ici, pas sur l'hexagone : la nouvelle se consomme même quand il n'est pas affiché.
+    val halo = rememberNewDishHalo(news.newDish, news.onNewDishShown)
+    val figure = remember(focus, halo) { DayFigure(focus, halo) }
 
     // Le Scaffold, puis ce qui le recouvre : le voile du tour doit couvrir aussi la barre
     // du bas.
@@ -254,7 +262,7 @@ fun HomeScreen(
                             state = state,
                             dishStyle = dishStyle,
                             actions = actions,
-                            focus = focus,
+                            figure = figure,
                             favoriteNameTaken = favoriteNameTaken,
                             onDismissFavoriteError = onDismissFavoriteError,
                             today = today,
@@ -296,7 +304,7 @@ private fun LoadedDay(
     state: HomeUiState,
     dishStyle: DishDisplayStyle,
     actions: HomeActions,
-    focus: MacroFocus,
+    figure: DayFigure,
     favoriteNameTaken: Boolean,
     onDismissFavoriteError: () -> Unit,
     today: LocalDate,
@@ -308,7 +316,7 @@ private fun LoadedDay(
             content = state,
             style = dishStyle,
             actions = actions,
-            focus = focus,
+            figure = figure,
             favoriteNameTaken = favoriteNameTaken,
             onDismissFavoriteError = onDismissFavoriteError,
             today = today,
@@ -423,7 +431,7 @@ internal fun DayContent(
     content: HomeUiState.Content,
     style: DishDisplayStyle,
     actions: HomeActions,
-    focus: MacroFocus,
+    figure: DayFigure,
     favoriteNameTaken: Boolean,
     onDismissFavoriteError: () -> Unit,
     today: LocalDate,
@@ -434,7 +442,7 @@ internal fun DayContent(
     if (goal != null) {
         // L'ancre du tour tient le bloc de la journee.
         Box(modifier = Modifier.tourAnchorOrNot(anchors, TourTarget.DAY)) {
-            MacroBlock(summary, goal, focus, anchors)
+            MacroBlock(summary, goal, figure.focus, figure.halo, anchors)
         }
     } else {
         // Sans objectif : une invitation ; avant le premier objectif : une explication.
