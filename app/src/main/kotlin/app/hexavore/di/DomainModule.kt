@@ -2,6 +2,7 @@ package app.hexavore.di
 
 import app.hexavore.domain.diary.DiaryRepository
 import app.hexavore.domain.diary.FavoriteDishes
+import app.hexavore.domain.diary.NewDishNews
 import app.hexavore.domain.diary.SelectedDay
 import app.hexavore.domain.food.FoodUsage
 import app.hexavore.domain.goal.Goals
@@ -58,7 +59,7 @@ object DomainModule {
     fun updateDish(diary: DiaryRepository, ids: IdGenerator): UpdateDish = UpdateDish(diary, ids)
 
     @Provides
-    fun saveDraft(log: LogDish, update: UpdateDish): SaveDraft = SaveDraft(log, update)
+    fun saveDraft(log: LogDish, update: UpdateDish, news: NewDishNews): SaveDraft = SaveDraft(log, update, news)
 
     @Provides
     fun deleteDish(diary: DiaryRepository): DeleteDish = DeleteDish(diary)

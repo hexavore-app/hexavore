@@ -46,7 +46,13 @@ import kotlin.math.roundToInt
  * le repère de cette boîte.
  */
 @Composable
-internal fun MacroBlock(summary: DaySummary, goal: DailyGoal, focus: MacroFocus, anchors: TourAnchors? = null) {
+internal fun MacroBlock(
+    summary: DaySummary,
+    goal: DailyGoal,
+    focus: MacroFocus,
+    halo: HaloState,
+    anchors: TourAnchors? = null,
+) {
     var zone by remember { mutableStateOf<LayoutCoordinates?>(null) }
     var figure by remember { mutableStateOf(Rect.Zero) }
 
@@ -59,6 +65,7 @@ internal fun MacroBlock(summary: DaySummary, goal: DailyGoal, focus: MacroFocus,
                 summary = summary,
                 dailyGoal = goal,
                 focus = focus,
+                halo = halo,
                 onFigure = { coords -> figure = zone?.localBoundingBoxOf(coords) ?: Rect.Zero },
                 anchors = anchors,
             )
@@ -84,13 +91,14 @@ internal fun MacroBlock(summary: DaySummary, goal: DailyGoal, focus: MacroFocus,
 
 /**
  * L'hexagone, puis le restant en grand (sous la figure : au centre, il serait recouvert).
- * Un dépassement s'affiche en négatif, sans alerte.
+ * Un dépassement s'affiche en négatif, sans alerte. Un plat neuf y fait passer le halo.
  */
 @Composable
 private fun RemainingBlock(
     summary: DaySummary,
     dailyGoal: DailyGoal,
     focus: MacroFocus,
+    halo: HaloState,
     onFigure: (LayoutCoordinates) -> Unit,
     anchors: TourAnchors? = null,
 ) {
@@ -112,7 +120,9 @@ private fun RemainingBlock(
             quarters = summary.quarters(dailyGoal),
             modifier = Modifier
                 .onGloballyPositioned(onFigure)
-                .tourAnchorOrNot(anchors, TourTarget.HEXAGON),
+                .tourAnchorOrNot(anchors, TourTarget.HEXAGON)
+                // Après la mesure : la bulle s'ancre sur l'hexagone au repos, pas sur son battement.
+                .newDishHalo(halo),
             // Le tour l'emporte sur le doigt pendant qu'il parle.
             selected = anchors?.spotlight ?: focus.macro,
             label = { actions.getValue(it) },

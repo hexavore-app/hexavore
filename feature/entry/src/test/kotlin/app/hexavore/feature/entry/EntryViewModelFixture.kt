@@ -9,6 +9,7 @@ import app.hexavore.core.testing.InMemoryDishPhotos
 import app.hexavore.core.testing.InMemoryFavoriteDishes
 import app.hexavore.core.testing.InMemoryFoodCatalog
 import app.hexavore.core.testing.InMemoryGoals
+import app.hexavore.core.testing.InMemoryNewDishNews
 import app.hexavore.core.testing.InMemoryProfiles
 import app.hexavore.core.testing.InMemorySelectedDay
 import app.hexavore.core.testing.RecordedReports
@@ -179,7 +180,11 @@ internal abstract class EntryViewModelFixture {
             keptDraftPhoto = KeptDraftPhoto(depot),
         ),
         getDaySummary = GetDaySummary(diary, objectifs, clock),
-        saveDraft = SaveDraft(LogDish(diary, catalogue, favoris, clock, ids), UpdateDish(diary, ids)),
+        saveDraft = SaveDraft(
+            log = LogDish(diary, catalogue, favoris, clock, ids),
+            update = UpdateDish(diary, ids),
+            news = InMemoryNewDishNews(),
+        ),
         favorites = DraftFavorites(
             saveFavoriteDish = SaveFavoriteDish(favoris, ids),
             removeFavoriteDish = RemoveFavoriteDish(favoris),

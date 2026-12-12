@@ -18,6 +18,7 @@ import app.hexavore.core.uitesting.assertAccessible
 import app.hexavore.core.uitesting.setEcran
 import app.hexavore.domain.diary.DaySummary
 import app.hexavore.domain.diary.DishId
+import app.hexavore.domain.diary.NewDish
 import app.hexavore.domain.goal.Goal
 import app.hexavore.domain.nutrition.Macro
 import app.hexavore.domain.usecase.GetDaySummary
@@ -194,6 +195,25 @@ class HomeScreenTest {
         assertEquals(listOf(plat), ouverts.tous)
     }
 
+    @Test
+    fun `un plat neuf joue son halo, puis la nouvelle est consommee`() {
+        val joue = Compteur()
+        montre(contenu(journee(aujourdHui, plats = true)), nouvelles = platNeuf(joue))
+
+        compose.waitForIdle()
+        assertEquals(1, joue.fois)
+        compose.onNodeWithTag(HomeTestTags.REMAINING).assertIsDisplayed()
+    }
+
+    @Test
+    fun `sans hexagone, la nouvelle est consommee quand meme`() {
+        val joue = Compteur()
+        montre(contenu(journee(aujourdHui, objectif = null)), nouvelles = platNeuf(joue))
+
+        compose.waitForIdle()
+        assertEquals(1, joue.fois)
+    }
+
     private fun montre(
         etat: HomeUiState,
         actions: HomeActions = actionsMuettes(),
@@ -201,6 +221,7 @@ class HomeScreenTest {
         onBackToToday: () -> Unit = {},
         ia: Boolean = true,
         progres: ProgressPanel = ProgressPanel(),
+        nouvelles: HomeNews = HomeNews(),
     ) = compose.setEcran {
         HomeScreen(
             state = etat,
@@ -211,8 +232,11 @@ class HomeScreenTest {
             today = aujourdHui,
             onBackToToday = onBackToToday,
             progress = progres,
+            news = nouvelles,
         )
     }
+
+    private fun platNeuf(joue: Compteur) = HomeNews(newDish = NewDish(kcal = 420.0), onNewDishShown = joue.rappel)
 
     private fun contenu(resume: DaySummary) = HomeUiState.Content(resume)
 
