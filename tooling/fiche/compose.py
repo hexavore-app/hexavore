@@ -1,10 +1,12 @@
 # -*- coding: utf-8 -*-
 """Les elements graphiques de la fiche Play Store, fabriques depuis les sources.
 
-    python tooling/fiche/compose.py --work <dossier> --font <Roboto-Regular.ttf>
+    python tooling/fiche/compose.py --work <dossier> --font <Inter-SemiBold.ttf> \\
+        --title-font <SpaceGrotesk-Bold.ttf>
 
-Produit, par langue : huit montages 1080x1920 (bandeau puis telephone) et une
-image de presentation 1024x500. Et une fois : l'icone 512x512.
+Produit, par langue : huit fiches « Affiche » 1080x1920 (un aplat, un titre, le
+telephone penche) et une image de presentation 1024x500. Et une fois : l'icone
+512x512.
 
 **Rien n'est recopie a la main.** Les six teintes viennent de `colors.xml`, la
 geometrie de l'hexagone de `ic_launcher_foreground.xml`. Une icone redessinee
@@ -12,17 +14,16 @@ dans ce fichier aurait diverge de celle de l'application des la premiere
 retouche, et personne ne l'aurait vu avant de comparer les deux sur un
 telephone.
 
-**Le format du Play Store est plus court qu'un telephone.** La Console exige du
-16:9 ou du 9:16, alors que les appareils recents sont en 9:20. Le montage
-resout cela sans rogner : le canevas est en 9:16, et la capture y tient entiere,
-a l'echelle, sous sa phrase.
+**Le telephone deborde du bas, et c'est voulu.** Les deux mots du titre et la
+phrase portent le message ; l'ecran en dessous en est la preuve, pas besoin de le
+voir jusqu'au bout. La maquette (« Hexavore -- fiches Play Store », jeu C) le
+montre ainsi.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
-import re
 import subprocess
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -33,24 +34,34 @@ COLORS = DESIGN / "values" / "colors.xml"
 FOREGROUND = DESIGN / "drawable" / "ic_launcher_foreground.xml"
 ANDROID_NS = "{http://schemas.android.com/apk/res/android}"
 
-# Le canevas d'une capture montee, et le format que la Console accepte.
+# Le canevas d'une fiche, et le format que la Console accepte.
 CANVAS = (1080, 1920)
-# La capture, posee sous sa phrase. Sa largeur decoule de sa hauteur : un
-# telephone garde ses proportions, sinon l'interface ment sur ses espacements.
-SHOT_HEIGHT = 1500
-SHOT_TOP = 350
-CORNER = 44
-CAPTION_TOP = 96
-CAPTION_SIZE = 62
-CAPTION_WIDTH = 880
-# Le renvoi d'une phrase qui porte un asterisque, sous la capture : la place qui reste
-# entre le bas du telephone (SHOT_TOP + SHOT_HEIGHT) et le bord du canevas. Petit, et
-# lisible quand meme : une promesse a asterisque dont on ne lit pas le renvoi est une
-# promesse sans renvoi.
-NOTE_TOP = 1856
-NOTE_SIZE = 24
-NOTE_WIDTH = 960
-NOTE_HEIGHT = 58
+# La fiche « Affiche » est dessinee au quart (270 x 480) dans la maquette : chaque
+# mesure ci-dessous en est le quadruple.
+INK = "#08080C"
+TITLE_LEFT = 72
+TITLE_TOP = 88
+TITLE_SIZE = 176
+TITLE_LINE = 162
+TITLE_KERNING = -6.4
+TITLE_WIDTH = 960
+PHRASE_LEFT = 80
+PHRASE_TOP = 456
+PHRASE_SIZE = 44
+PHRASE_LINE = 57
+PHRASE_WIDTH = 800
+# Le telephone : un ecran au cadre noir, penche, qui deborde du bas de la fiche.
+PHONE_WIDTH = 824
+PHONE_BORDER = 16
+PHONE_CORNER = 96
+PHONE_TILT = 7
+PHONE_LEFT = (88, 176)
+PHONE_TOP = 648
+# La premiere fiche porte un renvoi : son telephone descend pour lui laisser la place.
+PHONE_TOP_WITH_NOTE = 736
+SHADOW_OFFSET = 96
+SHADOW_BLUR = 100
+SHADOW_OPACITY = 0.45
 
 FEATURE = (1024, 500)
 
@@ -120,90 +131,117 @@ def icon(out: Path) -> Path:
     return out
 
 
-def rounded_shot(shot: Path, target: Path, height: int) -> tuple[int, int]:
-    """La capture, mise a l'echelle et aux coins arrondis, avec un lisere.
-
-    Le lisere separe un ecran presque noir d'un fond presque noir. Sans lui, la
-    capture flotte sans bord et on ne voit plus ou commence le telephone.
-    """
+def size_of(image: Path) -> tuple[int, int]:
     probe = subprocess.run(
-        ["magick", "identify", "-format", "%w %h", str(shot)],
+        ["magick", "identify", "-format", "%w %h", str(image)],
         capture_output=True, check=True, text=True,
     ).stdout.split()
-    width = round(int(probe[0]) * height / int(probe[1]))
-    edge = palette()["neon_outline"] if "neon_outline" in palette() else "#2A2A3A"
+    return int(probe[0]), int(probe[1])
 
+
+def phone(shot: Path, target: Path, tilt: int) -> tuple[int, int]:
+    """La capture dans son cadre noir aux coins arrondis, penchee de `tilt` degres.
+
+    La largeur est fixe et la hauteur en decoule : un telephone garde ses
+    proportions, sinon l'interface ment sur ses espacements.
+    """
+    width, height = size_of(shot)
+    screen = (PHONE_WIDTH, round(height * PHONE_WIDTH / width))
+    outer = (screen[0] + 2 * PHONE_BORDER, screen[1] + 2 * PHONE_BORDER)
+    inner = PHONE_CORNER - PHONE_BORDER
     run(
-        shot, "-resize", f"{width}x{height}!",
+        "-size", f"{outer[0]}x{outer[1]}", "xc:none",
+        "-fill", INK, "-draw", f"roundrectangle 0,0,{outer[0] - 1},{outer[1] - 1},{PHONE_CORNER},{PHONE_CORNER}",
+        "(", shot, "-resize", f"{screen[0]}x{screen[1]}!",
         "(", "+clone", "-alpha", "transparent", "-background", "none",
-        "-fill", "white", "-draw", f"roundrectangle 0,0,{width - 1},{height - 1},{CORNER},{CORNER}", ")",
-        "-compose", "DstIn", "-composite",
-        "-compose", "over",
-        "-fill", "none", "-stroke", edge, "-strokewidth", "3",
-        "-draw", f"roundrectangle 1,1,{width - 2},{height - 2},{CORNER},{CORNER}",
+        "-fill", "white", "-draw", f"roundrectangle 0,0,{screen[0] - 1},{screen[1] - 1},{inner},{inner}", ")",
+        "-compose", "DstIn", "-composite", ")",
+        "-compose", "over", "-geometry", f"+{PHONE_BORDER}+{PHONE_BORDER}", "-composite",
+        "-background", "none", "-rotate", str(tilt),
         target,
     )
-    return width, height
+    return outer
 
 
-def montage(shot: Path, caption: str, font: Path, out: Path, accent: str, note: str | None = None) -> Path:
-    """Un bandeau de texte, puis la capture, et le renvoi s'il y en a un. Le format de la fiche.
+def title_lines(title: str, font: Path, work: Path) -> list[Path]:
+    """Le titre, une image par ligne : l'interligne serre de la maquette (0,92) se pose
+    a la main, ImageMagick n'en connait pas d'aussi court."""
+    lines = []
+    for index, text in enumerate(title.split("\n")):
+        line = work.with_suffix(f".title{index}.png")
+        run(
+            "-background", "none", "-fill", INK, "-font", font, "-pointsize", str(TITLE_SIZE),
+            "-kerning", str(TITLE_KERNING), f"label:{text}", "-trim", "+repage", line,
+        )
+        if size_of(line)[0] > TITLE_WIDTH:
+            raise SystemExit(f"Titre trop large pour la fiche : {text!r}")
+        lines.append(line)
+    return lines
 
-    Le degrade et la lueur ne sont pas du decor : une capture presque noire
-    posee sur un fond noir disparait dans la vignette de resultat de recherche,
-    qui est l'endroit ou cette image travaille.
 
-    **Le renvoi est sur l'image, et non dans la description seule** : une
-    capture se voit sans la description, et « illimitee* » sans son renvoi dirait
-    plus que ce que l'offre gratuite de Google tient.
+def poster(
+    shot: Path, fiche: dict[str, str], fonts: tuple[Path, Path], out: Path, background: str, index: int,
+) -> Path:
+    """Une fiche « Affiche » : un aplat d'une teinte de compteur, deux mots en tres
+    grand, une phrase, et le telephone penche qui deborde du bas.
+
+    **Le renvoi est sur l'image, et non dans la description seule** : une fiche se
+    voit sans la description, et « gratuite* » sans son renvoi dirait plus que ce
+    que l'offre gratuite de Google tient.
     """
-    tints = palette()
+    title_font, font = fonts
+    phrase = fiche["phrase"]
+    note = fiche.get("renvoi")
+    if ("*" in phrase) != (note is not None):
+        raise SystemExit(f"Un asterisque sans renvoi, ou l'inverse : {phrase!r}")
+
     work = out.parent / f".{out.stem}"
+    tilt = PHONE_TILT if index % 2 else -PHONE_TILT
     device = work.with_suffix(".device.png")
-    width, height = rounded_shot(shot, device, SHOT_HEIGHT)
-    left = (CANVAS[0] - width) // 2
+    outer = phone(shot, device, tilt)
+    rotated = size_of(device)
+    # La maquette penche le telephone autour de son centre : on garde ce centre.
+    top = PHONE_TOP_WITH_NOTE if note else PHONE_TOP
+    centre = (PHONE_LEFT[index % 2] + outer[0] // 2, top + outer[1] // 2)
+    at = (centre[0] - rotated[0] // 2, centre[1] - rotated[1] // 2)
 
-    background = work.with_suffix(".bg.png")
-    run(
-        "-size", f"{CANVAS[0]}x{CANVAS[1]}",
-        f"gradient:{tints['neon_surface_variant'] if 'neon_surface_variant' in tints else '#161622'}-{tints['neon_background']}",
-        background,
-    )
-
-    glow = work.with_suffix(".glow.png")
+    layer = work.with_suffix(".layer.png")
     run(
         "-size", f"{CANVAS[0]}x{CANVAS[1]}", "xc:none",
-        "-fill", accent, "-draw",
-        f"roundrectangle {left - 6},{SHOT_TOP - 6},{left + width + 6},{SHOT_TOP + height + 6},{CORNER},{CORNER}",
-        "-blur", "0x26", "-channel", "A", "-evaluate", "multiply", "0.32", "+channel",
-        glow,
+        device, "-geometry", f"+{at[0]}+{at[1]}", "-composite", layer,
     )
-
-    label = work.with_suffix(".caption.png")
+    # L'ombre, floutee sur une image reduite : le meme rendu, en une seconde au lieu
+    # d'une minute.
+    shadow = work.with_suffix(".shadow.png")
     run(
-        "-background", "none", "-fill", "#EDEDF5", "-font", font,
-        "-pointsize", str(CAPTION_SIZE), "-size", f"{CAPTION_WIDTH}x190",
-        "-gravity", "center", f"caption:{caption}",
-        label,
+        layer, "-fill", "black", "-colorize", "100",
+        "-channel", "A", "-evaluate", "multiply", str(SHADOW_OPACITY), "+channel",
+        "-resize", "25%", "-blur", f"0x{SHADOW_BLUR // 4}", "-resize", f"{CANVAS[0]}x{CANVAS[1]}!",
+        shadow,
     )
 
-    layers = [
-        background,
-        glow, "-geometry", "+0+0", "-composite",
-        device, "-geometry", f"+{left}+{SHOT_TOP}", "-composite",
-        label, "-geometry", f"+{(CANVAS[0] - CAPTION_WIDTH) // 2}+{CAPTION_TOP}", "-composite",
+    words = title_lines(fiche["titre"], title_font, work)
+    text = work.with_suffix(".phrase.png")
+    run(
+        "-background", "none", "-fill", INK, "-font", font, "-pointsize", str(PHRASE_SIZE),
+        "-interline-spacing", str(PHRASE_LINE - round(PHRASE_SIZE * 1.21)),
+        "-size", f"{PHRASE_WIDTH}x", f"caption:{phrase}" + (f"\n{note}" if note else ""),
+        text,
+    )
+
+    layers: list[str | Path] = [
+        "-size", f"{CANVAS[0]}x{CANVAS[1]}", f"xc:{background}",
+        shadow, "-geometry", f"+0+{SHADOW_OFFSET}", "-composite",
+        layer, "-geometry", "+0+0", "-composite",
     ]
-    footnote = work.with_suffix(".note.png")
-    if note:
-        run(
-            "-background", "none", "-fill", "#9A9AB0", "-font", font,
-            "-pointsize", str(NOTE_SIZE), "-size", f"{NOTE_WIDTH}x{NOTE_HEIGHT}",
-            "-gravity", "center", f"caption:{note}",
-            footnote,
-        )
-        layers += [footnote, "-geometry", f"+{(CANVAS[0] - NOTE_WIDTH) // 2}+{NOTE_TOP}", "-composite"]
-    run(*layers, out)
-    for temporary in (device, background, glow, label, footnote):
+    for row, word in enumerate(words):
+        # Chaque ligne centree dans sa hauteur d'interligne, comme le fait CSS.
+        height = size_of(word)[1]
+        layers += [word, "-geometry", f"+{TITLE_LEFT}+{TITLE_TOP + row * TITLE_LINE + (TITLE_LINE - height) // 2}",
+                   "-composite"]
+    layers += [text, "-geometry", f"+{PHRASE_LEFT}+{PHRASE_TOP}", "-composite"]
+    run(*layers, "-crop", f"{CANVAS[0]}x{CANVAS[1]}+0+0", "+repage", out)
+    for temporary in (device, layer, shadow, text, *words):
         temporary.unlink(missing_ok=True)
     return out
 
@@ -258,17 +296,18 @@ def feature_graphic(tagline: str, font: Path, out: Path) -> Path:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--work", required=True, type=Path)
-    parser.add_argument("--font", required=True, type=Path)
+    parser.add_argument("--font", required=True, type=Path, help="Inter SemiBold : les phrases.")
+    parser.add_argument("--title-font", required=True, type=Path, help="Space Grotesk Bold : les titres.")
     parser.add_argument("--captions", type=Path, default=Path(__file__).resolve().parent / "captions.json")
     options = parser.parse_args()
 
     captions = json.loads(options.captions.read_text(encoding="utf-8"))
     tints = palette()
-    # Dans l'ordre des captures : analyse, validation, pousse, accueil, quartier,
-    # journee, recherche, poids.
-    accents = [
-        tints["neon_sugars"], tints["neon_calories"], tints["neon_fiber"], tints["neon_calories"],
-        tints["neon_fiber"], tints["neon_protein"], tints["neon_carbs"], tints["neon_calories"],
+    # Les aplats suivent les teintes des compteurs, dans l'ordre des captures :
+    # analyse, validation, pousse, accueil, quartier, journee, recherche, poids.
+    backgrounds = [
+        tints["neon_calories"], tints["neon_fiber"], tints["neon_fat"], tints["neon_protein"],
+        tints["neon_sugars"], tints["neon_calories"], tints["neon_fat"], tints["neon_fiber"],
     ]
 
     store = options.work / "store"
@@ -279,12 +318,10 @@ def main() -> None:
         shots = sorted((options.work / "shots" / language).glob("*.png"))
         out = store / language
         out.mkdir(parents=True, exist_ok=True)
-        # Les renvois, par numero de capture a partir de 1 : celui que porte le nom du fichier.
-        notes = texts.get("notes", {})
+        fonts = (options.title_font, options.font)
         for index, shot in enumerate(shots):
-            caption = texts["captures"][index]
-            note = notes.get(str(index + 1))
-            print(montage(shot, caption, options.font, out / f"{shot.stem}.png", accents[index], note))
+            fiche = texts["fiches"][index]
+            print(poster(shot, fiche, fonts, out / f"{shot.stem}.png", backgrounds[index], index))
         print(feature_graphic(texts["tagline"], options.font, out / "presentation-1024x500.png"))
 
 

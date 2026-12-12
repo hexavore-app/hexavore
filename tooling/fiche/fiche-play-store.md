@@ -17,7 +17,8 @@ automatique, et c'est le prix à payer pour qu'un copier-coller soit fidèle.
 là où c'est vrai : la recherche CIQUAL et le journal fonctionnent sans réseau,
 le scan d'un produit inconnu et l'analyse par IA n'en sont pas capables.
 « Illimitée » ne s'écrit qu'avec son renvoi : l'offre gratuite de Google a un
-plafond quotidien, que la description et la sixième capture disent toutes deux.
+plafond quotidien, que la description dit. La première fiche, qui ne promet que
+« gratuite », dit avec quelle clé.
 
 **Ce qui se voit sans toucher décide.** La brève description et les deux ou trois
 premières captures portent l'accroche choisie (décembre 2026) : l'IA gratuite et

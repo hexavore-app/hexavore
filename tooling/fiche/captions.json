@@ -1,34 +1,78 @@
 {
   "fr": {
     "tagline": "Six compteurs.\nPas de compte, pas de publicité.",
-    "captures": [
-      "Une photo, et l'IA gratuite\nfait les comptes*",
-      "Tu vérifies,\nc'est noté",
-      "Note tes repas,\nregarde-les pousser",
-      "Six repères,\npas seulement les calories",
-      "Chaque quartier dit\nce qui l'a rempli",
-      "Ta journée,\nplat par plat",
-      "3 484 aliments,\nmême sans réseau",
-      "Ton poids,\net sa vraie tendance"
-    ],
-    "notes": {
-      "1": "*Avec une clé Google Gemini gratuite, dans la limite quotidienne fixée par Google, bien au-delà de ce que demandent tes repas."
-    }
+    "fiches": [
+      {
+        "titre": "PHOTO.\nCOMPTÉ.",
+        "phrase": "Une photo, et l’IA gratuite* fait les comptes.",
+        "renvoi": "* Avec une clé Google Gemini gratuite."
+      },
+      {
+        "titre": "VÉRIFIÉ.\nNOTÉ.",
+        "phrase": "Tu relis les lignes, tu valides."
+      },
+      {
+        "titre": "ÇA\nPOUSSE.",
+        "phrase": "Note tes repas, regarde-les pousser."
+      },
+      {
+        "titre": "SIX\nREPÈRES.",
+        "phrase": "Pas seulement les calories."
+      },
+      {
+        "titre": "QUI A\nREMPLI ?",
+        "phrase": "Chaque quartier dit ce qui l’a rempli."
+      },
+      {
+        "titre": "PLAT PAR\nPLAT.",
+        "phrase": "Ta journée, repas après repas."
+      },
+      {
+        "titre": "3 484\nALIMENTS.",
+        "phrase": "Même sans réseau."
+      },
+      {
+        "titre": "LA VRAIE\nTENDANCE.",
+        "phrase": "Ton poids, sans les à-coups de la balance."
+      }
+    ]
   },
   "en": {
     "tagline": "Six counters.\nNo account, no ads.",
-    "captures": [
-      "One photo, and a free AI\ndoes the counting*",
-      "You check,\nit's logged",
-      "Log your meals,\nwatch them grow",
-      "Six targets,\nnot just calories",
-      "Each section says\nwhat filled it",
-      "Your day,\nmeal by meal",
-      "3,484 foods,\nno connection needed",
-      "Your weight,\nand its real trend"
-    ],
-    "notes": {
-      "1": "*With a free Google Gemini key, within the daily limit set by Google, way beyond what your meals need."
-    }
+    "fiches": [
+      {
+        "titre": "SNAP.\nCOUNTED.",
+        "phrase": "One photo, and a free AI* does the counting.",
+        "renvoi": "* With a free Google Gemini key."
+      },
+      {
+        "titre": "CHECKED.\nLOGGED.",
+        "phrase": "You review the lines, you confirm."
+      },
+      {
+        "titre": "WATCH IT\nGROW.",
+        "phrase": "Log your meals, watch them grow."
+      },
+      {
+        "titre": "SIX\nTARGETS.",
+        "phrase": "Not just calories."
+      },
+      {
+        "titre": "WHAT\nFILLED IT?",
+        "phrase": "Each section says what filled it."
+      },
+      {
+        "titre": "MEAL BY\nMEAL.",
+        "phrase": "Your day, one meal after another."
+      },
+      {
+        "titre": "3,484\nFOODS.",
+        "phrase": "Even offline."
+      },
+      {
+        "titre": "THE REAL\nTREND.",
+        "phrase": "Your weight, without the scale's ups and downs."
+      }
+    ]
   }
 }

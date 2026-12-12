@@ -1,13 +1,15 @@
 # La fiche Play Store, fabriquée et non capturée à la main
 
-Huit captures par langue, montées sous leur phrase, plus l'icône et l'image de
+Huit fiches par langue, au dessin « Affiche » (un aplat d'une teinte de compteur,
+deux mots en très grand, une phrase, le téléphone penché), plus l'icône et l'image de
 présentation. Tout se refait d'une commande, et c'est le but : une fiche se
 refait à chaque version qui change un écran, et personne ne reprend seize
 captures à la main deux fois.
 
 Les textes de la fiche sont dans [fiche-play-store.md](fiche-play-store.md), les
-phrases des captures dans [captions.json](captions.json). Une phrase qui porte un
-astérisque y a son renvoi, sous `notes`, que `compose.py` pose en pied d'image.
+titres et les phrases des fiches dans [captions.json](captions.json). Une phrase qui
+porte un astérisque y a son `renvoi`, que `compose.py` pose sous elle : sans lui, il
+s'arrête. Il s'arrête aussi sur un titre trop large pour la fiche.
 
 ## Ce que la chaîne fait
 
@@ -25,7 +27,7 @@ astérisque y a son renvoi, sous `notes`, que `compose.py` pose en pied d'image.
    franchir l'onboarding.
 3. **`shoot.py`** prépare l'émulateur, sème par l'import de sauvegarde, puis
    atteint et capture les huit écrans.
-4. **`compose.py`** monte chaque capture sous sa phrase, et fabrique l'icône et
+4. **`compose.py`** monte chaque capture en fiche « Affiche », et fabrique l'icône et
    l'image de présentation depuis les vecteurs du design system.
 
 Les deux premiers ont leurs tests dans `tests/`, joués par la CI :
@@ -97,19 +99,25 @@ Une clé gratuite de Google AI Studio suffit : le tir n'appelle pas l'IA.
 **ImageMagick 7 avec librsvg**, pour convertir les vecteurs de l'icône.
 `magick -list format | grep RSVG` doit répondre.
 
-**Roboto**, que l'émulateur porte déjà :
-
-```bash
-adb exec-out cat /system/fonts/Roboto-Regular.ttf > /tmp/Roboto-Regular.ttf
-```
-
-C'est la police des captures elles-mêmes, et elle est sous licence Apache 2.0.
+**Deux polices, celles de la maquette**, toutes deux sous licence OFL et absentes du
+dépôt : **Inter SemiBold** pour les phrases (celle de l'application, en fichiers fixes
+sur [rsms.me/inter](https://rsms.me/inter/) ; le `inter_variable.ttf` du dépôt rendrait
+la graisse normale), et **Space Grotesk Bold** pour les titres
+(`fonts/ttf/static/SpaceGrotesk-Bold.ttf` du dépôt
+[floriankarsten/space-grotesk](https://github.com/floriankarsten/space-grotesk)).
 
 ## Tirer
 
 Si un autre émulateur tourne, `export ANDROID_SERIAL=emulator-5556` (le numéro
 de l'AVD de tir) avant tout : `driver.py` parle au seul appareil qu'adb lui
-désigne.
+désigne. Hors de Windows, `export ADB="$(command -v adb)"` : sans elle, `driver.py`
+cherche `adb.exe` là où Android Studio le pose sous Windows.
+
+**Pousser les archives après le démarrage de l'émulateur.** Un démarrage rapide
+recharge l'instantané de la dernière session, carte SD comprise : des archives
+poussées avant un plantage reviennent à leur version précédente, et le tir sème une
+journée d'hier. L'accueil s'ouvre alors sur un aujourd'hui vide, et une célébration
+le masque.
 
 ```bash
 python tooling/fiche/demo_data.py --today "$(adb shell date +%Y-%m-%d | tr -d '\r')" --out /tmp/fiche/seed
@@ -118,7 +126,8 @@ python tooling/fiche/bootstrap_db.py --out /tmp/fiche/seed/hexavore.db
 # puis, une fois la base minimale poussée et l'application lancée :
 python tooling/fiche/shoot.py --language fr --work /tmp/fiche --reseed
 python tooling/fiche/shoot.py --language en --work /tmp/fiche --reseed
-python tooling/fiche/compose.py --work /tmp/fiche --font /tmp/Roboto-Regular.ttf
+python tooling/fiche/compose.py --work /tmp/fiche --font /tmp/Inter-SemiBold.ttf \
+    --title-font /tmp/SpaceGrotesk-Bold.ttf
 ```
 
 `--reseed` refait le semis par l'import et fige la base obtenue. Sans lui, la
