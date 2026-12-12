@@ -270,8 +270,8 @@
     <string name="tour_more_body">Un code-barres, les 3 484 aliments du catalogue (hors ligne), ou un plat déjà gardé. Pas besoin de clé pour ces trois-là.</string>
     <!-- La première fois qu'on parle de clé, et la plus importante : pourquoi un
          compte, ce qu'est une clé, ce que ça coûte. -->
-    <string name="tour_ai_title">Une IA gratuite, avec ton compte Google</string>
-    <string name="tour_ai_body">Hexavore n\'a ni serveur ni abonnement. Pour les phrases et les photos, il passe par Gemini, l\'IA de Google, avec ton compte. Tu récupères une clé (un code perso) et tu la colles ici. Gratuit, sans carte bancaire, deux minutes, une seule fois.</string>
+    <string name="tour_ai_title">Commence par ta clé IA gratuite</string>
+    <string name="tour_ai_body">Pour noter un repas en photo ou en une phrase, Hexavore passe par Gemini, l\'IA de Google, avec ton compte. Va chercher ta clé maintenant : gratuit, sans carte bancaire, deux minutes, une seule fois. La visite reprend à ton retour.</string>
     <string name="tour_degraded_title">Sans clé, deux options en moins</string>
     <string name="tour_degraded_body">Le champ et l\'appareil photo restent en rouge, mais tout le reste marche. Tu pourras ajouter une clé quand tu veux dans les réglages.</string>
     <string name="tour_next">Suivant</string>

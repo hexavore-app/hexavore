@@ -93,6 +93,8 @@ fun HomeRoute(routes: HomeRoutes) {
     val tourViewModel: TourViewModel = hiltViewModel()
     val tourStep by tourViewModel.step.collectAsStateWithLifecycle()
     val anchors = remember { TourAnchors() }
+    // Une cle deja posee saute l'etape qui invite a en poser une.
+    LaunchedEffect(tourStep, aiConfigured) { if (aiConfigured == true) tourViewModel.onKeyConfigured() }
 
     HomeScreen(
         state = state,
@@ -128,7 +130,7 @@ fun HomeRoute(routes: HomeRoutes) {
     )
 }
 
-/** Le tour guidé à jouer, ou `null`. « Configurer » le termine avant de naviguer. */
+/** Le tour guidé à jouer, ou `null`. « Obtenir ma clé » le met en pause avant de naviguer. */
 private fun tourOverlay(
     step: TourStep?,
     anchors: TourAnchors,
@@ -144,7 +146,7 @@ private fun tourOverlay(
             keyless = keyless,
             onNext = { viewModel.onNext(keyless) },
             onConfigureAi = {
-                // Une reponse : le tour ne revient pas.
+                // Une pause : le tour reprend au retour.
                 viewModel.onConfigure()
                 onConfigureAi()
             },

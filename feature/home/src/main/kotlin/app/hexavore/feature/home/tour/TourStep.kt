@@ -5,9 +5,11 @@ import app.hexavore.domain.nutrition.Macro
 import app.hexavore.feature.home.R
 
 /**
- * Les étapes du tour, dans l'ordre du récit : ce qu'on obtient, puis les six compteurs dans
- * le sens du cadran (calories en haut), puis les gestes, l'IA en avant-dernier. [DEGRADED]
- * ne paraît qu'à qui a refusé la clé, pour dire ce qu'il a perdu.
+ * Les étapes du tour, dans l'ordre du récit. **La clé d'abord** : sans elle, la photo et la
+ * phrase, que la fiche promet en premier, ne marchent pas, et la découvrir plus tard dans
+ * une barre rouge faisait croire à un piège. Puis ce qu'on obtient, les six compteurs dans
+ * le sens du cadran (calories en haut), et les gestes. [AI] ne paraît qu'à qui n'a pas de
+ * clé ; [DEGRADED], à la fin, qu'à qui l'a remise à plus tard, pour dire ce qu'il a perdu.
  */
 enum class TourStep(
     @StringRes val title: Int,
@@ -16,6 +18,9 @@ enum class TourStep(
     /** Le quartier mis en avant pendant l'étape, s'il y en a un. */
     val macro: Macro? = null,
 ) {
+    /** Sans ancre : c'est une proposition, pas une désignation. */
+    AI(R.string.tour_ai_title, R.string.tour_ai_body, null),
+
     DAY(R.string.tour_day_title, R.string.tour_day_body, TourTarget.DAY),
 
     CALORIES(R.string.tour_calories_title, R.string.tour_calories_body, TourTarget.HEXAGON, Macro.CALORIES),
@@ -33,16 +38,13 @@ enum class TourStep(
 
     SETTINGS(R.string.tour_settings_title, R.string.tour_settings_body, TourTarget.SETTINGS),
 
-    /** Sans ancre : c'est une proposition, pas une désignation. */
-    AI(R.string.tour_ai_title, R.string.tour_ai_body, null),
-
     DEGRADED(R.string.tour_degraded_title, R.string.tour_degraded_body, TourTarget.FIELD),
     ;
 
     /** L'étape d'après dans l'ordre de l'énumération, ou `null` à la fin. */
     fun next(keyless: Boolean): TourStep? = when (this) {
-        // Sans cle, le tour finit par ce qu'on vient de refuser.
-        AI -> DEGRADED.takeIf { keyless }
+        // Sans cle, le tour finit par ce qu'on a remis a plus tard.
+        SETTINGS -> DEGRADED.takeIf { keyless }
         DEGRADED -> null
         else -> entries[ordinal + 1]
     }

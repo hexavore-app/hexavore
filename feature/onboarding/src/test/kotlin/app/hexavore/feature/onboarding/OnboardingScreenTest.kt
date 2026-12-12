@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import app.hexavore.core.testing.FixedClock
+import app.hexavore.core.testing.FixedSystemLanguages
 import app.hexavore.core.testing.InMemoryGoals
 import app.hexavore.core.testing.InMemoryProfiles
 import app.hexavore.core.testing.InMemoryReminderSettings
@@ -24,6 +25,7 @@ import app.hexavore.domain.profile.Sex
 import app.hexavore.domain.profile.WeeklySessions
 import app.hexavore.domain.profile.WorkActivity
 import app.hexavore.domain.usecase.CalculateDailyGoal
+import app.hexavore.domain.usecase.ReviseGoal
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -60,13 +62,17 @@ class OnboardingScreenTest {
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
         modele = OnboardingViewModel(
-            profiles = InMemoryProfiles(),
-            weights = InMemoryWeightLog(),
-            goals = InMemoryGoals(),
+            revise = ReviseGoal(
+                InMemoryProfiles(),
+                InMemoryWeightLog(),
+                InMemoryGoals(),
+                clock,
+                SequentialIdGenerator("goal"),
+            ),
             calculate = CalculateDailyGoal(clock),
             clock = clock,
-            ids = SequentialIdGenerator("goal"),
             reminders = InMemoryReminderSettings(),
+            languages = FixedSystemLanguages(),
         )
     }
 

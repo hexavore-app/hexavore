@@ -269,8 +269,8 @@
     <string name="tour_more_body">A barcode, the 3,484 foods in the catalogue (offline), or a saved meal. No key needed for these three.</string>
     <!-- The first time a key is mentioned, and the one that matters most: why an
          account, what a key is, what it costs. -->
-    <string name="tour_ai_title">A free AI, with your Google account</string>
-    <string name="tour_ai_body">Hexavore has no server and no subscription. For sentences and photos, it uses Gemini, Google\'s AI, with your account. Grab a key (a personal code) and paste it here. Free, no card, two minutes, once.</string>
+    <string name="tour_ai_title">Start with your free AI key</string>
+    <string name="tour_ai_body">To log a meal from a photo or a sentence, Hexavore uses Gemini, Google\'s AI, with your own account. Grab your key now: free, no card, two minutes, once. The tour picks up when you\'re back.</string>
     <string name="tour_degraded_title">Without a key, two options are off</string>
     <string name="tour_degraded_body">The text field and the camera stay red, but everything else works. Add a key whenever you like in Settings.</string>
     <string name="tour_next">Next</string>

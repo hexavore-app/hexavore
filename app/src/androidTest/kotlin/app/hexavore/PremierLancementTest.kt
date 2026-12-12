@@ -114,6 +114,10 @@ class PremierLancementTest {
      */
     private fun traverseLeTour() {
         ecran.attend(HomeStrings.string.home_more_ways)
+        // La bulle de la cle ouvre le tour, et se remet a plus tard.
+        ecran.attend(HomeStrings.string.tour_ai_title)
+        ecran.seRepose()
+        ecran.appuieCommeUnDoigt(ecran.texte(HomeStrings.string.tour_later))
         ecran.attend(HomeStrings.string.tour_day_title)
         ecran.seRepose()
 

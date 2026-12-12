@@ -27,11 +27,12 @@
 
     <!-- Deux questions la ou il n'y en avait qu'une. -->
     <string name="profile_privacy">Everything here stays on your phone. No account, no server, nothing sent anywhere.</string>
-    <string name="profile_work_title">Your working day</string>
+    <string name="profile_work_title">Your weekday</string>
     <string name="profile_work_body">What you do most of the time, on weekdays. Workouts go just below, once and for all.</string>
     <string name="profile_work_desk">Sitting most of the day: office, driving, studying</string>
     <string name="profile_work_on_feet">On your feet, no heavy lifting: retail, service, teaching</string>
     <string name="profile_work_physical">Physical work: building, warehouse, farming</string>
+    <string name="profile_work_at_home">No job to describe: retired, at home, between jobs</string>
     <string name="profile_sessions_title">Workouts per week</string>
     <string name="profile_sessions_none">None</string>
     <string name="profile_sessions_max">%1$d and more</string>
@@ -218,8 +219,8 @@
          year. -->
     <string name="ai_get_title">Get a key</string>
     <string name="ai_get_close">Close</string>
-    <string name="ai_get_warning_title">You\'re about to leave Hexavore</string>
-    <string name="ai_get_warning_body">The key is created on the %1$s site. Nobody can do it for you: you need an account in your name, and %1$s gives you the key.</string>
+    <string name="ai_get_warning_title">A quick step on the %1$s site</string>
+    <string name="ai_get_warning_body">The key is made on the %1$s site, with your own account: %1$s gives it to you, then you come back here to paste it.</string>
     <string name="ai_get_warning_once">Two minutes, and only once.</string>
     <string name="ai_get_steps_title">What you\'ll do</string>
     <string name="ai_get_step_open">Tap the button below: the %1$s site opens in your browser.</string>
@@ -389,12 +390,6 @@
     <!-- The way back from "Don't show tips again". -->
     <string name="notices_tips_title">Tips when the app opens</string>
     <string name="notices_tips_body">Now and then, when you open the app, a tip you might not guess. Each one once, never two at a time.</string>
-
-    <!-- Deep analysis: the model queries the catalogue before concluding, instead of
-         letting a similarity score choose in its place. -->
-    <string name="ai_deep_title">Deep analysis</string>
-    <string name="ai_deep_body">The model digs through the catalogue and picks each food itself. Always on when the provider can use tools: without it, foods that aren\'t found would come back with no values.</string>
-    <string name="ai_deep_unavailable">This provider can\'t use tools. Foods it doesn\'t find will be estimated, and marked as estimates.</string>
 
     <!-- Les rappels : la seconde moitie de cet ecran. Ils sonnent dehors, la ou les
          pastilles se voient en ouvrant l'application. -->

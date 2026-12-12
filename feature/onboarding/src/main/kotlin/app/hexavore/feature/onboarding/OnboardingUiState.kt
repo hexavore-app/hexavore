@@ -6,6 +6,7 @@ import app.hexavore.domain.goal.TargetProblem
 import app.hexavore.domain.goal.checkTarget
 import app.hexavore.domain.profile.BodyMeasure
 import app.hexavore.domain.profile.Sex
+import app.hexavore.domain.profile.UnitSystem
 import app.hexavore.domain.profile.WeeklySessions
 import app.hexavore.domain.profile.WorkActivity
 import app.hexavore.domain.profile.implausibleMeasure
@@ -107,6 +108,11 @@ data class OnboardingAnswers(
 data class OnboardingUiState(
     /** Aujourd'hui, venu de l'état : les pastilles et les bornes de date en dépendent. */
     val today: LocalDate,
+    /**
+     * Les unités des champs, celles de la région de l'appareil. Les réponses restent en
+     * centimètres et en kilogrammes ; le profil enregistré garde ce choix.
+     */
+    val units: UnitSystem = UnitSystem.METRIC,
     val step: OnboardingStep = OnboardingStep.WELCOME,
     val answers: OnboardingAnswers = OnboardingAnswers(),
     val plan: GoalPlan? = null,

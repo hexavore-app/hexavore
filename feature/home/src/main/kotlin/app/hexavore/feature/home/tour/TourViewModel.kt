@@ -15,8 +15,9 @@ import javax.inject.Inject
 
 /**
  * Le déroulé du tour. Il reprend d'abord les plats d'exemple qu'un tour interrompu aurait
- * laissés. Le souvenir ne se pose qu'aux trois fins qui répondent (« Passer », « J'ai
- * compris », « Configurer ») : fermer l'application au milieu ne compte pas.
+ * laissés. Le souvenir ne se pose qu'aux fins qui répondent (« Passer », « J'ai
+ * compris », le bout du tour) : fermer l'application au milieu ne compte pas, et partir
+ * chercher une clé non plus.
  */
 @HiltViewModel
 class TourViewModel @Inject constructor(
@@ -58,8 +59,19 @@ class TourViewModel @Inject constructor(
         }
     }
 
-    /** Partir poser une clé répond au tour : il est fini. */
-    fun onConfigure() = onFinish()
+    /**
+     * Partir chercher une clé met le tour en pause, sans y répondre : au retour sur
+     * l'accueil, il reprend à l'étape d'après. Fermé entre-temps, il recommence au
+     * lancement suivant.
+     */
+    fun onConfigure() {
+        current.value = current.value?.next(keyless = false)
+    }
+
+    /** Une clé est là : l'étape qui invite à en poser une n'a plus lieu d'être. */
+    fun onKeyConfigured() {
+        if (current.value == TourStep.AI) current.value = TourStep.AI.next(keyless = false)
+    }
 
     private companion object {
         /**

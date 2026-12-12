@@ -1,6 +1,8 @@
 package app.hexavore.feature.onboarding
 
 import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -20,13 +22,18 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.hexavore.core.designsystem.component.NeonButton
@@ -49,24 +56,52 @@ import kotlin.math.roundToInt
 @Composable
 internal fun OnboardingRoute(onDone: () -> Unit, viewModel: OnboardingViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val askNotifications = rememberNotificationRequest(onSettled = { viewModel.onFinish(onDone) })
+    val finish = { viewModel.onFinish(onDone) }
+    val askNotifications = rememberNotificationRequest(onSettled = finish)
+    val context = LocalContext.current
+    var explaining by rememberSaveable { mutableStateOf(false) }
+    val onFinish = remember(context) {
+        { if (context.mustAskNotifications()) explaining = true else finish() }
+    }
+
+    if (explaining) {
+        NotificationRationaleDialog(
+            onAccept = {
+                explaining = false
+                askNotifications()
+            },
+            onDecline = {
+                explaining = false
+                finish()
+            },
+            onDismiss = { explaining = false },
+        )
+    }
 
     OnboardingScreen(
         state = state,
-        actions = remember(viewModel, askNotifications) {
+        actions = remember(viewModel, onFinish) {
             OnboardingActions(
                 onAnswers = viewModel::onAnswers,
                 onUseReachableDate = viewModel::onUseReachableDate,
                 onNext = viewModel::onNext,
                 onBack = viewModel::onBack,
-                onFinish = askNotifications,
+                onFinish = onFinish,
             )
         },
     )
 }
 
 /**
- * La permission de notifier, demandée au dernier geste, quand un rappel de repas a un sens.
+ * Vrai s'il reste une permission de notifier à demander : Android 13 et plus, pas encore
+ * accordée. Accordée d'avance, l'explication n'aurait rien à annoncer.
+ */
+private fun Context.mustAskNotifications(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+    ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) !=
+    PackageManager.PERMISSION_GRANTED
+
+/**
+ * La permission de notifier, demandée au dernier geste, après l'explication.
  * Accordée ou refusée, `onSettled` mène à l'accueil. Sous Android 13, rien à demander.
  */
 @Composable
@@ -95,7 +130,7 @@ internal fun OnboardingScreen(state: OnboardingUiState, actions: OnboardingActio
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val focus = LocalFocusManager.current
-    val blocked = state.blocker?.let { blockerMessage(it, state.answers) }
+    val blocked = state.blocker?.let { blockerMessage(it, state.answers, state.units) }
 
     BackHandler(enabled = state.step != OnboardingStep.WELCOME, onBack = actions.onBack)
 
@@ -123,12 +158,12 @@ internal fun OnboardingScreen(state: OnboardingUiState, actions: OnboardingActio
             ) {
                 when (state.step) {
                     OnboardingStep.WELCOME -> WelcomeStep(state.answers, actions.onAnswers)
-                    OnboardingStep.ABOUT_YOU -> AboutYouStep(state.answers, state.today, actions.onAnswers)
+                    OnboardingStep.ABOUT_YOU -> AboutYouStep(state.answers, state.today, state.units, actions.onAnswers)
                     OnboardingStep.ACTIVITY -> ActivityStep(state.answers, actions.onAnswers)
                     OnboardingStep.OBJECTIVE ->
-                        ObjectiveStep(state.answers, state.today, state.plan, actions.onAnswers)
+                        ObjectiveStep(state.answers, state.today, state.units, state.plan, actions.onAnswers)
 
-                    OnboardingStep.RESULT -> ResultStep(state.plan, state.answers.strategy, actions)
+                    OnboardingStep.RESULT -> ResultStep(state.plan, state.answers.strategy, state.units, actions)
                 }
                 if (state.failed) Body(stringResource(R.string.onboarding_save_failed), OnboardingTestTags.SAVE_FAILED)
             }
@@ -199,7 +234,7 @@ private fun Navigation(state: OnboardingUiState, actions: OnboardingActions, onB
  * atteignable est proposée plutôt qu'un refus.
  */
 @Composable
-private fun ResultStep(plan: GoalPlan?, strategy: GoalStrategy?, actions: OnboardingActions) {
+private fun ResultStep(plan: GoalPlan?, strategy: GoalStrategy?, units: UnitSystem, actions: OnboardingActions) {
     if (plan == null) {
         Body(stringResource(R.string.onboarding_result_unavailable), OnboardingTestTags.RESULT_UNAVAILABLE)
         return
@@ -218,7 +253,7 @@ private fun ResultStep(plan: GoalPlan?, strategy: GoalStrategy?, actions: Onboar
             )
         }
         // Le plancher a retenu tout le deficit : pas de date a proposer, et l'ecran le dit.
-        if (plan.withholdingFloorKcal != null) Pace(plan)
+        if (plan.withholdingFloorKcal != null) Pace(plan, units)
         if (plan.carbsBelowMinimum) Body(stringResource(R.string.onboarding_carbs_low))
 
         GoalLines(plan.goal, strategy)
@@ -241,18 +276,19 @@ private fun GoalLines(goal: DailyGoal, strategy: GoalStrategy?) {
 
 /** La phrase de la barre. Une valeur invraisemblable reprend celle de son champ. */
 @Composable
-private fun blockerMessage(blocker: OnboardingBlocker, answers: OnboardingAnswers): String = when (blocker) {
-    OnboardingBlocker.DISCLAIMER -> stringResource(R.string.onboarding_blocked_disclaimer)
-    OnboardingBlocker.IDENTITY -> stringResource(R.string.onboarding_blocked_identity)
-    OnboardingBlocker.AGE ->
-        stringResource(R.string.onboarding_blocked_age, BodyBounds.AGES.first, BodyBounds.AGES.last)
-    OnboardingBlocker.HEIGHT -> heightProblem(answers.heightCm, UnitSystem.METRIC)?.text.orEmpty()
-    OnboardingBlocker.WEIGHT ->
-        weightProblem(answers.currentWeightKg, answers.heightCm, UnitSystem.METRIC)?.text.orEmpty()
-    OnboardingBlocker.ACTIVITY -> stringResource(R.string.onboarding_blocked_activity)
-    OnboardingBlocker.OBJECTIVE -> stringResource(R.string.onboarding_blocked_objective)
-    OnboardingBlocker.TARGET -> targetProblem(answers.targetProblem, UnitSystem.METRIC)?.text.orEmpty()
-}
+private fun blockerMessage(blocker: OnboardingBlocker, answers: OnboardingAnswers, units: UnitSystem): String =
+    when (blocker) {
+        OnboardingBlocker.DISCLAIMER -> stringResource(R.string.onboarding_blocked_disclaimer)
+        OnboardingBlocker.IDENTITY -> stringResource(R.string.onboarding_blocked_identity)
+        OnboardingBlocker.AGE ->
+            stringResource(R.string.onboarding_blocked_age, BodyBounds.AGES.first, BodyBounds.AGES.last)
+        OnboardingBlocker.HEIGHT -> heightProblem(answers.heightCm, units)?.text.orEmpty()
+        OnboardingBlocker.WEIGHT ->
+            weightProblem(answers.currentWeightKg, answers.heightCm, units)?.text.orEmpty()
+        OnboardingBlocker.ACTIVITY -> stringResource(R.string.onboarding_blocked_activity)
+        OnboardingBlocker.OBJECTIVE -> stringResource(R.string.onboarding_blocked_objective)
+        OnboardingBlocker.TARGET -> targetProblem(answers.targetProblem, units)?.text.orEmpty()
+    }
 
 private val Macro.lineRes: Int
     get() = when (this) {

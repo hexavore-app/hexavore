@@ -58,6 +58,7 @@ internal val WorkActivity.labelRes: Int
         WorkActivity.DESK -> R.string.profile_work_desk
         WorkActivity.ON_FEET -> R.string.profile_work_on_feet
         WorkActivity.PHYSICAL -> R.string.profile_work_physical
+        WorkActivity.AT_HOME -> R.string.profile_work_at_home
     }
 
 /** « 5 et plus » pour la dernière : au-delà, la formule ne distingue plus. */

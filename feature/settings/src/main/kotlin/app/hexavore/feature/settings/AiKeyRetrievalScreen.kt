@@ -14,7 +14,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -68,7 +68,7 @@ internal fun AiKeyRetrievalScreen(provider: AiProvider, onClose: () -> Unit) {
                 .padding(horizontal = Spacing.screenMargin),
             verticalArrangement = Arrangement.spacedBy(Spacing.betweenCards),
         ) {
-            LeavingWarning(provider)
+            LeavingNotice(provider)
 
             Steps(provider)
 
@@ -101,13 +101,14 @@ internal fun AiKeyRetrievalScreen(provider: AiProvider, onClose: () -> Unit) {
 }
 
 /**
- * L'avertissement, dans la carte d'erreur avec son triangle : la couleur qui arrête l'œil,
- * et une forme avec.
+ * Ce qui va se passer : une étape sur le site du fournisseur, puis le retour ici. Une
+ * carte calme, pas une alerte : rien ne va mal, et un bandeau rouge faisait croire à une
+ * erreur ou à un danger au moment où l'on voulait justement que la personne y aille.
  */
 @Composable
-private fun LeavingWarning(provider: AiProvider) {
+private fun LeavingNotice(provider: AiProvider) {
     Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
@@ -116,30 +117,30 @@ private fun LeavingWarning(provider: AiProvider) {
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    imageVector = Icons.Filled.Warning,
+                    imageVector = Icons.Filled.Info,
                     // Le titre qui suit dit la meme chose.
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onErrorContainer,
-                    modifier = Modifier.size(WarningIconSize),
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(NoticeIconSize),
                 )
                 Text(
-                    text = stringResource(R.string.ai_get_warning_title),
+                    text = stringResource(R.string.ai_get_warning_title, provider.displayName),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onErrorContainer,
+                    color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(start = Spacing.sm),
                 )
             }
             Text(
                 text = stringResource(R.string.ai_get_warning_body, provider.displayName),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onErrorContainer,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
                 text = stringResource(R.string.ai_get_warning_once),
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onErrorContainer,
+                color = MaterialTheme.colorScheme.onSurface,
             )
         }
     }
@@ -205,7 +206,7 @@ private fun Step(number: Int, text: String) {
     }
 }
 
-private val WarningIconSize: Dp = 28.dp
+private val NoticeIconSize: Dp = 28.dp
 
 /** Assez pour qu'un chiffre y respire, assez peu pour que la phrase reste le sujet. */
 private val StepBadgeSize: Dp = 28.dp

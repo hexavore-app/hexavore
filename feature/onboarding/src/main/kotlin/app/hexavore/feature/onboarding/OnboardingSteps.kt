@@ -22,6 +22,7 @@ import app.hexavore.domain.goal.GoalStrategy
 import app.hexavore.domain.profile.Sex
 import app.hexavore.domain.profile.UnitSystem
 import app.hexavore.domain.profile.WorkActivity
+import app.hexavore.domain.profile.kilogramsToPounds
 import app.hexavore.domain.usecase.GoalPlan
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -34,7 +35,12 @@ import kotlin.math.roundToInt
  * poids se juge sur la taille).
  */
 @Composable
-internal fun AboutYouStep(answers: OnboardingAnswers, today: LocalDate, onAnswers: (OnboardingAnswers) -> Unit) {
+internal fun AboutYouStep(
+    answers: OnboardingAnswers,
+    today: LocalDate,
+    units: UnitSystem,
+    onAnswers: (OnboardingAnswers) -> Unit,
+) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
         StepTitle(stringResource(R.string.onboarding_you_title))
         // La confidentialite, la ou l'on commence a saisir.
@@ -61,17 +67,17 @@ internal fun AboutYouStep(answers: OnboardingAnswers, today: LocalDate, onAnswer
         // Les champs du design system, ceux du profil.
         HeightFields(
             centimetres = answers.heightCm,
-            units = UnitSystem.METRIC,
+            units = units,
             label = stringResource(R.string.onboarding_height),
             onCentimetres = { onAnswers(answers.copy(heightCm = it)) },
-            problem = heightProblem(answers.heightCm, UnitSystem.METRIC),
+            problem = heightProblem(answers.heightCm, units),
         )
         BodyWeightField(
             kilograms = answers.currentWeightKg,
-            units = UnitSystem.METRIC,
+            units = units,
             label = stringResource(R.string.onboarding_weight),
             onKilograms = { onAnswers(answers.copy(currentWeightKg = it)) },
-            problem = weightProblem(answers.currentWeightKg, answers.heightCm, UnitSystem.METRIC),
+            problem = weightProblem(answers.currentWeightKg, answers.heightCm, units),
         )
     }
 }
@@ -111,6 +117,7 @@ internal fun ActivityStep(answers: OnboardingAnswers, onAnswers: (OnboardingAnsw
 internal fun ObjectiveStep(
     answers: OnboardingAnswers,
     today: LocalDate,
+    units: UnitSystem,
     plan: GoalPlan?,
     onAnswers: (OnboardingAnswers) -> Unit,
 ) {
@@ -127,10 +134,10 @@ internal fun ObjectiveStep(
         if (answers.strategy != null && answers.strategy != GoalStrategy.MAINTAIN) {
             BodyWeightField(
                 kilograms = answers.targetWeightKg,
-                units = UnitSystem.METRIC,
+                units = units,
                 label = stringResource(R.string.onboarding_target_weight),
                 onKilograms = { onAnswers(answers.copy(targetWeightKg = it)) },
-                problem = targetProblem(answers.targetProblem, UnitSystem.METRIC),
+                problem = targetProblem(answers.targetProblem, units),
             )
 
             Body(stringResource(R.string.onboarding_horizon_label))
@@ -155,7 +162,7 @@ internal fun ObjectiveStep(
 
             // L'apercu de rythme vient du plan, comme l'ecran suivant. Muet sur un poids
             // vise refuse.
-            if (answers.targetDate != null && plan != null && answers.targetProblem == null) Pace(plan)
+            if (answers.targetDate != null && plan != null && answers.targetProblem == null) Pace(plan, units)
         }
     }
 }
@@ -165,12 +172,19 @@ internal fun ObjectiveStep(
  * plancher).
  */
 @Composable
-internal fun Pace(plan: GoalPlan) {
+internal fun Pace(plan: GoalPlan, units: UnitSystem) {
     val floor = plan.withholdingFloorKcal
     if (floor != null) {
         Body(stringResource(R.string.onboarding_no_deficit, plan.tdee.roundToInt(), floor.roundToInt()))
     } else {
-        Body(stringResource(R.string.onboarding_pace, abs(plan.weeklyWeightChangeKg)))
+        val weekly = abs(plan.weeklyWeightChangeKg)
+        Body(
+            if (units == UnitSystem.IMPERIAL) {
+                stringResource(R.string.onboarding_pace_pounds, kilogramsToPounds(weekly))
+            } else {
+                stringResource(R.string.onboarding_pace, weekly)
+            },
+        )
     }
 }
 
@@ -218,6 +232,7 @@ private val WorkActivity.labelRes: Int
         WorkActivity.DESK -> R.string.onboarding_work_desk
         WorkActivity.ON_FEET -> R.string.onboarding_work_on_feet
         WorkActivity.PHYSICAL -> R.string.onboarding_work_physical
+        WorkActivity.AT_HOME -> R.string.onboarding_work_at_home
     }
 
 private val GoalStrategy.labelRes: Int

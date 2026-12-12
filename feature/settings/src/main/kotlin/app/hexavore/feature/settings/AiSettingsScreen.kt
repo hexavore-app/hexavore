@@ -52,10 +52,8 @@ internal fun AiSettingsRoute(
     onGetKey: (AiProvider) -> Unit,
     onValidated: () -> Unit,
     viewModel: AiSettingsViewModel = hiltViewModel(),
-    modes: AnalysisModesViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val modesState by modes.uiState.collectAsStateWithLifecycle()
 
     // Consommee avant la navigation : un retour ne doit pas repartir.
     if (state.validated) {
@@ -67,7 +65,6 @@ internal fun AiSettingsRoute(
 
     AiSettingsScreen(
         state = state,
-        modes = modesState,
         actions = remember(viewModel, onClose, onGetKey) {
             AiSettingsActions(
                 onOpen = viewModel::onOpen,
@@ -89,11 +86,7 @@ internal fun AiSettingsRoute(
  * les données.
  */
 @Composable
-internal fun AiSettingsScreen(
-    state: AiSettingsUiState,
-    actions: AiSettingsActions,
-    modes: ModesUiState = ModesUiState(),
-) {
+internal fun AiSettingsScreen(state: AiSettingsUiState, actions: AiSettingsActions) {
     Scaffold(
         topBar = {
             ScreenTopBar(
@@ -129,8 +122,6 @@ internal fun AiSettingsScreen(
                     actions = actions,
                 )
             }
-
-            DeepAnalysisCard(available = modes.toolingAvailable)
 
             UsageCounter(state.usage)
 
@@ -263,38 +254,3 @@ private val ProviderRow.statusRes: Int
 
 /** Lisible, mais en retrait. */
 private const val SUSPENDED_ALPHA = 0.45f
-
-/**
- * L'analyse approfondie : une carte qui dit si le fournisseur actif sait appeler des
- * outils. Elle se fait alors d'office.
- */
-@Composable
-private fun DeepAnalysisCard(available: Boolean) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(Spacing.cardPadding),
-            verticalArrangement = Arrangement.spacedBy(Spacing.sm),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.ai_deep_title),
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                    Text(
-                        text = stringResource(R.string.ai_deep_body),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-            if (!available) {
-                Text(
-                    text = stringResource(R.string.ai_deep_unavailable),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-    }
-}
