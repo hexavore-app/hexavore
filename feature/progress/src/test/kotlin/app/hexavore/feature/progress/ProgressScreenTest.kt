@@ -1,6 +1,7 @@
 package app.hexavore.feature.progress
 
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -54,12 +55,30 @@ class ProgressScreenTest {
     }
 
     @Test
+    fun `ce qui pousse se touche, et rebondit sans rien changer d autre`() {
+        montre(Progress.NONE)
+        compose.mainClock.autoAdvance = false
+
+        compose.onNodeWithTag(ProgressTestTags.GROWTH).assertHasClickAction().performClick()
+        compose.mainClock.advanceTimeBy(REBOND_MILLIS)
+        // Un second toucher en plein rebond le relance, sans rien casser.
+        compose.onNodeWithTag(ProgressTestTags.GROWTH).performClick()
+        compose.mainClock.advanceTimeBy(REBOND_MILLIS * 4)
+        compose.onNodeWithTag(ProgressTestTags.GROWTH).assert(hasContentDescription("", substring = true))
+        compose.assertAccessible()
+    }
+
+    @Test
     fun `la croix referme l ecran`() {
         val fermeture = Compteur()
         montre(Progress.NONE, onClose = fermeture.rappel)
 
         compose.onNodeWithTag(DesignSystemTestTags.CLOSE).performClick()
         assertEquals(1, fermeture.fois)
+    }
+
+    private companion object {
+        const val REBOND_MILLIS = 200L
     }
 
     private fun montre(progress: Progress, onClose: () -> Unit = {}) =

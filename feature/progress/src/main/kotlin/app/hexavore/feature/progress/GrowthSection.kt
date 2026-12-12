@@ -54,6 +54,7 @@ internal fun GrowthSection(progress: Progress, kind: GrowthKind) {
                 vitality = progress.vitality,
                 modifier = Modifier
                     .size(HeroSize)
+                    .growthBounce(kind)
                     .testTag(ProgressTestTags.GROWTH)
                     .semantics { contentDescription = description },
             )

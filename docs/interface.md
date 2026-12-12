@@ -39,7 +39,7 @@ Une journée tenue de bout en bout vaut **une** couleur dans le calendrier, et c
 
 - **Inter**, embarquée, seule police. **Chiffres tabulaires** sur tout compteur, pour qu'un total qui passe de 1 199 à 1 200 ne fasse pas sauter la mise en page.
 - Grille de 4 dp, marge d'écran 16 dp. Cible tactile **48 × 48 dp** minimum, même quand le visuel est plus petit.
-- Durées et courbes dans `Motion` : jauge 400 ms, feuille 300 ms, appui 100 ms. **Aucune animation en boucle**, sauf pendant l'attente d'une analyse. Quand le système demande zéro animation, elles tombent à zéro. Les délais qui ne sont pas des animations (annulation d'une suppression, lecture d'une célébration) vivent dans `Timing` et ne tombent pas à zéro.
+- Durées et courbes dans `Motion` : jauge 400 ms, feuille 300 ms, appui 100 ms, rebond de ce qui pousse 640 ms. Toucher l'arbre le fait **ressort** (il s'écrase, s'étire, se pose), toucher le cristal le fait **frissonner** sur sa base avec une étincelle à la pointe ; sans animation, le dessin n'est plus touchable. **Aucune animation en boucle**, sauf pendant l'attente d'une analyse. Quand le système demande zéro animation, elles tombent à zéro. Les délais qui ne sont pas des animations (annulation d'une suppression, lecture d'une célébration) vivent dans `Timing` et ne tombent pas à zéro.
 
 ## Accessibilité
 

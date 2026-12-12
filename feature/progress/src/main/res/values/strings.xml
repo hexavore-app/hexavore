@@ -80,6 +80,7 @@
 
 
     <!-- What grows with progress, at the top of the screen. The choice lives in Settings › Appearance. -->
+    <string name="progress_growth_bounce">Make it bounce</string>
     <string name="progress_growth_stage">Stage %1$d of %2$d</string>
     <string name="progress_growth_next">Next stage at level %1$d: %2$s</string>
     <string name="progress_growth_last">Every stage is here.</string>

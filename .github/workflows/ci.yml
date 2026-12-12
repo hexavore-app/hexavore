@@ -20,8 +20,9 @@ jobs:
     runs-on: ubuntu-latest
     # Cible du projet : moins de 8 minutes sur une pull request. Le plafond est
     # pose plus haut pour ne pas transformer un cache froid en echec, mais un
-    # depassement durable de 8 minutes est un signal a traiter.
-    timeout-minutes: 20
+    # depassement durable de 8 minutes est un signal a traiter. Depuis les tests
+    # d'ecrans, il en faut une quinzaine, et plus de 20 quand le design system change.
+    timeout-minutes: 35
 
     steps:
       - uses: actions/checkout@v4
@@ -34,6 +35,16 @@ jobs:
 
       - name: Gradle
         uses: gradle/actions/setup-gradle@v4
+
+      # Robolectric telecharge sa bibliotheque Android (une par niveau d'API) pendant
+      # les tests, hors du cache Gradle : sans ce cache, chaque PR la redemande a
+      # Maven Central, qui coupe parfois, et des tests sains tombent sur une IOException.
+      - name: Cache Robolectric
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: robolectric-
 
       - name: Verification
         # `check` couvre ktlint, detekt, Android Lint, les tests JVM du domaine et

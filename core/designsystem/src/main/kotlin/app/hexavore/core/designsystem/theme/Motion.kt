@@ -30,6 +30,8 @@ data class Motion(
     val contentStaggerMillis: Int,
     /** Sortie d'une journée et entrée de sa voisine, au glissement horizontal. */
     val daySwipeMillis: Int,
+    /** Le rebond de ce qui pousse, quand on le touche. */
+    val growthBounceMillis: Int,
 ) {
     companion object {
         /** Le cadre nominal. */
@@ -41,6 +43,7 @@ data class Motion(
                 contentEnterMillis = 200,
                 contentStaggerMillis = 30,
                 daySwipeMillis = 200,
+                growthBounceMillis = 640,
             )
 
         /** Toutes les durées à zéro : le réglage existe pour des raisons vestibulaires. */
@@ -52,6 +55,7 @@ data class Motion(
                 contentEnterMillis = 0,
                 contentStaggerMillis = 0,
                 daySwipeMillis = 0,
+                growthBounceMillis = 0,
             )
 
         /** Courbe des jauges et des apparitions de contenu. */
