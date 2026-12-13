@@ -87,8 +87,10 @@ class OnboardingScreenTest {
 
         compose.onNodeWithTag(OnboardingTestTags.NEXT).activeEnBas()
         assertEquals(OnboardingStep.WELCOME, modele.uiState.value.step)
+        compose.onNodeWithTag(OnboardingTestTags.MISSING).assertExists()
 
         compose.onNodeWithTag(OnboardingTestTags.DISCLAIMER).performScrollTo().performClick()
+        compose.onNodeWithTag(OnboardingTestTags.MISSING).assertDoesNotExist()
         compose.onNodeWithTag(OnboardingTestTags.NEXT).activeEnBas()
         assertEquals(OnboardingStep.ABOUT_YOU, modele.uiState.value.step)
         compose.onNodeWithTag(OnboardingTestTags.BACK).assertExists()

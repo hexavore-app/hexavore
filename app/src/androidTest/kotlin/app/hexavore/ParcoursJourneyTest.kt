@@ -178,12 +178,6 @@ class ParcoursJourneyTest {
 
     /** Passe le tour guidé s'il se présente : son voile avale les gestes. */
     private fun congedieLeTour() {
-        // La bulle de la cle ouvre le tour : « Plus tard », puis « Passer ».
-        val plusTard = By.textContains(ecran.texte(HomeStrings.string.tour_later))
-        if (device.wait(Until.hasObject(plusTard), Ecran.REPOS_MS) == true) {
-            device.findObject(plusTard)?.click()
-            ecran.seRepose()
-        }
         val passer = By.textContains(ecran.texte(HomeStrings.string.tour_skip))
         if (device.wait(Until.hasObject(passer), Ecran.REPOS_MS) == true) {
             device.findObject(passer)?.click()

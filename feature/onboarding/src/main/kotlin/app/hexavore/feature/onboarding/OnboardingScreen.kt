@@ -17,14 +17,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -33,6 +31,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -49,7 +51,6 @@ import app.hexavore.domain.nutrition.Macro
 import app.hexavore.domain.profile.BodyBounds
 import app.hexavore.domain.profile.UnitSystem
 import app.hexavore.domain.usecase.GoalPlan
-import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 /** Les cinq étapes, branchées sur le graphe d'injection. */
@@ -121,14 +122,12 @@ private fun rememberNotificationRequest(onSettled: () -> Unit): () -> Unit {
 }
 
 /**
- * Une question par écran. Un « Continuer » refusé affiche une barre qui dit ce qui manque
- * et referme le clavier (le champ fautif passe en rouge). Le retour du système recule d'une
- * étape ; à la première, il rend la main au système.
+ * Une question par écran. Tant qu'il manque une réponse, une ligne sous « Continuer » dit
+ * laquelle ; l'appui referme le clavier pour la montrer (le champ fautif passe en rouge).
+ * Le retour du système recule d'une étape ; à la première, il rend la main au système.
  */
 @Composable
 internal fun OnboardingScreen(state: OnboardingUiState, actions: OnboardingActions) {
-    val snackbarHostState = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
     val focus = LocalFocusManager.current
     val blocked = state.blocker?.let { blockerMessage(it, state.answers, state.units) }
 
@@ -136,7 +135,6 @@ internal fun OnboardingScreen(state: OnboardingUiState, actions: OnboardingActio
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->
         Column(
             modifier = Modifier
@@ -171,21 +169,21 @@ internal fun OnboardingScreen(state: OnboardingUiState, actions: OnboardingActio
             Navigation(
                 state = state,
                 actions = actions,
-                onBlocked = {
-                    focus.clearFocus()
-                    scope.launch {
-                        // Une seule barre a la fois.
-                        snackbarHostState.currentSnackbarData?.dismiss()
-                        snackbarHostState.showSnackbar(blocked.orEmpty())
-                    }
-                },
+                blocked = blocked,
+                // Le clavier replie, la ligne qui dit ce qui manque se voit.
+                onBlocked = { focus.clearFocus() },
             )
         }
     }
 }
 
+/**
+ * Un seul bouton lumineux, celui qui avance. Indisponible, il garde sa forme, et une ligne
+ * dessous dit ce qui manque : grisé seul, il passait pour une panne. « Retour » n'est qu'un
+ * texte : à égalité, il volait le regard au bouton qui compte.
+ */
 @Composable
-private fun Navigation(state: OnboardingUiState, actions: OnboardingActions, onBlocked: () -> Unit) {
+private fun Navigation(state: OnboardingUiState, actions: OnboardingActions, blocked: String?, onBlocked: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -217,14 +215,25 @@ private fun Navigation(state: OnboardingUiState, actions: OnboardingActions, onB
                     NeonButtonAvailability.UNAVAILABLE
                 },
             )
+            if (!state.canContinue && blocked != null) {
+                Text(
+                    text = blocked,
+                    // Annoncee a chaque changement : c'est la reponse au bouton.
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .semantics { liveRegion = LiveRegionMode.Polite }
+                        .testTag(OnboardingTestTags.MISSING),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
         }
         if (state.step != OnboardingStep.WELCOME) {
-            NeonButton(
-                text = stringResource(R.string.onboarding_back),
+            TextButton(
                 onClick = actions.onBack,
                 modifier = Modifier.fillMaxWidth().testTag(OnboardingTestTags.BACK),
-                style = NeonButtonStyle.OUTLINED,
-            )
+            ) { Text(stringResource(R.string.onboarding_back)) }
         }
     }
 }

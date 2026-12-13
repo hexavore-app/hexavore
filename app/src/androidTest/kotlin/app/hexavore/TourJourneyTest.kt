@@ -98,10 +98,7 @@ class TourJourneyTest {
     @Test
     fun le_tour_se_montre_au_premier_lancement() {
         ouvreLAccueil()
-        ecran.attend(HomeStrings.string.tour_configure)
-        ecran.attend(HomeStrings.string.tour_later)
-
-        passeLaCle()
+        ecran.attend(HomeStrings.string.tour_day_title)
         ecran.attend(HomeStrings.string.tour_skip)
         ecran.attend(HomeStrings.string.tour_next)
     }
@@ -113,7 +110,7 @@ class TourJourneyTest {
     @Test
     fun passer_congedie_le_tour() {
         ouvreLAccueil()
-        passeLaCle()
+        ecran.attend(HomeStrings.string.tour_day_title)
 
         ecran.clique(ecran.texte(HomeStrings.string.tour_skip))
 
@@ -125,7 +122,7 @@ class TourJourneyTest {
     @Test
     fun passer_congedie_le_tour_quand_le_doigt_bouge() {
         ouvreLAccueil()
-        passeLaCle()
+        ecran.attend(HomeStrings.string.tour_day_title)
 
         ecran.appuieCommeUnDoigt(ecran.texte(HomeStrings.string.tour_skip))
 
@@ -140,7 +137,7 @@ class TourJourneyTest {
     @Test
     fun le_retour_arriere_congedie_le_tour() = runBlocking {
         ouvreLAccueil()
-        passeLaCle()
+        ecran.attend(HomeStrings.string.tour_day_title)
 
         ecran.revientEnArriere()
 
@@ -157,7 +154,7 @@ class TourJourneyTest {
     @Test
     fun suivant_fait_avancer_le_tour() {
         ouvreLAccueil()
-        passeLaCle()
+        ecran.attend(HomeStrings.string.tour_day_title)
 
         ecran.appuieCommeUnDoigt(ecran.texte(HomeStrings.string.tour_next))
 
@@ -167,7 +164,7 @@ class TourJourneyTest {
 
     /**
      * Le tour entier, bulle après bulle : la bulle annoncée s'affiche, et son bouton est
-     * entièrement à l'écran. Sans clé, la première étape, celle de la clé, propose « Plus tard ».
+     * entièrement à l'écran. Sans clé, l'étape de l'IA propose « Plus tard ».
      */
     @Test
     fun le_tour_se_raconte_en_entier_puis_s_en_va() {
@@ -200,7 +197,7 @@ class TourJourneyTest {
     @Test
     fun le_tour_ne_revient_pas_apres_avoir_ete_passe() = runBlocking {
         ouvreLAccueil()
-        passeLaCle()
+        ecran.attend(HomeStrings.string.tour_day_title)
 
         ecran.appuieCommeUnDoigt(ecran.texte(HomeStrings.string.tour_skip))
         ecran.attendLaDisparition(HomeStrings.string.tour_day_title)
@@ -216,7 +213,7 @@ class TourJourneyTest {
     @Test
     fun le_voile_retient_ce_qui_est_dessous() {
         ouvreLAccueil()
-        passeLaCle()
+        ecran.attend(HomeStrings.string.tour_day_title)
 
         // Le + est dans l'arbre d'accessibilite, voile ou pas.
         ecran.appuieCommeUnDoigt(ecran.texte(HomeStrings.string.home_more_ways))
@@ -231,20 +228,10 @@ class TourJourneyTest {
         assertTrue(ecran.estLa(ecran.texte(HomeStrings.string.tour_day_title)))
     }
 
-    /**
-     * Ouvre l'accueil et attend la première bulle du tour, qui arrive après l'écran : celle de
-     * la clé, sans clé posée.
-     */
+    /** Ouvre l'accueil et attend le titre du tour, qui arrive après l'écran. */
     private fun ouvreLAccueil() {
         ActivityScenario.launch(MainActivity::class.java)
         ecran.attend(HomeStrings.string.home_more_ways)
-        ecran.attend(HomeStrings.string.tour_ai_title)
-        ecran.seRepose()
-    }
-
-    /** « Plus tard » sur la bulle de la clé : la visite passe à la journée. */
-    private fun passeLaCle() {
-        ecran.appuieCommeUnDoigt(ecran.texte(LATER))
         ecran.attend(HomeStrings.string.tour_day_title)
         ecran.seRepose()
     }
@@ -293,7 +280,6 @@ class TourJourneyTest {
          * échouer le test.
          */
         val ETAPES = listOf(
-            HomeStrings.string.tour_ai_title,
             HomeStrings.string.tour_day_title,
             HomeStrings.string.tour_calories_title,
             HomeStrings.string.tour_protein_title,
@@ -306,6 +292,7 @@ class TourJourneyTest {
             HomeStrings.string.tour_photo_title,
             HomeStrings.string.tour_more_title,
             HomeStrings.string.tour_settings_title,
+            HomeStrings.string.tour_ai_title,
         )
     }
 }

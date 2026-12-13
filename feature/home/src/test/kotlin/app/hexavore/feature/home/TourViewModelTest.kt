@@ -47,7 +47,7 @@ class TourViewModelTest {
         val viewModel = tour()
         testScheduler.runCurrent()
 
-        assertEquals(TourStep.AI, viewModel.step.value, "Le tour commence par la cle.")
+        assertEquals(TourStep.DAY, viewModel.step.value)
         assertTrue(journal.observeDay(JOUR).first().isNotEmpty(), "Les plats d'exemple ne sont pas la.")
         assertFalse(reglages.seen.value, "Le tour ne doit pas etre oublie avant d'avoir ete repondu.")
     }
@@ -79,32 +79,27 @@ class TourViewModelTest {
     }
 
     @Test
-    fun `partir chercher une cle met le tour en pause, sans y repondre`() = runTest(dispatcher) {
+    fun `partir poser une cle y repond, et le tour ne revient pas au lancement suivant`() = runTest(dispatcher) {
         val viewModel = tour()
         testScheduler.runCurrent()
 
         viewModel.onConfigure()
         testScheduler.runCurrent()
 
-        assertEquals(TourStep.DAY, viewModel.step.value, "Au retour, le tour reprend apres la cle.")
-        assertFalse(reglages.seen.value, "Chercher une cle n'est pas une reponse au tour.")
-        assertTrue(journal.observeDay(JOUR).first().isNotEmpty(), "Les plats d'exemple sont partis trop tot.")
-    }
+        assertNull(viewModel.step.value, "Le tour doit s'effacer avant les reglages.")
+        assertTrue(reglages.seen.value, "Configurer est une reponse.")
+        assertTrue(journal.observeDay(JOUR).first().isEmpty(), "Les plats d'exemple sont restes.")
 
-    @Test
-    fun `une cle deja posee saute l etape de la cle`() = runTest(dispatcher) {
-        val viewModel = tour()
+        // Le lancement suivant : un autre tour, avec le meme souvenir.
+        val relance = tour()
+        testScheduler.runCurrent()
         testScheduler.runCurrent()
 
-        viewModel.onKeyConfigured()
-
-        assertEquals(TourStep.DAY, viewModel.step.value)
-        viewModel.onKeyConfigured()
-        assertEquals(TourStep.DAY, viewModel.step.value, "Une etape plus loin, une cle ne fait plus rien sauter.")
+        assertNull(relance.step.value, "Le tour revenait au redemarrage chez qui avait configure.")
     }
 
     @Test
-    fun `avec une cle, le tour finit sans l etape degradee`() = runTest(dispatcher) {
+    fun `avec une cle, le tour finit aux reglages sans rien demander`() = runTest(dispatcher) {
         val viewModel = tour()
         testScheduler.runCurrent()
 
@@ -112,8 +107,20 @@ class TourViewModelTest {
         viewModel.onNext(keyless = false)
         testScheduler.runCurrent()
 
-        assertNull(viewModel.step.value)
+        assertNull(viewModel.step.value, "Une cle est la : l'etape qui en demande une n'a pas lieu.")
         assertTrue(reglages.seen.value)
+    }
+
+    @Test
+    fun `sans cle, la cle vient en dernier, puis ce qu on a remis a plus tard`() = runTest(dispatcher) {
+        val viewModel = tour()
+        testScheduler.runCurrent()
+
+        while (viewModel.step.value != TourStep.SETTINGS) viewModel.onNext(keyless = true)
+        viewModel.onNext(keyless = true)
+        assertEquals(TourStep.AI, viewModel.step.value)
+        viewModel.onNext(keyless = true)
+        assertEquals(TourStep.DEGRADED, viewModel.step.value)
     }
 
     @Test
@@ -124,7 +131,7 @@ class TourViewModelTest {
         val seconde = tour()
         testScheduler.runCurrent()
 
-        assertEquals(TourStep.AI, seconde.step.value)
+        assertEquals(TourStep.DAY, seconde.step.value)
         assertEquals(TAILLE, journal.observeDay(JOUR).first().size, "Les plats d'exemple se sont doubles.")
     }
 
