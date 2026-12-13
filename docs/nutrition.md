@@ -36,10 +36,11 @@ facteur = socle du métier + 0,05 × séances hebdomadaires (0 à 5), plafonné 
 | Métier | Socle |
 |---|---|
 | `DESK` — assis la majeure partie du temps | 1,20 |
+| `AT_HOME` — pas de métier à décrire : retraite, foyer, entre deux emplois | 1,30 |
 | `ON_FEET` — debout, sans charge | 1,40 |
 | `PHYSICAL` — effort physique soutenu | 1,60 |
 
-Un maçon sans sport dépense plus qu'un cadre qui court trois fois par semaine : le travail est un socle, il ne se devine pas d'un nombre de séances. Les socles sont calés pour que « debout, trois séances » donne 1,55. Au-delà de 1,90, Mifflin-St Jeor sort de son domaine de validité.
+Un maçon sans sport dépense plus qu'un cadre qui court trois fois par semaine : le travail est un socle, il ne se devine pas d'un nombre de séances. Les socles sont calés pour que « debout, trois séances » donne 1,55. `AT_HOME` se place entre les deux premiers : on bouge plus qu'assis à un bureau, sans les heures debout d'un métier. Au-delà de 1,90, Mifflin-St Jeor sort de son domaine de validité.
 
 L'exercice est intégré au facteur, pas noté au jour le jour : les montres surévaluent la dépense de 20 à 90 %, et qui « mange ses calories brûlées » dérive.
 

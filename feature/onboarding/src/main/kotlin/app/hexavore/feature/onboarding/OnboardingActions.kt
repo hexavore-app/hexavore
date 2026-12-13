@@ -13,4 +13,6 @@ internal data class OnboardingActions(
     val onNext: () -> Unit,
     val onBack: () -> Unit,
     val onFinish: () -> Unit,
+    /** « J'ai déjà une sauvegarde », à la première étape : vers la restauration. */
+    val onRestore: () -> Unit,
 )

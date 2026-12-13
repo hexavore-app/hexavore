@@ -35,11 +35,12 @@
          ne part nulle part, et personne n'a a le deviner. -->
     <string name="onboarding_privacy">Tout ce que tu saisis reste sur ton téléphone. Pas de compte, pas de serveur, rien n\'est envoyé.</string>
 
-    <string name="onboarding_work_title">Ta journée de travail</string>
+    <string name="onboarding_work_title">Ta journée, en semaine</string>
     <string name="onboarding_work_body">Ce que tu fais la plupart du temps, en semaine.</string>
     <string name="onboarding_work_desk">Assis presque tout le temps : bureau, volant, études</string>
     <string name="onboarding_work_on_feet">Debout, sans charges lourdes : vente, service, enseignement</string>
     <string name="onboarding_work_physical">Physique : bâtiment, manutention, agriculture</string>
+    <string name="onboarding_work_at_home">Pas de métier à décrire : retraite, foyer, entre deux emplois</string>
 
     <string name="onboarding_sessions_title">Et ton sport</string>
     <string name="onboarding_sessions_body">Combien de séances par semaine, peu importe lesquelles. Tu le dis une fois, pas besoin de les noter chaque jour.</string>
@@ -62,6 +63,7 @@
     <string name="onboarding_horizon_reachable">Au rythme sain : %1$s</string>
     <!-- Le rythme réel, après garde-fous, et non celui qu'on espérait. -->
     <string name="onboarding_pace">Environ %1$.2f kg par semaine.</string>
+    <string name="onboarding_pace_pounds">Environ %1$.2f lb par semaine.</string>
     <!-- La depense estimee est deja sous le plancher : aucun deficit ne tient, et
          l'apercu disait « 0,00 kg par semaine » sans dire pourquoi. -->
     <string name="onboarding_no_deficit">Ta dépense estimée (%1$d kcal) est déjà sous le minimum conseillé de %2$d kcal, donc pas de déficit : ton objectif reste ta dépense. Parles-en à un professionnel de santé.</string>
@@ -87,7 +89,7 @@
          protéines se calculent sur le poids actuel. -->
     <string name="onboarding_why_calories_maintain">Ta dépense estimée : de quoi garder ton poids.</string>
     <string name="onboarding_why_protein_maintain">Calculé sur ton poids actuel, pour garder ton muscle.</string>
-    <string name="onboarding_why_fiber">14 g pour 1 000 kcal, jamais sacrifiées pour les glucides.</string>
+    <string name="onboarding_why_fiber">14 g pour 1 000 kcal, et jamais moins de 25 g, le minimum recommandé. Jamais sacrifiées pour les glucides.</string>
     <string name="onboarding_why_carbs">Ce qui reste du budget, fibres déduites.</string>
     <string name="onboarding_why_sugars">Le plafond de l\'OMS, appliqué à tous les sucres : un peu plus strict.</string>
     <string name="onboarding_why_fat">Une limite. Le minimum dont ton corps a besoin est déjà couvert.</string>
@@ -105,4 +107,7 @@
     <string name="onboarding_start">C\'est parti</string>
     <string name="onboarding_save_failed">L\'enregistrement a raté. Tes réponses sont toujours là.</string>
 
+
+    <!-- Avant la boite d'Android, qui ne dit pas pourquoi. -->
+    <string name="onboarding_restore">J\'ai déjà une sauvegarde</string>
 </resources>

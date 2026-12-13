@@ -1,6 +1,6 @@
 # Politique de confidentialité
 
-*Dernière mise à jour : 25 octobre 2026*
+*Dernière mise à jour : 13 décembre 2026*
 
 Hexavore est une application Android de suivi alimentaire, libre et gratuite. Cette page dit quelles données l'application manipule, où elles vont, et comment les effacer.
 
@@ -8,7 +8,7 @@ Hexavore est une application Android de suivi alimentaire, libre et gratuite. Ce
 
 - **Hexavore n'a pas de serveur.** Rien ne remonte au projet de lui-même.
 - **Pas de compte, pas de publicité, pas de statistiques d'usage, pas de rapport de plantage automatique.**
-- **Tout ce que vous saisissez reste sur votre téléphone.**
+- **Tout ce que vous saisissez reste sur votre téléphone**, et dans la sauvegarde chiffrée de votre téléphone si elle est activée.
 - Deux services extérieurs peuvent être contactés, et seulement quand vous faites le geste qui les appelle : **Open Food Facts** et **le fournisseur d'intelligence artificielle que vous avez choisi**.
 - Le projet ne reçoit que ce que vous lui écrivez vous-même, y compris les deux courriels que l'application sait préparer : **un signalement** de proposition fausse ou choquante et **une trace de plantage**.
 
@@ -29,7 +29,7 @@ Pour toute question sur cette politique : [contact@hexavore.app](mailto:contact@
 - **Vos aliments personnels, vos favoris**, et les fiches Open Food Facts déjà consultées.
 - **Vos réglages** : clés d'API des fournisseurs d'IA, préférences d'affichage, et de quoi espacer les astuces et la demande d'avis qui paraissent à l'ouverture : un nombre d'ouvertures, les astuces déjà vues, ce que vous avez répondu.
 
-Ce sont des informations de santé. Elles ne quittent pas le téléphone, hors des cas décrits plus bas. La sauvegarde automatique d'Android est désactivée pour Hexavore : elles ne partent pas non plus vers votre compte Google sans que vous le sachiez.
+Ce sont des informations de santé. Elles ne quittent pas le téléphone, hors des cas décrits plus bas et de la sauvegarde d'Android, décrite dans « Vos sauvegardes ».
 
 ## Ce qui quitte votre téléphone
 
@@ -77,6 +77,14 @@ Ces courriels servent uniquement à comprendre et à corriger ce qu'ils signalen
 
 « Exporter mes données » produit une archive que vous enregistrez où vous le décidez. Elle contient votre profil, vos objectifs, vos pesées, votre journal, vos aliments, vos favoris et les photos de vos plats, et **jamais** vos clés d'API. Si elle part ensuite vers un service de stockage ou une messagerie, c'est par l'application que vous avez choisie, selon ses propres règles.
 
+**La sauvegarde d'Android**, celle de votre téléphone, emporte aussi votre journal et vos réglages, pour les retrouver sur un nouveau téléphone :
+
+- vers votre compte Google, **seulement si elle est chiffrée de bout en bout**, c'est-à-dire si votre téléphone a un verrouillage d'écran : Google ne peut pas la lire. Les photos des plats n'y vont pas ;
+- d'un téléphone à l'autre, lors d'un transfert, avec les photos ;
+- **jamais vos clés d'API** : elles sont à coller de nouveau sur le nouveau téléphone.
+
+Elle est faite par Android, pas par l'application, et le projet n'y a pas accès. Vous la réglez ou la coupez dans les paramètres de votre téléphone (Google, puis Sauvegarde).
+
 ## Sécurité
 
 - Connexions chiffrées (HTTPS), sans exception.
@@ -85,7 +93,7 @@ Ces courriels servent uniquement à comprendre et à corriger ce qu'ils signalen
 
 ## Conservation et effacement
 
-- Vos données restent sur votre téléphone tant que vous ne les effacez pas.
+- Vos données restent sur votre téléphone tant que vous ne les effacez pas. La sauvegarde d'Android suit les règles de votre compte Google.
 - **Réglages → Photos des plats** permet de cesser d'en garder, et d'effacer celles qui sont là.
 - **Réglages → Sauvegarde → « Effacer toutes mes données »** efface le journal, les photos, le profil, les clés d'API et les autres réglages. Les fichiers déjà exportés ne sont pas touchés.
 - **Désinstaller Hexavore** efface tout ce que l'application a stocké.

@@ -2,6 +2,7 @@ package app.hexavore.domain.profile
 
 import java.time.LocalDate
 import java.time.Period
+import java.util.Locale
 
 /**
  * Le sexe, pour Mifflin-St Jeor. [UNSPECIFIED] prend la moyenne des deux formules (−78), et
@@ -30,6 +31,13 @@ enum class WorkActivity(val factor: Double) {
 
     /** Effort physique soutenu : bâtiment, manutention, agriculture. */
     PHYSICAL(PHYSICAL_FACTOR),
+
+    /**
+     * Pas de métier à décrire : retraite, foyer, recherche d'emploi. La maison, les courses
+     * et les trajets à pied font bouger plus qu'un bureau, moins qu'un métier debout : le
+     * socle est entre les deux. Ce qui va au-delà passe par les séances.
+     */
+    AT_HOME(AT_HOME_FACTOR),
 }
 
 /**
@@ -83,6 +91,7 @@ data class Activity(val work: WorkActivity, val sessions: WeeklySessions = Weekl
 private const val DESK_FACTOR = 1.20
 private const val ON_FEET_FACTOR = 1.40
 private const val PHYSICAL_FACTOR = 1.60
+private const val AT_HOME_FACTOR = 1.30
 
 private const val LEGACY_LIGHT = 3
 private const val LEGACY_MODERATE = 3
@@ -98,6 +107,22 @@ private const val MAX_FACTOR = 1.90
 enum class UnitSystem {
     METRIC,
     IMPERIAL,
+    ;
+
+    companion object {
+        /**
+         * Le système de la région réglée sur l'appareil, lue sur sa première langue
+         * (« en-US » donne les États-Unis). Impérial là où pieds, livres et onces sont la
+         * règle : États-Unis, Liberia, Birmanie. Le Royaume-Uni reste métrique : ses
+         * étiquettes sont en grammes, et l'application ne parle pas en stones.
+         */
+        fun ofRegion(systemLanguages: List<String>): UnitSystem {
+            val region = systemLanguages.firstOrNull()?.let { Locale.forLanguageTag(it).country }
+            return if (region in IMPERIAL_REGIONS) IMPERIAL else METRIC
+        }
+
+        private val IMPERIAL_REGIONS = setOf("US", "LR", "MM")
+    }
 }
 
 /**

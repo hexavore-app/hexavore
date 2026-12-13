@@ -27,11 +27,12 @@
 
     <!-- Deux questions la ou il n'y en avait qu'une. -->
     <string name="profile_privacy">Tout ce qui est ici reste sur ton téléphone. Pas de compte, pas de serveur, rien n\'est envoyé.</string>
-    <string name="profile_work_title">Ta journée de travail</string>
+    <string name="profile_work_title">Ta journée, en semaine</string>
     <string name="profile_work_body">Ce que tu fais la plupart du temps, en semaine. Le sport s\'ajoute juste en dessous, une fois pour toutes.</string>
     <string name="profile_work_desk">Assis presque tout le temps : bureau, volant, études</string>
     <string name="profile_work_on_feet">Debout, sans charges lourdes : vente, service, enseignement</string>
     <string name="profile_work_physical">Physique : bâtiment, manutention, agriculture</string>
+    <string name="profile_work_at_home">Pas de métier à décrire : retraite, foyer, entre deux emplois</string>
     <string name="profile_sessions_title">Séances de sport par semaine</string>
     <string name="profile_sessions_none">Aucune</string>
     <string name="profile_sessions_max">%1$d et plus</string>
@@ -217,8 +218,8 @@
          precis : les consoles changent de forme plusieurs fois par an. -->
     <string name="ai_get_title">Récupérer une clé</string>
     <string name="ai_get_close">Fermer</string>
-    <string name="ai_get_warning_title">Tu vas sortir d\'Hexavore</string>
-    <string name="ai_get_warning_body">La clé se crée sur le site de %1$s. Personne ne peut le faire pour toi : il faut un compte à ton nom, et c\'est %1$s qui te donne la clé.</string>
+    <string name="ai_get_warning_title">Un petit passage sur le site de %1$s</string>
+    <string name="ai_get_warning_body">La clé se crée sur le site de %1$s, avec ton propre compte : c\'est %1$s qui te la donne, puis tu reviens ici la coller.</string>
     <string name="ai_get_warning_once">Deux minutes, et une seule fois.</string>
     <string name="ai_get_steps_title">Ce que tu vas faire</string>
     <string name="ai_get_step_open">Appuie sur le bouton en bas : le site de %1$s s\'ouvre dans ton navigateur.</string>
@@ -390,12 +391,6 @@
     <!-- Le chemin du retour de « Ne plus afficher d'astuces ». -->
     <string name="notices_tips_title">Astuces à l\'ouverture</string>
     <string name="notices_tips_body">De temps en temps, à l\'ouverture, une astuce qu\'on ne devine pas. Chacune une seule fois, jamais deux d\'un coup.</string>
-
-    <!-- L\'analyse approfondie : le modele interroge le catalogue avant de conclure,
-         au lieu de laisser un score de ressemblance choisir a sa place. -->
-    <string name="ai_deep_title">Analyse approfondie</string>
-    <string name="ai_deep_body">Le modèle fouille le catalogue et choisit lui-même chaque aliment. Toujours actif si le fournisseur sait utiliser des outils : sans ça, les aliments introuvables reviendraient sans valeurs.</string>
-    <string name="ai_deep_unavailable">Ce fournisseur ne sait pas utiliser d\'outils. Les aliments qu\'il ne trouve pas seront estimés, et signalés comme tels.</string>
 
     <!-- Les rappels : la seconde moitie de cet ecran. Ils sonnent dehors, la ou les
          pastilles se voient en ouvrant l'application. -->

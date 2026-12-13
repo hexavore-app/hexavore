@@ -196,4 +196,10 @@
     <string name="ds_growth_description_wilted">%1$s: %2$s, wilting</string>
     <string name="ds_growth_description_recovering">%1$s: %2$s, recovering</string>
 
+
+    <!-- L'explication avant la demande de notifier, a l'onboarding ou a l'accueil. -->
+    <string name="ds_notifications_title">Reminders, if you want</string>
+    <string name="ds_notifications_body">Hexavore can remind you of a meal you haven\'t logged yet, and of your streak in the evening. Each reminder keeps quiet once the meal is logged, and you can tune or turn off each one in Settings › Notifications. Nothing else: no ads, no nagging.</string>
+    <string name="ds_notifications_accept">Continue</string>
+    <string name="ds_notifications_decline">Not now</string>
 </resources>

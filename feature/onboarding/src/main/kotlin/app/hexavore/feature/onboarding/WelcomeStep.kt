@@ -16,6 +16,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,7 +39,7 @@ import app.hexavore.core.designsystem.R as DesignStrings
  * carte pleine largeur. Les valeurs de la figure sont un échantillon.
  */
 @Composable
-internal fun WelcomeStep(answers: OnboardingAnswers, onAnswers: (OnboardingAnswers) -> Unit) {
+internal fun WelcomeStep(answers: OnboardingAnswers, onAnswers: (OnboardingAnswers) -> Unit, onRestore: () -> Unit) {
     Column(
         verticalArrangement = Arrangement.spacedBy(Spacing.lg),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -70,6 +71,11 @@ internal fun WelcomeStep(answers: OnboardingAnswers, onAnswers: (OnboardingAnswe
             accepted = answers.disclaimerAccepted,
             onAccepted = { onAnswers(answers.copy(disclaimerAccepted = it)) },
         )
+
+        // Un nouveau telephone : retrouver son journal, sans tout remplir d'abord.
+        TextButton(onClick = onRestore, modifier = Modifier.testTag(OnboardingTestTags.RESTORE)) {
+            Text(stringResource(R.string.onboarding_restore))
+        }
     }
 }
 

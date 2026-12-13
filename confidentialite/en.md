@@ -1,6 +1,6 @@
 # Privacy policy
 
-*Last updated: October 25, 2026*
+*Last updated: December 13, 2026*
 
 Hexavore is a free and open-source food tracking app for Android. This page explains which data the app handles, where it goes, and how to erase it.
 
@@ -8,7 +8,7 @@ Hexavore is a free and open-source food tracking app for Android. This page expl
 
 - **Hexavore has no server.** Nothing reaches the project on its own.
 - **No account, no ads, no usage statistics, no automatic crash reports.**
-- **Everything you enter stays on your phone.**
+- **Everything you enter stays on your phone**, and in your phone's encrypted backup if it is turned on.
 - Two outside services can be contacted, and only when you take the action that calls them: **Open Food Facts** and **the artificial intelligence provider you chose**.
 - The project only receives what you write to it yourself, including the two emails the app can prepare: **a report** of a wrong or offensive suggestion and **a crash trace**.
 
@@ -29,7 +29,7 @@ For any question about this policy: [contact@hexavore.app](mailto:contact@hexavo
 - **Your custom foods, your favorites**, and the Open Food Facts products you have already looked up.
 - **Your settings**: AI provider API keys, display preferences, and what it takes to space out the tips and the rating request shown when the app opens: a count of openings, the tips already seen, what you answered.
 
-This is health information. It does not leave the phone, except in the cases described below. Android's automatic backup is turned off for Hexavore: your data does not reach your Google account without you knowing either.
+This is health information. It does not leave the phone, except in the cases described below and through Android's backup, described in "Your backups".
 
 ## What leaves your phone
 
@@ -77,6 +77,14 @@ These emails are used only to understand and fix what they report. They are pass
 
 "Export my data" produces an archive that you save wherever you decide. It contains your profile, goals, weigh-ins, food log, foods, favorites and the photos of your dishes, and **never** your API keys. If it then goes to a storage service or an email, it does so through the app you chose, under that app's own rules.
 
+**Android's backup**, your phone's own, also carries your food log and settings, so you find them on a new phone:
+
+- to your Google account, **only if it is end-to-end encrypted**, which means your phone has a screen lock: Google cannot read it. Dish photos do not go there;
+- from one phone to another, during a transfer, with the photos;
+- **never your API keys**: you paste them again on the new phone.
+
+It is done by Android, not by the app, and the project has no access to it. You set it up or turn it off in your phone's settings (Google, then Backup).
+
 ## Security
 
 - Encrypted connections (HTTPS), without exception.
@@ -85,7 +93,7 @@ These emails are used only to understand and fix what they report. They are pass
 
 ## Retention and deletion
 
-- Your data stays on your phone until you erase it.
+- Your data stays on your phone until you erase it. Android's backup follows your Google account's rules.
 - **Settings → Dish photos** lets you stop keeping them, and erase the ones already there.
 - **Settings → Backup → "Erase all my data"** erases the log, the photos, the profile, the API keys and the other settings. Files you already exported are not touched.
 - **Uninstalling Hexavore** erases everything the app stored.

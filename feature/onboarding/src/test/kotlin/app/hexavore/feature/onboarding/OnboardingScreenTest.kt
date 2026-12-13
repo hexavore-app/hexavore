@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import app.hexavore.core.testing.FixedClock
+import app.hexavore.core.testing.FixedSystemLanguages
 import app.hexavore.core.testing.InMemoryGoals
 import app.hexavore.core.testing.InMemoryProfiles
 import app.hexavore.core.testing.InMemoryReminderSettings
@@ -24,6 +25,7 @@ import app.hexavore.domain.profile.Sex
 import app.hexavore.domain.profile.WeeklySessions
 import app.hexavore.domain.profile.WorkActivity
 import app.hexavore.domain.usecase.CalculateDailyGoal
+import app.hexavore.domain.usecase.ReviseGoal
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -54,19 +56,24 @@ class OnboardingScreenTest {
 
     private val clock = FixedClock.atNoon(AUJOURD_HUI)
     private val termine = Compteur()
+    private val restauration = Compteur()
     private lateinit var modele: OnboardingViewModel
 
     @Before
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
         modele = OnboardingViewModel(
-            profiles = InMemoryProfiles(),
-            weights = InMemoryWeightLog(),
-            goals = InMemoryGoals(),
+            revise = ReviseGoal(
+                InMemoryProfiles(),
+                InMemoryWeightLog(),
+                InMemoryGoals(),
+                clock,
+                SequentialIdGenerator("goal"),
+            ),
             calculate = CalculateDailyGoal(clock),
             clock = clock,
-            ids = SequentialIdGenerator("goal"),
             reminders = InMemoryReminderSettings(),
+            languages = FixedSystemLanguages(),
         )
     }
 
@@ -81,8 +88,14 @@ class OnboardingScreenTest {
 
         compose.onNodeWithTag(OnboardingTestTags.NEXT).activeEnBas()
         assertEquals(OnboardingStep.WELCOME, modele.uiState.value.step)
+        compose.onNodeWithTag(OnboardingTestTags.MISSING).assertExists()
+
+        // Un nouveau telephone : la restauration, avant tout le reste.
+        compose.onNodeWithTag(OnboardingTestTags.RESTORE).performScrollTo().performClick()
+        assertEquals(1, restauration.fois)
 
         compose.onNodeWithTag(OnboardingTestTags.DISCLAIMER).performScrollTo().performClick()
+        compose.onNodeWithTag(OnboardingTestTags.MISSING).assertDoesNotExist()
         compose.onNodeWithTag(OnboardingTestTags.NEXT).activeEnBas()
         assertEquals(OnboardingStep.ABOUT_YOU, modele.uiState.value.step)
         compose.onNodeWithTag(OnboardingTestTags.BACK).assertExists()
@@ -145,6 +158,7 @@ class OnboardingScreenTest {
         onNext = modele::onNext,
         onBack = modele::onBack,
         onFinish = { modele.onFinish(termine.rappel) },
+        onRestore = restauration.rappel,
     )
 
     private companion object {

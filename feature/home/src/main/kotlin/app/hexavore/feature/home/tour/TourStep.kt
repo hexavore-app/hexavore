@@ -6,8 +6,10 @@ import app.hexavore.feature.home.R
 
 /**
  * Les étapes du tour, dans l'ordre du récit : ce qu'on obtient, puis les six compteurs dans
- * le sens du cadran (calories en haut), puis les gestes, l'IA en avant-dernier. [DEGRADED]
- * ne paraît qu'à qui a refusé la clé, pour dire ce qu'il a perdu.
+ * le sens du cadran (calories en haut), puis les gestes. **La clé en dernier**, et seulement
+ * sans clé : le pied dans la porte. Douze « Suivant » acquis, la demande vient en fin de
+ * visite, et elle est petite, « Voir comment faire », pas « Crée un compte ». [DEGRADED] ne
+ * paraît qu'à qui l'a remise à plus tard, pour dire ce qu'il a perdu.
  */
 enum class TourStep(
     @StringRes val title: Int,
@@ -41,7 +43,9 @@ enum class TourStep(
 
     /** L'étape d'après dans l'ordre de l'énumération, ou `null` à la fin. */
     fun next(keyless: Boolean): TourStep? = when (this) {
-        // Sans cle, le tour finit par ce qu'on vient de refuser.
+        // Avec une cle, rien a demander : le tour finit aux reglages.
+        SETTINGS -> AI.takeIf { keyless }
+        // Sans cle, le tour finit par ce qu'on vient de remettre a plus tard.
         AI -> DEGRADED.takeIf { keyless }
         DEGRADED -> null
         else -> entries[ordinal + 1]

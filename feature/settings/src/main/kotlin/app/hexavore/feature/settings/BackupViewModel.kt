@@ -3,6 +3,7 @@ package app.hexavore.feature.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.hexavore.domain.time.Clock
+import app.hexavore.domain.tour.TourSettings
 import app.hexavore.domain.usecase.EraseEverything
 import app.hexavore.domain.usecase.ExportArchive
 import app.hexavore.domain.usecase.RestoreArchive
@@ -30,6 +31,7 @@ internal class BackupViewModel @Inject constructor(
     private val undoRestore: UndoRestore,
     private val eraseEverything: EraseEverything,
     private val clock: Clock,
+    private val tour: TourSettings,
 ) : ViewModel() {
     private val state = MutableStateFlow(BackupUiState())
     val uiState: StateFlow<BackupUiState> = state.asStateFlow()
@@ -57,7 +59,12 @@ internal class BackupViewModel @Inject constructor(
         // Un document qui ne s'ouvre pas se rattrape comme un fichier illisible.
         val source = open() ?: return@working BackupMessage.Unreadable
         when (val outcome = source.use { restoreArchive(it) }) {
-            is RestoreOutcome.Restored -> BackupMessage.Restored(outcome.entryCount)
+            is RestoreOutcome.Restored -> {
+                // Restaurer, c'est revenir : pas de visite guidee, ni ses plats d'exemple
+                // meles au vrai journal. Un souvenir non ecrit ne gache pas la restauration.
+                runCatching { tour.markSeen() }
+                BackupMessage.Restored(outcome.entryCount)
+            }
             is RestoreOutcome.TooRecent -> BackupMessage.TooRecent(outcome.formatVersion)
             RestoreOutcome.Unreadable -> BackupMessage.Unreadable
             RestoreOutcome.Failed -> BackupMessage.RestoreFailed

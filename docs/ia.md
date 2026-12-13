@@ -57,7 +57,7 @@ Un prompt demande, il n'oblige pas.
 
 ## Analyse approfondie
 
-C'est un réglage, éteint par défaut, qui ne fonctionne qu'avec les fournisseurs qui savent appeler des outils (Gemini et Claude). Si un autre fournisseur est actif, la case se grise sans s'éteindre. Le modèle **interroge le catalogue et choisit lui-même la fiche**, au lieu que notre score choisisse à sa place.
+Pas de réglage : elle est active dès que le fournisseur sait appeler des outils (Gemini et Claude), et l'écran IA n'en parle pas, le mot n'apprenait rien à l'utilisateur. Le modèle **interroge le catalogue et choisit lui-même la fiche**, au lieu que notre score choisisse à sa place.
 
 - Deux outils : `chercher_aliments` (des libellés, jusqu'à six fiches par libellé) et `rendre_le_repas` (la réponse, chaque ligne portant la `reference` choisie). La réponse passe par un outil parce que rien ne garantit qu'un schéma forcé se combine avec les appels d'outils.
 - Un seul appel d'outil par tour ; trois recherches au plus, puis un tour pour conclure.

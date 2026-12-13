@@ -4,23 +4,20 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.hexavore.core.ui.FormMemory
-import app.hexavore.domain.goal.Goal
-import app.hexavore.domain.goal.GoalId
 import app.hexavore.domain.goal.GoalOrigin
 import app.hexavore.domain.goal.GoalStrategy
-import app.hexavore.domain.goal.Goals
-import app.hexavore.domain.identity.IdGenerator
+import app.hexavore.domain.language.SystemLanguages
 import app.hexavore.domain.profile.Activity
-import app.hexavore.domain.profile.Profiles
 import app.hexavore.domain.profile.Sex
+import app.hexavore.domain.profile.UnitSystem
 import app.hexavore.domain.profile.UserProfile
-import app.hexavore.domain.profile.WeightEntry
-import app.hexavore.domain.profile.WeightLog
 import app.hexavore.domain.profile.WorkActivity
 import app.hexavore.domain.reminder.ReminderSettings
 import app.hexavore.domain.time.Clock
 import app.hexavore.domain.usecase.CalculateDailyGoal
 import app.hexavore.domain.usecase.GoalRequest
+import app.hexavore.domain.usecase.GoalRevision
+import app.hexavore.domain.usecase.ReviseGoal
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -35,13 +32,11 @@ import javax.inject.Inject
  */
 @HiltViewModel
 internal class OnboardingViewModel @Inject constructor(
-    private val profiles: Profiles,
-    private val weights: WeightLog,
-    private val goals: Goals,
+    private val revise: ReviseGoal,
     private val calculate: CalculateDailyGoal,
     private val clock: Clock,
-    private val ids: IdGenerator,
     private val reminders: ReminderSettings,
+    languages: SystemLanguages,
     savedStateHandle: SavedStateHandle = SavedStateHandle(),
 ) : ViewModel() {
     /**
@@ -49,7 +44,10 @@ internal class OnboardingViewModel @Inject constructor(
      */
     private val memory = FormMemory(savedStateHandle, MEMORY_KEY, OnboardingMemory.serializer())
 
-    private val state = MutableStateFlow(recalled() ?: OnboardingUiState(today = clock.today()))
+    /** Les unités de la région de l'appareil, lues une fois : l'onboarding est court. */
+    private val units = UnitSystem.ofRegion(languages.tags())
+
+    private val state = MutableStateFlow(recalled() ?: fresh())
     val uiState: StateFlow<OnboardingUiState> = state
 
     /** Vrai une fois l'onboarding enregistré. */
@@ -102,18 +100,14 @@ internal class OnboardingViewModel @Inject constructor(
 
         viewModelScope.launch {
             runCatching { reminders.markPermissionAsked() }
+            // Profil, pesee, objectif : la correction du profil, sur une installation vide.
             val outcome = runCatching {
-                profiles.save(answers.toProfile(clock.today()))
-                weights.record(WeightEntry(clock.today(), answers.weightOrDefault()))
-                goals.replace(
-                    Goal(
-                        id = GoalId(ids.next()),
-                        startedAt = clock.today(),
-                        origin = GoalOrigin.CALCULATED,
-                        strategy = answers.strategy ?: GoalStrategy.MAINTAIN,
-                        targetWeightKg = answers.targetWeightKg,
-                        targetDate = answers.targetDate,
+                revise(
+                    GoalRevision(
+                        profile = answers.toProfile(clock.today(), units),
+                        request = answers.toRequest(),
                         daily = plan.goal,
+                        origin = GoalOrigin.CALCULATED,
                     ),
                 )
             }
@@ -127,11 +121,13 @@ internal class OnboardingViewModel @Inject constructor(
     }
 
     private fun OnboardingUiState.recalculated(): OnboardingUiState =
-        copy(plan = calculate(answers.toProfile(clock.today()), answers.toRequest()))
+        copy(plan = calculate(answers.toProfile(clock.today(), units), answers.toRequest()))
+
+    private fun fresh() = OnboardingUiState(today = clock.today(), units = units)
 
     /** L'onboarding tel qu'Android l'avait quand il a tué l'application, plan recalculé. */
     private fun recalled(): OnboardingUiState? = memory.recall()?.let { kept ->
-        runCatching { kept.applyTo(OnboardingUiState(today = clock.today())).recalculated() }.getOrNull()
+        runCatching { kept.applyTo(fresh()).recalculated() }.getOrNull()
     }
 
     private companion object {
@@ -143,11 +139,12 @@ internal class OnboardingViewModel @Inject constructor(
  * Le profil tiré des réponses. Un champ encore nul retombe sur le choix le moins engageant
  * (activité la plus basse, moyenne des deux formules).
  */
-internal fun OnboardingAnswers.toProfile(today: LocalDate) = UserProfile(
+internal fun OnboardingAnswers.toProfile(today: LocalDate, units: UnitSystem = UnitSystem.METRIC) = UserProfile(
     birthDate = birthDate ?: today.minusYears(DEFAULT_AGE),
     sex = sex ?: Sex.UNSPECIFIED,
     heightCm = heightCm ?: DEFAULT_HEIGHT_CM,
     activity = Activity(work = work ?: WorkActivity.DESK, sessions = sessions),
+    unitSystem = units,
 )
 
 internal fun OnboardingAnswers.toRequest() = GoalRequest(

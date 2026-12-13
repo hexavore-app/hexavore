@@ -2,6 +2,7 @@ package app.hexavore.feature.onboarding
 
 import androidx.lifecycle.SavedStateHandle
 import app.hexavore.core.testing.FixedClock
+import app.hexavore.core.testing.FixedSystemLanguages
 import app.hexavore.core.testing.InMemoryGoals
 import app.hexavore.core.testing.InMemoryProfiles
 import app.hexavore.core.testing.InMemoryReminderSettings
@@ -12,9 +13,11 @@ import app.hexavore.domain.goal.GoalOrigin
 import app.hexavore.domain.goal.GoalStrategy
 import app.hexavore.domain.goal.TargetProblem
 import app.hexavore.domain.profile.Sex
+import app.hexavore.domain.profile.UnitSystem
 import app.hexavore.domain.profile.WeeklySessions
 import app.hexavore.domain.profile.WorkActivity
 import app.hexavore.domain.usecase.CalculateDailyGoal
+import app.hexavore.domain.usecase.ReviseGoal
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -44,6 +47,7 @@ class OnboardingViewModelTest {
     private val weights = InMemoryWeightLog()
     private val goals = InMemoryGoals()
     private val rappels = InMemoryReminderSettings()
+    private val langues = FixedSystemLanguages()
 
     @BeforeEach
     fun setUp() = Dispatchers.setMain(dispatcher)
@@ -150,6 +154,30 @@ class OnboardingViewModelTest {
         assertEquals(AUJOURD_HUI, objectif.startedAt)
         assertTrue(objectif.active, "le premier objectif court")
         assertEquals(2_525.0, objectif.daily.kcal, "l exemple de reference de docs/nutrition.md")
+    }
+
+    @Test
+    fun `un telephone regle sur les Etats-Unis remplit et enregistre en imperial`() = runTest(dispatcher) {
+        langues.tags = listOf("en-US", "fr-FR")
+        val viewModel = viewModel()
+        viewModel.onAnswers(REPONSES)
+
+        assertEquals(UnitSystem.IMPERIAL, viewModel.uiState.value.units)
+        viewModel.onFinish { }
+        advanceUntilIdle()
+
+        assertEquals(UnitSystem.IMPERIAL, profiles.saved?.unitSystem)
+        assertEquals(88.0, weights.latest?.weightKg, "le stockage reste en kilogrammes")
+    }
+
+    @Test
+    fun `un telephone francais reste en metrique`() = runTest(dispatcher) {
+        val viewModel = viewModel()
+        viewModel.onAnswers(REPONSES)
+        viewModel.onFinish { }
+        advanceUntilIdle()
+
+        assertEquals(UnitSystem.METRIC, profiles.saved?.unitSystem)
     }
 
     @Test
@@ -365,13 +393,11 @@ class OnboardingViewModelTest {
     }
 
     private fun viewModel(handle: SavedStateHandle = SavedStateHandle()) = OnboardingViewModel(
-        profiles = profiles,
-        weights = weights,
-        goals = goals,
+        revise = ReviseGoal(profiles, weights, goals, clock, SequentialIdGenerator("goal")),
         calculate = CalculateDailyGoal(clock),
         clock = clock,
-        ids = SequentialIdGenerator("goal"),
         reminders = rappels,
+        languages = langues,
         savedStateHandle = handle,
     )
 

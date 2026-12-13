@@ -11,7 +11,14 @@
 | Photo en route vers un modèle | `cacheDir`, supprimée à la réponse | sans objet |
 | Table CIQUAL | `ciqual.db`, dans l'APK, lecture seule | non |
 
-`android:allowBackup="false"` et des règles `data_extraction_rules.xml` explicites : la sauvegarde système d'Android emporterait les clés vers Google Drive sans le dire.
+**La sauvegarde d'Android** est ouverte, par liste blanche (`data_extraction_rules.xml`, et `backup_rules.xml` pour Android 11 et avant), pour qu'un nouveau téléphone retrouve le journal sans export :
+
+- `hexavore.db` et les préférences, **sauf `ai_settings.xml`** : les clés sont chiffrées par le Keystore, qui ne suit pas l'appareil ; elles seraient illisibles de l'autre côté ;
+- vers le nuage, seulement chiffré de bout en bout (`disableIfNoEncryptionCapabilities`, `clientSideEncryption`), et **sans les photos** : le quota de 25 Mo, dépassé, fait échouer toute la sauvegarde ;
+- d'appareil à appareil, avec les photos, sans quota ;
+- jamais la table CIQUAL (dans l'APK), la copie de sécurité d'avant restauration, le brouillon de photo, ni la base de WorkManager (les rappels sont replanifiés au lancement).
+
+`BackupRulesTest` tient ces règles. C'est Android qui envoie, par son service de sauvegarde, pas l'application : à notre lecture, rien de plus à déclarer dans « Sécurité des données », mais l'aide de Google ne le dit pas en toutes lettres. La politique le décrit. L'onboarding propose aussi, dès la première étape, « J'ai déjà une sauvegarde », qui restaure un export et mène droit à l'accueil.
 
 ## Conventions
 
