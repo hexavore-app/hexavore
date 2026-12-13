@@ -12,15 +12,15 @@ class BodyBoundsTest {
     // --- L'age -------------------------------------------------------------------
 
     @Test
-    fun `seize ans se comptent au jour pres`() {
+    fun `dix-huit ans se comptent au jour pres`() {
         // L'age plancher au jour pres, pas a l'annee.
-        val seizeAnsAujourdHui = AUJOURD_HUI.minusYears(16)
+        val dixHuitAnsAujourdHui = AUJOURD_HUI.minusYears(18)
 
-        assertNull(implausibleMeasure(seizeAnsAujourdHui, null, null, AUJOURD_HUI))
+        assertNull(implausibleMeasure(dixHuitAnsAujourdHui, null, null, AUJOURD_HUI))
         assertEquals(
             BodyMeasure.BIRTH_DATE,
-            implausibleMeasure(seizeAnsAujourdHui.plusDays(1), null, null, AUJOURD_HUI),
-            "seize ans demain, c'est quinze aujourd'hui",
+            implausibleMeasure(dixHuitAnsAujourdHui.plusDays(1), null, null, AUJOURD_HUI),
+            "dix-huit ans demain, c'est dix-sept aujourd'hui",
         )
     }
 
@@ -36,7 +36,7 @@ class BodyBoundsTest {
     fun `les naissances acceptees sont celles des ages acceptes`() {
         val naissances = BodyBounds.birthDatesOn(AUJOURD_HUI)
 
-        assertEquals(LocalDate.of(2010, 8, 10), naissances.endInclusive)
+        assertEquals(LocalDate.of(2008, 8, 10), naissances.endInclusive)
         assertEquals(LocalDate.of(1925, 8, 11), naissances.start)
     }
 

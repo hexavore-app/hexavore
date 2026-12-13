@@ -13,8 +13,11 @@ import kotlin.math.floor
  * qui est accepté.
  */
 object BodyBounds {
-    /** 16 à 100 ans : les formules sont celles d'un adulte qui ne grandit plus. */
-    val AGES: IntRange = 16..100
+    /**
+     * 18 à 100 ans : les formules sont celles d'un adulte qui ne grandit plus, et la
+     * politique de confidentialité comme les conditions de Gemini s'arrêtent à 18 ans.
+     */
+    val AGES: IntRange = 18..100
 
     /** De 1 m à 2,50 m. Hors de là, une taille tapée en mètres, ou à un zéro près. */
     val HEIGHTS_CM: ClosedFloatingPointRange<Double> = 100.0..250.0
