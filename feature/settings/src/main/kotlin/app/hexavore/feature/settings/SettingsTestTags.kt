@@ -7,9 +7,6 @@ import app.hexavore.domain.reminder.Reminder
 
 /** Les nœuds que les tests désignent sans lire leur texte. */
 object SettingsTestTags {
-    /** « Garder ma date quand même », sous une échéance trop rapide. */
-    const val PROFILE_KEEP_FAST_DATE = "settings_profile_keep_fast_date"
-
     // Les sections du hub.
     const val SECTION_PROFILE = "settings_section_profile"
     const val SECTION_AI = "settings_section_ai"
@@ -73,6 +70,9 @@ object SettingsTestTags {
     const val PROFILE_SAVE = "settings_profile_save"
     const val PROFILE_CLOSE = "settings_profile_close"
     const val PROFILE_UNREADABLE = "settings_profile_unreadable"
+
+    /** « Garder ma date quand même », sous une échéance trop rapide. */
+    const val PROFILE_KEEP_FAST_DATE = "settings_profile_keep_fast_date"
 
     /** Une ligne à choix unique de l'apparence : son option, par son nom. */
     fun choice(option: Any?): String = "settings_choice_$option"
