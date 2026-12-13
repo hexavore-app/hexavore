@@ -105,7 +105,7 @@ Le responsable ne détient de données vous concernant que dans les courriels qu
 
 ## Public
 
-Hexavore s'adresse aux personnes de 16 ans et plus : c'est l'âge à partir duquel l'application calcule des objectifs. Ce n'est pas un dispositif médical, et elle ne remplace pas l'avis d'un professionnel de santé.
+Hexavore s'adresse aux personnes de 18 ans et plus. Ce n'est pas un dispositif médical, et elle ne remplace pas l'avis d'un professionnel de santé.
 
 ## Modifications
 

@@ -105,7 +105,7 @@ The controller only holds data about you in the emails you sent: you can ask for
 
 ## Audience
 
-Hexavore is intended for people aged 16 and over: that is the age from which the app works out targets. It is not a medical device, and it does not replace the advice of a health professional.
+Hexavore is intended for people aged 18 and over. It is not a medical device, and it does not replace the advice of a health professional.
 
 ## Changes
 
