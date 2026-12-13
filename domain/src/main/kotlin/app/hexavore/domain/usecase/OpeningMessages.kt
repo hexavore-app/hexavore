@@ -52,9 +52,10 @@ class OpeningMessages(
         val missed = Novelty.between(before.lastVersion(), installed)
         if (missed.isNotEmpty()) {
             // Pendant le tour ou à côté d'un rapport de plantage, elles attendent le passage suivant.
-            val quiet = context.current().quiet
-            ledger.write(if (quiet) record.copy(versionSeen = installed, lastMessageAt = record.openings) else record)
-            return if (quiet) OpeningMessage.News(missed) else null
+            val situation = context.current().takeIf { it.quiet }
+            val news = situation?.let { OpeningMessage.News(missed, it.stage) }
+            ledger.write(news?.let(record.copy(versionSeen = installed)::showing) ?: record)
+            return news
         }
 
         val current = record.copy(versionSeen = installed)
@@ -146,5 +147,7 @@ private fun OpeningRecord.showing(message: OpeningMessage): OpeningRecord = copy
     lastMessageAt = openings,
     tipsShown = if (message is OpeningMessage.Tip) tipsShown + message.tip else tipsShown,
     jokerAnnounced = if (message is OpeningMessage.JokerUsed) message.frozen.max() else jokerAnnounced,
-    growthOffered = growthOffered || message is OpeningMessage.GrowthChoice,
+    growthOffered = growthOffered ||
+        message is OpeningMessage.GrowthChoice ||
+        (message is OpeningMessage.News && Novelty.GROWTH in message.novelties),
 )

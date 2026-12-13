@@ -1,6 +1,7 @@
 package app.hexavore.core.designsystem.component
 
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -11,6 +12,7 @@ import app.hexavore.core.uitesting.TELEPHONE
 import app.hexavore.core.uitesting.assertAccessible
 import app.hexavore.core.uitesting.setEcran
 import app.hexavore.domain.opening.Novelty
+import app.hexavore.domain.progress.GrowthKind
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -55,5 +57,21 @@ class NewsCarouselTest {
         assertEquals(1, ferme.fois)
     }
 
-    private fun montre(pages: List<Novelty>) = compose.setEcran { NewsCarousel(pages, onClose = ferme.rappel) }
+    @Test
+    fun `toucher le cristal le choisit et tourne la page`() {
+        montre(Novelty.entries)
+
+        compose.onNodeWithTag(NewsCarouselTags.growth(GrowthKind.CRYSTAL)).performClick()
+        compose.waitForIdle()
+
+        assertEquals(listOf(GrowthKind.CRYSTAL), choisis)
+        compose.onNodeWithTag(NewsCarouselTags.growth(GrowthKind.CRYSTAL)).assertIsNotDisplayed()
+        assertEquals(0, ferme.fois)
+    }
+
+    private val choisis = mutableListOf<GrowthKind>()
+
+    private fun montre(pages: List<Novelty>) = compose.setEcran {
+        NewsCarousel(pages, stage = 3, chosen = null, onChoose = { choisis += it }, onClose = ferme.rappel)
+    }
 }

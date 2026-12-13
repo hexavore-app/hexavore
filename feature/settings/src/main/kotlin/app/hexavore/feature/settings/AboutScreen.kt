@@ -31,10 +31,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.hexavore.core.designsystem.component.NewsCarousel
 import app.hexavore.core.designsystem.component.ScreenTopBar
 import app.hexavore.core.designsystem.theme.Spacing
 import app.hexavore.domain.opening.Novelty
+import app.hexavore.domain.progress.GrowthKind
 import app.hexavore.core.designsystem.R as DesignStrings
 
 /**
@@ -44,12 +47,23 @@ import app.hexavore.core.designsystem.R as DesignStrings
  * de l'APK. Seule la MIT est reproduite : elle l'exige.
  */
 @Composable
-internal fun AboutRoute(onClose: () -> Unit) {
-    AboutScreen(version = BuildConfig.VERSION_LABEL, onClose = onClose)
+internal fun AboutRoute(onClose: () -> Unit, appearance: AppearanceViewModel = hiltViewModel()) {
+    val state by appearance.uiState.collectAsStateWithLifecycle()
+    AboutScreen(
+        version = BuildConfig.VERSION_LABEL,
+        onClose = onClose,
+        growth = state.growthKind,
+        onGrowth = appearance::onGrowthKind,
+    )
 }
 
 @Composable
-internal fun AboutScreen(version: String, onClose: () -> Unit) {
+internal fun AboutScreen(
+    version: String,
+    onClose: () -> Unit,
+    growth: GrowthKind = GrowthKind.PLANT,
+    onGrowth: (GrowthKind) -> Unit = {},
+) {
     val barre = remember { SnackbarHostState() }
     val ouvrir = rememberLinkOpener(barre)
     val politique = stringResource(R.string.about_privacy_url)
@@ -73,7 +87,7 @@ internal fun AboutScreen(version: String, onClose: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(Spacing.betweenCards),
         ) {
             Identity(version)
-            NewsCard()
+            NewsCard(growth, onGrowth)
             // La confidentialite en premier.
             LinkCard(
                 title = stringResource(R.string.about_privacy_title),
@@ -114,7 +128,7 @@ private fun Identity(version: String) {
  * l'accueil a montrées après la mise à jour.
  */
 @Composable
-private fun NewsCard() {
+private fun NewsCard(growth: GrowthKind, onGrowth: (GrowthKind) -> Unit) {
     var open by rememberSaveable { mutableStateOf(false) }
 
     Card(modifier = Modifier.fillMaxWidth().testTag(SettingsTestTags.ABOUT_NEWS)) {
@@ -133,7 +147,15 @@ private fun NewsCard() {
             )
         }
     }
-    if (open) NewsCarousel(novelties = Novelty.latest(), onClose = { open = false })
+    if (open) {
+        NewsCarousel(
+            novelties = Novelty.latest(),
+            stage = SHOWN_STAGE,
+            chosen = growth,
+            onChoose = onGrowth,
+            onClose = { open = false },
+        )
+    }
 }
 
 /** L'avertissement médical, le même mot pour mot que celui de l'onboarding. */
@@ -228,3 +250,6 @@ private const val OFL_URL = "https://openfontlicense.org"
 private const val APACHE_URL = "https://www.apache.org/licenses/LICENSE-2.0"
 private const val DESUGAR_URL = "https://github.com/google/desugar_jdk_libs/blob/master/LICENSE"
 private const val CALENDAR_URL = "https://github.com/kizitonwose/calendar/blob/main/LICENSE.md"
+
+/** Revue depuis « À propos », la girouette montre ce qui pousse bien avancé. */
+private const val SHOWN_STAGE = 5

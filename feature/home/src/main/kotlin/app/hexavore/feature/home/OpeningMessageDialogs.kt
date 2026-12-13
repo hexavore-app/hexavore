@@ -80,6 +80,10 @@ internal fun OpeningMessageHost(onConfigureAi: () -> Unit, viewModel: OpeningMes
 
         is OpeningMessage.News -> NewsCarousel(
             novelties = shown.novelties,
+            stage = shown.stage,
+            // Personne n'a encore choisi : la girouette tient lieu du choix.
+            chosen = null,
+            onChoose = { kind -> viewModel.onPick(kind.answer) },
             onClose = { viewModel.onAnswer(OpeningAnswer.SEEN) },
         )
     }
@@ -279,4 +283,11 @@ private val OpeningTip.bodyRes: Int
         OpeningTip.WEIGH_IN -> R.string.opening_tip_weigh_in_body
         OpeningTip.REMINDERS -> R.string.opening_tip_reminders_body
         OpeningTip.BACKUP -> R.string.opening_tip_backup_body
+    }
+
+/** La réponse qui règle cette sorte de ce qui pousse. */
+private val GrowthKind.answer: OpeningAnswer
+    get() = when (this) {
+        GrowthKind.PLANT -> OpeningAnswer.GROWTH_PLANT
+        GrowthKind.CRYSTAL -> OpeningAnswer.GROWTH_CRYSTAL
     }

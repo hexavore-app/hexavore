@@ -201,19 +201,20 @@
 
     <!-- La girouette : les nouveautes d'une mise a jour, une page chacune. Tutoiement,
          un titre qui dit le gain, deux lignes qui disent ou le trouver. -->
-    <string name="ds_news_label">Nouveautés</string>
+    <string name="ds_news_label">Nouveau dans la %1$s</string>
     <string name="ds_news_skip">Passer</string>
     <string name="ds_news_next">Suivant</string>
     <string name="ds_news_done">C\'est parti</string>
     <string name="ds_news_page">Page %1$d sur %2$d</string>
-    <string name="ds_news_growth_title">Quelque chose pousse avec toi</string>
-    <string name="ds_news_growth_body">Un arbre-cabane ou une flèche de cristal grandit avec ton niveau, et fane si tu arrêtes de noter. Tu choisis le tien dans Réglages\u00A0›\u00A0Apparence.</string>
-    <string name="ds_news_jokers_title">Un jour oublié ne casse plus ta série</string>
-    <string name="ds_news_jokers_body">Tu gagnes un joker tous les %1$d jours de série : il couvre une journée sans rien de noté. Et chaque palier, chaque niveau se fête.</string>
+    <string name="ds_news_growth_title">Qu\'est-ce qui pousse avec toi ?</string>
+    <string name="ds_news_growth_body">Il grandit avec ton niveau et fane si tu arrêtes de noter. Touche celui que tu veux : tu pourras changer dans Réglages\u00A0›\u00A0Apparence.</string>
     <string name="ds_news_ai_title">L\'IA se laisse corriger</string>
     <string name="ds_news_ai_body">Elle a mal compris ton plat ? Touche « Corriger avec l\'IA » et dis-lui ce qui cloche en une phrase : elle refait ses lignes et garde celles que tu as ajoutées.</string>
-    <string name="ds_news_photos_title">Tes plats en grand</string>
-    <string name="ds_news_photos_body">Touche la photo d\'un plat : elle s\'ouvre en plein écran, et se zoome du bout des doigts.</string>
-    <string name="ds_news_phone_title">Change de téléphone sans perdre ton journal</string>
-    <string name="ds_news_phone_body">La sauvegarde d\'Android emporte tes repas et tes réglages vers ton nouveau téléphone. Ta clé d\'IA reste sur l\'ancien : tu la recolleras.</string>
+    <string name="ds_news_more_title">Et aussi</string>
+    <string name="ds_news_more_jokers_lead">Les jokers.</string>
+    <string name="ds_news_more_jokers">Un joker tous les %1$d jours de série couvre un jour oublié, et chaque palier, chaque niveau se fête.</string>
+    <string name="ds_news_more_photos_lead">Les photos.</string>
+    <string name="ds_news_more_photos">Touche celle d\'un plat pour l\'ouvrir en grand.</string>
+    <string name="ds_news_more_phone_lead">Changer de téléphone.</string>
+    <string name="ds_news_more_phone">Si la sauvegarde d\'Android est active, ton journal te suit. Ta clé d\'IA, elle, reste sur l\'ancien.</string>
 </resources>

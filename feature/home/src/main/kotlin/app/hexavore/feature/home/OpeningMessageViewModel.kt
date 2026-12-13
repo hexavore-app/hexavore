@@ -33,6 +33,11 @@ internal class OpeningMessageViewModel @Inject constructor(private val messages:
         viewModelScope.launch { runCatching { messages.onHomeStopped() } }
     }
 
+    /** Un choix fait sans refermer : la girouette règle ce qui pousse et tourne la page. */
+    fun onPick(answer: OpeningAnswer) {
+        viewModelScope.launch { runCatching { messages.answer(answer) } }
+    }
+
     /** La boîte se referme d'abord : la réponse s'enregistre ensuite, sans la faire attendre. */
     fun onAnswer(answer: OpeningAnswer) {
         shown.value = null

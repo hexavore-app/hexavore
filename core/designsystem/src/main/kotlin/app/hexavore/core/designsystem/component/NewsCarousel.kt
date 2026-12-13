@@ -1,7 +1,6 @@
 package app.hexavore.core.designsystem.component
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,17 +17,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,13 +43,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import app.hexavore.core.designsystem.R
-import app.hexavore.core.designsystem.theme.NeonTheme
 import app.hexavore.core.designsystem.theme.Spacing
-import app.hexavore.domain.nutrition.Macro
 import app.hexavore.domain.opening.Novelty
 import app.hexavore.domain.progress.GrowthKind
-import app.hexavore.domain.progress.Joker
-import app.hexavore.domain.progress.Vitality
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 /**
@@ -59,11 +54,23 @@ import kotlinx.coroutines.launch
  * dès la première page, le geste retour aussi ; « C'est parti » sur la dernière. Toutes les
  * issues ferment de la même façon : on ne la revoit que depuis « À propos ».
  *
+ * La page de [Novelty.GROWTH] est le choix lui-même : toucher l'arbre ou le cristal le règle
+ * ([onChoose]) et tourne la page. Passer sans choisir garde ce qui est déjà là.
+ *
  * Les dessins sont tracés ici ou empruntés à l'application, jamais des captures : ils
  * suivent le thème et la langue.
+ *
+ * @param stage l'étape de ce qui pousse, pour montrer les deux au même point.
+ * @param chosen ce qui pousse aujourd'hui, marqué ; `null` tant que rien n'a été choisi.
  */
 @Composable
-fun NewsCarousel(novelties: List<Novelty>, onClose: () -> Unit) {
+fun NewsCarousel(
+    novelties: List<Novelty>,
+    stage: Int,
+    chosen: GrowthKind?,
+    onChoose: (GrowthKind) -> Unit,
+    onClose: () -> Unit,
+) {
     if (novelties.isEmpty()) return
     val pager = rememberPagerState { novelties.size }
     val scope = rememberCoroutineScope()
@@ -89,7 +96,7 @@ fun NewsCarousel(novelties: List<Novelty>, onClose: () -> Unit) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = stringResource(R.string.ds_news_label),
+                        text = stringResource(R.string.ds_news_label, novelties.last().release),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.weight(1f),
@@ -102,16 +109,20 @@ fun NewsCarousel(novelties: List<Novelty>, onClose: () -> Unit) {
                 }
 
                 HorizontalPager(state = pager, modifier = Modifier.weight(1f).fillMaxWidth()) { page ->
-                    NoveltyPage(novelties[page])
+                    NoveltyPage(
+                        novelty = novelties[page],
+                        growth = GrowthPick(stage, chosen) { kind ->
+                            onChoose(kind)
+                            scope.turn(pager, novelties.lastIndex, onClose)
+                        },
+                    )
                 }
 
                 if (novelties.size > 1) Dots(count = novelties.size, current = pager.currentPage)
                 Spacer(Modifier.height(Spacing.lg))
                 NeonButton(
                     text = stringResource(if (last) R.string.ds_news_done else R.string.ds_news_next),
-                    onClick = {
-                        if (last) onClose() else scope.launch { pager.animateScrollToPage(pager.currentPage + 1) }
-                    },
+                    onClick = { scope.turn(pager, novelties.lastIndex, onClose) },
                     macro = novelties[pager.currentPage].macro,
                     style = NeonButtonStyle.FILLED,
                     modifier = Modifier.fillMaxWidth().testTag(NewsCarouselTags.FORWARD),
@@ -128,21 +139,39 @@ object NewsCarouselTags {
 
     /** « Suivant », puis « C'est parti » sur la dernière page. */
     const val FORWARD = "news_carousel_forward"
+
+    /** Une carte de ce qui pousse, par sorte. */
+    fun growth(kind: GrowthKind): String = "news_carousel_growth_${kind.name.lowercase()}"
 }
 
-/** Une page : le dessin, le titre, deux lignes. Elle défile si la police est très grande. */
+/** Ce que la page de ce qui pousse montre, et ce que toucher une carte fait. */
+internal class GrowthPick(val stage: Int, val chosen: GrowthKind?, val onChoose: (GrowthKind) -> Unit)
+
+/** La page suivante, ou la fin sur la dernière. */
+private fun CoroutineScope.turn(pager: PagerState, lastIndex: Int, onClose: () -> Unit) {
+    if (pager.currentPage >= lastIndex) onClose() else launch { pager.animateScrollToPage(pager.currentPage + 1) }
+}
+
+/**
+ * Une page : le dessin, toujours à la même hauteur, puis le titre et le texte, dans le tiers
+ * haut de l'écran. Elle défile si la police est très grande.
+ */
 @Composable
-private fun NoveltyPage(novelty: Novelty) {
+private fun NoveltyPage(novelty: Novelty, growth: GrowthPick) {
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = Spacing.lg),
+            .padding(horizontal = Spacing.sm, vertical = Spacing.xl),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(Spacing.xl, Alignment.CenterVertically),
+        verticalArrangement = Arrangement.spacedBy(Spacing.xl),
     ) {
-        // Le dessin illustre le titre : le lecteur d'écran lit le titre.
-        Box(modifier = Modifier.clearAndSetSemantics {}) { Art(novelty) }
+        Box(
+            modifier = Modifier.widthIn(max = TextWidth).heightIn(min = ArtHeight),
+            contentAlignment = Alignment.Center,
+        ) {
+            Art(novelty, growth)
+        }
         Column(
             modifier = Modifier.widthIn(max = TextWidth),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -154,49 +183,8 @@ private fun NoveltyPage(novelty: Novelty) {
                 textAlign = TextAlign.Center,
                 modifier = Modifier.semantics { heading() },
             )
-            Text(
-                text = novelty.body(),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
+            NoveltyBody(novelty)
         }
-    }
-}
-
-@Composable
-private fun Art(novelty: Novelty) {
-    when (novelty) {
-        Novelty.GROWTH -> Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-            GrowthKind.entries.forEach { kind ->
-                GrowthArt(
-                    kind = kind,
-                    stage = SHOWN_STAGE,
-                    vitality = Vitality.FLOURISHING,
-                    modifier = Modifier.size(GrowthSize),
-                )
-            }
-        }
-
-        Novelty.JOKERS -> Emblem(novelty.macro) { JokerGlyph(Modifier.size(GlyphSize)) }
-        Novelty.AI_REVISION -> Emblem(novelty.macro) { SparkleGlyph(contentDescription = "", size = GlyphSize) }
-        Novelty.PHOTOS -> Emblem(novelty.macro) { GalleryGlyph(contentDescription = "", size = GlyphSize) }
-        Novelty.PHONE_SWITCH -> Emblem(novelty.macro) { PhonesGlyph(Modifier.size(GlyphSize)) }
-    }
-}
-
-/** Un disque cerclé de la teinte de la page, le tracé au milieu. */
-@Composable
-private fun Emblem(macro: Macro, glyph: @Composable () -> Unit) {
-    val palette = NeonTheme.macros[macro]
-    Box(
-        modifier = Modifier
-            .size(EmblemSize)
-            .background(palette.glow, CircleShape)
-            .border(EmblemBorder, palette.base, CircleShape),
-        contentAlignment = Alignment.Center,
-    ) {
-        CompositionLocalProvider(LocalContentColor provides palette.base, content = glyph)
     }
 }
 
@@ -213,53 +201,15 @@ private fun Dots(count: Int, current: Int) {
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm, Alignment.CenterHorizontally),
     ) {
         repeat(count) { index ->
-            Box(
-                modifier = Modifier
-                    .size(DotSize)
-                    .background(if (index == current) on else off, CircleShape),
-            )
+            Box(modifier = Modifier.size(DotSize).background(if (index == current) on else off, CircleShape))
         }
     }
-}
-
-/** La teinte de chaque page, pour que les cinq ne se ressemblent pas. */
-private val Novelty.macro: Macro
-    get() = when (this) {
-        Novelty.GROWTH -> Macro.FIBER
-        Novelty.JOKERS -> Macro.FAT
-        Novelty.AI_REVISION -> Macro.CALORIES
-        Novelty.PHOTOS -> Macro.PROTEIN
-        Novelty.PHONE_SWITCH -> Macro.CARBS
-    }
-
-private val Novelty.title: Int
-    get() = when (this) {
-        Novelty.GROWTH -> R.string.ds_news_growth_title
-        Novelty.JOKERS -> R.string.ds_news_jokers_title
-        Novelty.AI_REVISION -> R.string.ds_news_ai_title
-        Novelty.PHOTOS -> R.string.ds_news_photos_title
-        Novelty.PHONE_SWITCH -> R.string.ds_news_phone_title
-    }
-
-@Composable
-private fun Novelty.body(): String = when (this) {
-    Novelty.GROWTH -> stringResource(R.string.ds_news_growth_body)
-    Novelty.JOKERS -> stringResource(R.string.ds_news_jokers_body, Joker.EARNED_EVERY)
-    Novelty.AI_REVISION -> stringResource(R.string.ds_news_ai_body)
-    Novelty.PHOTOS -> stringResource(R.string.ds_news_photos_body)
-    Novelty.PHONE_SWITCH -> stringResource(R.string.ds_news_phone_body)
 }
 
 /** En deçà, le fond est sombre et les icônes des barres passent en clair. */
 private const val HALF = 0.5f
 
-/** Une étape avancée : les deux dessins ont déjà de quoi se reconnaître. */
-private const val SHOWN_STAGE = 5
-
 private val TopRowHeight: Dp = 48.dp
-private val TextWidth: Dp = 420.dp
-private val GrowthSize: Dp = 140.dp
-private val EmblemSize: Dp = 168.dp
-private val EmblemBorder: Dp = 2.dp
-private val GlyphSize: Dp = 88.dp
+internal val TextWidth: Dp = 420.dp
+private val ArtHeight: Dp = 200.dp
 private val DotSize: Dp = 8.dp

@@ -33,9 +33,10 @@ sealed interface OpeningMessage {
     /**
      * La girouette : les nouveautés des versions installées depuis la dernière ouverture, une
      * page chacune, dans l'ordre. Dite à la première ouverture tranquille après la mise à
-     * jour, hors du rythme des messages, et seule ce jour-là.
+     * jour, hors du rythme des messages, et seule ce jour-là. Si elle porte [Novelty.GROWTH],
+     * elle tient lieu de [GrowthChoice], montré à l'[stage] atteinte.
      */
-    data class News(val novelties: List<Novelty>) : OpeningMessage
+    data class News(val novelties: List<Novelty>, val stage: Int = 0) : OpeningMessage
 }
 
 /**

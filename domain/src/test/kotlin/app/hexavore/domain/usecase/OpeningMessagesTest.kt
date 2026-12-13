@@ -328,6 +328,19 @@ internal class OpeningMessagesTest {
         assertEquals(INSTALLEE + 1, ledger.record.versionSeen)
     }
 
+    @Test
+    fun `la girouette tient lieu du choix de ce qui pousse, a l etape atteinte`() = runTest {
+        depuisLaVersion12()
+        ledger.record = ledger.record.copy(growthOffered = false)
+        situation = situation.copy(stage = 4)
+
+        val girouette = ouvrir()
+
+        assertEquals(4, (girouette as OpeningMessage.News).stage)
+        assertTrue(ledger.record.growthOffered)
+        assertFalse(List(OpeningRules.SPACING * 2) { ouvrir() }.any { it is OpeningMessage.GrowthChoice })
+    }
+
     /** Un registre de la 1.2.0 : des ouvertures, pas de version notée, la demande d'avis close. */
     private fun depuisLaVersion12() {
         ledger.record = ledger.record.copy(openings = 20, lastSeenAt = clock.instant, ratingClosed = true)

@@ -1,25 +1,19 @@
 package app.hexavore.domain.opening
 
 /**
- * Les nouveautés, chacune avec la version (`versionCode`) qui l'apporte : une page de la
- * girouette. Une version sans entrée ici (une version de corrections) se tait. Le texte
- * vit à l'écran, derrière un `when` sans `else`.
+ * Les nouveautés, chacune avec la version qui l'apporte (`versionCode` et nom court) : une
+ * page de la girouette, dans l'ordre où elles se lisent. Une version sans entrée ici (une
+ * version de corrections) se tait. Le texte vit à l'écran, derrière un `when` sans `else`.
  */
-enum class Novelty(val version: Int) {
-    /** Un arbre-cabane ou une flèche de cristal grandit avec le niveau. */
-    GROWTH(VERSION_2_0_0),
-
-    /** Les jokers tiennent la série ; paliers et niveaux se fêtent. */
-    JOKERS(VERSION_2_0_0),
+enum class Novelty(val version: Int, val release: String) {
+    /** Ce qui pousse : la page est le choix entre l'arbre et le cristal. */
+    GROWTH(VERSION_2_0_0, RELEASE_2_0_0),
 
     /** On dit à l'IA ce qu'elle a mal compris, elle refait ses lignes. */
-    AI_REVISION(VERSION_2_0_0),
+    AI_REVISION(VERSION_2_0_0, RELEASE_2_0_0),
 
-    /** La photo d'un plat s'ouvre en grand. */
-    PHOTOS(VERSION_2_0_0),
-
-    /** La sauvegarde d'Android emporte le journal vers un nouveau téléphone. */
-    PHONE_SWITCH(VERSION_2_0_0),
+    /** Le reste, en une page : jokers et fêtes, photos en grand, changer de téléphone. */
+    IMPROVEMENTS(VERSION_2_0_0, RELEASE_2_0_0),
     ;
 
     companion object {
@@ -35,3 +29,6 @@ enum class Novelty(val version: Int) {
 }
 
 private const val VERSION_2_0_0 = 14
+
+/** Le nom que l'écran donne à la version : « Nouveau dans la 2.0 ». */
+private const val RELEASE_2_0_0 = "2.0"
