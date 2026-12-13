@@ -2,7 +2,7 @@ package app.hexavore.feature.home
 
 import app.hexavore.core.testing.FixedClock
 import app.hexavore.core.testing.InMemoryDiaryRepository
-import app.hexavore.domain.tour.TourSettings
+import app.hexavore.core.testing.InMemoryTourSettings
 import app.hexavore.domain.usecase.HideTourSample
 import app.hexavore.domain.usecase.ShowTourSample
 import app.hexavore.feature.home.tour.TourReplay
@@ -10,8 +10,6 @@ import app.hexavore.feature.home.tour.TourStep
 import app.hexavore.feature.home.tour.TourViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -33,7 +31,7 @@ import java.time.LocalDate
 @OptIn(ExperimentalCoroutinesApi::class)
 class TourViewModelTest {
     private val dispatcher = StandardTestDispatcher()
-    private val reglages = FakeTourSettings()
+    private val reglages = InMemoryTourSettings()
     private val journal = InMemoryDiaryRepository()
 
     @BeforeEach
@@ -163,16 +161,5 @@ class TourViewModelTest {
 
         /** Trois plats : un par source que le tour montre. */
         const val TAILLE = 3
-    }
-}
-
-/** Un souvenir de tour qu'on peut lire et poser, sans disque. */
-private class FakeTourSettings : TourSettings {
-    val seen = MutableStateFlow(false)
-
-    override fun observeSeen(): Flow<Boolean> = seen
-
-    override suspend fun markSeen() {
-        seen.value = true
     }
 }

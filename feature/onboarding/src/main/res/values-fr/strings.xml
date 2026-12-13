@@ -110,8 +110,4 @@
 
     <!-- Avant la boite d'Android, qui ne dit pas pourquoi. -->
     <string name="onboarding_restore">J\'ai déjà une sauvegarde</string>
-    <string name="onboarding_notifications_title">Des rappels, si tu veux</string>
-    <string name="onboarding_notifications_body">Hexavore peut te rappeler un repas pas encore noté, et ta série le soir. Chaque rappel se tait dès que le repas est noté, et tu les règles ou les coupes un par un dans Réglages › Notifications. Rien d\'autre : pas de pub, pas de relance.</string>
-    <string name="onboarding_notifications_accept">Continuer</string>
-    <string name="onboarding_notifications_decline">Pas maintenant</string>
 </resources>

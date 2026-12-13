@@ -1,4 +1,4 @@
-package app.hexavore.feature.onboarding
+package app.hexavore.core.designsystem.component
 
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -20,7 +20,7 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [SDK_ROBOLECTRIC], qualifiers = TELEPHONE)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-class NotificationRationaleTest {
+class NotificationRationaleDialogTest {
     @get:Rule
     val compose = createComposeRule()
 
@@ -33,17 +33,17 @@ class NotificationRationaleTest {
         montre()
         compose.assertAccessible()
 
-        compose.onNodeWithTag(OnboardingTestTags.NOTIFICATION_ACCEPT).performClick()
+        compose.onNodeWithTag(NotificationRationaleTags.ACCEPT).performClick()
 
         assertEquals(1, accepte.fois)
         assertEquals(0, refuse.fois)
     }
 
     @Test
-    fun `pas maintenant termine sans rien demander`() {
+    fun `pas maintenant ne demande rien`() {
         montre()
 
-        compose.onNodeWithTag(OnboardingTestTags.NOTIFICATION_DECLINE).performClick()
+        compose.onNodeWithTag(NotificationRationaleTags.DECLINE).performClick()
 
         assertEquals(1, refuse.fois)
         assertEquals(0, accepte.fois)

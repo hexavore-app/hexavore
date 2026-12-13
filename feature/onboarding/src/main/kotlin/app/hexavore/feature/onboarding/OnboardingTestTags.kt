@@ -15,9 +15,6 @@ object OnboardingTestTags {
     const val USE_REACHABLE = "onboarding_use_reachable"
     const val RESULT_UNAVAILABLE = "onboarding_result_unavailable"
     const val SAVE_FAILED = "onboarding_save_failed"
-    const val NOTIFICATION_RATIONALE = "onboarding_notification_rationale"
-    const val NOTIFICATION_ACCEPT = "onboarding_notification_accept"
-    const val NOTIFICATION_DECLINE = "onboarding_notification_decline"
 
     /** Le choix d'une activité au travail. */
     fun work(work: WorkActivity): String = "onboarding_work_${work.name}"

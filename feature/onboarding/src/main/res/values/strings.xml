@@ -111,8 +111,4 @@
 
     <!-- Avant la boite d'Android, qui ne dit pas pourquoi. -->
     <string name="onboarding_restore">I already have a backup</string>
-    <string name="onboarding_notifications_title">Reminders, if you want</string>
-    <string name="onboarding_notifications_body">Hexavore can remind you of a meal you haven\'t logged yet, and of your streak in the evening. Each reminder keeps quiet once the meal is logged, and you can tune or turn off each one in Settings › Notifications. Nothing else: no ads, no nagging.</string>
-    <string name="onboarding_notifications_accept">Continue</string>
-    <string name="onboarding_notifications_decline">Not now</string>
 </resources>

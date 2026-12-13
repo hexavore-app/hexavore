@@ -41,6 +41,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.hexavore.core.designsystem.component.NeonButton
 import app.hexavore.core.designsystem.component.NeonButtonAvailability
 import app.hexavore.core.designsystem.component.NeonButtonStyle
+import app.hexavore.core.designsystem.component.NotificationRationaleDialog
 import app.hexavore.core.designsystem.component.heightProblem
 import app.hexavore.core.designsystem.component.targetProblem
 import app.hexavore.core.designsystem.component.weightProblem

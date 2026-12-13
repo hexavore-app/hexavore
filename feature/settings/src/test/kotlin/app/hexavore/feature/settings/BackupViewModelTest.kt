@@ -3,6 +3,7 @@ package app.hexavore.feature.settings
 import app.hexavore.core.testing.FixedClock
 import app.hexavore.core.testing.InMemoryBackupTarget
 import app.hexavore.core.testing.InMemoryDishPhotos
+import app.hexavore.core.testing.InMemoryTourSettings
 import app.hexavore.domain.backup.Snapshot
 import app.hexavore.domain.backup.SnapshotArchive
 import app.hexavore.domain.backup.SnapshotCodec
@@ -61,6 +62,8 @@ internal class BackupViewModelTest {
     /** La copie de sécurité d'avant restauration : celle qu'écrit la restauration et que relit le retour. */
     private val securite = InMemoryBackupTarget()
 
+    private val tour = InMemoryTourSettings()
+
     private val viewModel by lazy {
         val createBackup = CreateBackup(ExportBackup(store, codec), horloge)
         BackupViewModel(
@@ -69,6 +72,7 @@ internal class BackupViewModelTest {
             undoRestore = UndoRestore(store, codec, createBackup, securite),
             eraseEverything = EraseEverything(store, preferences, InMemoryDishPhotos(), securite),
             clock = horloge,
+            tour = tour,
         )
     }
 
@@ -135,6 +139,7 @@ internal class BackupViewModelTest {
 
         assertEquals(PLEIN, store.content)
         assertEquals(BackupMessage.Restored(PLEIN.entryCount), viewModel.uiState.value.message)
+        assertTrue(tour.seen.value, "Un journal restaure rejouerait la visite et ses plats d'exemple.")
     }
 
     // --- Revenir en arriere ----------------------------------------------------
