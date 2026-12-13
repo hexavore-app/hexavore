@@ -101,6 +101,8 @@
     <string name="onboarding_blocked_age">Hexavore calcule les objectifs de %1$d à %2$d ans.</string>
     <string name="onboarding_blocked_activity">Choisis ce qui ressemble le plus à tes semaines.</string>
     <string name="onboarding_blocked_objective">Choisis un objectif, un poids cible et une échéance.</string>
+    <string name="onboarding_blocked_pace">Ta date est trop rapide : prends la date au rythme sain, ou confirme que tu gardes la tienne.</string>
+    <string name="onboarding_keep_fast_date">Garder ma date quand même : mes objectifs suivent le rythme sain, et je l\'atteindrai plus tard</string>
 
     <string name="onboarding_next">Continuer</string>
     <string name="onboarding_back">Retour</string>

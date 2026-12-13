@@ -40,6 +40,16 @@ data class GoalPlan(
     val capped: Boolean get() = guardsApplied.isNotEmpty()
 
     /**
+     * La date choisie précède celle qu'un rythme sain permet : les objectifs suivent le
+     * rythme sain, et la date ne sera pas tenue. L'écran ne l'accepte qu'avec une
+     * confirmation explicite.
+     */
+    fun outpaces(targetDate: LocalDate?): Boolean {
+        val reachable = reachableOn ?: return false
+        return targetDate != null && targetDate < reachable
+    }
+
+    /**
      * L'écart entre la somme des macros et les calories, en kcal. Quelques kcal d'arrondi :
      * les calories font foi. Exposé pour être vérifié par les tests.
      */

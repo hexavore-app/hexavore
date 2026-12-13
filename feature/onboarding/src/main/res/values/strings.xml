@@ -102,6 +102,8 @@
     <string name="onboarding_blocked_age">Hexavore works out targets for ages %1$d to %2$d.</string>
     <string name="onboarding_blocked_activity">Pick what\'s closest to your week.</string>
     <string name="onboarding_blocked_objective">Pick a goal, a target weight and a deadline.</string>
+    <string name="onboarding_blocked_pace">Your date is too fast: pick the healthy-pace date, or confirm you\'re keeping yours.</string>
+    <string name="onboarding_keep_fast_date">Keep my date anyway: my targets follow the healthy pace, and I\'ll get there later</string>
 
     <string name="onboarding_next">Continue</string>
     <string name="onboarding_back">Back</string>

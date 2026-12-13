@@ -40,6 +40,8 @@ internal data class ProfileForm(
     val manual: Boolean = false,
     /** Les six chiffres saisis, en mode manuel. Une valeur nulle est un champ vidé. */
     val macros: Map<Macro, Double?> = emptyMap(),
+    /** L'échéance trop rapide est gardée en connaissance de cause. Tout autre changement l'efface. */
+    val fastDateKept: Boolean = false,
 ) {
     /**
      * Ce sans quoi aucun calcul n'est possible. La même règle que l'onboarding, dupliquée :
@@ -91,6 +93,9 @@ internal enum class ProfileBlocker {
     TARGET,
     HORIZON,
     EMPTY_MACRO,
+
+    /** L'échéance devance le rythme sain et n'a pas été confirmée. */
+    PACE,
 }
 
 /**
@@ -118,7 +123,11 @@ internal data class ProfileUiState(
 ) {
     /** Ce qui manque, ou `null`. Le `ViewModel` et l'écran lisent cette seule règle. */
     val blocker: ProfileBlocker?
-        get() = form.identityBlocker(today) ?: form.choicesBlocker()
+        get() = form.identityBlocker(today) ?: form.choicesBlocker() ?: ProfileBlocker.PACE.takeIf { paceUnconfirmed }
+
+    /** En calculé, l'échéance devance le rythme sain et n'a pas été confirmée. */
+    val paceUnconfirmed: Boolean
+        get() = form.outpaces(plan) && !form.fastDateKept
 
     val canSave: Boolean get() = blocker == null && !saving
 
@@ -152,6 +161,10 @@ private fun ProfileForm.choicesBlocker(): ProfileBlocker? = when {
     manual && typedGoal() == null -> ProfileBlocker.EMPTY_MACRO
     else -> null
 }
+
+/** En calculé, sur un poids visé valable, l'échéance devance le rythme sain du [plan]. */
+internal fun ProfileForm.outpaces(plan: GoalPlan?): Boolean =
+    !manual && targetProblem == null && plan?.outpaces(targetDate) == true
 
 /** `null` tant qu'une réponse manque : le calcul n'invente pas de défaut. */
 internal fun ProfileForm.toProfile(): UserProfile? = when {

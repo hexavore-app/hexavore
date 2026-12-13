@@ -13,6 +13,7 @@ object OnboardingTestTags {
     const val MISSING = "onboarding_missing"
     const val FINISH = "onboarding_finish"
     const val USE_REACHABLE = "onboarding_use_reachable"
+    const val KEEP_FAST_DATE = "onboarding_keep_fast_date"
     const val RESULT_UNAVAILABLE = "onboarding_result_unavailable"
     const val SAVE_FAILED = "onboarding_save_failed"
 

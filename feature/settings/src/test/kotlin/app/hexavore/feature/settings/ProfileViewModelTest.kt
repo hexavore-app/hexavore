@@ -169,6 +169,21 @@ internal class ProfileViewModelTest {
         assertEquals(ProfileBlocker.HORIZON, viewModel.uiState.value.blocker)
     }
 
+    @Test
+    fun `une echeance intenable refuse l enregistrement jusqu a la confirmation`() = runTest(dispatcher) {
+        val viewModel = viewModel(objectifCourant())
+        viewModel.onEdit()
+
+        viewModel.onForm(viewModel.uiState.value.form.copy(targetDate = AUJOURD_HUI.plusDays(7)))
+        assertEquals(ProfileBlocker.PACE, viewModel.uiState.value.blocker)
+
+        viewModel.onForm(viewModel.uiState.value.form.copy(fastDateKept = true))
+        assertTrue(viewModel.uiState.value.canSave)
+
+        viewModel.onForm(viewModel.uiState.value.form.copy(targetDate = AUJOURD_HUI.plusDays(8)))
+        assertEquals(ProfileBlocker.PACE, viewModel.uiState.value.blocker, "la confirmation portait sur l'autre date")
+    }
+
     // --- Les bornes du corps ---------------------------------------------
 
     @Test
