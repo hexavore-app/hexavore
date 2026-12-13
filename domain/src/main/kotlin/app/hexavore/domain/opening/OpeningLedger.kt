@@ -24,6 +24,9 @@ interface OpeningLedger {
  *   tard ».
  * @property jokerAnnounced le dernier jour gelé déjà annoncé.
  * @property growthOffered le choix de ce qui pousse a été proposé.
+ * @property versionSeen la dernière version (`versionCode`) dont les nouveautés ont été dites,
+ *   ou qui s'est installée neuve. `null` : rien d'écrit encore (avant la 2.0.0, ou avant la
+ *   première ouverture).
  */
 data class OpeningRecord(
     val openings: Int = 0,
@@ -34,6 +37,7 @@ data class OpeningRecord(
     val ratingAfter: Int = 0,
     val jokerAnnounced: LocalDate? = null,
     val growthOffered: Boolean = false,
+    val versionSeen: Int? = null,
 )
 
 /**

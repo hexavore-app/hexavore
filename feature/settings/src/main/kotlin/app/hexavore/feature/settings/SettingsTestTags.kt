@@ -7,6 +7,9 @@ import app.hexavore.domain.reminder.Reminder
 
 /** Les nœuds que les tests désignent sans lire leur texte. */
 object SettingsTestTags {
+    /** « Nouveautés », dans « À propos ». */
+    const val ABOUT_NEWS = "settings_about_news"
+
     // Les sections du hub.
     const val SECTION_PROFILE = "settings_section_profile"
     const val SECTION_AI = "settings_section_ai"

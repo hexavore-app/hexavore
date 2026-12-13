@@ -1,5 +1,6 @@
 package app.hexavore.di
 
+import app.hexavore.BuildConfig
 import app.hexavore.domain.ai.AiSettings
 import app.hexavore.domain.appearance.AppearanceSettings
 import app.hexavore.domain.opening.OpeningContext
@@ -35,5 +36,5 @@ object OpeningModule {
         context: OpeningContext,
         clock: Clock,
         appearance: AppearanceSettings,
-    ): OpeningMessages = OpeningMessages(ledger, tips, context, clock, appearance)
+    ): OpeningMessages = OpeningMessages(ledger, tips, context, clock, appearance, installed = BuildConfig.VERSION_CODE)
 }

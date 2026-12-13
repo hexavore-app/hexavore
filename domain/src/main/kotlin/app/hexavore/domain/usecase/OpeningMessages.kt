@@ -1,6 +1,7 @@
 package app.hexavore.domain.usecase
 
 import app.hexavore.domain.appearance.AppearanceSettings
+import app.hexavore.domain.opening.Novelty
 import app.hexavore.domain.opening.OpeningAnswer
 import app.hexavore.domain.opening.OpeningContext
 import app.hexavore.domain.opening.OpeningLedger
@@ -21,8 +22,10 @@ import java.time.Instant
  *
  * Une ouverture est un retour sur l'accueil après [OpeningRules.ABSENCE], ou la première.
  * Aucun message avant la [OpeningRules.FIRST_MESSAGE]e, un au plus par ouverture, et
- * [OpeningRules.SPACING] ouvertures entre deux. Un joker posé s'annonce à l'ouverture qui
- * suit, hors de ce rythme. Le choix de ce qui pousse passe ensuite en premier, une fois, puis
+ * [OpeningRules.SPACING] ouvertures entre deux. Les nouveautés d'une mise à jour passent avant
+ * tout, au premier passage tranquille de l'accueil qui la suit, et occupent cette ouverture.
+ * Un joker posé s'annonce à l'ouverture qui suit, hors de ce rythme. Le choix de ce qui
+ * pousse passe ensuite en premier, une fois, puis
  * la demande d'avis tant qu'on n'y a pas répondu. Rien pendant le tour guidé ni à côté d'un rapport de plantage.
  * Aucune notification ni travail de fond.
  */
@@ -32,6 +35,7 @@ class OpeningMessages(
     private val context: OpeningContext,
     private val clock: Clock,
     private val appearance: AppearanceSettings,
+    private val installed: Int,
 ) {
     /**
      * L'accueil vient de paraître.
@@ -42,16 +46,30 @@ class OpeningMessages(
     suspend fun onHomeStarted(): OpeningMessage? {
         val now = clock.now()
         val before = ledger.read()
-        if (!before.opensAt(now)) {
-            ledger.write(before.copy(lastSeenAt = now))
-            return null
+        val opening = before.opensAt(now)
+        val record = if (opening) before.counted(now) else before.copy(lastSeenAt = now)
+
+        val missed = Novelty.between(before.lastVersion(), installed)
+        if (missed.isNotEmpty()) {
+            // Pendant le tour ou à côté d'un rapport de plantage, elles attendent le passage suivant.
+            val quiet = context.current().quiet
+            ledger.write(if (quiet) record.copy(versionSeen = installed, lastMessageAt = record.openings) else record)
+            return if (quiet) OpeningMessage.News(missed) else null
         }
 
-        val counted = before.counted(now)
-        val message = choose(counted)
-        ledger.write(message?.let(counted::showing) ?: counted)
+        val current = record.copy(versionSeen = installed)
+        val message = if (opening) choose(current) else null
+        ledger.write(message?.let(current::showing) ?: current)
         return message
     }
+
+    /**
+     * La dernière version dont les nouveautés ont été dites. Sans trace : une installation
+     * neuve si l'accueil n'a jamais paru (rien à lui annoncer), sinon une mise à jour depuis
+     * une version qui ne notait pas la sienne.
+     */
+    private fun OpeningRecord.lastVersion(): Int =
+        versionSeen ?: if (openings == 0) installed else OpeningRules.UNRECORDED_VERSION
 
     /** L'accueil vient de s'effacer : c'est de cet instant que la prochaine absence se mesure. */
     suspend fun onHomeStopped() {

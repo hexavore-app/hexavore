@@ -26,6 +26,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.hexavore.core.designsystem.component.GrowthArt
+import app.hexavore.core.designsystem.component.NewsCarousel
 import app.hexavore.core.designsystem.theme.Spacing
 import app.hexavore.domain.opening.OpeningAnswer
 import app.hexavore.domain.opening.OpeningMessage
@@ -76,6 +77,11 @@ internal fun OpeningMessageHost(onConfigureAi: () -> Unit, viewModel: OpeningMes
         )
 
         is OpeningMessage.GrowthChoice -> GrowthChoiceDialog(stage = shown.stage, onAnswer = viewModel::onAnswer)
+
+        is OpeningMessage.News -> NewsCarousel(
+            novelties = shown.novelties,
+            onClose = { viewModel.onAnswer(OpeningAnswer.SEEN) },
+        )
     }
 }
 

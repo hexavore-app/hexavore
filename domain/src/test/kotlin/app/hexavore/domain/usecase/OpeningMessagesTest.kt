@@ -3,6 +3,7 @@ package app.hexavore.domain.usecase
 import app.hexavore.core.testing.FixedClock
 import app.hexavore.core.testing.InMemoryAppearanceSettings
 import app.hexavore.core.testing.InMemoryOpeningLedger
+import app.hexavore.domain.opening.Novelty
 import app.hexavore.domain.opening.OpeningAnswer
 import app.hexavore.domain.opening.OpeningMessage
 import app.hexavore.domain.opening.OpeningRecord
@@ -31,7 +32,7 @@ internal class OpeningMessagesTest {
     private val ledger = InMemoryOpeningLedger(OpeningRecord(growthOffered = true))
     private var situation = OpeningSituation(aiConfigured = false, tourSeen = true, crashPending = false)
     private val appearance = InMemoryAppearanceSettings()
-    private val messages = OpeningMessages(ledger, ledger, { situation }, clock, appearance)
+    private val messages = OpeningMessages(ledger, ledger, { situation }, clock, appearance, installed = INSTALLEE)
 
     private val hier = LocalDate.of(2026, 10, 24)
     private val avantHier = hier.minusDays(1)
@@ -258,6 +259,80 @@ internal class OpeningMessagesTest {
         assertTrue(ledger.record.growthOffered)
     }
 
+    // --- La girouette --------------------------------------------------------------
+
+    @Test
+    fun `une installation neuve note sa version et ne dit rien de neuf`() = runTest {
+        assertNull(ouvrir())
+
+        assertEquals(INSTALLEE, ledger.record.versionSeen)
+        assertFalse(List(OpeningRules.SPACING * 2) { ouvrir() }.any { it is OpeningMessage.News })
+    }
+
+    @Test
+    fun `une mise a jour depuis la 1_2_0 montre tout ce qui a suivi`() = runTest {
+        depuisLaVersion12()
+
+        assertEquals(OpeningMessage.News(Novelty.between(OpeningRules.UNRECORDED_VERSION, INSTALLEE)), ouvrir())
+        assertEquals(INSTALLEE, ledger.record.versionSeen)
+    }
+
+    @Test
+    fun `les nouveautes ne se disent qu une fois`() = runTest {
+        depuisLaVersion12()
+        ouvrir()
+
+        assertFalse(List(OpeningRules.SPACING * 2) { ouvrir() }.any { it is OpeningMessage.News })
+    }
+
+    @Test
+    fun `les nouveautes n attendent pas la fin de l absence`() = runTest {
+        // La mise a jour relance l'application : l'accueil revient vite, et c'est a ce retour qu'elles parlent.
+        depuisLaVersion12()
+
+        clock.instant = clock.instant.plus(Duration.ofMinutes(1))
+
+        assertTrue(messages.onHomeStarted() is OpeningMessage.News)
+    }
+
+    @Test
+    fun `pendant le tour ou a cote d un plantage, les nouveautes attendent`() = runTest {
+        depuisLaVersion12()
+        situation = situation.copy(tourSeen = false)
+        assertNull(ouvrir())
+        situation = situation.copy(tourSeen = true, crashPending = true)
+        assertNull(ouvrir())
+
+        situation = situation.copy(crashPending = false)
+
+        assertTrue(ouvrir() is OpeningMessage.News)
+    }
+
+    @Test
+    fun `les nouveautes occupent l ouverture, le joker attend la suivante`() = runTest {
+        depuisLaVersion12()
+        situation = situation.copy(frozen = setOf(hier))
+
+        assertTrue(ouvrir() is OpeningMessage.News)
+        assertEquals(OpeningMessage.JokerUsed(setOf(hier)), ouvrir())
+    }
+
+    @Test
+    fun `une version sans nouveautes se tait, et se note`() = runTest {
+        ledger.record = ledger.record.copy(openings = 20, versionSeen = INSTALLEE)
+        val suivante = OpeningMessages(ledger, ledger, { situation }, clock, appearance, installed = INSTALLEE + 1)
+
+        clock.instant = clock.instant.plus(Duration.ofHours(1))
+
+        assertFalse(suivante.onHomeStarted() is OpeningMessage.News)
+        assertEquals(INSTALLEE + 1, ledger.record.versionSeen)
+    }
+
+    /** Un registre de la 1.2.0 : des ouvertures, pas de version notée, la demande d'avis close. */
+    private fun depuisLaVersion12() {
+        ledger.record = ledger.record.copy(openings = 20, lastSeenAt = clock.instant, ratingClosed = true)
+    }
+
     /** La demande d'avis a déjà eu sa réponse : la première place revient aux astuces. */
     private fun avisDejaDonne() {
         ledger.record = ledger.record.copy(ratingClosed = true)
@@ -271,3 +346,6 @@ internal class OpeningMessagesTest {
         error("le decor n'a pas amene la demande d'avis")
     }
 }
+
+/** La version de ce décor : la dernière qui a des nouveautés. */
+private val INSTALLEE = Novelty.entries.maxOf(Novelty::version)

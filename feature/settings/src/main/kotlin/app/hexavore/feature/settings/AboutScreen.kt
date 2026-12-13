@@ -1,5 +1,6 @@
 package app.hexavore.feature.settings
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,14 +19,22 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import app.hexavore.core.designsystem.component.NewsCarousel
 import app.hexavore.core.designsystem.component.ScreenTopBar
 import app.hexavore.core.designsystem.theme.Spacing
+import app.hexavore.domain.opening.Novelty
 import app.hexavore.core.designsystem.R as DesignStrings
 
 /**
@@ -64,6 +73,7 @@ internal fun AboutScreen(version: String, onClose: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(Spacing.betweenCards),
         ) {
             Identity(version)
+            NewsCard()
             // La confidentialite en premier.
             LinkCard(
                 title = stringResource(R.string.about_privacy_title),
@@ -97,6 +107,33 @@ private fun Identity(version: String) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+}
+
+/**
+ * La girouette, à revoir : les nouveautés de la dernière version qui en a, celles que
+ * l'accueil a montrées après la mise à jour.
+ */
+@Composable
+private fun NewsCard() {
+    var open by rememberSaveable { mutableStateOf(false) }
+
+    Card(modifier = Modifier.fillMaxWidth().testTag(SettingsTestTags.ABOUT_NEWS)) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(role = Role.Button) { open = true }
+                .padding(Spacing.cardPadding),
+            verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+        ) {
+            Text(text = stringResource(R.string.about_news_title), style = MaterialTheme.typography.titleMedium)
+            Text(
+                text = stringResource(R.string.about_news_body),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+    if (open) NewsCarousel(novelties = Novelty.latest(), onClose = { open = false })
 }
 
 /** L'avertissement médical, le même mot pour mot que celui de l'onboarding. */
