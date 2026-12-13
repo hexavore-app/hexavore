@@ -239,6 +239,8 @@ La fiche en ligne déclare à tort des **informations personnelles** et un **par
 
 **À ne pas cocher** : informations personnelles (aucun nom, aucune adresse, aucun identifiant ne part), santé et remise en forme (le profil, le poids et les objectifs restent sur le téléphone, le prompt n'en porte rien), identifiants de l'appareil, plantages et diagnostics (la trace de plantage part seulement par un courriel que l'utilisateur envoie lui-même, par sa messagerie).
 
+**La sauvegarde d'Android ne change rien à ces réponses.** Le journal part dans la sauvegarde Google ou d'un téléphone à l'autre, mais seulement chiffré de bout en bout : le nuage n'est permis qu'avec le chiffrement côté client (`disableIfNoEncryptionCapabilities`, `requireFlags="clientSideEncryption"`), et le transfert va d'un appareil à l'autre. Google exclut de la déclaration les données qu'un chiffrement de bout en bout rend illisibles par le développeur et par tout intermédiaire. Si la sauvegarde perdait cette condition, les données de santé seraient à déclarer.
+
 ---
 
 ## L'avertissement santé, et pourquoi il a deux phrases

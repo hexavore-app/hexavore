@@ -8,7 +8,7 @@ Les bornes écartent une faute de frappe, pas un corps rare. Elles vivent dans `
 
 | Mesure | Plage | Pourquoi |
 |---|---|---|
-| Âge | 16 à 100 ans | Dépense, planchers et seuils d'IMC sont ceux d'un adulte. |
+| Âge | 18 à 100 ans | Dépense, planchers et seuils d'IMC sont ceux d'un adulte ; la politique de confidentialité dit aussi 18 ans. |
 | Taille | 100 à 250 cm | Hors de là, une taille tapée en mètres. |
 | Poids | 25 à 350 kg | Ce que pèse un adulte. |
 | IMC | 12 à 80 | Deux mesures plausibles peuvent faire un couple qui ne l'est pas. |
