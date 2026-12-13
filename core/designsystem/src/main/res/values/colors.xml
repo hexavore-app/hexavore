@@ -7,9 +7,9 @@
   demarrage. Les tenir ici, dans le module qui possede la palette, evite au moins qu'elles derivent
   depuis un module de fonctionnalite.
 
-  Les six teintes des compteurs n'y sont plus : l'icone, qui les montrait,
-  est faite de fruits (tooling/icone/dessiner.py). MacroColors.kt en est la
-  seule source, et compose.py les y lit pour la fiche Play Store.
+  Les six teintes des compteurs n'y sont pas : MacroColors.kt en est la seule
+  source. L'icone, qui les montre, les y lit au moment d'etre dessinee
+  (tooling/icone/dessiner.py), comme compose.py pour la fiche Play Store.
 -->
 <resources>
     <color name="neon_background">#FF08080C</color>

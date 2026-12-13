@@ -1,5 +1,8 @@
 package app.hexavore.core.designsystem
 
+import androidx.compose.ui.graphics.toArgb
+import app.hexavore.core.designsystem.theme.macroColorScheme
+import app.hexavore.domain.nutrition.Macro
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -8,13 +11,14 @@ import kotlin.math.hypot
 
 /**
  * L'icône de lancement, que `tooling/icone/dessiner.py` écrit : elle tient dans les 66 dp
- * garantis sur 108, ses six tranches ouvrent le fichier, et la variante thématique les
- * reprend. Les fichiers sont lus comme du texte.
+ * garantis sur 108, ses arcs portent les teintes des compteurs, et la variante thématique
+ * reprend les mêmes tracés. Les fichiers sont lus comme du texte.
  */
 class LauncherIconTest {
     @Test
     fun `tout le dessin tient dans le disque garanti visible`() {
-        val debordements = corners(FOREGROUND)
+        val debordements = pathData(FOREGROUND)
+            .flatMap(::points)
             .map { hypot(it.first - CENTRE, it.second - CENTRE) }
             .filter { it > SAFE_RADIUS }
 
@@ -22,26 +26,32 @@ class LauncherIconTest {
     }
 
     @Test
-    fun `les six tranches ouvrent le fichier, chacune un triangle`() {
-        val tranches = pathData(FOREGROUND).take(SLICES)
+    fun `les arcs de la jauge portent les teintes des compteurs`() {
+        val compteurs = macroColorScheme(dark = true).let { scheme ->
+            Macro.entries.map { "#%08X".format(scheme[it].base.toArgb()) }.toSet()
+        }
 
-        assertEquals(List(SLICES) { TRIANGLE }, tranches.map { trace -> points(trace).size })
+        val teintes = fillColors(FOREGROUND).filter { it in compteurs }
+
+        assertEquals(ARCS, teintes.size, "une teinte de l'icône a quitté MacroColors.kt : relancer le générateur")
     }
 
     @Test
-    fun `la variante monochrome perce les memes six tranches`() {
-        val contours = pathData(MONOCHROME).map { it.substringBefore(" Z") + " Z" }
-
+    fun `la variante monochrome reprend les memes traces`() {
         assertEquals(
-            pathData(FOREGROUND).take(SLICES),
-            contours,
-            "l'icône thématique ne découpe plus les mêmes tranches que l'icône colorée",
+            pathData(FOREGROUND),
+            pathData(MONOCHROME),
+            "l'icône thématique ne dessine plus la même figure que l'icône colorée",
         )
     }
 }
 
 /** Les tracés d'un vecteur, dans l'ordre du fichier. */
-private fun pathData(drawable: String): List<String> = Regex("""android:pathData="([^"]+)"""")
+private fun pathData(drawable: String): List<String> = attribute(drawable, "pathData")
+
+private fun fillColors(drawable: String): List<String> = attribute(drawable, "fillColor")
+
+private fun attribute(drawable: String, name: String): List<String> = Regex("""android:$name="([^"]+)"""")
     .findAll(read("src/main/res/drawable/$drawable"))
     .map { it.groupValues[1] }
     .toList()
@@ -51,8 +61,6 @@ private fun points(trace: String): List<Pair<Float, Float>> = Regex("""(-?\d+(?:
     .findAll(trace)
     .map { it.groupValues[1].toFloat() to it.groupValues[2].toFloat() }
     .toList()
-
-private fun corners(drawable: String): List<Pair<Float, Float>> = pathData(drawable).flatMap(::points)
 
 /** Un fichier lu depuis le dossier du module, qui est le répertoire courant des tests. */
 private fun read(path: String): String {
@@ -65,5 +73,4 @@ private const val FOREGROUND = "ic_launcher_foreground.xml"
 private const val MONOCHROME = "ic_launcher_monochrome.xml"
 private const val CENTRE = 54f
 private const val SAFE_RADIUS = 33f
-private const val SLICES = 6
-private const val TRIANGLE = 3
+private const val ARCS = 5
