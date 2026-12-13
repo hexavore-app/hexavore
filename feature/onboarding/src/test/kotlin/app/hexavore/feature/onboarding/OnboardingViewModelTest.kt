@@ -209,6 +209,42 @@ class OnboardingViewModelTest {
         assertFalse(viewModel.uiState.value.plan!!.capped, "se caler sur la date proposee doit lever le garde-fou")
     }
 
+    @Test
+    fun `une echeance intenable bloque l objectif jusqu a la confirmation`() = runTest(dispatcher) {
+        val viewModel = viewModel()
+        viewModel.onAnswers(REPONSES.copy(targetDate = AUJOURD_HUI.plusDays(30)))
+        repeat(OnboardingStep.OBJECTIVE.index) { viewModel.onNext() }
+
+        assertEquals(OnboardingBlocker.PACE, viewModel.uiState.value.blocker)
+        viewModel.onNext()
+        assertEquals(OnboardingStep.OBJECTIVE, viewModel.uiState.value.step)
+
+        viewModel.onAnswers(viewModel.uiState.value.answers.copy(fastDateKept = true))
+
+        assertNull(viewModel.uiState.value.blocker)
+    }
+
+    @Test
+    fun `changer une reponse efface la confirmation`() = runTest(dispatcher) {
+        val viewModel = viewModel()
+        viewModel.onAnswers(REPONSES.copy(targetDate = AUJOURD_HUI.plusDays(30), fastDateKept = true))
+
+        viewModel.onAnswers(viewModel.uiState.value.answers.copy(targetDate = AUJOURD_HUI.plusDays(31)))
+
+        assertFalse(viewModel.uiState.value.answers.fastDateKept)
+        assertTrue(viewModel.uiState.value.paceUnconfirmed)
+    }
+
+    @Test
+    fun `la date atteignable n a pas besoin de confirmation`() = runTest(dispatcher) {
+        val viewModel = viewModel()
+        viewModel.onAnswers(REPONSES.copy(targetDate = AUJOURD_HUI.plusDays(30)))
+
+        viewModel.onUseReachableDate()
+
+        assertFalse(viewModel.uiState.value.paceUnconfirmed)
+    }
+
     // --- Les bornes du corps ---------------------------------------------
 
     @Test

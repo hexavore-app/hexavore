@@ -163,6 +163,17 @@ internal fun ObjectiveStep(
             // L'apercu de rythme vient du plan, comme l'ecran suivant. Muet sur un poids
             // vise refuse.
             if (answers.targetDate != null && plan != null && answers.targetProblem == null) Pace(plan, units)
+
+            // Trop rapide : on prend la date atteignable, ou on garde la sienne en le disant.
+            if (plan != null && plan.outpaces(answers.targetDate) && answers.targetProblem == null) {
+                plan.reachableOn?.let { Body(stringResource(R.string.onboarding_capped, it.formatLong())) }
+                NeonChip(
+                    label = stringResource(R.string.onboarding_keep_fast_date),
+                    selected = answers.fastDateKept,
+                    onClick = { onAnswers(answers.copy(fastDateKept = !answers.fastDateKept)) },
+                    modifier = Modifier.fillMaxWidth().testTag(OnboardingTestTags.KEEP_FAST_DATE),
+                )
+            }
         }
     }
 }

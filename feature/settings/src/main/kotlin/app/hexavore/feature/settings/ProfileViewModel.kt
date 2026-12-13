@@ -93,7 +93,7 @@ internal class ProfileViewModel @Inject constructor(
         } else {
             form
         }
-        state.update { it.copy(form = cleaned).planned(calculate) }
+        state.update { it.copy(form = cleaned.confirmedFor(it.form)).planned(calculate) }
     }
 
     /**
@@ -196,3 +196,7 @@ private fun ProfileUiState.revisionFor(daily: DailyGoal): GoalRevision? {
 
 private fun DailyGoal?.toMacros(): Map<Macro, Double?> =
     this?.let { goal -> Macro.entries.associateWith { goal[it] } }.orEmpty()
+
+/** La confirmation d'une échéance trop rapide ne survit qu'à elle-même : tout autre changement l'efface. */
+private fun ProfileForm.confirmedFor(before: ProfileForm): ProfileForm =
+    if (copy(fastDateKept = false) == before.copy(fastDateKept = false)) this else copy(fastDateKept = false)

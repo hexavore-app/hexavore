@@ -303,6 +303,7 @@ private fun blockerMessage(blocker: OnboardingBlocker, answers: OnboardingAnswer
         OnboardingBlocker.ACTIVITY -> stringResource(R.string.onboarding_blocked_activity)
         OnboardingBlocker.OBJECTIVE -> stringResource(R.string.onboarding_blocked_objective)
         OnboardingBlocker.TARGET -> targetProblem(answers.targetProblem, units)?.text.orEmpty()
+        OnboardingBlocker.PACE -> stringResource(R.string.onboarding_blocked_pace)
     }
 
 private val Macro.lineRes: Int

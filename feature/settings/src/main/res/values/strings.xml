@@ -122,6 +122,8 @@
     <string name="profile_blocked_activity">Pick what\'s closest to your week.</string>
     <string name="profile_blocked_strategy">Pick a goal: lose, maintain or gain weight.</string>
     <string name="profile_blocked_horizon">Add a target weight and a deadline.</string>
+    <string name="profile_blocked_pace">Your date is too fast: pick the healthy-pace date, or confirm you\'re keeping yours.</string>
+    <string name="profile_keep_fast_date">Keep my date anyway: my targets follow the healthy pace, and I\'ll get there later</string>
     <string name="profile_blocked_macro">One of your counters is empty. Fill it in, or switch back to auto.</string>
 
     <string name="profile_save">Save</string>

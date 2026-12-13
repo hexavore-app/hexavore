@@ -120,6 +120,8 @@
     <string name="profile_blocked_activity">Choisis ce qui ressemble le plus à tes semaines.</string>
     <string name="profile_blocked_strategy">Choisis un objectif : perdre, maintenir ou prendre du poids.</string>
     <string name="profile_blocked_horizon">Il manque un poids cible et une échéance.</string>
+    <string name="profile_blocked_pace">Ta date est trop rapide : prends la date au rythme sain, ou confirme que tu gardes la tienne.</string>
+    <string name="profile_keep_fast_date">Garder ma date quand même : mes objectifs suivent le rythme sain, et je l\'atteindrai plus tard</string>
     <string name="profile_blocked_macro">Un de tes compteurs est vide. Remplis-le, ou repasse en calcul auto.</string>
 
     <string name="profile_save">Enregistrer</string>

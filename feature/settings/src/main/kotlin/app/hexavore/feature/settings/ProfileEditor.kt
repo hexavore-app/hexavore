@@ -11,6 +11,7 @@ import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import app.hexavore.core.designsystem.component.BirthDateField
@@ -155,6 +156,16 @@ private fun ObjectiveSection(
             // Pas de rythme en manuel ni sur un poids vise refuse : il decrirait un autre
             // objectif.
             if (plan != null && !form.manual && form.targetProblem == null) PlanNotes(form, plan, units)
+
+            // Trop rapide : on prend la date atteignable, ou on garde la sienne en le disant.
+            if (form.outpaces(plan)) {
+                NeonChip(
+                    label = stringResource(R.string.profile_keep_fast_date),
+                    selected = form.fastDateKept,
+                    onClick = { onForm(form.copy(fastDateKept = !form.fastDateKept)) },
+                    modifier = Modifier.fillMaxWidth().testTag(SettingsTestTags.PROFILE_KEEP_FAST_DATE),
+                )
+            }
         }
     }
 }

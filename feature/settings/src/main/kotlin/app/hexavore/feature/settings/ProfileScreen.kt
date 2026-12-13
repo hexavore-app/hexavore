@@ -219,5 +219,6 @@ private fun blockerMessage(blocker: ProfileBlocker, state: ProfileUiState): Stri
         ProfileBlocker.TARGET -> targetProblem(form.targetProblem, state.units)?.text.orEmpty()
         ProfileBlocker.HORIZON -> stringResource(R.string.profile_blocked_horizon)
         ProfileBlocker.EMPTY_MACRO -> stringResource(R.string.profile_blocked_macro)
+        ProfileBlocker.PACE -> stringResource(R.string.profile_blocked_pace)
     }
 }

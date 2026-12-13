@@ -67,7 +67,7 @@ internal class OnboardingViewModel @Inject constructor(
         } else {
             answers
         }
-        state.update { it.copy(answers = cleaned).recalculated() }
+        state.update { it.copy(answers = cleaned.confirmedFor(it.answers)).recalculated() }
     }
 
     /** Se caler sur la date atteignable que les garde-fous ont calculée. */
@@ -159,3 +159,7 @@ internal fun OnboardingAnswers.weightOrDefault() = currentWeightKg ?: DEFAULT_WE
 private const val DEFAULT_AGE = 30L
 private const val DEFAULT_HEIGHT_CM = 170.0
 private const val DEFAULT_WEIGHT_KG = 70.0
+
+/** La confirmation d'une échéance trop rapide ne survit qu'à elle-même : tout autre changement l'efface. */
+private fun OnboardingAnswers.confirmedFor(before: OnboardingAnswers): OnboardingAnswers =
+    if (copy(fastDateKept = false) == before.copy(fastDateKept = false)) this else copy(fastDateKept = false)

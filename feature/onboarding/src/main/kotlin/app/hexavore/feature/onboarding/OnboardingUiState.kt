@@ -51,6 +51,9 @@ enum class OnboardingBlocker {
     ACTIVITY,
     OBJECTIVE,
     TARGET,
+
+    /** L'échéance est trop rapide : prendre la date atteignable, ou garder la sienne en le disant. */
+    PACE,
 }
 
 /**
@@ -70,6 +73,11 @@ data class OnboardingAnswers(
     val strategy: GoalStrategy? = null,
     val targetWeightKg: Double? = null,
     val targetDate: LocalDate? = null,
+    /**
+     * L'échéance trop rapide est gardée en connaissance de cause. Toute autre réponse qui
+     * change l'efface : la confirmation porte sur un plan précis.
+     */
+    val fastDateKept: Boolean = false,
 ) {
     /** Ce que l'étape « Vous » demande, et sans quoi aucun calcul n'est possible. */
     val identityComplete: Boolean
@@ -128,11 +136,17 @@ data class OnboardingUiState(
             OnboardingStep.WELCOME -> OnboardingBlocker.DISCLAIMER.takeUnless { answers.disclaimerAccepted }
             OnboardingStep.ABOUT_YOU -> answers.identityBlocker(today)
             OnboardingStep.ACTIVITY -> OnboardingBlocker.ACTIVITY.takeIf { answers.work == null }
-            OnboardingStep.OBJECTIVE -> answers.objectiveBlocker()
+            OnboardingStep.OBJECTIVE -> answers.objectiveBlocker() ?: paceBlocker()
             OnboardingStep.RESULT -> null
         }
 
     val canContinue: Boolean get() = blocker == null
+
+    /** L'échéance devance le rythme sain et n'a pas été confirmée. */
+    val paceUnconfirmed: Boolean
+        get() = plan?.outpaces(answers.targetDate) == true && !answers.fastDateKept
+
+    private fun paceBlocker(): OnboardingBlocker? = OnboardingBlocker.PACE.takeIf { paceUnconfirmed }
 }
 
 /** L'étape « Toi » : ce qui manque d'abord, puis ce qui ne tient pas. */
