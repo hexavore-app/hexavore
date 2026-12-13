@@ -47,7 +47,7 @@ internal class OpeningMessageViewModelTest {
     )
     private val situation = OpeningSituation(aiConfigured = false, tourSeen = true, crashPending = false)
     private val viewModel = OpeningMessageViewModel(
-        OpeningMessages(ledger, ledger, { situation }, clock, InMemoryAppearanceSettings()),
+        OpeningMessages(ledger, ledger, { situation }, clock, InMemoryAppearanceSettings(), installed = 1),
     )
 
     @BeforeEach

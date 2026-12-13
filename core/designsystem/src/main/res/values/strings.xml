@@ -202,4 +202,22 @@
     <string name="ds_notifications_body">Hexavore can remind you of a meal you haven\'t logged yet, and of your streak in the evening. Each reminder keeps quiet once the meal is logged, and you can tune or turn off each one in Settings › Notifications. Nothing else: no ads, no nagging.</string>
     <string name="ds_notifications_accept">Continue</string>
     <string name="ds_notifications_decline">Not now</string>
+
+    <!-- What's new: one page per novelty of an update. -->
+    <string name="ds_news_label">New in %1$s</string>
+    <string name="ds_news_skip">Skip</string>
+    <string name="ds_news_next">Next</string>
+    <string name="ds_news_done">Let\'s go</string>
+    <string name="ds_news_page">Page %1$d of %2$d</string>
+    <string name="ds_news_growth_title">What grows with you?</string>
+    <string name="ds_news_growth_body">It grows with your level and wilts if you stop logging. Tap the one you want: you can change it in Settings\u00A0›\u00A0Appearance.</string>
+    <string name="ds_news_ai_title">The AI takes corrections</string>
+    <string name="ds_news_ai_body">Got your dish wrong? Tap “Fix with AI” and tell it what\'s off in one sentence: it redoes its lines and keeps the ones you added.</string>
+    <string name="ds_news_more_title">And also</string>
+    <string name="ds_news_more_jokers_lead">Jokers.</string>
+    <string name="ds_news_more_jokers">A joker every %1$d days of streak covers a forgotten day, and every badge and level gets a little celebration.</string>
+    <string name="ds_news_more_photos_lead">Photos.</string>
+    <string name="ds_news_more_photos">Tap a dish photo to open it full screen.</string>
+    <string name="ds_news_more_phone_lead">Switching phones.</string>
+    <string name="ds_news_more_phone">If Android backup is on, your journal follows you. Your AI key stays on the old one.</string>
 </resources>

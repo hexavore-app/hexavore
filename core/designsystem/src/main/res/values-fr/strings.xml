@@ -198,4 +198,23 @@
     <string name="ds_notifications_body">Hexavore peut te rappeler un repas pas encore noté, et ta série le soir. Chaque rappel se tait dès que le repas est noté, et tu les règles ou les coupes un par un dans Réglages › Notifications. Rien d\'autre : pas de pub, pas de relance.</string>
     <string name="ds_notifications_accept">Continuer</string>
     <string name="ds_notifications_decline">Pas maintenant</string>
+
+    <!-- La girouette : les nouveautes d'une mise a jour, une page chacune. Tutoiement,
+         un titre qui dit le gain, deux lignes qui disent ou le trouver. -->
+    <string name="ds_news_label">Nouveau dans la %1$s</string>
+    <string name="ds_news_skip">Passer</string>
+    <string name="ds_news_next">Suivant</string>
+    <string name="ds_news_done">C\'est parti</string>
+    <string name="ds_news_page">Page %1$d sur %2$d</string>
+    <string name="ds_news_growth_title">Qu\'est-ce qui pousse avec toi ?</string>
+    <string name="ds_news_growth_body">Il grandit avec ton niveau et fane si tu arrêtes de noter. Touche celui que tu veux : tu pourras changer dans Réglages\u00A0›\u00A0Apparence.</string>
+    <string name="ds_news_ai_title">L\'IA se laisse corriger</string>
+    <string name="ds_news_ai_body">Elle a mal compris ton plat ? Touche « Corriger avec l\'IA » et dis-lui ce qui cloche en une phrase : elle refait ses lignes et garde celles que tu as ajoutées.</string>
+    <string name="ds_news_more_title">Et aussi</string>
+    <string name="ds_news_more_jokers_lead">Les jokers.</string>
+    <string name="ds_news_more_jokers">Un joker tous les %1$d jours de série couvre un jour oublié, et chaque palier, chaque niveau se fête.</string>
+    <string name="ds_news_more_photos_lead">Les photos.</string>
+    <string name="ds_news_more_photos">Touche celle d\'un plat pour l\'ouvrir en grand.</string>
+    <string name="ds_news_more_phone_lead">Changer de téléphone.</string>
+    <string name="ds_news_more_phone">Si la sauvegarde d\'Android est active, ton journal te suit. Ta clé d\'IA, elle, reste sur l\'ancien.</string>
 </resources>

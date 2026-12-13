@@ -432,6 +432,8 @@
     <string name="about_close">Fermer</string>
     <string name="about_version">Version %1$s</string>
     <string name="about_tagline">Le suivi alimentaire libre : sans compte, sans serveur, sans pub.</string>
+    <string name="about_news_title">Nouveautés</string>
+    <string name="about_news_body">Ce qu\'a apporté la dernière mise à jour, en quelques pages.</string>
     <string name="about_privacy_title">Politique de confidentialité</string>
     <string name="about_privacy_body">Ce que l\'appli garde, ce qui quitte ton téléphone, et comment tout effacer.</string>
     <!-- La politique dans la langue qu'on lit : le site publie les deux. -->

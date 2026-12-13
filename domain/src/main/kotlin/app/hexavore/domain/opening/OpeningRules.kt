@@ -21,4 +21,10 @@ object OpeningRules {
 
     /** « Plus tard » repousse la demande d'avis d'autant d'ouvertures : trois jours environ. */
     const val RATING_SNOOZE: Int = 10
+
+    /**
+     * La 1.2.0, dernière version qui ne notait pas la sienne. Un registre sans version mais
+     * avec des ouvertures en vient : il a manqué tout ce qui suit.
+     */
+    const val UNRECORDED_VERSION: Int = 13
 }

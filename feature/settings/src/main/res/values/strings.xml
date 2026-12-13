@@ -432,6 +432,8 @@
     <string name="about_licence_desugar_title" translatable="false">desugar_jdk_libs</string>
     <string name="about_version">Version %1$s</string>
     <string name="about_tagline">Food tracking, free and open source: no account, no server, no ads.</string>
+    <string name="about_news_title">What\'s new</string>
+    <string name="about_news_body">What the latest update brought, in a few pages.</string>
     <string name="about_privacy_title">Privacy policy</string>
     <string name="about_privacy_body">What the app keeps, what leaves your phone, and how to erase it.</string>
     <!-- The policy in the language being read: the site publishes both. -->

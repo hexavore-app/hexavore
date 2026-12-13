@@ -55,6 +55,7 @@ private fun SharedPreferences.readRecord(): OpeningRecord = OpeningRecord(
     ratingAfter = getInt(RATING_AFTER, 0),
     jokerAnnounced = if (contains(JOKER_ANNOUNCED)) LocalDate.ofEpochDay(getLong(JOKER_ANNOUNCED, 0L)) else null,
     growthOffered = getBoolean(GROWTH_OFFERED, false),
+    versionSeen = getInt(VERSION_SEEN, NONE).takeIf { it != NONE },
 )
 
 private fun SharedPreferences.Editor.writeRecord(record: OpeningRecord) {
@@ -68,6 +69,7 @@ private fun SharedPreferences.Editor.writeRecord(record: OpeningRecord) {
     val joker = record.jokerAnnounced
     if (joker == null) remove(JOKER_ANNOUNCED) else putLong(JOKER_ANNOUNCED, joker.toEpochDay())
     putBoolean(GROWTH_OFFERED, record.growthOffered)
+    putInt(VERSION_SEEN, record.versionSeen ?: NONE)
 }
 
 private fun SharedPreferences.instant(key: String): Instant? =
@@ -89,6 +91,7 @@ private const val RATING_CLOSED = "opening.rating_closed"
 private const val RATING_AFTER = "opening.rating_after"
 private const val JOKER_ANNOUNCED = "opening.joker_announced"
 private const val GROWTH_OFFERED = "opening.growth_offered"
+private const val VERSION_SEEN = "opening.version_seen"
 
 /** Ce qu'un effacement retire, et rien d'autre : le fichier porte aussi les pastilles et le tour. */
 private val KEYS = listOf(
@@ -102,7 +105,8 @@ private val KEYS = listOf(
     RATING_AFTER,
     JOKER_ANNOUNCED,
     GROWTH_OFFERED,
+    VERSION_SEEN,
 )
 
-/** « Aucun message encore » : une ouverture ne porte jamais ce numéro. */
+/** « Aucun message encore », « aucune version notée » : ni une ouverture ni une version ne portent ce numéro. */
 private const val NONE = -1

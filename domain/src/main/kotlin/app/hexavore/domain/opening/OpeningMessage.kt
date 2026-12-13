@@ -3,8 +3,8 @@ package app.hexavore.domain.opening
 import java.time.LocalDate
 
 /**
- * Ce que l'accueil peut dire en s'ouvrant : une astuce, la demande d'avis, une nouvelle de
- * la progression. Un message se
+ * Ce que l'accueil peut dire en s'ouvrant : les nouveautés d'une mise à jour, une astuce, la
+ * demande d'avis, une nouvelle de la progression. Un message se
  * lit une fois et se ferme, au contraire d'une pastille. Le `when` exhaustif de l'écran
  * exige un texte pour toute nouvelle sorte.
  */
@@ -29,6 +29,14 @@ sealed interface OpeningMessage {
      * Refermer garde l'arbre ; le choix se refait dans l'apparence.
      */
     data class GrowthChoice(val stage: Int) : OpeningMessage
+
+    /**
+     * La girouette : les nouveautés des versions installées depuis la dernière ouverture, une
+     * page chacune, dans l'ordre. Dite à la première ouverture tranquille après la mise à
+     * jour, hors du rythme des messages, et seule ce jour-là. Si elle porte [Novelty.GROWTH],
+     * elle tient lieu de [GrowthChoice], montré à l'[stage] atteinte.
+     */
+    data class News(val novelties: List<Novelty>, val stage: Int = 0) : OpeningMessage
 }
 
 /**

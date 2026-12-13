@@ -126,11 +126,12 @@ fun PhotoViewer(
 
 /**
  * La fenêtre de la boîte s'étend sous les barres et dans l'encoche, sinon une bande grise
- * reste en haut et les gestes débordent en bas. Les icônes des
- * barres passent en clair : le fond est sombre dans les deux thèmes.
+ * reste en haut et les gestes débordent en bas. Le contenu se garde lui-même des barres
+ * (`WindowInsets.safeDrawing`). Les icônes des barres passent en clair sur un fond sombre :
+ * celui de la visionneuse l'est dans les deux thèmes.
  */
 @Composable
-private fun EdgeToEdgeDialogWindow() {
+internal fun EdgeToEdgeDialogWindow(darkBackground: Boolean = true) {
     val view = LocalView.current
     val window = (view.parent as? DialogWindowProvider)?.window ?: return
     SideEffect {
@@ -147,8 +148,8 @@ private fun EdgeToEdgeDialogWindow() {
             window.addFlags(WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN)
         }
         WindowCompat.getInsetsController(window, view).apply {
-            isAppearanceLightStatusBars = false
-            isAppearanceLightNavigationBars = false
+            isAppearanceLightStatusBars = !darkBackground
+            isAppearanceLightNavigationBars = !darkBackground
         }
     }
 }
