@@ -6,8 +6,8 @@
   le blanc n'est donc pas une couleur ici, c'est une opacite, comme dans
   ic_launcher_monochrome.
 
-  **Un anneau, et non les six quartiers.** L'icone de lancement montre six
-  triangles separes par des fentes de trois unites sur cent huit. Ramenees a
+  **Un anneau, et non les six quartiers.** L'icone de lancement montre six tranches
+  de fruits separees par des fentes de trois unites sur cent huit. Ramenees a
   vingt-quatre points, puis affichees autour de dix-huit pixels par le systeme,
   ces fentes font moins d'un pixel : elles disparaissent ou crenellent, et les
   six triangles deviennent une tache. Ce qui reste reconnaissable a cette taille

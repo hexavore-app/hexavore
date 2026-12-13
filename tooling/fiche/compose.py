@@ -8,8 +8,9 @@ Produit, par langue : huit fiches « Affiche » 1080x1920 (un aplat, un titre, l
 telephone penche) et une image de presentation 1024x500. Et une fois : l'icone
 512x512.
 
-**Rien n'est recopie a la main.** Les six teintes viennent de `colors.xml`, la
-geometrie de l'hexagone de `ic_launcher_foreground.xml`. Une icone redessinee
+**Rien n'est recopie a la main.** Les teintes des aplats viennent de
+`colors.xml`, l'icone de `ic_launcher_foreground.xml` (que `tooling/icone/`
+dessine). Une icone redessinee
 dans ce fichier aurait diverge de celle de l'application des la premiere
 retouche, et personne ne l'aurait vu avant de comparer les deux sur un
 telephone.
@@ -24,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import subprocess
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -31,6 +33,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 DESIGN = REPO / "core" / "designsystem" / "src" / "main" / "res"
 COLORS = DESIGN / "values" / "colors.xml"
+MACROS = REPO / "core" / "designsystem" / "src" / "main" / "kotlin" / "app" / "hexavore" / "core" / "designsystem" / "theme" / "MacroColors.kt"
 FOREGROUND = DESIGN / "drawable" / "ic_launcher_foreground.xml"
 ANDROID_NS = "{http://schemas.android.com/apk/res/android}"
 
@@ -64,24 +67,36 @@ SHADOW_BLUR = 100
 SHADOW_OPACITY = 0.45
 
 FEATURE = (1024, 500)
+# Le cadre de l'icone de la fiche, en unites du vecteur (108) : voir icon().
+STORE_SPAN = 80
 
 
 def palette() -> dict[str, str]:
-    """Les couleurs du design system, lues la ou elles sont definies."""
+    """Les couleurs du design system, lues la ou elles sont definies.
+
+    Les fonds dans `colors.xml`, que le systeme lit avant Compose ; les six
+    teintes des compteurs dans `MacroColors.kt`, qui est leur seule source
+    depuis que l'icone ne les montre plus. Elles gardent ici leur nom de
+    ressource, `neon_calories` et les autres.
+    """
     tree = ET.parse(COLORS)
-    return {
+    colours = {
         node.get("name"): "#" + (node.text or "").strip().lstrip("#")[2:]
         for node in tree.getroot().findall("color")
         if (node.text or "").strip().startswith("#FF")
     }
+    block = MACROS.read_text(encoding="utf-8").split("private object MacroBaseColors {")[1].split("\n}")[0]
+    for name, value in re.findall(r"val (\w+) = Color\(0xFF([0-9A-Fa-f]{6})\)", block):
+        colours[f"neon_{name.lower()}"] = f"#{value.upper()}"
+    return colours
 
 
-def hexagon_svg(size: int, background: str | None) -> str:
-    """L'hexagone de la marque, converti depuis le vecteur Android.
+def hexagon_svg(size: int, background: str | None, span: float | None = None) -> str:
+    """L'icone de la marque, convertie depuis le vecteur Android.
 
     Le `pathData` d'un VectorDrawable **est** de la syntaxe de chemin SVG : il
-    n'y a donc rien a traduire, seulement a rebrancher les references de couleur
-    sur les valeurs que `colors.xml` porte.
+    n'y a donc rien a traduire. Une couleur ecrite `#AARRGGBB` perd son alpha ;
+    une reference `@color/` est rebranchee sur la valeur que `colors.xml` porte.
     """
     tints = palette()
     tree = ET.parse(FOREGROUND)
@@ -92,14 +107,15 @@ def hexagon_svg(size: int, background: str | None) -> str:
     for node in root.findall("path"):
         data = node.get(f"{ANDROID_NS}pathData")
         fill = node.get(f"{ANDROID_NS}fillColor", "")
-        name = fill.removeprefix("@color/")
-        colour = tints.get(name, "#FFFFFF")
+        colour = "#" + fill[3:] if fill.startswith("#") else tints.get(fill.removeprefix("@color/"), "#FFFFFF")
         paths.append(f'<path d="{data}" fill="{colour}" />')
 
+    span = span or viewport
+    low = (viewport - span) / 2
     plate = f'<rect width="{viewport}" height="{viewport}" fill="{background}" />' if background else ""
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" '
-        f'viewBox="0 0 {viewport} {viewport}">{plate}{"".join(paths)}</svg>'
+        f'viewBox="{low} {low} {span} {span}">{plate}{"".join(paths)}</svg>'
     )
 
 
@@ -121,11 +137,16 @@ def icon(out: Path) -> Path:
     **Sans transparence**, que la Console refuse, et sans masque arrondi : le
     Play Store applique le sien, et en arrondir un second donnerait un bord
     double sur les appareils qui recoupent.
+
+    **Cadree sur les 80 du centre** des 108 du vecteur : l'hexagone y prend
+    85 % de la largeur, comme sur un ecran d'accueil ou le masque n'en laisse
+    voir que 72, avec un peu d'air sous les coins arrondis du Play Store. Sur
+    les 108 entiers, il n'occupait que les deux tiers de la vignette.
     """
     tints = palette()
     source = out.parent / "icone-512.svg"
     source.parent.mkdir(parents=True, exist_ok=True)
-    source.write_text(hexagon_svg(512, tints["neon_background"]), encoding="utf-8")
+    source.write_text(hexagon_svg(512, tints["neon_background"], span=STORE_SPAN), encoding="utf-8")
     run(source, "-background", tints["neon_background"], "-alpha", "remove", "-alpha", "off", out)
     source.unlink()
     return out
