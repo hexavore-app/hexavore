@@ -68,7 +68,7 @@ SHADOW_OPACITY = 0.45
 
 FEATURE = (1024, 500)
 # Le cadre de l'icone de la fiche, en unites du vecteur (108) : voir icon().
-STORE_SPAN = 80
+STORE_SPAN = 72
 
 
 def palette() -> dict[str, str]:
@@ -91,7 +91,7 @@ def palette() -> dict[str, str]:
     return colours
 
 
-def hexagon_svg(size: int, background: str | None, span: float | None = None) -> str:
+def figure_svg(size: int, background: str | None, span: float | None = None) -> str:
     """L'icone de la marque, convertie depuis le vecteur Android.
 
     Le `pathData` d'un VectorDrawable **est** de la syntaxe de chemin SVG : il
@@ -138,15 +138,14 @@ def icon(out: Path) -> Path:
     Play Store applique le sien, et en arrondir un second donnerait un bord
     double sur les appareils qui recoupent.
 
-    **Cadree sur les 80 du centre** des 108 du vecteur : l'hexagone y prend
-    85 % de la largeur, comme sur un ecran d'accueil ou le masque n'en laisse
-    voir que 72, avec un peu d'air sous les coins arrondis du Play Store. Sur
-    les 108 entiers, il n'occupait que les deux tiers de la vignette.
+    **Cadree sur les 72 du centre** des 108 du vecteur, ce qu'un masque d'ecran
+    d'accueil en laisse voir : l'anneau y a les proportions de la maquette
+    choisie. Sur les 108 entiers, il n'occupait pas la moitie de la vignette.
     """
     tints = palette()
     source = out.parent / "icone-512.svg"
     source.parent.mkdir(parents=True, exist_ok=True)
-    source.write_text(hexagon_svg(512, tints["neon_background"], span=STORE_SPAN), encoding="utf-8")
+    source.write_text(figure_svg(512, tints["neon_background"], span=STORE_SPAN), encoding="utf-8")
     run(source, "-background", tints["neon_background"], "-alpha", "remove", "-alpha", "off", out)
     source.unlink()
     return out
@@ -277,7 +276,7 @@ def feature_graphic(tagline: str, font: Path, out: Path) -> Path:
     work = out.parent / f".{out.stem}"
     mark_svg = work.with_suffix(".mark.svg")
     mark = work.with_suffix(".mark.png")
-    mark_svg.write_text(hexagon_svg(340, None), encoding="utf-8")
+    mark_svg.write_text(figure_svg(340, None, span=STORE_SPAN), encoding="utf-8")
     run("-background", "none", mark_svg, "-resize", "340x340", mark)
 
     background = work.with_suffix(".bg.png")
