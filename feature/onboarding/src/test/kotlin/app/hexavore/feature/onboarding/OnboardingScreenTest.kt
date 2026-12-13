@@ -56,6 +56,7 @@ class OnboardingScreenTest {
 
     private val clock = FixedClock.atNoon(AUJOURD_HUI)
     private val termine = Compteur()
+    private val restauration = Compteur()
     private lateinit var modele: OnboardingViewModel
 
     @Before
@@ -88,6 +89,10 @@ class OnboardingScreenTest {
         compose.onNodeWithTag(OnboardingTestTags.NEXT).activeEnBas()
         assertEquals(OnboardingStep.WELCOME, modele.uiState.value.step)
         compose.onNodeWithTag(OnboardingTestTags.MISSING).assertExists()
+
+        // Un nouveau telephone : la restauration, avant tout le reste.
+        compose.onNodeWithTag(OnboardingTestTags.RESTORE).performScrollTo().performClick()
+        assertEquals(1, restauration.fois)
 
         compose.onNodeWithTag(OnboardingTestTags.DISCLAIMER).performScrollTo().performClick()
         compose.onNodeWithTag(OnboardingTestTags.MISSING).assertDoesNotExist()
@@ -153,6 +158,7 @@ class OnboardingScreenTest {
         onNext = modele::onNext,
         onBack = modele::onBack,
         onFinish = { modele.onFinish(termine.rappel) },
+        onRestore = restauration.rappel,
     )
 
     private companion object {

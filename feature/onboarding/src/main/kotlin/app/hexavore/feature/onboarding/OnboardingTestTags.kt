@@ -7,6 +7,7 @@ object OnboardingTestTags {
     const val DISCLAIMER = "onboarding_disclaimer"
     const val NEXT = "onboarding_next"
     const val BACK = "onboarding_back"
+    const val RESTORE = "onboarding_restore"
 
     /** La ligne sous « Continuer » qui dit ce qui manque. */
     const val MISSING = "onboarding_missing"

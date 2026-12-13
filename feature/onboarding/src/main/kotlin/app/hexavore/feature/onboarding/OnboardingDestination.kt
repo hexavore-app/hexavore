@@ -8,9 +8,12 @@ import kotlinx.serialization.Serializable
 @Serializable
 data object OnboardingDestination
 
-/** Déclare l'onboarding. [onDone] est une sortie : pas de dépendance à `:feature:home`. */
-fun NavGraphBuilder.onboardingScreen(onDone: () -> Unit) {
+/**
+ * Déclare l'onboarding. [onDone] et [onRestore] sont des sorties : pas de dépendance à
+ * `:feature:home` ni à `:feature:settings`.
+ */
+fun NavGraphBuilder.onboardingScreen(onDone: () -> Unit, onRestore: () -> Unit) {
     composable<OnboardingDestination> {
-        OnboardingRoute(onDone = onDone)
+        OnboardingRoute(onDone = onDone, onRestore = onRestore)
     }
 }

@@ -27,9 +27,12 @@ data object AiSettingsDestination
 @Serializable
 data object ContributionSettingsDestination
 
-/** Exporter, restaurer, tout effacer. Aucun argument. */
+/**
+ * Exporter, restaurer, tout effacer. [atStart] : ouvert depuis l'onboarding, une
+ * restauration réussie mène droit à l'accueil.
+ */
 @Serializable
-data object BackupDestination
+data class BackupDestination(val atStart: Boolean = false)
 
 /** Les quatre pastilles et leurs interrupteurs. Aucun argument. */
 @Serializable
@@ -67,6 +70,9 @@ data object AboutDestination
 
 fun NavController.navigateToSettings() = navigate(SettingsDestination)
 
+/** La restauration d'un nouveau téléphone, depuis la première étape de l'onboarding. */
+fun NavController.navigateToRestoreAtStart() = navigate(BackupDestination(atStart = true))
+
 /**
  * « Obtenir ma clé » : le guide du fournisseur recommandé, posé sur les réglages d'IA, où
  * l'on revient pour coller la clé. Sans recommandé, les réglages seuls.
@@ -87,6 +93,8 @@ fun NavGraphBuilder.settingsScreens(
      * `:feature:entry`).
      */
     onEditFavorite: (FavoriteDishId) -> Unit,
+    /** Une restauration réussie depuis l'onboarding : l'accueil, fourni par `:app`. */
+    onRestoredAtStart: () -> Unit,
 ) {
     composable<SettingsDestination> {
         SettingsHubRoute(
@@ -94,7 +102,7 @@ fun NavGraphBuilder.settingsScreens(
                 onOpenProfile = { navController.navigate(ProfileDestination) },
                 onOpenAi = { navController.navigate(AiSettingsDestination) },
                 onOpenContribution = { navController.navigate(ContributionSettingsDestination) },
-                onOpenBackup = { navController.navigate(BackupDestination) },
+                onOpenBackup = { navController.navigate(BackupDestination()) },
                 onOpenPhotos = { navController.navigate(PhotoSettingsDestination) },
                 onOpenNotices = { navController.navigate(NoticeSettingsDestination) },
                 onOpenAppearance = { navController.navigate(AppearanceDestination) },
@@ -112,8 +120,12 @@ fun NavGraphBuilder.settingsScreens(
     composable<ContributionSettingsDestination> {
         ContributionSettingsRoute(onClose = { navController.popBackStack() })
     }
-    composable<BackupDestination> {
-        BackupRoute(onClose = { navController.popBackStack() })
+    composable<BackupDestination> { entry ->
+        val atStart = entry.toRoute<BackupDestination>().atStart
+        BackupRoute(
+            onClose = { navController.popBackStack() },
+            onRestored = onRestoredAtStart.takeIf { atStart },
+        )
     }
     composable<NoticeSettingsDestination> {
         NoticeSettingsRoute(onClose = { navController.popBackStack() })

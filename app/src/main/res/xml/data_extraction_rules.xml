@@ -1,29 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Rien ne sort par les mecanismes de sauvegarde d'Android.
+  La sauvegarde d'Android, Android 12 et plus. Le journal suit l'utilisateur sur un
+  nouveau telephone ; les cles API, jamais.
 
-  `allowBackup="false"` couvre deja la sauvegarde cloud, mais pas le transfert
-  d'appareil a appareil, qui l'ignore. Les deux sections sont donc explicites.
+  - Par liste blanche : ce qui n'est pas nomme ici ne part pas. `ai_settings.xml`, ou
+    dorment les cles chiffrees par le Keystore, n'y est pas : elles ne quitteraient le
+    telephone que pour etre illisibles sur l'autre.
+  - Le nuage n'emporte pas les photos : son quota de 25 Mo, depasse, fait echouer toute
+    la sauvegarde, journal compris. Le transfert d'appareil a appareil n'a pas de quota,
+    il les emporte.
+  - Sans chiffrement de bout en bout (pas de verrouillage d'ecran), rien ne part au nuage.
+  - La table CIQUAL se recopie depuis l'APK, la copie de securite d'avant restauration et
+    le brouillon de photo ne servent qu'ici, la base de WorkManager se reconstruit au
+    lancement.
 
-  La raison tient en une phrase : la sauvegarde systeme exfiltrerait les cles API
-  vers Google Drive sans que l'utilisateur en soit informe. L'application fournit
-  son propre mecanisme de sauvegarde, explicite et sans les cles.
-
-  Voir docs/donnees.md.
+  Les memes regles pour Android 11 et avant : backup_rules.xml. Voir docs/donnees.md.
 -->
 <data-extraction-rules>
-    <cloud-backup>
-        <exclude domain="root" path="." />
-        <exclude domain="file" path="." />
-        <exclude domain="database" path="." />
-        <exclude domain="sharedpref" path="." />
-        <exclude domain="external" path="." />
+    <cloud-backup disableIfNoEncryptionCapabilities="true">
+        <include domain="database" path="hexavore.db" />
+        <include domain="database" path="hexavore.db-wal" />
+        <include domain="database" path="hexavore.db-shm" />
+        <include domain="sharedpref" path="appearance_settings.xml" />
+        <include domain="sharedpref" path="adjustment_settings.xml" />
+        <include domain="sharedpref" path="contribution_settings.xml" />
+        <include domain="sharedpref" path="notice_settings.xml" />
+        <include domain="sharedpref" path="photo_settings.xml" />
     </cloud-backup>
     <device-transfer>
-        <exclude domain="root" path="." />
-        <exclude domain="file" path="." />
-        <exclude domain="database" path="." />
-        <exclude domain="sharedpref" path="." />
-        <exclude domain="external" path="." />
+        <include domain="database" path="hexavore.db" />
+        <include domain="database" path="hexavore.db-wal" />
+        <include domain="database" path="hexavore.db-shm" />
+        <include domain="sharedpref" path="appearance_settings.xml" />
+        <include domain="sharedpref" path="adjustment_settings.xml" />
+        <include domain="sharedpref" path="contribution_settings.xml" />
+        <include domain="sharedpref" path="notice_settings.xml" />
+        <include domain="sharedpref" path="photo_settings.xml" />
+        <include domain="file" path="plats/" />
+        <exclude domain="file" path="plats/brouillon.jpg" />
     </device-transfer>
 </data-extraction-rules>

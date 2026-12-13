@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  La sauvegarde d'Android, Android 11 et avant : les regles de
+  data_extraction_rules.xml, qui disent pourquoi. Le nuage exige le chiffrement de bout
+  en bout ; les photos ne partent que d'appareil a appareil.
+-->
+<full-backup-content>
+    <include domain="database" path="hexavore.db" requireFlags="clientSideEncryption|deviceToDeviceTransfer" />
+    <include domain="database" path="hexavore.db-wal" requireFlags="clientSideEncryption|deviceToDeviceTransfer" />
+    <include domain="database" path="hexavore.db-shm" requireFlags="clientSideEncryption|deviceToDeviceTransfer" />
+    <include domain="sharedpref" path="appearance_settings.xml" requireFlags="clientSideEncryption|deviceToDeviceTransfer" />
+    <include domain="sharedpref" path="adjustment_settings.xml" requireFlags="clientSideEncryption|deviceToDeviceTransfer" />
+    <include domain="sharedpref" path="contribution_settings.xml" requireFlags="clientSideEncryption|deviceToDeviceTransfer" />
+    <include domain="sharedpref" path="notice_settings.xml" requireFlags="clientSideEncryption|deviceToDeviceTransfer" />
+    <include domain="sharedpref" path="photo_settings.xml" requireFlags="clientSideEncryption|deviceToDeviceTransfer" />
+    <include domain="file" path="plats/" requireFlags="deviceToDeviceTransfer" />
+    <exclude domain="file" path="plats/brouillon.jpg" />
+</full-backup-content>

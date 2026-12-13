@@ -55,7 +55,11 @@ import kotlin.math.roundToInt
 
 /** Les cinq étapes, branchées sur le graphe d'injection. */
 @Composable
-internal fun OnboardingRoute(onDone: () -> Unit, viewModel: OnboardingViewModel = hiltViewModel()) {
+internal fun OnboardingRoute(
+    onDone: () -> Unit,
+    onRestore: () -> Unit,
+    viewModel: OnboardingViewModel = hiltViewModel(),
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val finish = { viewModel.onFinish(onDone) }
     val askNotifications = rememberNotificationRequest(onSettled = finish)
@@ -81,13 +85,14 @@ internal fun OnboardingRoute(onDone: () -> Unit, viewModel: OnboardingViewModel 
 
     OnboardingScreen(
         state = state,
-        actions = remember(viewModel, onFinish) {
+        actions = remember(viewModel, onFinish, onRestore) {
             OnboardingActions(
                 onAnswers = viewModel::onAnswers,
                 onUseReachableDate = viewModel::onUseReachableDate,
                 onNext = viewModel::onNext,
                 onBack = viewModel::onBack,
                 onFinish = onFinish,
+                onRestore = onRestore,
             )
         },
     )
@@ -155,7 +160,7 @@ internal fun OnboardingScreen(state: OnboardingUiState, actions: OnboardingActio
                 verticalArrangement = Arrangement.spacedBy(Spacing.md),
             ) {
                 when (state.step) {
-                    OnboardingStep.WELCOME -> WelcomeStep(state.answers, actions.onAnswers)
+                    OnboardingStep.WELCOME -> WelcomeStep(state.answers, actions.onAnswers, actions.onRestore)
                     OnboardingStep.ABOUT_YOU -> AboutYouStep(state.answers, state.today, state.units, actions.onAnswers)
                     OnboardingStep.ACTIVITY -> ActivityStep(state.answers, actions.onAnswers)
                     OnboardingStep.OBJECTIVE ->

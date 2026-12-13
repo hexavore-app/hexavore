@@ -44,9 +44,18 @@ import java.util.Locale
  * en dessous, sous un bouton de contour et un mot à écrire, juste sous l'export.
  */
 @Composable
-internal fun BackupRoute(onClose: () -> Unit, viewModel: BackupViewModel = hiltViewModel()) {
+internal fun BackupRoute(
+    onClose: () -> Unit,
+    /** Appelé après une restauration réussie, si l'écran doit alors céder la place. */
+    onRestored: (() -> Unit)? = null,
+    viewModel: BackupViewModel = hiltViewModel(),
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+
+    LaunchedEffect(state.message) {
+        if (onRestored != null && state.message is BackupMessage.Restored) onRestored()
+    }
 
     // La capture precede le choix du document : on ecrit l'etat de la demande.
     val createDocument = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(BACKUP_MIME)) { uri ->
