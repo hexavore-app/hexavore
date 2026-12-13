@@ -18,7 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
@@ -210,7 +210,7 @@ private fun FieldSlot(
 }
 
 /**
- * L'appareil photo, et sans clé : rouge, avec une marque (la couleur ne porte jamais seule
+ * L'appareil photo, et sans clé : éteint, avec un cadenas (la couleur ne porte jamais seule
  * l'information).
  */
 @Composable
@@ -226,7 +226,7 @@ private fun ShootAction(aiConfigured: Boolean?, onShoot: () -> Unit, onExplain: 
         CameraGlyph(contentDescription = stringResource(R.string.home_shoot))
         if (verrouille) {
             Icon(
-                imageVector = Icons.Filled.Warning,
+                imageVector = Icons.Filled.Lock,
                 contentDescription = null,
                 modifier = Modifier.size(LockedMark),
             )
@@ -268,8 +268,8 @@ private fun MealField(initial: String, analysing: Boolean, onValueChange: (Strin
 }
 
 /**
- * Le champ sans clé d'IA : il se touche et explique ce qui manque. Le lecteur d'écran
- * l'annonce indisponible.
+ * Le champ sans clé d'IA : une invitation, pas une alarme. Il se touche et explique ce qui
+ * manque ; le lecteur d'écran l'annonce indisponible.
  */
 @Composable
 private fun LockedField(onClick: () -> Unit) {
@@ -280,29 +280,29 @@ private fun LockedField(onClick: () -> Unit) {
             .fillMaxWidth()
             .heightIn(min = FieldHeight)
             .clip(RoundedCornerShape(Radius.field))
-            .background(MaterialTheme.colorScheme.errorContainer)
-            .border(LockedBorder, MaterialTheme.colorScheme.error, RoundedCornerShape(Radius.field))
+            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+            .border(LockedBorder, MaterialTheme.colorScheme.primary, RoundedCornerShape(Radius.field))
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { stateDescription = unavailable }
             .padding(horizontal = Spacing.md),
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // L'icone double la couleur.
+        // Le cadenas double le contour.
         Icon(
-            imageVector = Icons.Filled.Warning,
+            imageVector = Icons.Filled.Lock,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.error,
+            tint = MaterialTheme.colorScheme.primary,
         )
         Text(
             text = stringResource(R.string.home_describe_locked),
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onErrorContainer,
+            color = MaterialTheme.colorScheme.onSurface,
         )
     }
 }
 
-/** Un bouton de la barre, toujours tapable : plein quand il sert, rouge et marqué sans clé. */
+/** Un bouton de la barre, toujours tapable : plein quand il sert, éteint et marqué sans clé. */
 @Composable
 private fun BarAction(onClick: () -> Unit, available: Boolean, tag: String, content: @Composable () -> Unit) {
     FilledIconButton(
@@ -312,12 +312,12 @@ private fun BarAction(onClick: () -> Unit, available: Boolean, tag: String, cont
             containerColor = if (available) {
                 MaterialTheme.colorScheme.secondaryContainer
             } else {
-                MaterialTheme.colorScheme.errorContainer
+                MaterialTheme.colorScheme.surfaceContainerHighest
             },
             contentColor = if (available) {
                 MaterialTheme.colorScheme.onSecondaryContainer
             } else {
-                MaterialTheme.colorScheme.onErrorContainer
+                MaterialTheme.colorScheme.onSurfaceVariant
             },
         ),
         content = { content() },
@@ -392,7 +392,7 @@ private val FieldHeight: Dp = 48.dp
 /** Le contour du champ verrouille : assez epais pour se voir, assez fin pour n'etre pas une alarme. */
 private val LockedBorder: Dp = 1.dp
 
-/** La marque d'alerte posee sur le glyphe de l'appareil photo. */
+/** Le cadenas pose sur le glyphe de l'appareil photo. */
 private val LockedMark: Dp = 14.dp
 
 /** Assez pour une phrase de repas, pas assez pour manger l'écran. */
