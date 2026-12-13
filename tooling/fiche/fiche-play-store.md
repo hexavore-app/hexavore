@@ -210,6 +210,37 @@ prises en `en-GB` : la semaine y commence le lundi, comme en français.
 
 ---
 
+## Sécurité des données
+
+La fiche en ligne déclare à tort des **informations personnelles** et un **partage**, et dit que les données **ne peuvent pas être supprimées**. Les réponses ci-dessous la remplacent. Elles suivent la définition de Google : une donnée qui quitte l'appareil par l'application est **collectée**, même vers un service tiers. Le détail des envois est dans [`docs/donnees.md`](../../docs/donnees.md#ce-qui-sort-de-lappareil).
+
+**Questions générales**
+
+| Question | Réponse | Pourquoi |
+|---|---|---|
+| Votre application collecte-t-elle ou partage-t-elle l'un des types de données requis ? | Oui | La photo, la phrase et la recherche quittent le téléphone. |
+| Toutes les données collectées sont-elles chiffrées en transit ? | Oui | Toutes les adresses sont en HTTPS. |
+| Proposez-vous un moyen de demander la suppression des données ? | Oui | « Effacer toutes mes données », dans les réglages. Le projet ne garde rien de son côté. |
+
+**Types de données collectés** (aucun n'est partagé)
+
+| Type | Sous-type | Collecte | Traitement éphémère | Obligatoire ou facultatif | Finalité |
+|---|---|---|---|---|---|
+| Photos et vidéos | Photos | Oui | Non | Facultatif | Fonctionnalités de l'appli |
+| Activité dans l'appli | Autre contenu généré par l'utilisateur | Oui | Non | Facultatif | Fonctionnalités de l'appli |
+| Activité dans l'appli | Historique des recherches dans l'appli | Oui | Non | Facultatif | Fonctionnalités de l'appli |
+
+- **Photos** : la photo d'un repas, envoyée au fournisseur d'IA choisi à chaque analyse.
+- **Autre contenu** : la phrase qui décrit un repas, envoyée de la même façon.
+- **Historique des recherches** : le texte cherché et le code-barres inconnu, envoyés à Open Food Facts.
+- **Pas de partage** : chaque envoi suit un geste de l'utilisateur, qui s'attend à ce que la donnée parte vers ce service. Google l'exclut du partage.
+- **« Éphémère » est Non** : le fournisseur d'IA garde ce qu'il reçoit selon ses propres conditions. Le projet ne peut pas promettre qu'il l'oublie.
+- **Facultatif** : sans clé ni recherche, l'application marche, avec le catalogue, le scan et la saisie à la main.
+
+**À ne pas cocher** : informations personnelles (aucun nom, aucune adresse, aucun identifiant ne part), santé et remise en forme (le profil, le poids et les objectifs restent sur le téléphone, le prompt n'en porte rien), identifiants de l'appareil, plantages et diagnostics (la trace de plantage part seulement par un courriel que l'utilisateur envoie lui-même, par sa messagerie).
+
+---
+
 ## L'avertissement santé, et pourquoi il a deux phrases
 
 La règle *Contenus et services de santé* de Google Play demande à toute application de santé qui n'est pas un dispositif médical **un avertissement clair dans sa description** : elle n'est pas un dispositif médical, et elle ne diagnostique, ne traite, ne guérit ni ne prévient aucune maladie. Elle demande aussi de **rappeler de consulter un professionnel de santé** pour un avis, un diagnostic ou un traitement. Les applications de suivi nutritionnel y sont nommées. Les deux phrases closent donc les deux descriptions, et ce sont, mot pour mot, celles que l'application fait lire à l'accueil et garde dans « À propos » (`ds_medical_disclaimer`) : deux textes d'une même promesse finiraient par en dire deux.
