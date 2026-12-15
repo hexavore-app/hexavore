@@ -10,4 +10,6 @@ object ScanTestTags {
     const val SEARCH_BY_NAME = "scan_search_by_name"
     const val RETRY = "scan_retry"
     const val PERMISSION = "scan_permission"
+    const val SIGHT = "scan_sight"
+    const val FOUND = "scan_found"
 }

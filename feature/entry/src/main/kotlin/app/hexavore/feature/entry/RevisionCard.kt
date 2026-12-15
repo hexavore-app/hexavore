@@ -36,8 +36,8 @@ import app.hexavore.core.designsystem.theme.Spacing
  * dernière reprise. La question s'ouvre dans [RevisionDialog].
  */
 @Composable
-internal fun RevisionCard(state: EntryUiState.Content, actions: EntryActions) {
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+internal fun RevisionCard(state: EntryUiState.Content, actions: EntryActions, modifier: Modifier = Modifier) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,

@@ -19,4 +19,5 @@ object OnboardingTestTags {
 
     /** Le choix d'une activité au travail. */
     fun work(work: WorkActivity): String = "onboarding_work_${work.name}"
+    const val RESULT_HEXAGON = "onboarding_result_hexagon"
 }

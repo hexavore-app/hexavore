@@ -84,4 +84,13 @@ class LevelRingMotionTest {
         assertEquals(12, anneau.level(Level.of(gain.to), gain).number)
         assertEquals(ringFraction(gain.from.toFloat()), anneau.fraction(rest = 0f, gain = gain))
     }
+
+    @Test
+    fun `ce qui pousse reste fane tant que la reprise attend, puis suit son mouvement`() {
+        val anneau = RingMotion()
+
+        assertEquals(0f, anneau.vigour(PointsGain(from = 10, to = 40, regrew = true)))
+        assertEquals(1f, anneau.vigour(PointsGain(from = 10, to = 40)))
+        assertEquals(1f, anneau.vigour(null))
+    }
 }

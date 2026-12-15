@@ -114,6 +114,7 @@ internal fun LevelRing(
             stage = stage,
             vitality = progress.vitality,
             modifier = Modifier.size(ArtSize),
+            vigour = ring.vigour(gain),
         )
     }
 }

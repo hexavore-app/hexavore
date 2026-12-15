@@ -9,6 +9,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import app.hexavore.core.designsystem.R
@@ -25,21 +27,38 @@ import app.hexavore.domain.progress.Vitality
  * dessin perd ses couleurs ; en reprise, des étincelles s'y posent.
  */
 @Composable
-fun GrowthArt(kind: GrowthKind, stage: Int, vitality: Vitality, modifier: Modifier = Modifier) {
-    val wilted = vitality == Vitality.WILTED
+fun GrowthArt(
+    kind: GrowthKind,
+    stage: Int,
+    vitality: Vitality,
+    modifier: Modifier = Modifier,
+    /**
+     * Où en est une reprise jouée sous les yeux, de 0 (encore fané) à 1. L'écran qui la joue
+     * le fait avancer ; fané, le dessin l'est quoi qu'il dise.
+     */
+    vigour: Float = 1f,
+) {
+    val shown = if (vitality == Vitality.WILTED) 0f else vigour.coerceIn(0f, 1f)
     Box(modifier = modifier) {
         Image(
             painter = painterResource(growthDrawable(kind, stage)),
             contentDescription = null,
-            modifier = Modifier.fillMaxSize(),
-            alpha = if (wilted) WILTED_ALPHA else 1f,
-            colorFilter = if (wilted) Wilted else null,
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    // Fane, il s'affaisse sur sa base ; il se redresse en reprenant.
+                    scaleY = WILTED_SLUMP + (1f - WILTED_SLUMP) * shown
+                    transformOrigin = BaseCentre
+                },
+            alpha = WILTED_ALPHA + (1f - WILTED_ALPHA) * shown,
+            colorFilter = if (shown < 1f) faded(shown) else null,
         )
         if (vitality == Vitality.RECOVERING) {
             Image(
                 painter = painterResource(R.drawable.growth_sparkles),
                 contentDescription = null,
                 modifier = Modifier.fillMaxSize(),
+                alpha = shown,
             )
         }
     }
@@ -122,7 +141,18 @@ private val CrystalNames = listOf(
 )
 
 /** Fané : presque gris, et un peu effacé. Le dessin reste reconnaissable. */
-private val Wilted = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(WILTED_SATURATION) })
+/** Les couleurs à mi-chemin entre fané ([shown] à 0) et vif. */
+private fun faded(shown: Float): ColorFilter = ColorFilter.colorMatrix(
+    ColorMatrix().apply {
+        setToSaturation(WILTED_SATURATION + (1f - WILTED_SATURATION) * shown)
+    },
+)
+
+/** La hauteur d'un dessin fané, affaissé sur sa base. */
+private const val WILTED_SLUMP = 0.93f
+
+/** Le milieu du bas du dessin : il s'affaisse sur sa base. */
+private val BaseCentre = TransformOrigin(pivotFractionX = 0.5f, pivotFractionY = 1f)
 
 private const val WILTED_SATURATION = 0.12f
 

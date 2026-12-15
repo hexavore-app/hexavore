@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.hexavore.core.designsystem.component.MacroHexagon
 import app.hexavore.core.designsystem.component.MacroQuarter
+import app.hexavore.core.designsystem.component.rememberHaptics
 import app.hexavore.core.designsystem.theme.Radius
 import app.hexavore.core.designsystem.theme.Spacing
 import app.hexavore.domain.nutrition.Macro
@@ -85,6 +86,7 @@ internal fun WelcomeStep(answers: OnboardingAnswers, onAnswers: (OnboardingAnswe
  */
 @Composable
 private fun DisclaimerCard(accepted: Boolean, onAccepted: (Boolean) -> Unit) {
+    val haptics = rememberHaptics()
     val shape = RoundedCornerShape(Radius.card)
     val ink = MaterialTheme.colorScheme.onSurfaceVariant
 
@@ -99,7 +101,10 @@ private fun DisclaimerCard(accepted: Boolean, onAccepted: (Boolean) -> Unit) {
                 shape = shape,
             )
             .testTag(OnboardingTestTags.DISCLAIMER)
-            .toggleable(value = accepted, role = Role.Checkbox, onValueChange = onAccepted)
+            .toggleable(value = accepted, role = Role.Checkbox) {
+                haptics.tick()
+                onAccepted(it)
+            }
             .padding(Spacing.cardPadding),
         verticalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {

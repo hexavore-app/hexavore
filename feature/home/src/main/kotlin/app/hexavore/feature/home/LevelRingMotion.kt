@@ -17,17 +17,21 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.geometry.Offset
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import app.hexavore.core.designsystem.theme.Motion
 import app.hexavore.core.designsystem.theme.NeonTheme
 import app.hexavore.domain.progress.Level
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlin.math.PI
 import kotlin.math.sin
 
 /**
  * Des points gagnés depuis la dernière fois que l'accueil les a montrés. [streak] : la série
- * atteinte, quand elle vient de monter avec eux (le premier plat du jour).
+ * atteinte, quand elle vient de monter avec eux (le premier plat du jour). [regrew] : ce
+ * plat a fait reprendre ce qui pousse, fané par une série cassée.
  */
-data class PointsGain(val from: Long, val to: Long, val streak: Int? = null)
+data class PointsGain(val from: Long, val to: Long, val streak: Int? = null, val regrew: Boolean = false)
 
 /**
  * Où en est l'anneau, en points : un `Float`, pour que la jauge glisse d'un point à
@@ -120,6 +124,17 @@ internal class RingMotion {
     /** La série à montrer près de l'anneau, le temps du premier tronçon. */
     internal var streak by mutableStateOf<Int?>(null)
 
+    /** Ce qui pousse reprend ses couleurs, de 0 (fané) à 1. */
+    internal val regrowth = Animatable(1f)
+    internal var regrowing by mutableStateOf(false)
+
+    /** Les couleurs de ce qui pousse : fané tant qu'une reprise attend d'être jouée. */
+    fun vigour(gain: PointsGain?): Float = when {
+        regrowing -> regrowth.value
+        gain?.regrew == true -> 0f
+        else -> 1f
+    }
+
     /** La fraction à montrer : celle du mouvement, sinon le départ d'un gain en attente. */
     fun fraction(rest: Float, gain: PointsGain?): Float {
         val shown = points ?: gain?.from?.toFloat()
@@ -159,20 +174,15 @@ internal fun rememberRingMotion(gain: PointsGain?, halo: HaloState, onShown: (up
             // Avec le halo : il attend parfois que la page remonte.
             snapshotFlow { halo.waiting }.first { !it }
             if (motion.newDishHaloMillis > 0) {
-                val legs = ringLegs(start)
-                ring.streak = start.streak
-                ring.play(legs.first(), motion.newDishHaloMillis)
-                ring.streak = null
-                if (legs.size > 1) {
-                    ring.burst.snapTo(0f)
-                    ring.burst.animateTo(1f, tween(motion.levelBurstMillis, easing = LinearEasing))
-                    ring.burst.snapTo(0f)
-                    ring.play(legs.last(), motion.gaugeValueMillis)
+                coroutineScope {
+                    if (start.regrew) launch { ring.regrow(motion.regrowthMillis) }
+                    ring.climb(start, motion)
                 }
             }
         } finally {
             ring.points = null
             ring.streak = null
+            ring.regrowing = false
             onShown(start.to)
         }
     }
@@ -191,6 +201,28 @@ internal fun rememberArrival(
 ): Pair<HaloState, RingMotion> {
     val halo = rememberNewDishHalo(news.newDish, scroll, news.onNewDishShown)
     return halo to rememberRingMotion(progress.gain, halo, progress.onGainShown)
+}
+
+/** Le premier tronçon avec la série, puis l'éclat et le reste quand un niveau passe. */
+private suspend fun RingMotion.climb(start: PointsGain, motion: Motion) {
+    val legs = ringLegs(start)
+    streak = start.streak
+    play(legs.first(), motion.newDishHaloMillis)
+    streak = null
+    if (legs.size > 1) {
+        burst.snapTo(0f)
+        burst.animateTo(1f, tween(motion.levelBurstMillis, easing = LinearEasing))
+        burst.snapTo(0f)
+        play(legs.last(), motion.gaugeValueMillis)
+    }
+}
+
+/** Le dessin fané se redresse et reprend ses couleurs. */
+private suspend fun RingMotion.regrow(millis: Int) {
+    regrowing = true
+    regrowth.snapTo(0f)
+    regrowth.animateTo(1f, tween(millis, easing = Motion.GaugeEasing))
+    regrowing = false
 }
 
 private suspend fun RingMotion.play(leg: ClosedFloatingPointRange<Float>, millis: Int) {

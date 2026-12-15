@@ -25,6 +25,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.hexavore.core.designsystem.component.rememberHaptics
 import app.hexavore.core.designsystem.theme.Spacing
 
 /**
@@ -92,10 +93,14 @@ private fun LegendEntry(label: String, modifier: Modifier = Modifier, swatch: @C
  */
 @Composable
 private fun TrendEntry(color: Color, shown: Boolean, onShown: (Boolean) -> Unit, modifier: Modifier = Modifier) {
+    val haptics = rememberHaptics()
     Row(
         modifier = modifier
             .testTag(WeightTestTags.TREND)
-            .toggleable(value = shown, role = Role.Checkbox, onValueChange = onShown)
+            .toggleable(value = shown, role = Role.Checkbox) {
+                haptics.tick()
+                onShown(it)
+            }
             .padding(end = Spacing.xs),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.xs),

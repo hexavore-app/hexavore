@@ -26,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
@@ -38,6 +39,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.hexavore.core.designsystem.component.MacroHexagon
 import app.hexavore.core.designsystem.component.NeonButton
 import app.hexavore.core.designsystem.component.NeonButtonAvailability
 import app.hexavore.core.designsystem.component.NeonButtonStyle
@@ -271,16 +273,25 @@ private fun ResultStep(plan: GoalPlan?, strategy: GoalStrategy?, units: UnitSyst
         if (plan.withholdingFloorKcal != null) Pace(plan, units)
         if (plan.carbsBelowMinimum) Body(stringResource(R.string.onboarding_carbs_low))
 
-        GoalLines(plan.goal, strategy)
+        val reveal = rememberGoalReveal()
+        MacroHexagon(
+            quarters = reveal.quarters,
+            modifier = Modifier
+                .fillMaxWidth(HEXAGON_WIDTH)
+                .align(Alignment.CenterHorizontally)
+                .testTag(OnboardingTestTags.RESULT_HEXAGON),
+        )
+        GoalLines(plan.goal, strategy, reveal)
     }
 }
 
+/** Les six objectifs, qui comptent jusqu'à leur valeur pendant que l'hexagone se dessine. */
 @Composable
-private fun GoalLines(goal: DailyGoal, strategy: GoalStrategy?) {
+private fun GoalLines(goal: DailyGoal, strategy: GoalStrategy?, reveal: GoalReveal) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         Macro.entries.forEach { macro ->
             Text(
-                text = stringResource(macro.lineRes, goal[macro].roundToInt()),
+                text = stringResource(macro.lineRes, (goal[macro] * reveal.counted).roundToInt()),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurface,
             )
@@ -333,3 +344,6 @@ private fun Macro.explanationRes(strategy: GoalStrategy?): Int {
         Macro.FAT -> R.string.onboarding_why_fat
     }
 }
+
+/** L'hexagone des objectifs, moins large que l'écran : la liste reste en vue. */
+private const val HEXAGON_WIDTH = 0.6f

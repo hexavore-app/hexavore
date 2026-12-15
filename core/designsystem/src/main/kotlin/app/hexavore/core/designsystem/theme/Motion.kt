@@ -47,6 +47,19 @@ data class Motion(
     val perfectTraceMillis: Int,
     /** Un plat supprimé se replie, et revient s'il est rattrapé. */
     val dishFoldMillis: Int,
+    /** L'éclair et la coche d'un code lu, avant de quitter le scan. */
+    val scanFlashMillis: Int,
+    /** Un quartier de l'hexagone d'attente qui s'allume ; il en compte six par tour. */
+    val analysisStepMillis: Int,
+    /** Une ligne de l'IA qui sort de la photo ; la suivante part [lineStaggerMillis] après. */
+    val lineArrivalMillis: Int,
+    val lineStaggerMillis: Int,
+    /** Le dessin fané qui reprend ses couleurs, au premier plat après une série cassée. */
+    val regrowthMillis: Int,
+    /** Les objectifs qui comptent jusqu'à leur valeur, à la fin de l'accueil. */
+    val goalCountMillis: Int,
+    /** La photo qui grandit depuis sa vignette jusqu'au plein écran, et y retourne. */
+    val photoOpenMillis: Int,
 ) {
     companion object {
         /** Le cadre nominal. */
@@ -65,6 +78,13 @@ data class Motion(
                 quarterGlowMillis = 700,
                 perfectTraceMillis = 1400,
                 dishFoldMillis = 300,
+                scanFlashMillis = 450,
+                analysisStepMillis = 180,
+                lineArrivalMillis = 360,
+                lineStaggerMillis = 140,
+                regrowthMillis = 1200,
+                goalCountMillis = 900,
+                photoOpenMillis = 320,
             )
 
         /** Toutes les durées à zéro : le réglage existe pour des raisons vestibulaires. */
@@ -83,6 +103,13 @@ data class Motion(
                 quarterGlowMillis = 0,
                 perfectTraceMillis = 0,
                 dishFoldMillis = 0,
+                scanFlashMillis = 0,
+                analysisStepMillis = 0,
+                lineArrivalMillis = 0,
+                lineStaggerMillis = 0,
+                regrowthMillis = 0,
+                goalCountMillis = 0,
+                photoOpenMillis = 0,
             )
 
         /** Courbe des jauges et des apparitions de contenu. */

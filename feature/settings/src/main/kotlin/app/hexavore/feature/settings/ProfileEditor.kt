@@ -19,6 +19,7 @@ import app.hexavore.core.designsystem.component.BodyWeightField
 import app.hexavore.core.designsystem.component.HeightFields
 import app.hexavore.core.designsystem.component.NeonChip
 import app.hexavore.core.designsystem.component.heightProblem
+import app.hexavore.core.designsystem.component.rememberHaptics
 import app.hexavore.core.designsystem.component.targetProblem
 import app.hexavore.core.designsystem.component.weightProblem
 import app.hexavore.core.designsystem.theme.Spacing
@@ -215,10 +216,14 @@ private fun Horizons(form: ProfileForm, today: LocalDate, plan: GoalPlan?, onFor
 /** Le switch calculé/manuel. La ligne entière est la cible (une seule pour TalkBack). */
 @Composable
 internal fun ModeSwitch(manual: Boolean, onManual: (Boolean) -> Unit) {
+    val haptics = rememberHaptics()
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .toggleable(value = manual, role = Role.Switch, onValueChange = onManual)
+            .toggleable(value = manual, role = Role.Switch) {
+                haptics.tick()
+                onManual(it)
+            }
             .minimumInteractiveComponentSize()
             .padding(vertical = Spacing.xs),
         horizontalArrangement = Arrangement.SpaceBetween,

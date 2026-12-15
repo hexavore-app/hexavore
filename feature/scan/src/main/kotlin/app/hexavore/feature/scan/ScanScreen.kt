@@ -28,9 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -38,11 +36,14 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.hexavore.core.designsystem.component.NeonButton
 import app.hexavore.core.designsystem.component.ScrimSurface
+import app.hexavore.core.designsystem.component.rememberHaptics
+import app.hexavore.core.designsystem.theme.NeonTheme
 import app.hexavore.core.designsystem.theme.Radius
 import app.hexavore.core.designsystem.theme.Spacing
 import app.hexavore.domain.food.Barcode
 import app.hexavore.domain.food.FoodId
 import app.hexavore.integration.scanner.BarcodeCamera
+import kotlinx.coroutines.delay
 import androidx.core.content.ContextCompat as AndroidPermissions
 
 /**
@@ -60,12 +61,15 @@ internal fun ScanRoute(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val resumeKey by viewModel.resumeKey.collectAsStateWithLifecycle()
-    val haptics = LocalHapticFeedback.current
+    val haptics = rememberHaptics()
+    val flash = NeonTheme.motion.scanFlashMillis
 
-    // Le produit trouve fait quitter l'ecran : une navigation, pas un etat.
+    // Le produit trouve fait quitter l'ecran : une navigation, pas un etat. L'eclair passe
+    // d'abord.
     LaunchedEffect(state) {
         val found = state as? ScanUiState.Found ?: return@LaunchedEffect
-        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        haptics.confirm()
+        delay(flash.toLong())
         onProduct(found.food)
     }
 
@@ -155,7 +159,10 @@ internal fun BoxScope.Viewfinder(
     onSearchByName: () -> Unit,
 ) {
     when (state) {
-        ScanUiState.Scanning -> Hint(stringResource(R.string.scan_hint), Modifier.testTag(ScanTestTags.HINT))
+        ScanUiState.Scanning -> {
+            SightLine()
+            Hint(stringResource(R.string.scan_hint), Modifier.testTag(ScanTestTags.HINT))
+        }
         ScanUiState.Looking -> Overlay(Modifier.testTag(ScanTestTags.LOOKING)) {
             CircularProgressIndicator()
             Text(stringResource(R.string.scan_looking), style = MaterialTheme.typography.bodyMedium)
@@ -179,8 +186,8 @@ internal fun BoxScope.Viewfinder(
             onSearchByName = onSearchByName,
         )
 
-        // Trouve : la route emmene ailleurs, il n'y a rien a dessiner.
-        is ScanUiState.Found -> Unit
+        // Trouve : l'eclair, le temps que la route emmene ailleurs.
+        is ScanUiState.Found -> FoundFlash()
     }
 }
 

@@ -6,6 +6,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import app.hexavore.core.designsystem.component.rememberHaptics
 
 /**
  * Un interrupteur qui porte le nom de sa ligne : seul, TalkBack ne lisait que « activé »,
@@ -13,9 +14,13 @@ import androidx.compose.ui.semantics.semantics
  */
 @Composable
 internal fun NamedSwitch(name: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit, tag: String) {
+    val haptics = rememberHaptics()
     Switch(
         checked = checked,
-        onCheckedChange = onCheckedChange,
+        onCheckedChange = {
+            haptics.tick()
+            onCheckedChange(it)
+        },
         modifier = Modifier.testTag(tag).semantics { contentDescription = name },
     )
 }

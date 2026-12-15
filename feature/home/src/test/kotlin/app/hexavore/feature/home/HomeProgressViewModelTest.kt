@@ -166,6 +166,36 @@ internal class HomeProgressViewModelTest {
         observation.cancel()
     }
 
+    @Test
+    fun `le premier plat apres une serie cassee fait reprendre ce qui pousse`() = runTest {
+        val journal = InMemoryDiaryRepository(dishesOn(TODAY.minusDays(5), count = 1))
+        val viewModel = viewModel(journal)
+        val observation = backgroundScope.launch { viewModel.uiState.collect { } }
+        advanceUntilIdle()
+
+        journal.save(dishesOn(TODAY, count = 1).first().copy(id = DishId("reprise")))
+        advanceUntilIdle()
+
+        assertEquals(true, viewModel.gain.value?.regrew)
+        viewModel.onGainShown(upTo = viewModel.gain.value!!.from)
+        assertEquals(false, viewModel.gain.value?.regrew, "la reprise se joue une fois")
+        observation.cancel()
+    }
+
+    @Test
+    fun `un plat qui ne releve rien de fane ne rejoue pas la reprise`() = runTest {
+        val journal = InMemoryDiaryRepository(dishesOn(TODAY, count = 1))
+        val viewModel = viewModel(journal)
+        val observation = backgroundScope.launch { viewModel.uiState.collect { } }
+        advanceUntilIdle()
+
+        journal.save(dishesOn(TODAY, count = 2).last())
+        advanceUntilIdle()
+
+        assertEquals(false, viewModel.gain.value?.regrew)
+        observation.cancel()
+    }
+
     private fun viewModel(journal: InMemoryDiaryRepository = diary) = HomeProgressViewModel(
         observeProgress = ObserveProgress(journal, InMemoryGoals(), store, clock),
         advanceProgress = AdvanceProgress(store, clock),
