@@ -37,6 +37,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -202,6 +205,7 @@ private fun DishBlock(
 @Composable
 private fun DishThumbnail(photo: PhotoFile, onEdit: () -> Unit) {
     var viewing by remember { mutableStateOf(false) }
+    var origin by remember { mutableStateOf<Rect?>(null) }
     val description = stringResource(R.string.home_dish_photo)
 
     DishPhoto(
@@ -209,6 +213,7 @@ private fun DishThumbnail(photo: PhotoFile, onEdit: () -> Unit) {
         contentDescription = description,
         modifier = Modifier
             .size(ThumbnailSize)
+            .onGloballyPositioned { origin = it.boundsInWindow() }
             .clip(RoundedCornerShape(Radius.card))
             .clickable(role = Role.Button, onClickLabel = stringResource(R.string.home_dish_photo_open)) {
                 viewing = true
@@ -216,7 +221,12 @@ private fun DishThumbnail(photo: PhotoFile, onEdit: () -> Unit) {
     )
 
     if (viewing) {
-        PhotoViewer(path = photo.path, contentDescription = description, onDismiss = { viewing = false }) {
+        PhotoViewer(
+            path = photo.path,
+            contentDescription = description,
+            onDismiss = { viewing = false },
+            origin = origin,
+        ) {
             PhotoViewerAction(
                 label = stringResource(R.string.home_dish_photo_edit),
                 onClick = {

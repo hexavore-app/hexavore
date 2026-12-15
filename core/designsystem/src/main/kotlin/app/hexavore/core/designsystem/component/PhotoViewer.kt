@@ -5,7 +5,6 @@ import android.view.ViewGroup
 import android.view.WindowManager
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -45,7 +44,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -73,6 +74,7 @@ import kotlin.math.abs
  * La photo d'un plat en plein écran, sur fond sombre dans les deux thèmes. Zoom à deux
  * doigts ou par double appui ; à taille normale, un glissé vertical la ferme.
  *
+ * @param origin la vignette touchée, dans la fenêtre : la photo en grandit et y retourne.
  * @param actions les gestes posés sous la photo, en [PhotoViewerAction].
  */
 @Composable
@@ -81,21 +83,31 @@ fun PhotoViewer(
     contentDescription: String,
     onDismiss: () -> Unit,
     revision: Int = 0,
+    origin: Rect? = null,
     actions: @Composable RowScope.() -> Unit,
 ) {
+    val opening = rememberPhotoOpening(origin, onDismiss)
     Dialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = opening::close,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
-        EdgeToEdgeDialogWindow()
+        // La fenetre ne joue pas son propre fondu : la photo part de sa vignette.
+        EdgeToEdgeDialogWindow(windowAnimated = origin == null)
         CompositionLocalProvider(LocalContentColor provides ScrimInk) {
-            Box(modifier = Modifier.fillMaxSize().background(ViewerBackground)) {
-                ZoomablePhoto(path, contentDescription, revision, onDismiss)
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .drawBehind { drawRect(ViewerBackground, alpha = opening.open.value) },
+            ) {
+                Box(Modifier.fillMaxSize().graphicsLayer { opening.pose(this) }) {
+                    ZoomablePhoto(path, contentDescription, revision, onDismiss)
+                }
 
                 IconButton(
-                    onClick = onDismiss,
+                    onClick = opening::close,
                     modifier = Modifier
                         .align(Alignment.TopEnd)
+                        .graphicsLayer { alpha = opening.open.value }
                         .windowInsetsPadding(
                             WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.End),
                         )
@@ -105,7 +117,10 @@ fun PhotoViewer(
                 }
 
                 ScrimSurface(
-                    modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth(),
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .graphicsLayer { alpha = opening.open.value },
                 ) {
                     Row(
                         modifier = Modifier
@@ -131,10 +146,11 @@ fun PhotoViewer(
  * celui de la visionneuse l'est dans les deux thèmes.
  */
 @Composable
-internal fun EdgeToEdgeDialogWindow(darkBackground: Boolean = true) {
+internal fun EdgeToEdgeDialogWindow(darkBackground: Boolean = true, windowAnimated: Boolean = true) {
     val view = LocalView.current
     val window = (view.parent as? DialogWindowProvider)?.window ?: return
     SideEffect {
+        if (!windowAnimated) window.setWindowAnimations(0)
         window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {

@@ -28,10 +28,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
@@ -71,11 +74,12 @@ internal fun DraftPhoto(
 ) {
     var choosing by remember { mutableStateOf(false) }
     var viewing by remember { mutableStateOf(false) }
+    var origin by remember { mutableStateOf<Rect?>(null) }
 
     if (photo == null) {
         AddFrame(modifier) { choosing = true }
     } else {
-        Thumbnail(photo, revision, modifier) { viewing = true }
+        Thumbnail(photo, revision, modifier.onGloballyPositioned { origin = it.boundsInWindow() }) { viewing = true }
     }
 
     if (viewing && photo != null) {
@@ -84,6 +88,7 @@ internal fun DraftPhoto(
             contentDescription = stringResource(R.string.entry_photo_a11y),
             revision = revision,
             onDismiss = { viewing = false },
+            origin = origin,
         ) {
             PhotoViewerAction(
                 label = stringResource(R.string.entry_photo_shoot),

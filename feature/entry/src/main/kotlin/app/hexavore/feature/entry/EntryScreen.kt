@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -40,6 +40,7 @@ import app.hexavore.core.designsystem.component.CameraRefusedDialog
 import app.hexavore.core.designsystem.component.NeonButton
 import app.hexavore.core.designsystem.component.NeonButtonAvailability
 import app.hexavore.core.designsystem.component.NeonButtonStyle
+import app.hexavore.core.designsystem.component.rememberHaptics
 import app.hexavore.core.designsystem.theme.NeonTheme
 import app.hexavore.core.designsystem.theme.Spacing
 import app.hexavore.core.media.rememberMealCapture
@@ -153,6 +154,7 @@ private fun DraftEditor(state: EntryUiState.Content, actions: EntryActions) {
 
     // La ligne designee au dernier appui, marquee jusqu'au prochain essai.
     var flagged by remember { mutableStateOf<DraftLineId?>(null) }
+    val arrival = rememberLineArrival(proposal = state.reportable, lines = state.form.lines.size)
 
     val onIncomplete = rememberMissingFieldGuide(
         lines = state.form.lines,
@@ -179,7 +181,7 @@ private fun DraftEditor(state: EntryUiState.Content, actions: EntryActions) {
             verticalArrangement = Arrangement.spacedBy(Spacing.lg),
             contentPadding = PaddingValues(bottom = with(density) { actionsHeightPx.toDp() }),
         ) {
-            draftContent(state, actions, dateFormatter, flagged)
+            draftContent(state, actions, DraftMarks(dateFormatter, flagged, arrival))
         }
 
         DraftActions(
@@ -202,19 +204,19 @@ private fun DraftEditor(state: EntryUiState.Content, actions: EntryActions) {
 }
 
 /**
- * L'ordre du défilement.
+ * Ce que le défilement marque en plus du brouillon.
  *
  * @param flagged la ligne dont un champ manque, désignée au dernier appui sur
  *   « Enregistrer ».
+ * @param arrival les lignes d'une proposition, qui sortent de la photo.
  */
-private fun LazyListScope.draftContent(
-    state: EntryUiState.Content,
-    actions: EntryActions,
-    dateFormatter: DateTimeFormatter,
-    flagged: DraftLineId?,
-) {
+private class DraftMarks(val dateFormatter: DateTimeFormatter, val flagged: DraftLineId?, val arrival: LineArrival)
+
+/** L'ordre du défilement. */
+private fun LazyListScope.draftContent(state: EntryUiState.Content, actions: EntryActions, marks: DraftMarks) {
+    val arrival = marks.arrival
     item(key = "en-tete") {
-        DraftHeader(state, actions, dateFormatter)
+        DraftHeader(state, actions, marks.dateFormatter)
     }
 
     // La photo, toujours proposee (un cadre vide permet d'en ajouter), sauf sur un favori,
@@ -227,6 +229,7 @@ private fun LazyListScope.draftContent(
                 onShoot = actions.onShootPhoto,
                 onPick = actions.onPickPhoto,
                 onRemove = actions.onRemovePhoto,
+                modifier = if (state.photo != null) Modifier.arrivalSource(arrival) else Modifier,
             )
         }
     }
@@ -234,28 +237,33 @@ private fun LazyListScope.draftContent(
     // Seulement sur une proposition pas encore enregistree.
     if (state.reportable) {
         item(key = "reprise") {
-            RevisionCard(state, actions)
+            RevisionCard(
+                state = state,
+                actions = actions,
+                modifier = if (state.photo == null) Modifier.arrivalSource(arrival) else Modifier,
+            )
         }
     }
 
     // Pas de balayage dans un formulaire : il supprimait des lignes en faisant defiler.
-    items(items = state.form.lines, key = { it.id.value }) { line ->
+    itemsIndexed(items = state.form.lines, key = { _, line -> line.id.value }) { index, line ->
         LineEditor(
             line = line,
             actions = actions,
             units = state.units,
-            flagged = line.missing.takeIf { line.id == flagged },
+            flagged = line.missing.takeIf { line.id == marks.flagged },
+            modifier = Modifier.arriving(arrival, index),
         )
     }
 
     item(key = "pied") {
-        DraftFooter(state, actions)
+        DraftFooter(state, actions, arrival)
     }
 }
 
 /** Ce qui reste dans le défilement : ajouter une ligne, et le poids de la saisie. */
 @Composable
-private fun DraftFooter(state: EntryUiState.Content, actions: EntryActions) {
+private fun DraftFooter(state: EntryUiState.Content, actions: EntryActions, arrival: LineArrival) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
         NeonButton(
             text = stringResource(R.string.entry_add_line),
@@ -265,7 +273,7 @@ private fun DraftFooter(state: EntryUiState.Content, actions: EntryActions) {
 
         HorizontalDivider(color = MaterialTheme.colorScheme.outline)
 
-        state.impact?.let { Totals(it) }
+        state.impact?.let { Totals(it, counted = arrival.counted()) }
     }
 }
 
@@ -280,6 +288,7 @@ private fun DraftActions(
     onIncomplete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val haptics = rememberHaptics()
     Surface(color = MaterialTheme.colorScheme.background, modifier = modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(horizontal = Spacing.screenMargin, vertical = Spacing.md),
@@ -306,7 +315,14 @@ private fun DraftActions(
                             else -> R.string.entry_save
                         },
                     ),
-                    onClick = { if (state.saveable) actions.onSave() else onIncomplete() },
+                    onClick = {
+                        if (state.saveable) {
+                            haptics.confirm()
+                            actions.onSave()
+                        } else {
+                            onIncomplete()
+                        }
+                    },
                     modifier = Modifier.weight(1f).testTag(EntryTestTags.SAVE),
                     style = NeonButtonStyle.FILLED,
                     availability = when {
@@ -324,10 +340,10 @@ private fun DraftActions(
 
 /**
  * Ce que la saisie pèse et ce qu'il restera. Un dépassement s'affiche en négatif, sans
- * alerte.
+ * alerte. [counted] : la part du poids déjà comptée, pendant que les lignes arrivent.
  */
 @Composable
-private fun Totals(impact: DraftImpact) {
+private fun Totals(impact: DraftImpact, counted: Float) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -337,7 +353,7 @@ private fun Totals(impact: DraftImpact) {
                 modifier = Modifier.weight(1f),
             )
             Text(
-                text = stringResource(R.string.entry_kcal, impact.draftKcal.roundToInt()),
+                text = stringResource(R.string.entry_kcal, (impact.draftKcal * counted).roundToInt()),
                 style = MaterialTheme.typography.titleMedium,
                 color = NeonTheme.macros[Macro.CALORIES].base,
             )

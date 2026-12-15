@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import app.hexavore.domain.progress.Achievement
 import app.hexavore.domain.progress.GrowthKind
 import app.hexavore.domain.progress.Progress
+import app.hexavore.domain.progress.Vitality
 import app.hexavore.domain.usecase.AdvanceProgress
 import app.hexavore.domain.usecase.ObserveGrowthKind
 import app.hexavore.domain.usecase.ObserveProgress
@@ -55,11 +56,12 @@ class HomeProgressViewModel @Inject constructor(
     val gain: StateFlow<PointsGain?> = rising.asStateFlow()
     private var lastPoints: Long? = null
     private var lastStreak: Int? = null
+    private var lastVitality: Vitality? = null
 
     val uiState: StateFlow<Progress> = observeProgress()
         .onEach { progress ->
             // Avant les celebrations : l'accueil les retient tant qu'un gain reste a jouer.
-            noteGain(progress.points, progress.streaks.logging)
+            noteGain(progress.points, progress.streaks.logging, progress.vitality)
             val fallen = advanceProgress(progress).filterNot { it in celebrated }
             if (fallen.isEmpty()) return@onEach
             // Marque avant de montrer.
@@ -68,19 +70,28 @@ class HomeProgressViewModel @Inject constructor(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MILLIS), Progress.NONE)
 
-    private fun noteGain(points: Long, streak: Int) {
+    private fun noteGain(points: Long, streak: Int, vitality: Vitality) {
         val last = lastPoints
         val climbed = streak.takeIf { lastStreak?.let { it < streak } == true }
+        val regrew = lastVitality == Vitality.WILTED && vitality != Vitality.WILTED
         if (last != null && points > last) {
-            rising.update { PointsGain(from = it?.from ?: last, to = points, streak = climbed ?: it?.streak) }
+            rising.update {
+                PointsGain(
+                    from = it?.from ?: last,
+                    to = points,
+                    streak = climbed ?: it?.streak,
+                    regrew = regrew || it?.regrew == true,
+                )
+            }
         }
         lastPoints = maxOf(last ?: points, points)
         lastStreak = streak
+        lastVitality = vitality
     }
 
     /** L'anneau a montré les points jusqu'à [upTo] ; ce qui est venu depuis reste à jouer. */
     fun onGainShown(upTo: Long) {
-        rising.update { gain -> gain?.takeIf { it.to > upTo }?.copy(from = upTo, streak = null) }
+        rising.update { gain -> gain?.takeIf { it.to > upTo }?.copy(from = upTo, streak = null, regrew = false) }
     }
 
     /** Le premier de la file a été fêté ; chacun a son animation. */
