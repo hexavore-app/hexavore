@@ -41,15 +41,16 @@ internal fun DayCell(
     /** La place que la cellule occupe ; l'anneau tient dedans. */
     footprint: Dp,
     selected: LocalDate?,
-    /** La veille est vide : elle porte une pastille, sur la journée concernée. */
-    flagYesterday: Boolean,
+    /** La veille vide, les jours sauvés par un joker. */
+    marks: CalendarMarks,
     onOpenDay: (LocalDate) -> Unit,
 ) {
     val future = state.isFuture(date)
     val day = state.days[date]
     // `null` veut dire aujourd'hui : un ecran ouvert la nuit ne reste pas sur la veille.
     val shown = date == (selected ?: state.today)
-    val flagged = flagYesterday && date == state.today.minusDays(1)
+    val flagged = marks.flagYesterday && date == state.today.minusDays(1)
+    val frozen = day == null && date in marks.frozen
     // Seulement sur un jour revolu : la soiree peut encore defaire la journee.
     val parfaite = day?.perfect == true && date.isBefore(state.today)
 
@@ -68,7 +69,7 @@ internal fun DayCell(
             modifier = Modifier.align(Alignment.Center),
             progress = day.progress(),
             diameter = ringDiameter(footprint),
-            contentDescription = stringResource(date.labelOf(day, future, parfaite), date.dayOfMonth),
+            contentDescription = stringResource(date.labelOf(day, future, parfaite, frozen), date.dayOfMonth),
             center = {
                 Text(
                     text = date.dayOfMonth.toString(),
@@ -83,6 +84,10 @@ internal fun DayCell(
                 )
             },
         )
+
+        if (frozen) {
+            FrostMark(ringDiameter(footprint), frosting = date in marks.frosting, onFrosted = marks.onFrosted)
+        }
 
         if (flagged) {
             NoticeDot(
@@ -141,8 +146,9 @@ private fun BoxScope.SelectedDisc(shown: Boolean, diameter: Dp) {
 private const val DISC_ALPHA = 0.14f
 
 /** Ce que le lecteur d'écran annonce, y compris la journée parfaite. */
-private fun LocalDate.labelOf(day: CalendarDay?, future: Boolean, perfect: Boolean): Int = when {
+private fun LocalDate.labelOf(day: CalendarDay?, future: Boolean, perfect: Boolean, frozen: Boolean): Int = when {
     future -> R.string.calendar_day_future_a11y
+    frozen -> R.string.calendar_day_frozen_a11y
     day == null -> R.string.calendar_day_empty_a11y
     perfect -> R.string.calendar_day_perfect_a11y
     else -> R.string.calendar_day_a11y

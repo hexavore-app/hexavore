@@ -30,6 +30,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.hexavore.core.designsystem.component.GrowthArt
@@ -79,6 +81,9 @@ internal fun LevelRing(
     )
     val track = MaterialTheme.colorScheme.outline
     val ink = MaterialTheme.colorScheme.primary
+    val measurer = rememberTextMeasurer()
+    val chipStyle = MaterialTheme.typography.labelLarge.copy(color = ink, fontWeight = FontWeight.Bold)
+    val chip = remember(ring.streak, chipStyle) { ring.streak?.let { measurer.measure(it.toString(), chipStyle) } }
 
     Box(
         modifier = modifier
@@ -90,6 +95,7 @@ internal fun LevelRing(
             }
             // Avant le rognage : les etincelles sortent de l'anneau.
             .ringSparks(ring, ink, core = MaterialTheme.colorScheme.onSurface)
+            .streakChip(ring, chip, ink)
             .graphicsLayer {
                 val swell = RingSparks.burstScale(ring.burst.value)
                 scaleX = swell

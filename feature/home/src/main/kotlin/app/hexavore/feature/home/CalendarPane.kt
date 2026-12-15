@@ -65,8 +65,8 @@ internal fun CalendarPane(
     modifier: Modifier = Modifier,
     /** Le jour affiché par l'écran, marqué d'un cerne. `null` : aujourd'hui. */
     selected: LocalDate? = null,
-    /** La veille n'a aucune ligne et porte une pastille. Toujours la veille d'aujourd'hui. */
-    flagYesterday: Boolean = false,
+    /** La veille sans ligne (toujours celle d'aujourd'hui), les jours sauvés par un joker. */
+    marks: CalendarMarks = CalendarMarks(),
     /** Déplié ou non, porté par l'écran : c'est lui qui reçoit le défilement de la page. */
     expanded: Boolean = false,
     onExpandedChange: (Boolean) -> Unit = {},
@@ -75,10 +75,10 @@ internal fun CalendarPane(
         WeekdayHeader()
 
         AnimatedVisibility(visible = !expanded, enter = expandVertically(), exit = shrinkVertically()) {
-            WeekStrip(state, selected, flagYesterday, onOpenDay)
+            WeekStrip(state, selected, marks, onOpenDay)
         }
         AnimatedVisibility(visible = expanded, enter = expandVertically(), exit = shrinkVertically()) {
-            MonthPager(state, selected, flagYesterday, onOpenDay, onVisibleMonth)
+            MonthPager(state, selected, marks, onOpenDay, onVisibleMonth)
         }
 
         ExpandHandle(expanded = expanded, onToggle = { onExpandedChange(!expanded) })
@@ -90,7 +90,7 @@ internal fun CalendarPane(
 private fun WeekStrip(
     state: CalendarUiState,
     selected: LocalDate?,
-    flagYesterday: Boolean,
+    marks: CalendarMarks,
     onOpenDay: (LocalDate) -> Unit,
 ) {
     val firstDayOfWeek = WeekFields.of(displayedLocale()).firstDayOfWeek
@@ -116,7 +116,7 @@ private fun WeekStrip(
         val place = cellFootprint(maxWidth)
         WeekCalendar(
             state = weeks,
-            dayContent = { day -> DayCell(day.date, state, place, selected, flagYesterday, onOpenDay) },
+            dayContent = { day -> DayCell(day.date, state, place, selected, marks, onOpenDay) },
         )
     }
 }
@@ -129,7 +129,7 @@ private fun WeekStrip(
 private fun MonthPager(
     state: CalendarUiState,
     selected: LocalDate?,
-    flagYesterday: Boolean,
+    marks: CalendarMarks,
     onOpenDay: (LocalDate) -> Unit,
     onVisibleMonth: (YearMonth) -> Unit,
 ) {
@@ -171,7 +171,7 @@ private fun MonthPager(
                     modifier = Modifier.padding(vertical = Spacing.sm),
                 )
             },
-            dayContent = { day -> DayCell(day.date, state, place, selected, flagYesterday, onOpenDay) },
+            dayContent = { day -> DayCell(day.date, state, place, selected, marks, onOpenDay) },
         )
     }
 }

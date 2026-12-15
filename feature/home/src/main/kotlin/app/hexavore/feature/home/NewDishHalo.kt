@@ -111,7 +111,8 @@ internal object NewDishHalo {
  * Le halo en cours : son temps et ce que dit l'étiquette. Posé par l'accueil, lu au dessin.
  * [waiting] : une nouvelle attend son tour (le premier plan, la page qui remonte) ; l'anneau
  * de niveau part avec le halo, pas avant. [fresh] : le plat dont la ligne doit s'illuminer
- * quand elle paraîtra.
+ * quand elle paraîtra. [settling] : l'hexagone joue encore ce qui vient d'être atteint ; la
+ * célébration attend.
  */
 @Stable
 internal class HaloState {
@@ -119,6 +120,7 @@ internal class HaloState {
     internal var label by mutableStateOf("")
     internal var waiting by mutableStateOf(false)
     internal var fresh by mutableStateOf<DishId?>(null)
+    internal var settling by mutableStateOf(false)
 }
 
 /**

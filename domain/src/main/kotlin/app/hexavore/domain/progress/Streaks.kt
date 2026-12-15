@@ -15,6 +15,11 @@ data class Streaks(
     val jokers: Int = 0,
     /** Les jours vides que les jokers ont gelés, dans la série en cours seulement. */
     val frozen: Set<LocalDate> = emptySet(),
+    /**
+     * Tous les jours qu'un joker a sauvés dans le journal relu, même d'une série cassée
+     * depuis : le calendrier les marque d'un flocon.
+     */
+    val saved: Set<LocalDate> = emptySet(),
 ) {
     companion object {
         val NONE = Streaks(logging = 0, perfect = 0)
@@ -40,7 +45,14 @@ object Joker {
  * La série de saisie, ses jokers en réserve et les jours qu'ils ont gelés. [broken] : la
  * série a cassé au moins une fois depuis le premier jour noté du journal relu.
  */
-data class LoggingRun(val days: Int, val jokers: Int, val frozen: Set<LocalDate>, val broken: Boolean = false)
+data class LoggingRun(
+    val days: Int,
+    val jokers: Int,
+    val frozen: Set<LocalDate>,
+    val broken: Boolean = false,
+    /** Les jours gelés de toutes les séries, la cassée comprise. */
+    val saved: Set<LocalDate> = frozen,
+)
 
 /**
  * Rejoue le journal jour par jour, du premier jour noté à aujourd'hui. Un jour clos et vide
@@ -54,6 +66,7 @@ fun loggingRun(logged: Set<LocalDate>, today: LocalDate): LoggingRun {
     var jokers = 0
     var broken = false
     val frozen = mutableSetOf<LocalDate>()
+    val saved = mutableSetOf<LocalDate>()
 
     fun countLogged() {
         days++
@@ -67,6 +80,7 @@ fun loggingRun(logged: Set<LocalDate>, today: LocalDate): LoggingRun {
             jokers > 0 -> {
                 jokers--
                 frozen += day
+                saved += day
             }
             else -> {
                 // Sans joker, la série casse ; elle n'en avait donc plus aucun.
@@ -78,7 +92,7 @@ fun loggingRun(logged: Set<LocalDate>, today: LocalDate): LoggingRun {
         day = day.plusDays(1)
     }
     if (today in logged) countLogged()
-    return LoggingRun(days, jokers, frozen, broken)
+    return LoggingRun(days, jokers, frozen, broken, saved)
 }
 
 /**

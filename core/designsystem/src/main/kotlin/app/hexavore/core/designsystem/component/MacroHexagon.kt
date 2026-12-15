@@ -49,7 +49,10 @@ fun MacroHexagon(
     selected: Macro? = null,
     label: (Macro) -> String = { "" },
     onSelect: (Macro?) -> Unit = {},
+    /** La lueur d'un quartier et le trait d'or, quand l'écran les joue. */
+    moments: HexagonMoments? = null,
 ) {
+    val gold = NeonTheme.gold
     val palettes = Macro.entries.associateWith { NeonTheme.macros[it] }
     val outline = MaterialTheme.colorScheme.outline
     val measurer = rememberTextMeasurer()
@@ -95,6 +98,17 @@ fun MacroHexagon(
             drawPath(hexagonPath(centre, target), outline, style = Stroke(width = OutlineWidth.toPx()))
 
             drawInitials(centre, place.labelRadius, measurer, initialStyle, initials, palettes, emphasis)
+
+            moments?.let { moment ->
+                drawMoments(
+                    moments = moment,
+                    centre = centre,
+                    outline = target,
+                    quarterRadius = { target * ratios.getValue(it) * emphasis.zoom.getValue(it) },
+                    palettes = palettes,
+                    gold = gold,
+                )
+            }
         }
     }
 }

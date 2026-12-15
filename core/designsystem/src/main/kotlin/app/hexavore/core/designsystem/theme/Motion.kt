@@ -41,6 +41,12 @@ data class Motion(
     val levelBurstMillis: Int,
     /** La célébration d'un palier ou d'un niveau. */
     val celebrationMillis: Int,
+    /** Un quartier qui entre dans sa fourchette luit, une fois. */
+    val quarterGlowMillis: Int,
+    /** Le trait d'or qui fait le tour de l'hexagone d'une journée devenue parfaite. */
+    val perfectTraceMillis: Int,
+    /** Un plat supprimé se replie, et revient s'il est rattrapé. */
+    val dishFoldMillis: Int,
 ) {
     companion object {
         /** Le cadre nominal. */
@@ -56,6 +62,9 @@ data class Motion(
                 newDishHaloMillis = 900,
                 levelBurstMillis = 600,
                 celebrationMillis = 2000,
+                quarterGlowMillis = 700,
+                perfectTraceMillis = 1400,
+                dishFoldMillis = 300,
             )
 
         /** Toutes les durées à zéro : le réglage existe pour des raisons vestibulaires. */
@@ -71,6 +80,9 @@ data class Motion(
                 newDishHaloMillis = 0,
                 levelBurstMillis = 0,
                 celebrationMillis = 0,
+                quarterGlowMillis = 0,
+                perfectTraceMillis = 0,
+                dishFoldMillis = 0,
             )
 
         /** Courbe des jauges et des apparitions de contenu. */

@@ -1,5 +1,11 @@
 package app.hexavore.feature.home
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -24,6 +30,7 @@ import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -38,6 +45,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import app.hexavore.core.designsystem.component.CopyDateDialog
 import app.hexavore.core.designsystem.component.DishPhoto
@@ -77,21 +85,36 @@ internal fun DishList(
     val timeFormatter = remember { DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT) }
     val summary = content.summary
 
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.xl)) {
-        summary.dishes.forEach { dish ->
-            DishBlock(
-                summary = dish,
-                zone = summary.zone,
-                goal = summary.goal,
-                style = style,
-                timeFormatter = timeFormatter,
-                actions = actions,
-                favoriteNameTaken = favoriteNameTaken,
-                onDismissFavoriteError = onDismissFavoriteError,
-                photo = content.photos[dish.dish.id],
-                today = today,
-                modifier = Modifier.freshDishGlow(halo, dish.dish.id),
-            )
+    val fold = tween<IntSize>(NeonTheme.motion.dishFoldMillis)
+    val fade = tween<Float>(NeonTheme.motion.dishFoldMillis)
+
+    // L'ecart est dans chaque plat, pas entre eux : un plat replie ne laisse pas de trou.
+    Column {
+        rememberFoldingDishes(summary.date, summary.dishes).forEachIndexed { index, folding ->
+            val dish = folding.dish
+            key(dish.dish.id) {
+                AnimatedVisibility(
+                    visibleState = folding.state,
+                    enter = expandVertically(fold) + fadeIn(fade),
+                    exit = shrinkVertically(fold) + fadeOut(fade),
+                ) {
+                    DishBlock(
+                        summary = dish,
+                        zone = summary.zone,
+                        goal = summary.goal,
+                        style = style,
+                        timeFormatter = timeFormatter,
+                        actions = actions,
+                        favoriteNameTaken = favoriteNameTaken,
+                        onDismissFavoriteError = onDismissFavoriteError,
+                        photo = content.photos[dish.dish.id],
+                        today = today,
+                        modifier = Modifier
+                            .padding(top = if (index > 0) Spacing.xl else 0.dp)
+                            .freshDishGlow(halo, dish.dish.id),
+                    )
+                }
+            }
         }
     }
 }

@@ -23,8 +23,11 @@ import kotlinx.coroutines.flow.first
 import kotlin.math.PI
 import kotlin.math.sin
 
-/** Des points gagnés depuis la dernière fois que l'accueil les a montrés. */
-data class PointsGain(val from: Long, val to: Long)
+/**
+ * Des points gagnés depuis la dernière fois que l'accueil les a montrés. [streak] : la série
+ * atteinte, quand elle vient de monter avec eux (le premier plat du jour).
+ */
+data class PointsGain(val from: Long, val to: Long, val streak: Int? = null)
 
 /**
  * Où en est l'anneau, en points : un `Float`, pour que la jauge glisse d'un point à
@@ -114,6 +117,9 @@ internal class RingMotion {
     internal val burst = Animatable(0f)
     internal var center by mutableStateOf<Offset?>(null)
 
+    /** La série à montrer près de l'anneau, le temps du premier tronçon. */
+    internal var streak by mutableStateOf<Int?>(null)
+
     /** La fraction à montrer : celle du mouvement, sinon le départ d'un gain en attente. */
     fun fraction(rest: Float, gain: PointsGain?): Float {
         val shown = points ?: gain?.from?.toFloat()
@@ -154,7 +160,9 @@ internal fun rememberRingMotion(gain: PointsGain?, halo: HaloState, onShown: (up
             snapshotFlow { halo.waiting }.first { !it }
             if (motion.newDishHaloMillis > 0) {
                 val legs = ringLegs(start)
+                ring.streak = start.streak
                 ring.play(legs.first(), motion.newDishHaloMillis)
+                ring.streak = null
                 if (legs.size > 1) {
                     ring.burst.snapTo(0f)
                     ring.burst.animateTo(1f, tween(motion.levelBurstMillis, easing = LinearEasing))
@@ -164,6 +172,7 @@ internal fun rememberRingMotion(gain: PointsGain?, halo: HaloState, onShown: (up
             }
         } finally {
             ring.points = null
+            ring.streak = null
             onShown(start.to)
         }
     }

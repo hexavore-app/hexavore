@@ -196,6 +196,7 @@
          distingue pas d'un anneau vide, alors que la différence est tout le sujet. -->
     <string name="calendar_day_a11y">Le %1$d, journée notée</string>
     <string name="calendar_day_empty_a11y">Le %1$d, aucune saisie</string>
+    <string name="calendar_day_frozen_a11y">Le %1$d, sauvé par un joker</string>
     <!-- Un jour à venir : il se voit mais ne s'ouvre pas. Le dire évite de chercher
          pourquoi le toucher ne fait rien. -->
     <string name="calendar_day_future_a11y">Le %1$d, jour à venir</string>
