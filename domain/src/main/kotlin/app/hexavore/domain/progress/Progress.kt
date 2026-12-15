@@ -12,6 +12,11 @@ data class Progress(
     /** Les paliers débloqués, avec le jour où ils l'ont été. */
     val unlocked: Map<Badge, LocalDate>,
     /**
+     * Les paliers débloqués dont les points attendent d'être récupérés, sans limite de
+     * temps. Leurs points ne comptent pas encore.
+     */
+    val claimable: Set<Badge> = emptySet(),
+    /**
      * Le prochain palier à tomber, `null` quand tout est pris. Calculé ici pour que deux
      * écrans désignent le même.
      */
@@ -24,6 +29,20 @@ data class Progress(
 
     /** Ce palier est-il pris ? */
     operator fun contains(badge: Badge): Boolean = badge in unlocked
+
+    /** Le prochain palier de cette famille, dans l'ordre des seuils ; `null` quand tout est pris. */
+    fun nextIn(family: Badge.Family): Badge? = Badge.entries.firstOrNull { it.family == family && it !in unlocked }
+
+    /**
+     * Où l'on en est vers ce palier, borné à son seuil. Pour une série, la série **en
+     * cours** : c'est elle qui doit atteindre le seuil, pas la meilleure.
+     */
+    fun towards(badge: Badge): Int = when (badge.family) {
+        Badge.Family.STREAK -> streaks.logging
+        Badge.Family.VOLUME -> tally.dishes
+        Badge.Family.PERFECT -> streaks.perfect
+        Badge.Family.DISCOVERY -> if (badge in tally.discovered) 1 else 0
+    }.coerceAtMost(badge.threshold)
 
     companion object {
         val NONE = Progress(
@@ -51,14 +70,24 @@ interface ProgressStore {
      */
     suspend fun raise(points: Long, bestStreak: Int, bestPerfectStreak: Int)
 
-    /** Range un palier avec sa date. Un palier déjà pris ne change pas de date. */
+    /**
+     * Range un palier avec sa date, ses points à récupérer. Un palier déjà pris ne change
+     * ni de date ni d'état.
+     */
     suspend fun unlock(badge: Badge, on: LocalDate)
+
+    /** Les points du palier sont récupérés. Sans effet sur un palier absent ou déjà récupéré. */
+    suspend fun claim(badge: Badge)
 }
 
-/** Ce que le stockage rend. */
+/**
+ * Ce que le stockage rend. [unclaimed] plutôt que l'inverse : un palier rangé avant qu'on
+ * récupère (une mise à jour, une vieille sauvegarde) compte comme récupéré.
+ */
 data class StoredProgress(
     val points: Long = 0,
     val bestStreak: Int = 0,
     val bestPerfectStreak: Int = 0,
     val unlocked: Map<Badge, LocalDate> = emptyMap(),
+    val unclaimed: Set<Badge> = emptySet(),
 )

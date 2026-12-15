@@ -5,8 +5,11 @@ import app.hexavore.core.testing.InMemoryAppearanceSettings
 import app.hexavore.core.testing.InMemoryDiaryRepository
 import app.hexavore.core.testing.InMemoryGoals
 import app.hexavore.core.testing.InMemoryProgressStore
+import app.hexavore.domain.progress.Achievement.LevelReached
+import app.hexavore.domain.progress.Badge
 import app.hexavore.domain.progress.Progress
 import app.hexavore.domain.progress.StoredProgress
+import app.hexavore.domain.usecase.ClaimBadge
 import app.hexavore.domain.usecase.ObserveGrowthKind
 import app.hexavore.domain.usecase.ObserveProgress
 import kotlinx.coroutines.Dispatchers
@@ -18,6 +21,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
@@ -47,13 +51,64 @@ internal class ProgressViewModelTest {
         assertEquals(12, modele.uiState.value.tally.bestStreak)
     }
 
-    private fun modele(stored: StoredProgress) = ProgressViewModel(
+    @Test
+    fun `recuperer joue la recompense sur la jauge, puis fete le niveau passe`() = runTest(dispatcher) {
+        // 90 points et un palier de 25 a recuperer : le niveau 2 tombe a 100, avec une etape.
+        val modele = modele(aRecuperer(points = 90))
+        backgroundScope.launch { modele.uiState.collect { } }
+
+        modele.onClaim(Badge.FIRST_SCAN)
+
+        assertEquals(
+            ClaimGain(Badge.FIRST_SCAN, from = 90, to = 115, reached = LevelReached(level = 2, newStage = 1)),
+            modele.gain.value,
+        )
+        assertNull(modele.celebrating.value, "rien avant que la jauge arrive")
+        assertEquals(emptySet<Badge>(), modele.uiState.value.claimable)
+
+        modele.onGainShown()
+
+        assertNull(modele.gain.value)
+        assertEquals(LevelReached(level = 2, newStage = 1), modele.celebrating.value)
+        modele.onCelebrated()
+        assertNull(modele.celebrating.value)
+    }
+
+    @Test
+    fun `un double toucher ne paie pas deux fois`() = runTest(dispatcher) {
+        val store = InMemoryProgressStore(aRecuperer(points = 0))
+        val modele = modele(store)
+        backgroundScope.launch { modele.uiState.collect { } }
+
+        modele.onClaim(Badge.FIRST_SCAN)
+        modele.onClaim(Badge.FIRST_SCAN)
+        modele.onGainShown()
+        modele.onClaim(Badge.FIRST_SCAN)
+
+        assertEquals(Badge.FIRST_SCAN.reward.toLong(), store.stored.points)
+        assertNull(modele.celebrating.value, "25 points ne passent pas un niveau")
+    }
+
+    private fun aRecuperer(points: Long) = StoredProgress(
+        points = points,
+        unlocked = mapOf(Badge.FIRST_SCAN to DAY),
+        unclaimed = setOf(Badge.FIRST_SCAN),
+    )
+
+    private fun modele(stored: StoredProgress) = modele(InMemoryProgressStore(stored))
+
+    private fun modele(store: InMemoryProgressStore) = ProgressViewModel(
         ObserveProgress(
             InMemoryDiaryRepository(),
             InMemoryGoals(),
-            InMemoryProgressStore(stored),
-            FixedClock.atNoon(LocalDate.of(2026, 3, 15)),
+            store,
+            FixedClock.atNoon(DAY),
         ),
         ObserveGrowthKind(InMemoryAppearanceSettings()),
+        ClaimBadge(store),
     )
+
+    private companion object {
+        val DAY: LocalDate = LocalDate.of(2026, 3, 15)
+    }
 }

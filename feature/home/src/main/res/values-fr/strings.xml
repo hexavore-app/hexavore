@@ -225,32 +225,12 @@
     <string name="home_level">Niveau %1$d</string>
     <string name="home_open_progress">Ta progression</string>
     <string name="home_level_a11y">Niveau %1$d, %2$s de suite. %3$s. Ouvrir ta progression.</string>
+    <!-- La pastille de l'anneau de niveau, dite au lecteur d'ecran. -->
+    <plurals name="home_level_claimable_a11y">
+        <item quantity="one">%1$d récompense à récupérer</item>
+        <item quantity="other">%1$d récompenses à récupérer</item>
+    </plurals>
 
-    <!-- Ce qui passe a l’ecran quand un palier tombe ou qu'un niveau monte. Rien a
-         fermer : l’animation passe, ou un toucher la passe. -->
-    <string name="home_celebration_title">Bravo !</string>
-    <string name="home_celebration_level">Niveau %1$d !</string>
-    <string name="home_celebration_level_body">Chaque plat noté te fait avancer.</string>
-    <!-- « Ton arbre grandit : Le nid » -->
-    <string name="home_celebration_stage">%1$s grandit : %2$s</string>
-    <!-- Des pluriels et non des chaînes : le premier palier doré tombe à un jour, et
-         s'annonçait « 1 journées dorées d'affilée ». -->
-    <plurals name="home_badge_streak">
-        <item quantity="one">%1$d jour</item>
-        <item quantity="other">%1$d jours d\'affilée</item>
-    </plurals>
-    <plurals name="home_badge_volume">
-        <item quantity="one">%1$d plat noté</item>
-        <item quantity="other">%1$d plats notés</item>
-    </plurals>
-    <plurals name="home_badge_perfect">
-        <item quantity="one">%1$d journée dorée</item>
-        <item quantity="other">%1$d journées dorées d\'affilée</item>
-    </plurals>
-    <string name="home_badge_first_scan">Premier scan</string>
-    <string name="home_badge_first_photo">Première photo</string>
-    <string name="home_badge_first_text">Première description</string>
-    <string name="home_badge_first_favorite">Premier favori</string>
     <!-- Au lancement qui suit un plantage : sur le moment, la pile se deroule et
          une boite ouverte depuis un gestionnaire d'exception ne marche qu'une fois
          sur deux. -->

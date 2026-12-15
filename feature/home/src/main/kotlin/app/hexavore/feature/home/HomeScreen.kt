@@ -42,6 +42,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.hexavore.core.designsystem.component.LevelCelebration
 import app.hexavore.core.designsystem.theme.Spacing
 import app.hexavore.core.designsystem.theme.Timing
 import app.hexavore.domain.appearance.DishDisplayStyle
@@ -49,6 +50,7 @@ import app.hexavore.domain.diary.Dish
 import app.hexavore.domain.goal.AdjustmentSuggestion
 import app.hexavore.domain.notice.Notice
 import app.hexavore.domain.profile.UnitSystem
+import app.hexavore.domain.progress.Achievement
 import app.hexavore.domain.usecase.AdjustmentResponse
 import app.hexavore.feature.home.tour.GuidedTour
 import app.hexavore.feature.home.tour.TourAnchors
@@ -309,7 +311,15 @@ private fun Overlays(
         key(achievement) {
             var started by remember { mutableStateOf(false) }
             LaunchedEffect(clear) { if (clear) started = true }
-            if (started) AchievementCelebration(achievement, progress, origin = ring.center)
+            if (started && achievement is Achievement.LevelReached) {
+                LevelCelebration(
+                    reached = achievement,
+                    kind = progress.growthKind,
+                    vitality = progress.progress.vitality,
+                    onDone = progress.onCelebrated,
+                    origin = ring.center,
+                )
+            }
         }
     }
 }

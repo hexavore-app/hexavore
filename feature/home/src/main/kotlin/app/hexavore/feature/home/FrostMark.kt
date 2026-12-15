@@ -14,16 +14,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.hexavore.core.designsystem.component.drawSnowflake
 import app.hexavore.core.designsystem.theme.NeonTheme
 import java.time.LocalDate
 import kotlin.math.PI
-import kotlin.math.cos
 import kotlin.math.sin
 
 /**
@@ -76,19 +74,11 @@ internal fun BoxScope.FrostMark(diameter: Dp, frosting: Boolean, onFrosted: () -
         if (pose.glow > 0f) drawCircle(ink, radius, alpha = pose.glow * GLOW_ALPHA)
         scale(pose.scale) {
             rotate(pose.turn) {
-                val arm = radius * ARM
-                val stroke = Stroke.toPx()
-                repeat(ARMS) { index ->
-                    val angle = index * PI.toFloat() / ARMS * 2f
-                    val tip = center + Offset(cos(angle) * arm, sin(angle) * arm)
-                    drawLine(ink, center, tip, stroke, StrokeCap.Round, alpha = MARK_ALPHA)
-                }
+                drawSnowflake(ink, center, arm = radius * ARM, stroke = Stroke.toPx(), alpha = MARK_ALPHA)
             }
         }
     }
 }
-
-private const val ARMS = 6
 
 /** Le flocon tient dans l'anneau absent, sans toucher son cerne. */
 private const val ARM = 0.42f

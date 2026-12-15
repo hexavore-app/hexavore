@@ -51,6 +51,7 @@ private fun StoredProgress.toDto() = ProgressDto(
     bestStreak = bestStreak,
     bestPerfectStreak = bestPerfectStreak,
     badges = unlocked.entries.associate { (badge, on) -> badge.name to on.toString() },
+    unclaimed = unclaimed.map { it.name },
 )
 
 private fun ProgressDto.toDomain() = StoredProgress(
@@ -61,6 +62,7 @@ private fun ProgressDto.toDomain() = StoredProgress(
         val badge = Badge.entries.firstOrNull { it.name == name } ?: return@mapNotNull null
         runCatching { badge to LocalDate.parse(on) }.getOrNull()
     }.toMap(),
+    unclaimed = Badge.entries.filter { it.name in unclaimed }.toSet(),
 )
 
 /** Un instant illisible retombe sur l'époque plutôt que de refuser le fichier. */

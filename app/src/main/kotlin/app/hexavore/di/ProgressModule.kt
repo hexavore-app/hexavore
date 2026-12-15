@@ -6,6 +6,7 @@ import app.hexavore.domain.goal.Goals
 import app.hexavore.domain.progress.ProgressStore
 import app.hexavore.domain.time.Clock
 import app.hexavore.domain.usecase.AdvanceProgress
+import app.hexavore.domain.usecase.ClaimBadge
 import app.hexavore.domain.usecase.ObserveProgress
 import dagger.Module
 import dagger.Provides
@@ -28,4 +29,7 @@ object ProgressModule {
 
     @Provides
     fun advanceProgress(store: ProgressStore, clock: Clock): AdvanceProgress = AdvanceProgress(store, clock)
+
+    @Provides
+    fun claimBadge(store: ProgressStore): ClaimBadge = ClaimBadge(store)
 }

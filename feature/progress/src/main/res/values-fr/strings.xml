@@ -5,38 +5,64 @@
     <string name="progress_close">Fermer la progression</string>
 
     <!-- Deux séries, et elles ne mesurent pas la même chose : l\'une dit qu\'on note,
-         l\'autre qu\'on tient sa fourchette. -->
-    <string name="progress_streak_logging">Série</string>
-    <string name="progress_streak_logging_hint">Jours d\'affilée avec au moins un plat noté</string>
-    <string name="progress_streak_perfect">Série dorée</string>
-    <string name="progress_streak_perfect_hint">Jours d\'affilée dans ta fourchette</string>
+         l\'autre qu\'on tient sa fourchette. Le chiffre est écrit en grand au-dessus :
+         ces mots le suivent sans le répéter. « one » couvre 0 et 1 en français, et
+         « 0 jour de série » s'écrit bien au singulier : ImpliedQuantity ne s'applique pas. -->
+    <plurals name="progress_streak_days" tools:ignore="ImpliedQuantity">
+        <item quantity="one">jour de série</item>
+        <item quantity="other">jours de série</item>
+    </plurals>
+    <plurals name="progress_perfect_days" tools:ignore="ImpliedQuantity">
+        <item quantity="one">journée dorée</item>
+        <item quantity="other">journées dorées</item>
+    </plurals>
+    <string name="progress_record">record : %1$d</string>
+    <!-- La semaine en pastilles, dite au lecteur d\'écran. -->
+    <plurals name="progress_week_logged_a11y">
+        <item quantity="one">%1$d jour noté sur les 7 derniers</item>
+        <item quantity="other">%1$d jours notés sur les 7 derniers</item>
+    </plurals>
+    <plurals name="progress_week_saved_a11y">
+        <item quantity="one">%1$d sauvé par un joker</item>
+        <item quantity="other">%1$d sauvés par un joker</item>
+    </plurals>
 
     <!-- Les jokers tiennent la série un jour oublié. « 0 joker » se dit bien. -->
     <plurals name="progress_jokers">
         <item quantity="one">%1$d joker en réserve</item>
         <item quantity="other">%1$d jokers en réserve</item>
     </plurals>
-    <string name="progress_jokers_hint">Tu en gagnes un tous les %1$d jours de série, %2$d au plus. Il couvre un jour oublié.</string>
-
-    <plurals name="progress_days">
-        <item quantity="one">%1$d jour</item>
-        <item quantity="other">%1$d jours</item>
+    <plurals name="progress_jokers_next">
+        <item quantity="one">Le suivant dans %1$d jour de série</item>
+        <item quantity="other">Le suivant dans %1$d jours de série</item>
     </plurals>
+    <string name="progress_jokers_full">Réserve pleine : un jour oublié sera couvert.</string>
 
     <string name="progress_level">Niveau %1$d</string>
+    <!-- Sous le niveau, en court ; le lecteur d\'écran lit la phrase d\'en dessous. -->
+    <string name="progress_level_xp">%1$d / %2$d XP</string>
     <!-- Un pluriel sur le premier nombre : au premier point, « 1 points sur 100 ». -->
     <plurals name="progress_level_points">
         <item quantity="one">%1$d point sur %2$d vers le niveau suivant</item>
         <item quantity="other">%1$d points sur %2$d vers le niveau suivant</item>
     </plurals>
 
-    <!-- Tous les paliers sont affichés, pris ou non : un palier caché ne donne envie de
-         rien. Ceux qui ne sont pas pris sont estompés et sans date. -->
-    <string name="progress_badges">Paliers</string>
-    <string name="progress_family_streak">Régularité</string>
-    <string name="progress_family_volume">Volume</string>
-    <string name="progress_family_perfect">Justesse</string>
-    <string name="progress_family_discovery">Premières fois</string>
+    <!-- Un palier pris ne verse pas ses points tout seul : on les récupère ici, sans
+         limite de temps. -->
+    <string name="progress_claim_title">À récupérer</string>
+    <string name="progress_claim">Récupérer</string>
+    <string name="progress_reward">+%1$d XP</string>
+
+    <!-- Le prochain palier de chaque famille, et où l\'on en est. -->
+    <string name="progress_next_title">Prochains</string>
+    <string name="progress_towards">%1$d / %2$d</string>
+    <string name="progress_towards_a11y">%1$d sur %2$d</string>
+
+    <!-- Les médailles des paliers pris et récupérés. -->
+    <plurals name="progress_showcase">
+        <item quantity="one">Vitrine · %1$d obtenu</item>
+        <item quantity="other">Vitrine · %1$d obtenus</item>
+    </plurals>
 
     <!-- Des pluriels, noms comme indices : le premier palier doré tombe à un jour, et
          s'annonçait « 1 journées dorées d'affilée ». -->
@@ -81,7 +107,6 @@
 
     <!-- Ce qui pousse, en tête de l'écran. Le choix est dans Réglages › Apparence. -->
     <string name="progress_growth_bounce">Le faire rebondir</string>
-    <string name="progress_growth_stage">Étape %1$d sur %2$d</string>
     <string name="progress_growth_next">Prochaine étape au niveau %1$d : %2$s</string>
     <string name="progress_growth_last">Toutes les étapes sont là.</string>
     <string name="progress_growth_wilted">Il fane un peu. Un plat noté, et il revient.</string>

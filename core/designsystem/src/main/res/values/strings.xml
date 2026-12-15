@@ -220,4 +220,11 @@
     <string name="ds_news_more_photos">Tap a dish photo to open it full screen.</string>
     <string name="ds_news_more_phone_lead">Switching phones.</string>
     <string name="ds_news_more_phone">If Android backup is on, your journal follows you. Your AI key stays on the old one.</string>
+
+    <!-- Ce qui passe a l'ecran quand un niveau monte, sur l'accueil ou dans la
+         progression. Rien a fermer : l'animation passe, ou un toucher la passe. -->
+    <string name="ds_celebration_level">Level %1$d!</string>
+    <string name="ds_celebration_level_body">Every dish you log moves you forward.</string>
+    <!-- "Your tree grows: The nest" -->
+    <string name="ds_celebration_stage">%1$s grows: %2$s</string>
 </resources>

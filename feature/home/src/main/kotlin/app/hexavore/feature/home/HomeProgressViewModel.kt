@@ -62,7 +62,7 @@ class HomeProgressViewModel @Inject constructor(
         .onEach { progress ->
             // Avant les celebrations : l'accueil les retient tant qu'un gain reste a jouer.
             noteGain(progress.points, progress.streaks.logging, progress.vitality)
-            val fallen = advanceProgress(progress).filterNot { it in celebrated }
+            val fallen = listOfNotNull(advanceProgress(progress)).filterNot { it in celebrated }
             if (fallen.isEmpty()) return@onEach
             // Marque avant de montrer.
             celebrated += fallen

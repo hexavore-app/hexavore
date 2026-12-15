@@ -29,8 +29,8 @@ internal object StreakChipMotion {
  * déjà la série.
  */
 internal fun Modifier.streakChip(ring: RingMotion, text: TextLayoutResult?, ink: Color): Modifier = drawBehind {
-    if (text == null || ring.streak == null || ring.points == null) return@drawBehind
-    val pose = StreakChipMotion.pose(ring.legTime.value)
+    if (text == null || ring.streak == null || ring.gauge.points == null) return@drawBehind
+    val pose = StreakChipMotion.pose(ring.gauge.legProgress)
     if (pose.alpha <= 0f) return@drawBehind
     val padX = ChipPaddingX.toPx()
     val padY = ChipPaddingY.toPx()
