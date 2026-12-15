@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 import javax.inject.Inject
 
 /**
@@ -21,6 +22,10 @@ import javax.inject.Inject
 internal class OpeningMessageViewModel @Inject constructor(private val messages: OpeningMessages) : ViewModel() {
     private val shown = MutableStateFlow<OpeningMessage?>(null)
     val message: StateFlow<OpeningMessage?> = shown.asStateFlow()
+
+    /** Les jours qu'un joker vient de sauver, que le calendrier givre une fois la nouvelle lue. */
+    private val frost = MutableStateFlow<Set<LocalDate>>(emptySet())
+    val frosting: StateFlow<Set<LocalDate>> = frost.asStateFlow()
 
     fun onStarted() {
         viewModelScope.launch {
@@ -40,7 +45,13 @@ internal class OpeningMessageViewModel @Inject constructor(private val messages:
 
     /** La boîte se referme d'abord : la réponse s'enregistre ensuite, sans la faire attendre. */
     fun onAnswer(answer: OpeningAnswer) {
+        (shown.value as? OpeningMessage.JokerUsed)?.let { frost.value = it.frozen }
         shown.value = null
         viewModelScope.launch { runCatching { messages.answer(answer) } }
+    }
+
+    /** Le givre est posé : il ne se rejoue pas. */
+    fun onFrosted() {
+        frost.value = emptySet()
     }
 }

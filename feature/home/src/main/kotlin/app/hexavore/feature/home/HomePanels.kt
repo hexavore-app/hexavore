@@ -80,6 +80,22 @@ internal fun progressPanel(onOpen: () -> Unit): ProgressPanel {
     )
 }
 
+/**
+ * Ce que le calendrier marque : la veille vide, les jours sauvés par un joker, et ceux que
+ * le message d'ouverture vient d'annoncer, à givrer.
+ */
+@Composable
+internal fun calendarMarks(notices: Set<Notice>, progress: ProgressPanel): CalendarMarks {
+    val opening: OpeningMessageViewModel = hiltViewModel()
+    val frosting by opening.frosting.collectAsStateWithLifecycle()
+    return CalendarMarks(
+        flagYesterday = Notice.YESTERDAY_EMPTY in notices,
+        frozen = progress.progress.streaks.saved,
+        frosting = frosting,
+        onFrosted = opening::onFrosted,
+    )
+}
+
 /** L'accueil cède la place à la validation, une fois ; `onNavigated` referme le drapeau. */
 @Composable
 private fun ProposalHandoff(proposed: Boolean, onNavigated: () -> Unit, onProposal: () -> Unit) {
@@ -110,7 +126,7 @@ internal fun SuggestionCard(
 internal fun calendarSlot(
     state: CalendarUiState,
     day: LocalDate?,
-    notices: Set<Notice>,
+    marks: CalendarMarks,
     onSelectDay: (LocalDate) -> Unit,
     onVisibleMonth: (YearMonth) -> Unit,
 ): @Composable (Boolean, (Boolean) -> Unit) -> Unit = { expanded, onExpandedChange ->
@@ -120,8 +136,8 @@ internal fun calendarSlot(
         onOpenDay = onSelectDay,
         onVisibleMonth = onVisibleMonth,
         selected = day,
-        // La pastille de la veille se pose sur ce jour.
-        flagYesterday = Notice.YESTERDAY_EMPTY in notices,
+        // La pastille de la veille et le givre se posent sur leur jour.
+        marks = marks,
         expanded = expanded,
         onExpandedChange = onExpandedChange,
     )

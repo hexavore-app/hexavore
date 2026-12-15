@@ -127,6 +127,23 @@ class GetDaySummaryTest {
 
     // --- Decor ---------------------------------------------------------------
 
+    @Test
+    fun `une cible dans sa fourchette est dite, jamais une limite`() = runBlocking {
+        // Maintien : 2000 kcal, 112 g de proteines, 28 g de fibres, 50 g de sucres au plus.
+        val summary = summaryOf(plat(macros(kcal = 1950.0, protein = 60.0, sugars = 20.0, fiber = 28.0)))
+
+        assertEquals(setOf(Macro.CALORIES, Macro.FIBER), summary.inRange)
+        assertFalse(summary.perfect, "les proteines manquent")
+    }
+
+    @Test
+    fun `la journee est parfaite quand calories et proteines tiennent`() = runBlocking {
+        val summary = summaryOf(plat(macros(kcal = 2000.0, protein = 112.0)))
+
+        assertTrue(summary.perfect)
+        assertEquals(setOf(Macro.CALORIES, Macro.PROTEIN), summary.inRange)
+    }
+
     private suspend fun summaryOf(vararg dishes: Dish) = GetDaySummary(
         InMemoryDiaryRepository(dishes.toList()),
         InMemoryGoals(listOf(InMemoryGoals.maintenance(jour))),

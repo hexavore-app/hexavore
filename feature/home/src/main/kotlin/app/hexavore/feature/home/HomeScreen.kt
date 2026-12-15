@@ -90,6 +90,8 @@ fun HomeRoute(routes: HomeRoutes) {
     // Le plat neuf : on revient ici depuis la validation.
     val newDishViewModel: NewDishViewModel = hiltViewModel()
     val newDish by newDishViewModel.newDish.collectAsStateWithLifecycle()
+    val progress = progressPanel(routes.onOpenProgress)
+    val marks = calendarMarks(notices, progress)
 
     // Le tour guidé du premier lancement, posé sur cet écran ; les éléments déposent leur
     // position dans [anchors].
@@ -114,8 +116,8 @@ fun HomeRoute(routes: HomeRoutes) {
         onSelectDay = viewModel::onSelectDay,
         notices = notices,
         entry = quickEntryPanel(routes.onProposal),
-        progress = progressPanel(routes.onOpenProgress),
-        calendar = calendarSlot(calendar, day, notices, viewModel::onSelectDay, calendarViewModel::onVisibleMonth),
+        progress = progress,
+        calendar = calendarSlot(calendar, day, marks, viewModel::onSelectDay, calendarViewModel::onVisibleMonth),
         // Construites la ou elles sont decrites.
         actions = remember(viewModel, routes) { routes.toActions(viewModel) },
         anchors = anchors,
@@ -275,7 +277,7 @@ fun HomeScreen(
             }
         }
 
-        Overlays(tour, dayScroll, progress, ring, newsPending = news.newDish != null)
+        Overlays(tour, dayScroll, progress, ring, newsPending = news.newDish != null || halo.settling)
     }
 }
 

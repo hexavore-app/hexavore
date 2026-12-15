@@ -138,6 +138,34 @@ internal class HomeProgressViewModelTest {
         observation.cancel()
     }
 
+    @Test
+    fun `le premier plat du jour fait monter la serie, que le gain porte`() = runTest {
+        val journal = InMemoryDiaryRepository(dishesOn(TODAY.minusDays(1), count = 1))
+        val viewModel = viewModel(journal)
+        val observation = backgroundScope.launch { viewModel.uiState.collect { } }
+        advanceUntilIdle()
+
+        journal.save(dishesOn(TODAY, count = 1).first().copy(id = DishId("aujourdhui")))
+        advanceUntilIdle()
+
+        assertEquals(2, viewModel.gain.value?.streak)
+        observation.cancel()
+    }
+
+    @Test
+    fun `un second plat ne refait pas monter la serie`() = runTest {
+        val journal = InMemoryDiaryRepository(dishesOn(TODAY, count = 1))
+        val viewModel = viewModel(journal)
+        val observation = backgroundScope.launch { viewModel.uiState.collect { } }
+        advanceUntilIdle()
+
+        journal.save(dishesOn(TODAY, count = 2).last())
+        advanceUntilIdle()
+
+        assertNull(viewModel.gain.value?.streak)
+        observation.cancel()
+    }
+
     private fun viewModel(journal: InMemoryDiaryRepository = diary) = HomeProgressViewModel(
         observeProgress = ObserveProgress(journal, InMemoryGoals(), store, clock),
         advanceProgress = AdvanceProgress(store, clock),

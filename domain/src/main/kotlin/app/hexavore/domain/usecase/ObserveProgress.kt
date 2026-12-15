@@ -69,6 +69,7 @@ class ObserveProgress(
             perfect = perfectStreak(perfect, today, run.frozen),
             jokers = run.jokers,
             frozen = run.frozen,
+            saved = run.saved,
         )
         // Le plus grand des deux, partout.
         val tally = Tally(

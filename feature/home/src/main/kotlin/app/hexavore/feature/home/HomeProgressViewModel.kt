@@ -54,11 +54,12 @@ class HomeProgressViewModel @Inject constructor(
     private val rising = MutableStateFlow<PointsGain?>(null)
     val gain: StateFlow<PointsGain?> = rising.asStateFlow()
     private var lastPoints: Long? = null
+    private var lastStreak: Int? = null
 
     val uiState: StateFlow<Progress> = observeProgress()
         .onEach { progress ->
             // Avant les celebrations : l'accueil les retient tant qu'un gain reste a jouer.
-            noteGain(progress.points)
+            noteGain(progress.points, progress.streaks.logging)
             val fallen = advanceProgress(progress).filterNot { it in celebrated }
             if (fallen.isEmpty()) return@onEach
             // Marque avant de montrer.
@@ -67,15 +68,19 @@ class HomeProgressViewModel @Inject constructor(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MILLIS), Progress.NONE)
 
-    private fun noteGain(points: Long) {
+    private fun noteGain(points: Long, streak: Int) {
         val last = lastPoints
-        if (last != null && points > last) rising.update { PointsGain(from = it?.from ?: last, to = points) }
+        val climbed = streak.takeIf { lastStreak?.let { it < streak } == true }
+        if (last != null && points > last) {
+            rising.update { PointsGain(from = it?.from ?: last, to = points, streak = climbed ?: it?.streak) }
+        }
         lastPoints = maxOf(last ?: points, points)
+        lastStreak = streak
     }
 
     /** L'anneau a montré les points jusqu'à [upTo] ; ce qui est venu depuis reste à jouer. */
     fun onGainShown(upTo: Long) {
-        rising.update { gain -> gain?.takeIf { it.to > upTo }?.copy(from = upTo) }
+        rising.update { gain -> gain?.takeIf { it.to > upTo }?.copy(from = upTo, streak = null) }
     }
 
     /** Le premier de la file a été fêté ; chacun a son animation. */

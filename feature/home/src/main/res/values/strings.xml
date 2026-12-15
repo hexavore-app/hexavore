@@ -195,6 +195,7 @@
          the difference is the whole point. -->
     <string name="calendar_day_a11y">The %1$d, day noted</string>
     <string name="calendar_day_empty_a11y">The %1$d, no entry</string>
+    <string name="calendar_day_frozen_a11y">The %1$d, saved by a joker</string>
     <!-- A day still to come: it can be seen but not opened. Saying so saves you
          wondering why touching it does nothing. -->
     <string name="calendar_day_future_a11y">The %1$d, day still to come</string>

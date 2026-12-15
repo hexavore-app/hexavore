@@ -92,6 +92,7 @@ internal class StreaksTest {
         val cassee = loggingRun(logged, today = apres.plusDays(3))
         assertEquals(0, cassee.days)
         assertEquals(emptySet<LocalDate>(), cassee.frozen)
+        assertEquals(setOf(apres, apres.plusDays(1)), cassee.saved, "sauves une fois, sauves pour le calendrier")
     }
 
     @Test

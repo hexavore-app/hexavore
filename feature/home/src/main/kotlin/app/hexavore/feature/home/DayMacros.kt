@@ -26,6 +26,7 @@ import app.hexavore.core.designsystem.component.MacroBar
 import app.hexavore.core.designsystem.component.MacroHexagon
 import app.hexavore.core.designsystem.component.MacroQuarter
 import app.hexavore.core.designsystem.component.MacroUnit
+import app.hexavore.core.designsystem.component.RollingNumber
 import app.hexavore.core.designsystem.component.macroAnchor
 import app.hexavore.core.designsystem.component.macroDialOrder
 import app.hexavore.core.designsystem.theme.Spacing
@@ -127,14 +128,16 @@ private fun RemainingBlock(
             selected = anchors?.spotlight ?: focus.macro,
             label = { actions.getValue(it) },
             onSelect = { focus.tapped(summary, it) },
+            moments = rememberHexagonMoments(summary, halo),
         )
         // Le grand chiffre et ses deux legendes.
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                text = abs(remaining).roundToInt().toString(),
-                modifier = Modifier.testTag(HomeTestTags.REMAINING),
+            // Chaque chiffre defile jusqu'au nouveau restant.
+            RollingNumber(
+                value = abs(remaining).roundToInt(),
                 style = MaterialTheme.typography.displayLarge,
                 color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.testTag(HomeTestTags.REMAINING),
             )
             Text(
                 text = stringResource(if (remaining < 0) R.string.home_over_label else R.string.home_remaining_label),
