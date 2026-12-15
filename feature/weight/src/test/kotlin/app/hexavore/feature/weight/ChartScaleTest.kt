@@ -132,6 +132,19 @@ class ChartScaleTest {
 
     private fun point(date: LocalDate, kg: Double) = TrendPoint(date, weightKg = kg, trendKg = kg)
 
+    @Test
+    fun `un doigt pose designe la pesee la plus proche en largeur`() {
+        val trend = courbe(LUNDI to 80.0, LUNDI.plusDays(4) to 79.0, LUNDI.plusDays(10) to 78.0)
+        val echelle = ChartScale.of(trend)!!
+
+        assertEquals(0, echelle.nearest(trend.points, 0f))
+        assertEquals(1, echelle.nearest(trend.points, 0.35f))
+        assertEquals(2, echelle.nearest(trend.points, 0.8f))
+        // Hors de la courbe, la pesee du bord.
+        assertEquals(2, echelle.nearest(trend.points, 1.4f))
+        assertNull(echelle.nearest(emptyList(), 0.5f))
+    }
+
     private fun courbe(vararg pesees: Pair<LocalDate, Double>) =
         WeightTrend(points = pesees.map { (date, kg) -> point(date, kg) })
 

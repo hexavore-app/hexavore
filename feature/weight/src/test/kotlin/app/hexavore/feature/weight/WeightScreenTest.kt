@@ -1,14 +1,18 @@
 package app.hexavore.feature.weight
 
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
 import app.hexavore.core.designsystem.DesignSystemTestTags
 import app.hexavore.core.uitesting.Appels
 import app.hexavore.core.uitesting.Compteur
@@ -61,6 +65,44 @@ class WeightScreenTest {
 
         compose.onNodeWithTag(WeightTestTags.CURVE_MISSING).assertExists()
         compose.onNodeWithTag(WeightTestTags.weighing(aujourdHui)).assertExists()
+    }
+
+    @Test
+    fun `chaque pesee de la courbe se lit, et un appui montre sa bulle puis la retire`() {
+        val points = (2L downTo 0L).map { TrendPoint(aujourdHui.minusDays(it * 3), 80.0 - it, 80.0 - it / 2.0) }
+        montre(charge(points))
+
+        points.forEach { point ->
+            compose.onNodeWithTag(WeightTestTags.point(point.date))
+                .assert(hasContentDescription("", substring = true))
+        }
+        compose.onNodeWithTag(WeightTestTags.SCRUB_BUBBLE).assertDoesNotExist()
+
+        // Celle du milieu : le centre de celles des bords tombe sur le bord de la courbe.
+        val milieu = points[1].date
+        compose.onNodeWithTag(WeightTestTags.point(milieu)).performClick()
+        compose.onNodeWithTag(WeightTestTags.SCRUB_BUBBLE).assertExists()
+        compose.assertAccessible(exemptes(points))
+
+        compose.onNodeWithTag(WeightTestTags.point(milieu)).performClick()
+        compose.onNodeWithTag(WeightTestTags.SCRUB_BUBBLE).assertDoesNotExist()
+    }
+
+    @Test
+    fun `appui long puis glisser fait suivre la bulle d une pesee a l autre`() {
+        val points = (2L downTo 0L).map { TrendPoint(aujourdHui.minusDays(it * 3), 80.0 - it, 80.0 - it / 2.0) }
+        montre(charge(points))
+
+        val premier = compose.onNodeWithTag(WeightTestTags.point(points.first().date)).fetchSemanticsNode().boundsInRoot
+        val dernier = compose.onNodeWithTag(WeightTestTags.point(points.last().date)).fetchSemanticsNode().boundsInRoot
+        compose.onRoot().performTouchInput {
+            down(premier.center)
+            advanceEventTime(viewConfiguration.longPressTimeoutMillis + 100)
+            moveTo(dernier.center)
+        }
+        compose.onNodeWithTag(WeightTestTags.SCRUB_BUBBLE).assertExists()
+        compose.onRoot().performTouchInput { up() }
+        compose.onNodeWithTag(WeightTestTags.SCRUB_BUBBLE).assertExists()
     }
 
     @Test

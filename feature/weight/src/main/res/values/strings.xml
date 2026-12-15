@@ -9,14 +9,16 @@
     <string name="weight_kg">%1$.1f kg</string>
     <string name="weight_pound">%1$.1f lb</string>
 
-    <!-- A curve cannot be read with a finger: the screen reader gets the number of
-         readings, and the list below carries the figures. -->
+    <!-- The screen reader first gets the number of readings, then each reading on the
+         curve, in date order. -->
     <plurals name="weight_chart_a11y">
         <item quantity="one">Weight curve, %1$d reading</item>
         <item quantity="other">Weight curve, %1$d readings</item>
     </plurals>
     <!-- The date, then the weight as the list writes it, in kilograms or pounds. -->
     <string name="weight_axis_label">%1$s · %2$s</string>
+    <!-- Under the weight, in the bubble of the reading touched on the curve. -->
+    <string name="weight_scrub_trend">trend %1$s</string>
 
     <!-- A row is a single accessibility node: date, weight, trend, in one sentence
          rather than three stops. Pounds have their own sentence: the screen
