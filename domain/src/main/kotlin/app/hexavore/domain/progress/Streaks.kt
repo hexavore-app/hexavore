@@ -20,11 +20,26 @@ data class Streaks(
      * depuis : le calendrier les marque d'un flocon.
      */
     val saved: Set<LocalDate> = emptySet(),
+    /** Les sept derniers jours, du plus ancien à aujourd'hui : la semaine des deux séries. */
+    val week: List<WeekDay> = emptyList(),
 ) {
+    /** Dans combien de jours de série tombe le prochain joker ; `null` quand la réserve est pleine. */
+    val daysToNextJoker: Int?
+        get() = if (jokers >= Joker.MAX_HELD) null else Joker.EARNED_EVERY - logging % Joker.EARNED_EVERY
+
     companion object {
         val NONE = Streaks(logging = 0, perfect = 0)
+
+        /** Combien de jours montre la semaine. */
+        const val WEEK_DAYS: Long = 7
     }
 }
+
+/**
+ * Un jour de la semaine des séries. [perfect] ne vaut que pour un jour clos ; [frozen] : un
+ * joker l'a sauvé.
+ */
+data class WeekDay(val date: LocalDate, val logged: Boolean, val perfect: Boolean, val frozen: Boolean)
 
 /**
  * Ce que la progression relit du journal : un peu plus d'un an, pour constater le palier

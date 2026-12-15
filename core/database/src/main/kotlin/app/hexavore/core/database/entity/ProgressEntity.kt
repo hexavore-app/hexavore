@@ -27,7 +27,8 @@ data class ProgressEntity(
 
 /**
  * Un palier franchi et son jour, clé sur le nom du palier. Un palier retiré du code laisse
- * sa ligne, pour qu'une restauration ancienne la retrouve.
+ * sa ligne, pour qu'une restauration ancienne la retrouve. [claimed] : ses points sont
+ * récupérés ; une ligne d'avant la version 10 l'est.
  */
 @Entity(tableName = "unlocked_badge")
 data class UnlockedBadgeEntity(
@@ -36,4 +37,6 @@ data class UnlockedBadgeEntity(
     val badge: String,
     @ColumnInfo(name = "unlocked_on")
     val unlockedOn: String,
+    @ColumnInfo(name = "claimed", defaultValue = "1")
+    val claimed: Boolean = true,
 )

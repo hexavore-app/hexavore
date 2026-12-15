@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import app.hexavore.core.database.HexavoreDatabase
+import app.hexavore.core.database.entity.UnlockedBadgeEntity
 import app.hexavore.core.testing.FixedClock
 import app.hexavore.core.testing.InMemoryAdjustmentSettings
 import app.hexavore.core.testing.SequentialIdGenerator
@@ -40,6 +41,7 @@ import app.hexavore.domain.profile.UserProfile
 import app.hexavore.domain.profile.WeeklySessions
 import app.hexavore.domain.profile.WeightEntry
 import app.hexavore.domain.profile.WorkActivity
+import app.hexavore.domain.progress.Badge
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -109,6 +111,20 @@ class BackupRoundTripTest {
         assertEquals(listOf(PESEE), profils.observeHistory().first())
         assertEquals(listOf(PLAT), journal.observeDay(LUNDI).first())
         assertEquals(listOf(FAVORI), favoris.observeAll().first())
+    }
+
+    @Test
+    fun `un palier a recuperer le reste apres restauration, un palier recupere aussi`() = runBlocking {
+        base.progressDao().unlock(UnlockedBadgeEntity("STREAK_3", LUNDI.toString(), claimed = true))
+        base.progressDao().unlock(UnlockedBadgeEntity("STREAK_7", LUNDI.toString(), claimed = false))
+        val fichier = codec.encode(store.capture())
+
+        store.erase()
+        store.replace((codec.decode(fichier) as SnapshotRead.Readable).snapshot)
+
+        val relu = store.capture().progress
+        assertEquals(setOf(Badge.STREAK_3, Badge.STREAK_7), relu.unlocked.keys)
+        assertEquals(setOf(Badge.STREAK_7), relu.unclaimed)
     }
 
     @Test

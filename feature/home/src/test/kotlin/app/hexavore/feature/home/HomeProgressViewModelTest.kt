@@ -41,6 +41,9 @@ internal class HomeProgressViewModelTest {
     private val store = InMemoryProgressStore()
     private val diary = InMemoryDiaryRepository(dishesOn(TODAY, count = 10))
 
+    /** Trois journées pleines avant aujourd'hui : 180 points, le niveau 2. */
+    private val niveau = InMemoryDiaryRepository((1L..3L).flatMap { dishesOn(TODAY.minusDays(it), count = 3) })
+
     @BeforeEach
     fun setUp() = Dispatchers.setMain(dispatcher)
 
@@ -48,19 +51,30 @@ internal class HomeProgressViewModelTest {
     fun tearDown() = Dispatchers.resetMain()
 
     @Test
-    fun `un palier franchi se fete`() = runTest {
+    fun `un palier qui tombe ne se fete pas, sa pastille attend qu on le recupere`() = runTest {
         val viewModel = viewModel()
         val observation = backgroundScope.launch { viewModel.uiState.collect { } }
         advanceUntilIdle()
 
-        assertTrue(Achievement.BadgeUnlocked(Badge.DISHES_10) in viewModel.celebrating.value)
+        assertEquals(emptyList<Achievement>(), viewModel.celebrating.value)
+        assertTrue(Badge.DISHES_10 in viewModel.uiState.value.claimable)
         observation.cancel()
     }
 
     @Test
-    fun `un palier deja fete ne revient pas quand l ecran est rouvert`() = runTest {
+    fun `un niveau passe se fete`() = runTest {
+        val viewModel = viewModel(niveau)
+        val observation = backgroundScope.launch { viewModel.uiState.collect { } }
+        advanceUntilIdle()
+
+        assertEquals(listOf(Achievement.LevelReached(level = 2, newStage = 1)), viewModel.celebrating.value)
+        observation.cancel()
+    }
+
+    @Test
+    fun `un niveau deja fete ne revient pas quand l ecran est rouvert`() = runTest {
         // Le flux s'arrete et repart.
-        val viewModel = viewModel()
+        val viewModel = viewModel(niveau)
         val premiere = backgroundScope.launch { viewModel.uiState.collect { } }
         advanceUntilIdle()
         viewModel.onCelebrated()
@@ -78,7 +92,7 @@ internal class HomeProgressViewModelTest {
     fun `une animation interrompue ne se rejoue pas non plus`() = runTest {
         // On navigue pendant la gerbe : `onCelebrated` n'est jamais appele, et la file ne
         // se remplit pas deux fois.
-        val viewModel = viewModel()
+        val viewModel = viewModel(niveau)
         val premiere = backgroundScope.launch { viewModel.uiState.collect { } }
         advanceUntilIdle()
         val avant = viewModel.celebrating.value

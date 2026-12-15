@@ -73,6 +73,20 @@ class RoomProgressStoreTest {
     }
 
     @Test
+    fun `un palier tombe a recuperer, et le reste une fois recupere`() = runBlocking {
+        magasin.unlock(Badge.STREAK_7, MARS)
+        val tombe = magasin.observe().first()
+
+        magasin.claim(Badge.STREAK_7)
+        magasin.unlock(Badge.STREAK_7, SEPTEMBRE)
+        val recupere = magasin.observe().first()
+
+        assertEquals(setOf(Badge.STREAK_7), tombe.unclaimed)
+        assertEquals(emptySet<Badge>(), recupere.unclaimed)
+        assertEquals(MARS, recupere.unlocked[Badge.STREAK_7])
+    }
+
+    @Test
     fun `un palier garde la date de son premier rangement`() = runBlocking {
         // La date d'un palier ne bouge pas.
         magasin.unlock(Badge.STREAK_30, MARS)

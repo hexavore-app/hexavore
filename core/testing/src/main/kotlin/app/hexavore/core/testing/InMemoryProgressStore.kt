@@ -38,6 +38,15 @@ class InMemoryProgressStore(initial: StoredProgress = StoredProgress()) : Progre
     override suspend fun unlock(badge: Badge, on: LocalDate) {
         if (badge in state.value.unlocked) return
         writes++
-        state.value = state.value.copy(unlocked = state.value.unlocked + (badge to on))
+        state.value = state.value.copy(
+            unlocked = state.value.unlocked + (badge to on),
+            unclaimed = state.value.unclaimed + badge,
+        )
+    }
+
+    override suspend fun claim(badge: Badge) {
+        if (badge !in state.value.unclaimed) return
+        writes++
+        state.value = state.value.copy(unclaimed = state.value.unclaimed - badge)
     }
 }

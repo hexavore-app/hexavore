@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import app.hexavore.core.designsystem.component.TrendGlyph
@@ -87,6 +88,26 @@ private fun TodayChip(onBackToToday: () -> Unit) {
     )
 }
 
+/** L'anneau de niveau, et sa pastille quand une récompense attend d'être récupérée. */
+@Composable
+private fun LevelWithClaims(progress: ProgressPanel, ring: RingMotion) {
+    // Un palier tombe sans fete : sa pastille attend qu'on vienne le recuperer.
+    val claimable = progress.progress.claimable.size
+    WithNoticeDot(
+        visible = claimable > 0,
+        label = pluralStringResource(R.plurals.home_level_claimable_a11y, claimable, claimable),
+    ) {
+        LevelRing(
+            progress = progress.progress,
+            kind = progress.growthKind,
+            onOpen = progress.onOpen,
+            modifier = Modifier.testTag(HomeTestTags.LEVEL),
+            ring = ring,
+            gain = progress.gain,
+        )
+    }
+}
+
 /** La date et les deux icônes, sur une ligne. */
 @Composable
 private fun DayTitle(
@@ -118,16 +139,7 @@ private fun DayTitle(
         // Des icones seules : le titre du jour reste ce qu'on lit d'abord.
         Row(verticalAlignment = Alignment.CenterVertically) {
             // Aujourd'hui seulement.
-            if (day == null || day == today) {
-                LevelRing(
-                    progress = progress.progress,
-                    kind = progress.growthKind,
-                    onOpen = progress.onOpen,
-                    modifier = Modifier.testTag(HomeTestTags.LEVEL),
-                    ring = ring,
-                    gain = progress.gain,
-                )
-            }
+            if (day == null || day == today) LevelWithClaims(progress, ring)
             IconButton(onClick = actions.onOpenWeight, modifier = Modifier.testTag(HomeTestTags.OPEN_WEIGHT)) {
                 WithNoticeDot(
                     visible = Notice.WEIGHT_STALE in notices,

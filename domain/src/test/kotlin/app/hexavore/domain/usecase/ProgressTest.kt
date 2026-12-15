@@ -18,14 +18,17 @@ import app.hexavore.domain.goal.GoalStrategy
 import app.hexavore.domain.nutrition.Macros
 import app.hexavore.domain.progress.Achievement
 import app.hexavore.domain.progress.Badge
+import app.hexavore.domain.progress.Joker
 import app.hexavore.domain.progress.Level
 import app.hexavore.domain.progress.Points
 import app.hexavore.domain.progress.StoredProgress
+import app.hexavore.domain.progress.Streaks
 import app.hexavore.domain.progress.Vitality
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
@@ -189,22 +192,68 @@ internal class ProgressTest {
 
         assertEquals(0, progress.tally.dishes, "le journal ne porte que les plats du tour")
         assertEquals(0L, progress.points)
-        assertTrue(fallen.isEmpty(), "aucun palier ne doit tomber pendant le tour")
+        assertNull(fallen, "aucun niveau ne doit passer pendant le tour")
         assertTrue(store.stored.unlocked.isEmpty())
     }
 
     @Test
-    fun `avancer fige les paliers atteints, et les rend une seule fois`() = runTest {
+    fun `avancer fige les paliers atteints, leurs points a recuperer`() = runTest {
         val diary = InMemoryDiaryRepository(dishesOn(TODAY, count = 10))
         val observe = ObserveProgress(diary, InMemoryGoals(listOf(GOAL)), store, clock)
-        val advance = AdvanceProgress(store, clock)
+        val avant = observe().first()
 
-        val fallen = advance(observe().first())
-        val again = advance(observe().first())
+        AdvanceProgress(store, clock)(avant)
+        val apres = observe().first()
 
-        assertTrue(Achievement.BadgeUnlocked(Badge.DISHES_10) in fallen)
-        assertTrue(again.isEmpty())
         assertEquals(TODAY, store.stored.unlocked[Badge.DISHES_10])
+        assertTrue(Badge.DISHES_10 in apres.claimable)
+        assertEquals(avant.points, apres.points, "un palier qui tombe ne rapporte rien tout seul")
+    }
+
+    @Test
+    fun `recuperer un palier verse ses points, une seule fois`() = runTest {
+        val diary = InMemoryDiaryRepository(dishesOn(TODAY, count = 10))
+        val observe = ObserveProgress(diary, InMemoryGoals(listOf(GOAL)), store, clock)
+        AdvanceProgress(store, clock)(observe().first())
+        val avant = observe().first()
+        val recuperer = ClaimBadge(store)
+
+        recuperer(avant, Badge.DISHES_10)
+        val apres = observe().first()
+        recuperer(apres, Badge.DISHES_10)
+
+        assertEquals(avant.points + Badge.DISHES_10.reward, apres.points)
+        assertEquals(apres.points, observe().first().points)
+        assertTrue(apres.claimable.isEmpty())
+    }
+
+    @Test
+    fun `recuperer fait passer le niveau, et l accueil ne le fete pas une seconde fois`() = runTest {
+        val seuil = Level.thresholdOf(2)
+        val proche = InMemoryProgressStore(
+            StoredProgress(
+                points = seuil - 10,
+                unlocked = mapOf(Badge.STREAK_3 to TODAY),
+                unclaimed = setOf(Badge.STREAK_3),
+            ),
+        )
+        val observe = ObserveProgress(InMemoryDiaryRepository(), InMemoryGoals(listOf(GOAL)), proche, clock)
+
+        val passe = ClaimBadge(proche)(observe().first(), Badge.STREAK_3)
+        val accueil = AdvanceProgress(proche, clock)(observe().first())
+
+        assertEquals(2, passe?.level)
+        assertNull(accueil)
+    }
+
+    @Test
+    fun `un palier pris avant la mise a jour compte comme recupere`() = runTest {
+        val ancien = InMemoryProgressStore(StoredProgress(unlocked = mapOf(Badge.STREAK_3 to TODAY)))
+
+        val progress = ObserveProgress(InMemoryDiaryRepository(), InMemoryGoals(listOf(GOAL)), ancien, clock)().first()
+
+        assertEquals(Badge.STREAK_3.reward.toLong(), progress.points)
+        assertTrue(progress.claimable.isEmpty())
     }
 
     @Test
@@ -216,8 +265,8 @@ internal class ProgressTest {
         val fallen = advance(observe().first())
         val again = advance(observe().first())
 
-        assertEquals(Achievement.LevelReached(level = 2, newStage = 1), fallen.last())
-        assertTrue(again.isEmpty())
+        assertEquals(Achievement.LevelReached(level = 2, newStage = 1), fallen)
+        assertNull(again)
     }
 
     @Test
@@ -228,7 +277,7 @@ internal class ProgressTest {
         val fallen =
             AdvanceProgress(start, clock)(ObserveProgress(diary, InMemoryGoals(listOf(GOAL)), start, clock)().first())
 
-        assertEquals(Achievement.LevelReached(level = 3, newStage = null), fallen.last())
+        assertEquals(Achievement.LevelReached(level = 3, newStage = null), fallen)
     }
 
     @Test
@@ -240,7 +289,7 @@ internal class ProgressTest {
         val fallen =
             AdvanceProgress(start, clock)(ObserveProgress(diary, InMemoryGoals(listOf(GOAL)), start, clock)().first())
 
-        assertTrue(fallen.none { it is Achievement.LevelReached })
+        assertNull(fallen)
     }
 
     @Test
@@ -301,6 +350,47 @@ internal class ProgressTest {
         AdvanceProgress(store, clock)(observe().first())
 
         assertEquals(TODAY, store.stored.unlocked[Badge.DISHES_10])
+    }
+
+    // --- Ce que l'ecran de progression montre ------------------------------------
+
+    @Test
+    fun `la semaine des series va d il y a six jours a aujourd hui, jours sauves compris`() = runTest {
+        // Huit jours notes, un oubli (sauve par le joker gagne au septieme), puis aujourd'hui.
+        val notes = (3L..10L).flatMap { dishesOn(TODAY.minusDays(it), count = 1) } +
+            dishesOn(TODAY.minusDays(1), count = 1) + dishesOn(TODAY, count = 1)
+        val week = observe(notes).streaks.week
+
+        assertEquals((6L downTo 0L).map { TODAY.minusDays(it) }, week.map { it.date })
+        assertTrue(week.single { it.date == TODAY.minusDays(2) }.frozen, "le jour oublie, gele")
+        assertFalse(week.single { it.date == TODAY.minusDays(2) }.logged)
+        assertTrue(week.last().logged)
+    }
+
+    @Test
+    fun `le prochain joker se compte en jours de serie, et se tait quand la reserve est pleine`() {
+        assertEquals(7, Streaks(logging = 0, perfect = 0).daysToNextJoker)
+        assertEquals(2, Streaks(logging = 12, perfect = 0, jokers = 1).daysToNextJoker)
+        assertNull(Streaks(logging = 30, perfect = 0, jokers = Joker.MAX_HELD).daysToNextJoker)
+    }
+
+    @Test
+    fun `chaque famille montre son prochain palier et ou l on en est`() = runTest {
+        AdvanceProgress(store, clock)(observe(dishesOn(TODAY, count = 12)))
+        val progress = observe(dishesOn(TODAY, count = 12))
+
+        assertEquals(Badge.DISHES_50, progress.nextIn(Badge.Family.VOLUME))
+        assertEquals(12, progress.towards(Badge.DISHES_50))
+        // Borne au seuil : la barre ne deborde pas.
+        assertEquals(Badge.DISHES_10.threshold, progress.towards(Badge.DISHES_10))
+        assertEquals(1, progress.towards(Badge.STREAK_3))
+    }
+
+    @Test
+    fun `une famille toute prise n a plus de prochain palier`() = runTest {
+        Badge.entries.filter { it.family == Badge.Family.DISCOVERY }.forEach { store.unlock(it, TODAY) }
+
+        assertNull(observe(emptyList()).nextIn(Badge.Family.DISCOVERY))
     }
 
     private suspend fun observe(dishes: List<Dish>) = ObserveProgress(

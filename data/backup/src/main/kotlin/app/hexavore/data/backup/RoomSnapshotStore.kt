@@ -67,6 +67,9 @@ class RoomSnapshotStore @Inject constructor(
                     val badge = Badge.entries.firstOrNull { it.name == row.badge } ?: return@mapNotNull null
                     runCatching { badge to LocalDate.parse(row.unlockedOn) }.getOrNull()
                 }.toMap(),
+                unclaimed = reads.badges().filterNot { it.claimed }
+                    .mapNotNull { row -> Badge.entries.firstOrNull { it.name == row.badge } }
+                    .toSet(),
             ),
         )
     }
@@ -106,7 +109,11 @@ class RoomSnapshotStore @Inject constructor(
                 )
                 writes.insertBadges(
                     stored.unlocked.map { (badge, on) ->
-                        UnlockedBadgeEntity(badge = badge.name, unlockedOn = on.toString())
+                        UnlockedBadgeEntity(
+                            badge = badge.name,
+                            unlockedOn = on.toString(),
+                            claimed = badge !in stored.unclaimed,
+                        )
                     },
                 )
             }

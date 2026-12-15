@@ -5,38 +5,63 @@
     <string name="progress_close">Close progress</string>
 
     <!-- Two streaks, and they do not measure the same thing: one says you are logging,
-         the other says you are holding your range. -->
-    <string name="progress_streak_logging">Logging streak</string>
-    <string name="progress_streak_logging_hint">Days in a row with at least one meal logged</string>
-    <string name="progress_streak_perfect">Golden streak</string>
-    <string name="progress_streak_perfect_hint">Days in a row inside your range</string>
+         the other says you are holding your range. The number sits large above these
+         words, which follow it without repeating it. -->
+    <plurals name="progress_streak_days">
+        <item quantity="one">day of streak</item>
+        <item quantity="other">days of streak</item>
+    </plurals>
+    <plurals name="progress_perfect_days">
+        <item quantity="one">golden day</item>
+        <item quantity="other">golden days</item>
+    </plurals>
+    <string name="progress_record">best: %1$d</string>
+    <!-- The week as dots, read out by the screen reader. -->
+    <plurals name="progress_week_logged_a11y">
+        <item quantity="one">%1$d of the last 7 days logged</item>
+        <item quantity="other">%1$d of the last 7 days logged</item>
+    </plurals>
+    <plurals name="progress_week_saved_a11y">
+        <item quantity="one">%1$d saved by a joker</item>
+        <item quantity="other">%1$d saved by a joker</item>
+    </plurals>
 
     <!-- Jokers keep the logging streak over a forgotten day. "0 jokers" is fine. -->
     <plurals name="progress_jokers">
         <item quantity="one">%1$d joker saved up</item>
         <item quantity="other">%1$d jokers saved up</item>
     </plurals>
-    <string name="progress_jokers_hint">You earn one every %1$d days of streak, up to %2$d. It covers a day you forget.</string>
-
-    <plurals name="progress_days">
-        <item quantity="one">%1$d day</item>
-        <item quantity="other">%1$d days</item>
+    <plurals name="progress_jokers_next">
+        <item quantity="one">Next one in %1$d streak day</item>
+        <item quantity="other">Next one in %1$d streak days</item>
     </plurals>
+    <string name="progress_jokers_full">All full: a forgotten day will be covered.</string>
 
     <string name="progress_level">Level %1$d</string>
+    <!-- Short, under the level; the screen reader reads the sentence below instead. -->
+    <string name="progress_level_xp">%1$d / %2$d XP</string>
     <!-- Plurals on the first number, for languages that need them. -->
     <plurals name="progress_level_points">
         <item quantity="one">%1$d of %2$d points towards the next level</item>
         <item quantity="other">%1$d of %2$d points towards the next level</item>
     </plurals>
 
-    <!-- Every milestone is shown, taken or not: a hidden one makes nobody want
-         anything. Those not taken are dimmed and carry no date. -->
-    <string name="progress_badges">Milestones</string>
-    <string name="progress_family_streak">Regularity</string>
-    <string name="progress_family_volume">Volume</string>
-    <string name="progress_family_perfect">Accuracy</string>
-    <string name="progress_family_discovery">First times</string>
+    <!-- A milestone reached does not pay out by itself: its points are claimed here,
+         with no time limit. -->
+    <string name="progress_claim_title">To claim</string>
+    <string name="progress_claim">Claim</string>
+    <string name="progress_reward">+%1$d XP</string>
+
+    <!-- The next milestone of each family, and how far along you are. -->
+    <string name="progress_next_title">Next up</string>
+    <string name="progress_towards">%1$d / %2$d</string>
+    <string name="progress_towards_a11y">%1$d of %2$d</string>
+
+    <!-- The medals of milestones taken and claimed. -->
+    <plurals name="progress_showcase">
+        <item quantity="one">Showcase · %1$d earned</item>
+        <item quantity="other">Showcase · %1$d earned</item>
+    </plurals>
 
     <!-- Plurals, names and hints alike: the first golden milestone falls at one day, and
          read "1 golden days in a row". -->
@@ -81,7 +106,6 @@
 
     <!-- What grows with progress, at the top of the screen. The choice lives in Settings › Appearance. -->
     <string name="progress_growth_bounce">Make it bounce</string>
-    <string name="progress_growth_stage">Stage %1$d of %2$d</string>
     <string name="progress_growth_next">Next stage at level %1$d: %2$s</string>
     <string name="progress_growth_last">Every stage is here.</string>
     <string name="progress_growth_wilted">It\'s wilting a little. Log a dish and it comes back.</string>

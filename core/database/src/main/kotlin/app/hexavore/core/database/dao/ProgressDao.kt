@@ -27,4 +27,8 @@ interface ProgressDao {
      */
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun unlock(badge: UnlockedBadgeEntity)
+
+    /** Les points du palier sont récupérés ; rien sur un palier absent. */
+    @Query("UPDATE unlocked_badge SET claimed = 1 WHERE badge = :badge")
+    suspend fun claim(badge: String)
 }

@@ -33,6 +33,7 @@ class RoomProgressStore @Inject constructor(
                 bestStreak = row?.bestStreak ?: 0,
                 bestPerfectStreak = row?.bestPerfectStreak ?: 0,
                 unlocked = badges.mapNotNull { it.toDomain() }.toMap(),
+                unclaimed = badges.filterNot { it.claimed }.mapNotNull { it.toDomain()?.first }.toSet(),
             )
         }.flowOn(dispatchers.io)
 
@@ -57,7 +58,11 @@ class RoomProgressStore @Inject constructor(
     }
 
     override suspend fun unlock(badge: Badge, on: LocalDate) = withContext(dispatchers.io) {
-        progress.unlock(UnlockedBadgeEntity(badge = badge.name, unlockedOn = on.toString()))
+        progress.unlock(UnlockedBadgeEntity(badge = badge.name, unlockedOn = on.toString(), claimed = false))
+    }
+
+    override suspend fun claim(badge: Badge) = withContext(dispatchers.io) {
+        progress.claim(badge.name)
     }
 }
 

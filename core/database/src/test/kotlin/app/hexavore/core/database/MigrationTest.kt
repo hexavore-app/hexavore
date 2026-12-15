@@ -464,8 +464,10 @@ class MigrationTest {
         helper.createDatabase(TEST_DATABASE, 1).close()
 
         migrate().use { database ->
-            database.execSQL("INSERT INTO unlocked_badge VALUES ('STREAK_7', '2026-03-03')")
-            database.execSQL("INSERT OR IGNORE INTO unlocked_badge VALUES ('STREAK_7', '2026-09-29')")
+            database.execSQL("INSERT INTO unlocked_badge (badge, unlocked_on) VALUES ('STREAK_7', '2026-03-03')")
+            database.execSQL(
+                "INSERT OR IGNORE INTO unlocked_badge (badge, unlocked_on) VALUES ('STREAK_7', '2026-09-29')",
+            )
 
             database.query("SELECT unlocked_on FROM unlocked_badge WHERE badge = 'STREAK_7'").use { row ->
                 assertTrue("le palier a disparu", row.moveToFirst())
@@ -476,13 +478,29 @@ class MigrationTest {
     }
 
     @Test
+    fun `un palier pris avant les recompenses a recuperer compte comme recupere`() {
+        // Ses points etaient comptes : le niveau ne recule pas.
+        helper.createDatabase(TEST_DATABASE, BEFORE_CLAIMS).use {
+            it.execSQL("INSERT INTO unlocked_badge VALUES ('STREAK_7', '2026-03-03')")
+        }
+
+        migrate().use { database ->
+            database.query("SELECT unlocked_on, claimed FROM unlocked_badge WHERE badge = 'STREAK_7'").use { row ->
+                assertTrue("le palier a disparu", row.moveToFirst())
+                assertEquals("2026-03-03", row.getString(0))
+                assertEquals(1, row.getInt(1))
+            }
+        }
+    }
+
+    @Test
     fun `effacer les donnees emporte la progression`() {
         // L'effacement emporte la progression.
         helper.createDatabase(TEST_DATABASE, 1).close()
 
         migrate().use { database ->
             database.execSQL("INSERT INTO progress VALUES ('singleton', 4200, 31, 4)")
-            database.execSQL("INSERT INTO unlocked_badge VALUES ('STREAK_30', '2026-09-01')")
+            database.execSQL("INSERT INTO unlocked_badge (badge, unlocked_on) VALUES ('STREAK_30', '2026-09-01')")
 
             listOf("progress", "unlocked_badge").forEach { database.execSQL("DELETE FROM $it") }
 
@@ -714,6 +732,9 @@ class MigrationTest {
 
 /** La derniere version qui portait un niveau d'activite unique. */
 private const val BEFORE_ACTIVITY_SPLIT = 8
+
+/** La dernière version où un palier rapportait ses points en tombant. */
+private const val BEFORE_CLAIMS = 9
 
 /** Une version embarquée par Robolectric : le test porte sur SQLite, pas sur une API. */
 internal const val ROBOLECTRIC_SDK = 33

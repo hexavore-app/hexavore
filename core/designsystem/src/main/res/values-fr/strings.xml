@@ -217,4 +217,11 @@
     <string name="ds_news_more_photos">Touche celle d\'un plat pour l\'ouvrir en grand.</string>
     <string name="ds_news_more_phone_lead">Changer de téléphone.</string>
     <string name="ds_news_more_phone">Si la sauvegarde d\'Android est active, ton journal te suit. Ta clé d\'IA, elle, reste sur l\'ancien.</string>
+
+    <!-- Ce qui passe a l'ecran quand un niveau monte, sur l'accueil ou dans la
+         progression. Rien a fermer : l'animation passe, ou un toucher la passe. -->
+    <string name="ds_celebration_level">Niveau %1$d !</string>
+    <string name="ds_celebration_level_body">Chaque plat noté te fait avancer.</string>
+    <!-- « Ton arbre grandit : Le nid » -->
+    <string name="ds_celebration_stage">%1$s grandit : %2$s</string>
 </resources>

@@ -60,6 +60,11 @@ data class Motion(
     val goalCountMillis: Int,
     /** La photo qui grandit depuis sa vignette jusqu'au plein écran, et y retourne. */
     val photoOpenMillis: Int,
+    /** Les étincelles d'une récompense récupérée filent vers la jauge, qui monte ensuite en [claimClimbMillis]. */
+    val claimFlightMillis: Int,
+    val claimClimbMillis: Int,
+    /** Une récompense qui attend respire : une lueur qui monte et redescend, en boucle. */
+    val claimPulseMillis: Int,
 ) {
     companion object {
         /** Le cadre nominal. */
@@ -85,6 +90,9 @@ data class Motion(
                 regrowthMillis = 1200,
                 goalCountMillis = 900,
                 photoOpenMillis = 320,
+                claimFlightMillis = 450,
+                claimClimbMillis = 900,
+                claimPulseMillis = 1600,
             )
 
         /** Toutes les durées à zéro : le réglage existe pour des raisons vestibulaires. */
@@ -110,6 +118,9 @@ data class Motion(
                 regrowthMillis = 0,
                 goalCountMillis = 0,
                 photoOpenMillis = 0,
+                claimFlightMillis = 0,
+                claimClimbMillis = 0,
+                claimPulseMillis = 0,
             )
 
         /** Courbe des jauges et des apparitions de contenu. */

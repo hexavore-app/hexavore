@@ -147,6 +147,8 @@ internal data class ProgressDto(
     val bestPerfectStreak: Int = 0,
     /** Le nom du palier, et le jour où il est tombé. */
     val badges: Map<String, String> = emptyMap(),
+    /** Les paliers dont les points attendent ; absent d'une vieille sauvegarde, tout est récupéré. */
+    val unclaimed: List<String> = emptyList(),
 )
 
 @Serializable

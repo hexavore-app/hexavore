@@ -74,7 +74,7 @@ abstract class HexavoreDatabase : RoomDatabase() {
     abstract fun backupWriteDao(): BackupWriteDao
 
     companion object {
-        const val VERSION = 9
+        const val VERSION = 10
 
         const val NAME = "hexavore.db"
 
@@ -88,6 +88,7 @@ abstract class HexavoreDatabase : RoomDatabase() {
                 Migration6To7,
                 Migration7To8,
                 Migration8To9,
+                Migration9To10,
             )
 
         /**

@@ -18,6 +18,7 @@ import app.hexavore.domain.progress.StoredProgress
 import app.hexavore.domain.progress.Streaks
 import app.hexavore.domain.progress.Tally
 import app.hexavore.domain.progress.Vitality
+import app.hexavore.domain.progress.WeekDay
 import app.hexavore.domain.progress.loggingRun
 import app.hexavore.domain.progress.perfectStreak
 import app.hexavore.domain.time.Clock
@@ -70,6 +71,10 @@ class ObserveProgress(
             jokers = run.jokers,
             frozen = run.frozen,
             saved = run.saved,
+            week = (Streaks.WEEK_DAYS - 1 downTo 0).map { back ->
+                val day = today.minusDays(back)
+                WeekDay(day, logged = day in logged, perfect = day in perfect, frozen = day in run.saved)
+            },
         )
         // Le plus grand des deux, partout.
         val tally = Tally(
@@ -78,7 +83,9 @@ class ObserveProgress(
             bestPerfectStreak = maxOf(streaks.perfect, stored.bestPerfectStreak),
             discovered = discoveries(dishes) + stored.unlocked.keys,
         )
-        val points = maxOf(pointsOf(dishes, logged, perfect, today, stored.unlocked.keys), stored.points)
+        // Seuls les paliers recuperes rapportent.
+        val claimed = stored.unlocked.keys - stored.unclaimed
+        val points = maxOf(pointsOf(dishes, logged, perfect, today, claimed), stored.points)
 
         return Progress(
             points = points,
@@ -86,6 +93,7 @@ class ObserveProgress(
             streaks = streaks,
             tally = tally,
             unlocked = stored.unlocked,
+            claimable = stored.unclaimed intersect stored.unlocked.keys,
             next = nextBadge(tally, stored.unlocked.keys),
             vitality = Vitality.of(run),
         )
@@ -111,14 +119,14 @@ class ObserveProgress(
         logged: Set<LocalDate>,
         perfect: Set<LocalDate>,
         today: LocalDate,
-        unlocked: Set<Badge>,
+        claimed: Set<Badge>,
     ): Long {
         val closedDays = logged.count { it.isBefore(today) }
         val paidDishes = dishes.groupingBy { it.date }.eachCount().values.sumOf { minOf(it, Points.DISHES_PER_DAY) }
         return paidDishes.toLong() * Points.PER_DISH +
             closedDays.toLong() * Points.PER_LOGGED_DAY +
             perfect.size.toLong() * Points.PER_PERFECT_DAY +
-            unlocked.sumOf { it.reward.toLong() }
+            claimed.sumOf { it.reward.toLong() }
     }
 
     /**
