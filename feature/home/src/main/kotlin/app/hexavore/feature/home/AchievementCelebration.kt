@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.hexavore.core.designsystem.component.Celebration
@@ -14,7 +15,7 @@ import app.hexavore.domain.progress.Achievement
 
 /** Un palier se fête par son nom ; un niveau par son numéro, et l'étape nouvelle de ce qui pousse. */
 @Composable
-internal fun AchievementCelebration(achievement: Achievement, progress: ProgressPanel) {
+internal fun AchievementCelebration(achievement: Achievement, progress: ProgressPanel, origin: Offset? = null) {
     val modifier = Modifier.safeDrawingPadding()
     when (achievement) {
         is Achievement.BadgeUnlocked -> Celebration(
@@ -22,6 +23,7 @@ internal fun AchievementCelebration(achievement: Achievement, progress: Progress
             subtitle = badgeLabel(achievement.badge),
             onDone = progress.onCelebrated,
             modifier = modifier,
+            origin = origin,
         )
         is Achievement.LevelReached -> {
             val stage = achievement.newStage
@@ -38,6 +40,7 @@ internal fun AchievementCelebration(achievement: Achievement, progress: Progress
                 },
                 onDone = progress.onCelebrated,
                 modifier = modifier,
+                origin = origin,
                 art = stage?.let {
                     {
                         GrowthArt(

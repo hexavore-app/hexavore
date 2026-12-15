@@ -44,7 +44,7 @@ class SaveDraftTest {
     }
 
     @Test
-    fun `seul un plat neuf laisse une nouvelle, avec ses calories`() = runTest {
+    fun `seul un plat neuf laisse une nouvelle, avec son identifiant et ses calories`() = runTest {
         val id = save(brouillon(ligne("a")))!!
         val noted = news.current
         news.consume()
@@ -53,7 +53,7 @@ class SaveDraftTest {
         val corrected = news.current
         save(brouillon(dishId = id))
 
-        assertEquals(NewDish(kcal = brouillon(ligne("a")).kcal), noted)
+        assertEquals(NewDish(dishId = id, kcal = brouillon(ligne("a")).kcal), noted)
         assertNull(corrected, "une correction ne se fête pas")
         assertNull(news.current, "un plat vidé non plus")
     }

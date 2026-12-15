@@ -32,8 +32,15 @@ data class Motion(
     val daySwipeMillis: Int,
     /** Le rebond de ce qui pousse, quand on le touche. */
     val growthBounceMillis: Int,
-    /** Le halo de l'accueil, quand un nouveau plat vient d'être noté. */
+    /**
+     * Le halo de l'accueil, quand un nouveau plat vient d'être noté. L'anneau de niveau
+     * avance sur le même temps, et la ligne du plat s'illumine aussi longtemps.
+     */
     val newDishHaloMillis: Int,
+    /** L'anneau de niveau qui éclate quand un niveau passe, avant la célébration. */
+    val levelBurstMillis: Int,
+    /** La célébration d'un palier ou d'un niveau. */
+    val celebrationMillis: Int,
 ) {
     companion object {
         /** Le cadre nominal. */
@@ -47,6 +54,8 @@ data class Motion(
                 daySwipeMillis = 200,
                 growthBounceMillis = 640,
                 newDishHaloMillis = 900,
+                levelBurstMillis = 600,
+                celebrationMillis = 2000,
             )
 
         /** Toutes les durées à zéro : le réglage existe pour des raisons vestibulaires. */
@@ -60,6 +69,8 @@ data class Motion(
                 daySwipeMillis = 0,
                 growthBounceMillis = 0,
                 newDishHaloMillis = 0,
+                levelBurstMillis = 0,
+                celebrationMillis = 0,
             )
 
         /** Courbe des jauges et des apparitions de contenu. */

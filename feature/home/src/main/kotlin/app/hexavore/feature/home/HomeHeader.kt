@@ -56,10 +56,12 @@ internal fun DayHeader(
      * montrait un niveau 1 inerte.
      */
     progress: ProgressPanel,
+    /** L'anneau pendant qu'il avance, mené par l'accueil avec le halo. */
+    ring: RingMotion,
     anchors: TourAnchors? = null,
 ) {
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-        DayTitle(actions, day, today, swipe, notices, progress, anchors)
+        DayTitle(actions, day, today, swipe, notices, progress, ring, anchors)
         // Rien quand on est aujourd'hui.
         AnimatedVisibility(visible = day != null) { TodayChip(onBackToToday) }
     }
@@ -94,6 +96,7 @@ private fun DayTitle(
     swipe: DaySwipeState,
     notices: Set<Notice>,
     progress: ProgressPanel,
+    ring: RingMotion,
     anchors: TourAnchors? = null,
 ) {
     Row(
@@ -121,6 +124,8 @@ private fun DayTitle(
                     kind = progress.growthKind,
                     onOpen = progress.onOpen,
                     modifier = Modifier.testTag(HomeTestTags.LEVEL),
+                    ring = ring,
+                    gain = progress.gain,
                 )
             }
             IconButton(onClick = actions.onOpenWeight, modifier = Modifier.testTag(HomeTestTags.OPEN_WEIGHT)) {

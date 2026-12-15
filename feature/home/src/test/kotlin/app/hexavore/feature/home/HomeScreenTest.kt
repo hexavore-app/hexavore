@@ -1,10 +1,14 @@
 package app.hexavore.feature.home
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import app.hexavore.core.designsystem.DesignSystemTestTags
 import app.hexavore.core.testing.FixedClock
 import app.hexavore.core.testing.InMemoryDiaryRepository
 import app.hexavore.core.testing.InMemoryGoals
@@ -21,6 +25,7 @@ import app.hexavore.domain.diary.DishId
 import app.hexavore.domain.diary.NewDish
 import app.hexavore.domain.goal.Goal
 import app.hexavore.domain.nutrition.Macro
+import app.hexavore.domain.progress.Achievement
 import app.hexavore.domain.usecase.GetDaySummary
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -214,6 +219,25 @@ class HomeScreenTest {
         assertEquals(1, joue.fois)
     }
 
+    @Test
+    fun `la celebration attend que l anneau ait joue son gain`() {
+        val niveau = Achievement.LevelReached(level = 13, newStage = null)
+        var gain by mutableStateOf<PointsGain?>(PointsGain(from = 1190, to = 1200))
+        compose.setEcran {
+            HomeScreen(
+                state = HomeUiState.Loading,
+                pendingUndo = null,
+                actions = actionsMuettes(),
+                today = aujourdHui,
+                progress = ProgressPanel(celebrating = niveau, gain = gain, onGainShown = {}),
+            )
+        }
+
+        compose.onNodeWithTag(DesignSystemTestTags.CELEBRATION).assertDoesNotExist()
+        gain = null
+        compose.onNodeWithTag(DesignSystemTestTags.CELEBRATION).assertExists()
+    }
+
     private fun montre(
         etat: HomeUiState,
         actions: HomeActions = actionsMuettes(),
@@ -236,7 +260,8 @@ class HomeScreenTest {
         )
     }
 
-    private fun platNeuf(joue: Compteur) = HomeNews(newDish = NewDish(kcal = 420.0), onNewDishShown = joue.rappel)
+    private fun platNeuf(joue: Compteur) =
+        HomeNews(newDish = NewDish(dishId = DishId("neuf"), kcal = 420.0), onNewDishShown = joue.rappel)
 
     private fun contenu(resume: DaySummary) = HomeUiState.Content(resume)
 

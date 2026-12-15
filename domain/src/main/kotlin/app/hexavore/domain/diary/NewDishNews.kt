@@ -20,5 +20,8 @@ interface NewDishNews {
     fun consume()
 }
 
-/** Un plat qui vient d'être noté, et ce qu'il ajoute à sa journée. */
-data class NewDish(val kcal: Double)
+/**
+ * Un plat qui vient d'être noté, et ce qu'il ajoute à sa journée. [dishId] désigne sa
+ * ligne, qui s'illumine quand on la fait apparaître.
+ */
+data class NewDish(val dishId: DishId, val kcal: Double)

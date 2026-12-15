@@ -71,6 +71,8 @@ internal fun DishList(
     onDismissFavoriteError: () -> Unit,
     /** Le jour de l'horloge, descendu jusqu'ici : une seule source pour « aujourd'hui ». */
     today: LocalDate,
+    /** Le halo, qui désigne le plat neuf à illuminer. */
+    halo: HaloState = remember { HaloState() },
 ) {
     val timeFormatter = remember { DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT) }
     val summary = content.summary
@@ -88,6 +90,7 @@ internal fun DishList(
                 onDismissFavoriteError = onDismissFavoriteError,
                 photo = content.photos[dish.dish.id],
                 today = today,
+                modifier = Modifier.freshDishGlow(halo, dish.dish.id),
             )
         }
     }
@@ -111,13 +114,14 @@ private fun DishBlock(
     onDismissFavoriteError: () -> Unit,
     photo: PhotoFile?,
     today: LocalDate,
+    modifier: Modifier = Modifier,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     var asked by remember { mutableStateOf<DishAsk?>(null) }
     val favorite = summary.dish.favoriteId != null
 
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .testTag(HomeTestTags.dish(summary.dish.id))
             // Aucun rognage : les coins coupaient la pastille et le total.

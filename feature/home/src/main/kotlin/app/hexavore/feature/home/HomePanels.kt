@@ -35,6 +35,9 @@ data class ProgressPanel(
     /** Ce qui vient de tomber, un à la fois, ou `null`. */
     val celebrating: Achievement? = null,
     val onCelebrated: () -> Unit = {},
+    /** Des points à faire avancer sur l'anneau, avec le halo ; la célébration attend. */
+    val gain: PointsGain? = null,
+    val onGainShown: (upTo: Long) -> Unit = {},
     val onOpen: () -> Unit = {},
 )
 
@@ -64,12 +67,15 @@ internal fun progressPanel(onOpen: () -> Unit): ProgressPanel {
     val progress by viewModel.uiState.collectAsStateWithLifecycle()
     val celebrating by viewModel.celebrating.collectAsStateWithLifecycle()
     val growthKind by viewModel.growthKind.collectAsStateWithLifecycle()
+    val gain by viewModel.gain.collectAsStateWithLifecycle()
 
     return ProgressPanel(
         progress = progress,
         growthKind = growthKind,
         celebrating = celebrating.firstOrNull(),
         onCelebrated = viewModel::onCelebrated,
+        gain = gain,
+        onGainShown = viewModel::onGainShown,
         onOpen = onOpen,
     )
 }

@@ -26,6 +26,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -91,8 +92,54 @@ internal class HomeProgressViewModelTest {
         seconde.cancel()
     }
 
-    private fun viewModel() = HomeProgressViewModel(
-        observeProgress = ObserveProgress(diary, InMemoryGoals(), store, clock),
+    @Test
+    fun `la premiere lecture n est pas un gain`() = runTest {
+        val viewModel = viewModel(InMemoryDiaryRepository(dishesOn(TODAY, count = 1)))
+        val observation = backgroundScope.launch { viewModel.uiState.collect { } }
+        advanceUntilIdle()
+
+        assertNull(viewModel.gain.value)
+        observation.cancel()
+    }
+
+    @Test
+    fun `un plat qui rapporte laisse un gain, depuis les points d avant`() = runTest {
+        val sobre = InMemoryDiaryRepository(dishesOn(TODAY, count = 1))
+        val viewModel = viewModel(sobre)
+        val observation = backgroundScope.launch { viewModel.uiState.collect { } }
+        advanceUntilIdle()
+        val avant = viewModel.uiState.value.points
+
+        sobre.save(dishesOn(TODAY, count = 2).last())
+        advanceUntilIdle()
+
+        assertEquals(PointsGain(from = avant, to = viewModel.uiState.value.points), viewModel.gain.value)
+        observation.cancel()
+    }
+
+    @Test
+    fun `l anneau rend ce qu il a montre, et garde ce qui est venu depuis`() = runTest {
+        val sobre = InMemoryDiaryRepository(dishesOn(TODAY, count = 1))
+        val viewModel = viewModel(sobre)
+        val observation = backgroundScope.launch { viewModel.uiState.collect { } }
+        advanceUntilIdle()
+        sobre.save(dishesOn(TODAY, count = 2).last())
+        advanceUntilIdle()
+        val premier = viewModel.gain.value!!
+        sobre.save(dishesOn(TODAY, count = 3).last())
+        advanceUntilIdle()
+        val total = viewModel.uiState.value.points
+
+        viewModel.onGainShown(upTo = premier.to)
+        assertEquals(PointsGain(from = premier.to, to = total), viewModel.gain.value)
+
+        viewModel.onGainShown(upTo = total)
+        assertNull(viewModel.gain.value)
+        observation.cancel()
+    }
+
+    private fun viewModel(journal: InMemoryDiaryRepository = diary) = HomeProgressViewModel(
+        observeProgress = ObserveProgress(journal, InMemoryGoals(), store, clock),
         advanceProgress = AdvanceProgress(store, clock),
         observeGrowthKind = ObserveGrowthKind(InMemoryAppearanceSettings()),
     )

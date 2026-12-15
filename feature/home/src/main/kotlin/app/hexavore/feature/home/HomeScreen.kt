@@ -21,6 +21,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
@@ -38,6 +39,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.hexavore.core.designsystem.theme.Spacing
 import app.hexavore.core.designsystem.theme.Timing
@@ -214,8 +217,7 @@ fun HomeScreen(
     val swipe = rememberDaySwipe()
     val snackbarHostState = rememberUndoBar(pendingUndo, actions.onUndo, actions.onUndoExpired)
     AnnonceLesNouvelles(news, snackbarHostState)
-    // Ici, pas sur l'hexagone : la nouvelle se consomme même quand il n'est pas affiché.
-    val halo = rememberNewDishHalo(news.newDish, news.onNewDishShown)
+    val (halo, ring) = rememberArrival(news, progress, dayScroll)
     val figure = remember(focus, halo) { DayFigure(focus, halo) }
 
     // Le Scaffold, puis ce qui le recouvre : le voile du tour doit couvrir aussi la barre
@@ -241,7 +243,7 @@ fun HomeScreen(
                 verticalArrangement = Arrangement.spacedBy(Spacing.xl),
             ) {
                 // Titre et calendrier fixes : le mois deplie defile pour son compte.
-                DayHeader(actions, day, today, swipe, onBackToToday, notices, progress, anchors)
+                DayHeader(actions, day, today, swipe, onBackToToday, notices, progress, ring, anchors)
                 Box(modifier = Modifier.tourAnchorOrNot(anchors, TourTarget.CALENDAR)) {
                     calendar(calendarExpanded) { calendarExpanded = it }
                 }
@@ -273,24 +275,39 @@ fun HomeScreen(
             }
         }
 
-        Overlays(tour, dayScroll, progress)
+        Overlays(tour, dayScroll, progress, ring, newsPending = news.newDish != null)
     }
 }
 
-/** Ce qui se pose sur l'accueil : le tour d'abord, la célébration ensuite. */
+/**
+ * Ce qui se pose sur l'accueil : le tour d'abord, la célébration ensuite. Elle attend que
+ * l'accueil soit sorti de son fondu, que le halo et l'anneau aient joué ; partie, elle va
+ * à son terme même si un gain arrive derrière.
+ */
 @Composable
-private fun Overlays(tour: (@Composable (ScrollState) -> Unit)?, scroll: ScrollState, progress: ProgressPanel) {
+private fun Overlays(
+    tour: (@Composable (ScrollState) -> Unit)?,
+    scroll: ScrollState,
+    progress: ProgressPanel,
+    ring: RingMotion,
+    newsPending: Boolean,
+) {
     if (tour != null) {
         tour(scroll)
         return
     }
+
+    val state by LocalLifecycleOwner.current.lifecycle.currentStateFlow.collectAsState()
+    val clear = state.isAtLeast(Lifecycle.State.RESUMED) && !newsPending && progress.gain == null
 
     // Par-dessus tout, aux marges du systeme.
     progress.celebrating?.let { achievement ->
         // Une composition par evenement : avec le titre pour cle, le second palier heritait
         // d'un minuteur ecoule et la file se bloquait.
         key(achievement) {
-            AchievementCelebration(achievement, progress)
+            var started by remember { mutableStateOf(false) }
+            LaunchedEffect(clear) { if (clear) started = true }
+            if (started) AchievementCelebration(achievement, progress, origin = ring.center)
         }
     }
 }
@@ -457,6 +474,7 @@ internal fun DayContent(
             favoriteNameTaken = favoriteNameTaken,
             onDismissFavoriteError = onDismissFavoriteError,
             today = today,
+            halo = figure.halo,
         )
     } else {
         EmptyDay(past = summary.date.isBefore(today))

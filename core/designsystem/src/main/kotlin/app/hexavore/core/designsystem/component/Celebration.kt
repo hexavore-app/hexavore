@@ -15,9 +15,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -26,6 +28,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -48,10 +52,11 @@ import kotlin.random.Random
  * Ce qui passe à l'écran quand un palier tombe ou qu'un niveau monte : un événement, que
  * la lueur continue des jauges ne sait pas marquer.
  *
- * Elle dure une seconde et demie, et un toucher la passe. Elle vibre une fois, si le
- * système le permet. Si l'appareil demande moins de mouvement, l'animation disparaît et
- * le texte reste [Timing.CELEBRATION_READING_MILLIS]. Les particules prennent les six
- * couleurs de macro, jamais une septième. [art], s'il y en a, se pose au-dessus du texte.
+ * Elle dure deux secondes, et un toucher la passe. Elle vibre une fois, si le système le
+ * permet. Si l'appareil demande moins de mouvement, l'animation disparaît et le texte reste
+ * [Timing.CELEBRATION_READING_MILLIS]. Les particules prennent les six couleurs de macro,
+ * jamais une septième, et partent de [origin] (dans la racine) s'il est donné, sinon du
+ * centre. [art], s'il y en a, se pose au-dessus du texte.
  */
 @Composable
 fun Celebration(
@@ -60,8 +65,9 @@ fun Celebration(
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
     art: (@Composable () -> Unit)? = null,
+    origin: Offset? = null,
 ) {
-    val millis = NeonTheme.motion.contentEnterMillis
+    val millis = NeonTheme.motion.celebrationMillis
     val finished = rememberUpdatedState(onDone)
     val haptics = LocalHapticFeedback.current
 
@@ -98,7 +104,7 @@ fun Celebration(
             .pointerInput(Unit) { detectTapGestures { finish() } },
         contentAlignment = Alignment.Center,
     ) {
-        if (millis > 0) Sparks(progress = run.value)
+        if (millis > 0) Sparks(progress = run.value, origin = origin)
 
         Message(title, subtitle, art, progress = run.value)
     }
@@ -135,7 +141,7 @@ private fun Message(title: String, subtitle: String, art: (@Composable () -> Uni
         art?.invoke()
         Text(
             text = title,
-            style = MaterialTheme.typography.headlineSmall,
+            style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
         )
@@ -148,16 +154,16 @@ private fun Message(title: String, subtitle: String, art: (@Composable () -> Uni
     }
 }
 
-/** Sept fois la durée d'entrée d'un contenu ; sans animations, le temps de lire. */
-internal fun celebrationMillis(contentEnterMillis: Int): Long =
-    if (contentEnterMillis > 0) contentEnterMillis.toLong() * SLOW_FACTOR else Timing.CELEBRATION_READING_MILLIS
+/** La durée de `Motion` ; sans animations, le temps de lire. */
+internal fun celebrationMillis(motionMillis: Int): Long =
+    if (motionMillis > 0) motionMillis.toLong() else Timing.CELEBRATION_READING_MILLIS
 
 /**
  * Les particules, tirées une fois avec une graine fixe (sinon elles vibrent), qui
  * s'écartent, ralentissent et s'effacent.
  */
 @Composable
-private fun Sparks(progress: Float) {
+private fun Sparks(progress: Float, origin: Offset?) {
     val macros = NeonTheme.macros
     val seeds = remember {
         val random = Random(SEED)
@@ -170,8 +176,10 @@ private fun Sparks(progress: Float) {
         }
     }
 
-    Canvas(modifier = Modifier.fillMaxSize()) {
-        val center = Offset(size.width / 2f, size.height / 2f)
+    // Ou tombe le canevas dans la racine : l'origine y est donnee, le canevas a ses marges.
+    var placed by remember { mutableStateOf(Offset.Zero) }
+    Canvas(modifier = Modifier.fillMaxSize().onGloballyPositioned { placed = it.positionInRoot() }) {
+        val center = origin?.minus(placed) ?: Offset(size.width / 2f, size.height / 2f)
         val eased = 1f - (1f - progress) * (1f - progress)
         val fade = (1f - progress).coerceIn(0f, 1f)
 
@@ -189,7 +197,7 @@ private fun Sparks(progress: Float) {
 /** Une particule : sa direction, sa distance, et laquelle des six teintes elle porte. */
 private data class Spark(val angle: Float, val distance: Dp, val color: Int)
 
-private const val SPARK_COUNT = 24
+private const val SPARK_COUNT = 40
 
 /** Fixe : la même gerbe se rejoue à l'identique, y compris sur une capture. */
 private const val SEED = 6
@@ -208,10 +216,7 @@ private const val VEIL_SOLID = 0.5f
 /** La fraction de l'animation à partir de laquelle le texte s'efface. */
 private const val FADE_FROM = 0.6f
 
-/** Plus lent que l'entrée d'un contenu : c'est une gerbe, pas une apparition. */
-private const val SLOW_FACTOR = 7
-
-private val MIN_TRAVEL: Dp = 60.dp
-private val MAX_TRAVEL: Dp = 160.dp
-private val SparkRadius: Dp = 3.dp
+private val MIN_TRAVEL: Dp = 90.dp
+private val MAX_TRAVEL: Dp = 340.dp
+private val SparkRadius: Dp = 4.dp
 private val RISE: Dp = 12.dp

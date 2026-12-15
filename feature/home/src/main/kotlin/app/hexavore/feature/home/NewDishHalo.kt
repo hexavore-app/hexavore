@@ -3,6 +3,7 @@ package app.hexavore.feature.home
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -13,12 +14,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -26,9 +30,12 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import app.hexavore.core.designsystem.theme.NeonTheme
+import app.hexavore.domain.diary.DishId
 import app.hexavore.domain.diary.NewDish
 import kotlinx.coroutines.flow.first
+import kotlin.math.PI
 import kotlin.math.roundToInt
+import kotlin.math.sin
 
 /**
  * Une pose du halo : le battement de l'hexagone, l'anneau qui s'élargit, et l'étiquette des
@@ -100,20 +107,28 @@ internal object NewDishHalo {
     private fun lerp(a: Float, b: Float, f: Float) = a * (1f - f) + b * f
 }
 
-/** Le halo en cours : son temps et ce que dit l'étiquette. Posé par l'accueil, lu au dessin. */
+/**
+ * Le halo en cours : son temps et ce que dit l'étiquette. Posé par l'accueil, lu au dessin.
+ * [waiting] : une nouvelle attend son tour (le premier plan, la page qui remonte) ; l'anneau
+ * de niveau part avec le halo, pas avant. [fresh] : le plat dont la ligne doit s'illuminer
+ * quand elle paraîtra.
+ */
 @Stable
 internal class HaloState {
     internal val time = Animatable(1f)
     internal var label by mutableStateOf("")
+    internal var waiting by mutableStateOf(false)
+    internal var fresh by mutableStateOf<DishId?>(null)
 }
 
 /**
  * Joue le halo une fois par nouvelle, puis la consomme, même quand l'appareil coupe les
  * animations ou que l'hexagone n'est pas affiché : une nouvelle gardée se jouerait plus tard,
- * hors de propos.
+ * hors de propos. La page remonte d'abord jusqu'à l'hexagone et y reste ; la ligne du plat
+ * s'illumine ensuite, quand on la fait paraître.
  */
 @Composable
-internal fun rememberNewDishHalo(news: NewDish?, onShown: () -> Unit): HaloState {
+internal fun rememberNewDishHalo(news: NewDish?, scroll: ScrollState, onShown: () -> Unit): HaloState {
     val halo = remember { HaloState() }
     val duration = NeonTheme.motion.newDishHaloMillis
     val label = news?.let { stringResource(R.string.home_new_dish_kcal, it.kcal.roundToInt()) }
@@ -121,15 +136,20 @@ internal fun rememberNewDishHalo(news: NewDish?, onShown: () -> Unit): HaloState
 
     LaunchedEffect(news) {
         if (news == null) return@LaunchedEffect
+        halo.waiting = true
         try {
             // Au premier plan : au retour de la validation, l'accueil sort encore d'un fondu.
             lifecycle.currentStateFlow.first { it.isAtLeast(Lifecycle.State.RESUMED) }
             if (duration > 0) {
+                if (scroll.value > 0) scroll.animateScrollTo(0)
+                halo.waiting = false
                 halo.label = label.orEmpty()
                 halo.time.snapTo(0f)
                 halo.time.animateTo(1f, tween(durationMillis = duration, easing = LinearEasing))
+                halo.fresh = news.dishId
             }
         } finally {
+            halo.waiting = false
             onShown()
         }
     }
@@ -189,3 +209,44 @@ private val LabelPaddingY = 4.dp
 
 /** Le fond de l'étiquette : la teinte des calories, à peine posée sur le fond. */
 private const val LABEL_CHIP_ALPHA = 0.16f
+
+/**
+ * La ligne du plat neuf s'illumine une fois, quand elle paraît pour de bon (plus de la
+ * moitié visible) : tout de suite si elle est déjà là, sinon quand on y descend.
+ */
+internal fun Modifier.freshDishGlow(halo: HaloState, dish: DishId): Modifier = composed {
+    if (halo.fresh != dish) return@composed this
+    val glow = remember { Animatable(0f) }
+    var shown by remember { mutableStateOf(false) }
+    val duration = NeonTheme.motion.newDishHaloMillis
+    val color = NeonTheme.macros.calories.base
+
+    LaunchedEffect(shown) {
+        if (!shown) return@LaunchedEffect
+        glow.animateTo(1f, tween(durationMillis = duration, easing = LinearEasing))
+        halo.fresh = null
+    }
+
+    this
+        .onGloballyPositioned { if (!shown) shown = it.boundsInWindow().height > it.size.height * SHOWN_SHARE }
+        .drawBehind {
+            val alpha = sin(PI.toFloat() * glow.value)
+            if (alpha <= 0f) return@drawBehind
+            val reach = GlowReach.toPx()
+            val topLeft = Offset(-reach, -reach)
+            val box = Size(size.width + 2 * reach, size.height + 2 * reach)
+            val corner = CornerRadius(GlowCorner.toPx())
+            drawRoundRect(color, topLeft, box, corner, alpha = alpha * GLOW_FILL_ALPHA)
+            drawRoundRect(color, topLeft, box, corner, alpha = alpha, style = Stroke(RingWidth.toPx()))
+        }
+}
+
+/** La part de la ligne qui doit être visible pour qu'elle compte comme vue. */
+private const val SHOWN_SHARE = 0.5f
+
+/** Le fond de la lueur, à peine posé ; le trait, lui, va jusqu'au plein. */
+private const val GLOW_FILL_ALPHA = 0.1f
+
+/** La lueur déborde un peu de la ligne, qui n'a pas de marge à elle. */
+private val GlowReach = 6.dp
+private val GlowCorner = 12.dp
