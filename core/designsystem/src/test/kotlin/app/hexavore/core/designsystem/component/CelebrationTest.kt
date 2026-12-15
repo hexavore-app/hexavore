@@ -9,14 +9,14 @@ import org.junit.jupiter.api.Test
 /** Combien de temps une célébration reste à l'écran. */
 class CelebrationTest {
     @Test
-    fun `animee, elle dure sept entrees de contenu`() {
-        assertEquals(1_400L, celebrationMillis(Motion.Standard.contentEnterMillis))
+    fun `animee, elle dure deux secondes`() {
+        assertEquals(2_000L, celebrationMillis(Motion.Standard.celebrationMillis))
     }
 
     @Test
     fun `sans animations, elle reste le temps d etre lue`() {
         // Sans animations, le temps de lire, pas zero.
-        assertEquals(Timing.CELEBRATION_READING_MILLIS, celebrationMillis(Motion.None.contentEnterMillis))
+        assertEquals(Timing.CELEBRATION_READING_MILLIS, celebrationMillis(Motion.None.celebrationMillis))
     }
 
     @Test

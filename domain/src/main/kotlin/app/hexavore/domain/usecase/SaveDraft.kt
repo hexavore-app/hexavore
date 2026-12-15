@@ -15,7 +15,7 @@ class SaveDraft(private val log: LogDish, private val update: UpdateDish, privat
      *   ranger de photo).
      */
     suspend operator fun invoke(draft: EntryDraft): DishId? = when {
-        !draft.editing -> log(draft).also { news.announce(NewDish(kcal = draft.kcal)) }
+        !draft.editing -> log(draft).also { news.announce(NewDish(dishId = it, kcal = draft.kcal)) }
         draft.emptying -> null.also { update(draft) }
         else -> draft.dishId.also { update(draft) }
     }

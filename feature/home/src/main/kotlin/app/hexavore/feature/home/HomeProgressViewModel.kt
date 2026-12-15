@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -46,8 +47,18 @@ class HomeProgressViewModel @Inject constructor(
      */
     private val celebrated = mutableSetOf<Achievement>()
 
+    /**
+     * Les points gagnés depuis que l'accueil les a montrés, que l'anneau joue avec le halo.
+     * Rien au premier relevé : une ouverture de l'application n'est pas un gain.
+     */
+    private val rising = MutableStateFlow<PointsGain?>(null)
+    val gain: StateFlow<PointsGain?> = rising.asStateFlow()
+    private var lastPoints: Long? = null
+
     val uiState: StateFlow<Progress> = observeProgress()
         .onEach { progress ->
+            // Avant les celebrations : l'accueil les retient tant qu'un gain reste a jouer.
+            noteGain(progress.points)
             val fallen = advanceProgress(progress).filterNot { it in celebrated }
             if (fallen.isEmpty()) return@onEach
             // Marque avant de montrer.
@@ -55,6 +66,17 @@ class HomeProgressViewModel @Inject constructor(
             toCelebrate.value = toCelebrate.value + fallen
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MILLIS), Progress.NONE)
+
+    private fun noteGain(points: Long) {
+        val last = lastPoints
+        if (last != null && points > last) rising.update { PointsGain(from = it?.from ?: last, to = points) }
+        lastPoints = maxOf(last ?: points, points)
+    }
+
+    /** L'anneau a montré les points jusqu'à [upTo] ; ce qui est venu depuis reste à jouer. */
+    fun onGainShown(upTo: Long) {
+        rising.update { gain -> gain?.takeIf { it.to > upTo }?.copy(from = upTo) }
+    }
 
     /** Le premier de la file a été fêté ; chacun a son animation. */
     fun onCelebrated() {
