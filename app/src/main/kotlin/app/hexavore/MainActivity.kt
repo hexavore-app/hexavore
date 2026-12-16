@@ -1,5 +1,6 @@
 package app.hexavore
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
@@ -14,11 +15,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import app.hexavore.core.designsystem.component.ScreenFrame
 import app.hexavore.core.designsystem.theme.NeonTheme
 import app.hexavore.core.designsystem.theme.edgeToEdgeFollowing
 import app.hexavore.core.designsystem.theme.systemIsDark
+import app.hexavore.domain.reminder.ReminderJournal
+import app.hexavore.integration.reminders.ReminderIntents
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 /**
  * L'unique activité. Le thème se lit ici, autour de tout. `AppCompatActivity` pour la
@@ -29,10 +35,15 @@ import dagger.hilt.android.AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
     private val theme: ThemeViewModel by viewModels()
 
+    @Inject
+    lateinit var reminders: ReminderJournal
+
     // `testTagsAsResourceId` est encore marque experimental.
     @OptIn(ExperimentalComposeUiApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Recreee (rotation, processus tue), elle a deja ete comptee.
+        if (savedInstanceState == null) noteTouchedReminder(intent)
         // Avant la premiere image, le mode du systeme, celui du theme de fenetre.
         edgeToEdgeFollowing(darkTheme = systemIsDark())
         setContent {
@@ -57,5 +68,16 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        noteTouchedReminder(intent)
+    }
+
+    /** Un rappel touché n'est pas ignoré : le journal le sait, et il ne se fera pas plus rare. */
+    private fun noteTouchedReminder(intent: Intent?) {
+        val reminder = ReminderIntents.touched(intent) ?: return
+        lifecycleScope.launch { reminders.opened(reminder) }
     }
 }

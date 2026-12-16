@@ -396,7 +396,10 @@
     <!-- Les rappels : la seconde moitie de cet ecran. Ils sonnent dehors, la ou les
          pastilles se voient en ouvrant l'application. -->
     <string name="reminders_title">Reminders</string>
-    <string name="reminders_intro">These do ring, outside the app. Each stays quiet if there\'s nothing to say: no lunch reminder if lunch is already logged.</string>
+    <string name="reminders_intro">These do ring, outside the app. Each stays quiet if there\'s nothing to say: no lunch reminder if lunch is already logged. Three a day at most, nothing at night, and less often if you ignore them.</string>
+    <!-- Under a reminder's time when it comes from logged meals (45 min after the usual
+         time). Setting it by hand freezes it. -->
+    <string name="reminders_learned">From your meals</string>
     <string name="reminders_blocked">Android is blocking Hexavore\'s notifications. Reminders are set, but nothing will ring.</string>
     <string name="reminders_allow">Allow notifications</string>
     <string name="reminders_breakfast_title">Breakfast</string>

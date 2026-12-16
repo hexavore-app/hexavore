@@ -91,7 +91,7 @@ internal fun NoticeSettingsScreen(
             TipsRow(enabled = state.tips, onToggle = onToggleTips)
 
             // Les rappels, apres : ils sonnent dehors.
-            ReminderSection(setup = state.reminders, onToggle = onToggleReminder, onTime = onReminderTime)
+            ReminderSection(plan = state.reminders, onToggle = onToggleReminder, onTime = onReminderTime)
         }
     }
 }

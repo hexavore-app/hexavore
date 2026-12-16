@@ -12,10 +12,11 @@ import app.hexavore.domain.notice.Notice
 import app.hexavore.domain.notice.NoticeSettings
 import app.hexavore.domain.reminder.Reminder
 import app.hexavore.domain.reminder.ReminderScheduler
-import app.hexavore.domain.reminder.ReminderSetup
 import app.hexavore.domain.usecase.ChooseReminder
 import app.hexavore.domain.usecase.ObserveNotices
 import app.hexavore.domain.usecase.ObserveReminders
+import app.hexavore.domain.usecase.PlanReminders
+import app.hexavore.domain.usecase.RescheduleReminders
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -41,7 +42,9 @@ internal class NoticeSettingsViewModelTest {
     private val notices = InMemoryNoticeSettings()
     private val reminders = InMemoryReminderSettings()
     private val ledger = InMemoryOpeningLedger()
-    private val planned = mutableListOf<ReminderSetup>()
+    private val planned = mutableListOf<Map<Reminder, LocalTime>>()
+    private val plans =
+        PlanReminders(reminders, InMemoryDiaryRepository(), FixedClock.atNoon(LocalDate.of(2026, 3, 15)))
 
     @BeforeEach
     fun installer() = Dispatchers.setMain(dispatcher)
@@ -77,7 +80,7 @@ internal class NoticeSettingsViewModelTest {
         modele.onToggleReminder(Reminder.LUNCH, enabled = false)
         modele.onReminderTime(Reminder.DINNER, LocalTime.of(20, 0))
 
-        assertFalse(Reminder.LUNCH in modele.uiState.value.reminders)
+        assertFalse(Reminder.LUNCH in modele.uiState.value.reminders.setup)
         assertEquals(LocalTime.of(20, 0), modele.uiState.value.reminders[Reminder.DINNER])
         assertEquals(2, planned.size, "chaque geste replanifie")
     }
@@ -100,11 +103,14 @@ internal class NoticeSettingsViewModelTest {
         settings = settings,
         chooseReminder = ChooseReminder(
             reminders,
-            object : ReminderScheduler {
-                override suspend fun reschedule(setup: ReminderSetup) {
-                    planned += setup
-                }
-            },
+            RescheduleReminders(
+                plans,
+                object : ReminderScheduler {
+                    override suspend fun reschedule(schedule: Map<Reminder, LocalTime>) {
+                        planned += schedule
+                    }
+                },
+            ),
         ),
         tips = ledger,
         observeNotices = ObserveNotices(
@@ -115,6 +121,6 @@ internal class NoticeSettingsViewModelTest {
             InMemoryDiaryRepository(),
             FixedClock.atNoon(LocalDate.of(2026, 3, 15)),
         ),
-        observeReminders = ObserveReminders(reminders),
+        observeReminders = ObserveReminders(plans),
     )
 }

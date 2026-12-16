@@ -2,6 +2,7 @@ package app.hexavore.domain.usecase
 
 import app.hexavore.core.testing.FixedClock
 import app.hexavore.core.testing.InMemoryDiaryRepository
+import app.hexavore.core.testing.InMemoryReminderJournal
 import app.hexavore.core.testing.InMemoryReminderSettings
 import app.hexavore.domain.diary.Dish
 import app.hexavore.domain.diary.DishId
@@ -9,7 +10,9 @@ import app.hexavore.domain.diary.EntrySource
 import app.hexavore.domain.diary.MealMoment
 import app.hexavore.domain.reminder.Reminder
 import app.hexavore.domain.reminder.ReminderSetup
+import app.hexavore.domain.reminder.Ring
 import kotlinx.coroutines.test.runTest
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -19,13 +22,17 @@ import java.time.LocalTime
 import java.time.ZoneId
 
 /**
- * Un rappel ne sonne que s'il a quelque chose à dire : un rappel inutile finit coupé avec
- * tout le canal.
+ * Un rappel ne sonne que s'il a quelque chose à dire, dans les limites du jour, et de moins
+ * en moins quand on l'ignore : un rappel inutile finit coupé avec tout le canal.
  */
 class ShouldRemindTest {
     private val diary = InMemoryDiaryRepository()
     private val settings = InMemoryReminderSettings()
-    private val shouldRemind = ShouldRemind(diary, settings, FixedClock.atNoon(TODAY))
+    private val journal = InMemoryReminderJournal()
+    private val clock = FixedClock.atNoon(TODAY)
+    private val decide = ShouldRemind(diary, PlanReminders(settings, diary, clock), journal, clock)
+
+    private suspend fun shouldRemind(reminder: Reminder): Boolean = decide(reminder) == Ring.REMIND
 
     @Test
     fun `un rappel eteint se tait`() = runTest {
@@ -118,15 +125,96 @@ class ShouldRemindTest {
 
     @Test
     fun `seul le reglage du rappel compte, pas celui des autres`() = runTest {
-        val seul = ShouldRemind(
-            diary,
-            InMemoryReminderSettings(ReminderSetup(enabled = setOf(Reminder.DINNER))),
-            FixedClock.atNoon(TODAY),
-        )
+        val reglages = InMemoryReminderSettings(ReminderSetup(enabled = setOf(Reminder.DINNER)))
+        val seul = ShouldRemind(diary, PlanReminders(reglages, diary, clock), journal, clock)
 
-        assertTrue(seul(Reminder.DINNER))
-        assertFalse(seul(Reminder.LUNCH))
+        assertEquals(Ring.REMIND, seul(Reminder.DINNER))
+        assertEquals(Ring.SILENT, seul(Reminder.LUNCH))
     }
+
+    @Test
+    fun `trois rappels dans la journee suffisent`() = runTest {
+        listOf(1L, 5L, 9L).forEach { journal.posted(Reminder.BREAKFAST, TODAY.atHour(0).plusSeconds(it * 3600)) }
+        clock.instant = TODAY.atHour(13)
+
+        assertFalse(shouldRemind(Reminder.LUNCH))
+    }
+
+    @Test
+    fun `jamais deux rappels a moins de trois heures`() = runTest {
+        journal.posted(Reminder.BREAKFAST, TODAY.atHour(10))
+
+        assertFalse(shouldRemind(Reminder.LUNCH))
+        clock.instant = TODAY.atHour(13)
+        assertTrue(shouldRemind(Reminder.LUNCH))
+    }
+
+    @Test
+    fun `rien la nuit, sauf a une heure reglee a la main`() = runTest {
+        clock.instant = TODAY.atHour(7)
+        assertFalse(shouldRemind(Reminder.BREAKFAST))
+
+        settings.setTime(Reminder.BREAKFAST, LocalTime.of(7, 0))
+        assertTrue(shouldRemind(Reminder.BREAKFAST))
+    }
+
+    @Test
+    fun `un soir vide, le diner laisse la place a la serie`() = runTest {
+        diary.setContent(listOf(dish(TODAY.minusDays(1))))
+        clock.instant = TODAY.atHour(19).plusSeconds(30 * 60)
+
+        assertFalse(shouldRemind(Reminder.DINNER))
+        clock.instant = TODAY.atHour(21)
+        assertTrue(shouldRemind(Reminder.STREAK))
+    }
+
+    @Test
+    fun `sans serie a sauver, le diner sonne`() = runTest {
+        clock.instant = TODAY.atHour(19).plusSeconds(30 * 60)
+
+        assertTrue(shouldRemind(Reminder.DINNER))
+    }
+
+    @Test
+    fun `ignore trois jours de suite, il ne sonne plus qu'un jour sur deux`() = runTest {
+        ignoredDays(Reminder.LUNCH, 3L, 2L, 1L)
+
+        assertEquals(Ring.SILENT, decide(Reminder.LUNCH), "il a sonne hier")
+        clock.instant = TODAY.plusDays(1).atHour(12)
+        assertEquals(Ring.REMIND, decide(Reminder.LUNCH))
+    }
+
+    @Test
+    fun `ignore sept fois, il annonce sa pause une fois puis se tait`() = runTest {
+        ignoredDays(Reminder.LUNCH, 15L, 14L, 13L, 11L, 9L, 7L, 5L)
+
+        assertEquals(Ring.PAUSE, decide(Reminder.LUNCH))
+        journal.posted(Reminder.LUNCH, clock.now())
+        clock.instant = TODAY.plusDays(4).atHour(12)
+        assertEquals(Ring.SILENT, decide(Reminder.LUNCH))
+    }
+
+    @Test
+    fun `un dejeuner note le reveille`() = runTest {
+        ignoredDays(Reminder.LUNCH, 16L, 15L, 14L, 12L, 10L, 8L, 6L, 4L)
+        diary.setContent(listOf(dish(TODAY.minusDays(2), at = LocalTime.of(12, 40))))
+
+        assertEquals(Ring.REMIND, decide(Reminder.LUNCH))
+    }
+
+    @Test
+    fun `un rappel touche n'est pas ignore`() = runTest {
+        ignoredDays(Reminder.LUNCH, 4L, 3L, 2L)
+        journal.opened(Reminder.LUNCH)
+
+        assertEquals(Ring.REMIND, decide(Reminder.LUNCH))
+    }
+
+    /** Ce rappel a sonne ces jours-la a midi, sans reponse. */
+    private suspend fun ignoredDays(reminder: Reminder, vararg daysAgo: Long) =
+        daysAgo.forEach { journal.posted(reminder, TODAY.minusDays(it).atHour(12)) }
+
+    private fun LocalDate.atHour(hour: Int): Instant = atTime(hour, 0).atZone(PARIS).toInstant()
 
     private fun dish(
         date: LocalDate,

@@ -28,18 +28,18 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import app.hexavore.core.designsystem.theme.Spacing
 import app.hexavore.domain.reminder.Reminder
-import app.hexavore.domain.reminder.ReminderSetup
+import app.hexavore.domain.reminder.ReminderPlan
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
 /**
  * Les rappels, leurs interrupteurs et leurs heures, sous les pastilles. L'heure se règle :
- * 12 h 30 n'est qu'un défaut.
+ * 12 h 30 n'est qu'un défaut, et une heure apprise des repas le dit.
  */
 @Composable
 internal fun ReminderSection(
-    setup: ReminderSetup,
+    plan: ReminderPlan,
     onToggle: (Reminder, Boolean) -> Unit,
     onTime: (Reminder, LocalTime) -> Unit,
 ) {
@@ -51,14 +51,15 @@ internal fun ReminderSection(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
-        PermissionNotice(anyEnabled = setup.enabled.isNotEmpty())
+        PermissionNotice(anyEnabled = plan.setup.enabled.isNotEmpty())
 
         // L'ordre de l'enumeration.
         Reminder.entries.forEach { reminder ->
             ReminderRow(
                 reminder = reminder,
-                enabled = reminder in setup,
-                time = setup[reminder],
+                enabled = reminder in plan.setup,
+                time = plan[reminder],
+                learned = plan.isLearned(reminder),
                 onToggle = { onToggle(reminder, it) },
                 onTime = { onTime(reminder, it) },
             )
@@ -110,6 +111,7 @@ private fun ReminderRow(
     reminder: Reminder,
     enabled: Boolean,
     time: LocalTime,
+    learned: Boolean,
     onToggle: (Boolean) -> Unit,
     onTime: (LocalTime) -> Unit,
 ) {
@@ -136,6 +138,13 @@ private fun ReminderRow(
                     modifier = Modifier.testTag(SettingsTestTags.reminderTime(reminder)),
                 ) {
                     Text(text = time.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)))
+                }
+                if (learned) {
+                    Text(
+                        text = stringResource(R.string.reminders_learned),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
             NamedSwitch(

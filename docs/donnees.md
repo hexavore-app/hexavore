@@ -7,7 +7,7 @@
 | Journal, catalogue local, profil, objectifs, poids, favoris, progression | `hexavore.db` (Room) | oui |
 | Photos des plats | `filesDir/plats/<id du plat>.jpg` | oui |
 | Clés d'API | préférences chiffrées par le Keystore | **jamais** |
-| Réglages d'affichage, rythme des messages à l'ouverture | préférences | non |
+| Réglages d'affichage, rythme des messages à l'ouverture, rappels qui ont sonné (les 10 derniers de chacun, et s'ils ont été touchés) | préférences | non |
 | Photo en route vers un modèle | `cacheDir`, supprimée à la réponse | sans objet |
 | Table CIQUAL | `ciqual.db`, dans l'APK, lecture seule | non |
 

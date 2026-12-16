@@ -2,11 +2,14 @@ package app.hexavore.di
 
 import app.hexavore.domain.diary.DiaryRepository
 import app.hexavore.domain.reminder.PostedReminders
+import app.hexavore.domain.reminder.ReminderJournal
 import app.hexavore.domain.reminder.ReminderScheduler
 import app.hexavore.domain.reminder.ReminderSettings
 import app.hexavore.domain.time.Clock
 import app.hexavore.domain.usecase.ChooseReminder
 import app.hexavore.domain.usecase.ObserveReminders
+import app.hexavore.domain.usecase.PlanReminders
+import app.hexavore.domain.usecase.RescheduleReminders
 import app.hexavore.domain.usecase.ShouldRemind
 import app.hexavore.integration.reminders.NotificationLook
 import app.hexavore.integration.reminders.NotificationTray
@@ -17,7 +20,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import app.hexavore.core.designsystem.R as DesignSystem
 
-/** Les rappels. Choisir replanifie, dans le cas d'usage. */
+/** Les rappels. Choisir replanifie, dans le cas d'usage ; les heures en vigueur viennent du plan. */
 @Module
 @InstallIn(SingletonComponent::class)
 object ReminderModule {
@@ -35,13 +38,25 @@ object ReminderModule {
     )
 
     @Provides
-    fun observeReminders(settings: ReminderSettings): ObserveReminders = ObserveReminders(settings)
+    fun planReminders(settings: ReminderSettings, diary: DiaryRepository, clock: Clock): PlanReminders =
+        PlanReminders(settings, diary, clock)
 
     @Provides
-    fun chooseReminder(settings: ReminderSettings, scheduler: ReminderScheduler): ChooseReminder =
-        ChooseReminder(settings, scheduler)
+    fun rescheduleReminders(plans: PlanReminders, scheduler: ReminderScheduler): RescheduleReminders =
+        RescheduleReminders(plans, scheduler)
 
     @Provides
-    fun shouldRemind(diary: DiaryRepository, settings: ReminderSettings, clock: Clock): ShouldRemind =
-        ShouldRemind(diary, settings, clock)
+    fun observeReminders(plans: PlanReminders): ObserveReminders = ObserveReminders(plans)
+
+    @Provides
+    fun chooseReminder(settings: ReminderSettings, reschedule: RescheduleReminders): ChooseReminder =
+        ChooseReminder(settings, reschedule)
+
+    @Provides
+    fun shouldRemind(
+        diary: DiaryRepository,
+        plans: PlanReminders,
+        journal: ReminderJournal,
+        clock: Clock,
+    ): ShouldRemind = ShouldRemind(diary, plans, journal, clock)
 }

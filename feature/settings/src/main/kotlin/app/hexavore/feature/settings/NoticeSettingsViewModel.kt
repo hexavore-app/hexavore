@@ -6,6 +6,7 @@ import app.hexavore.domain.notice.Notice
 import app.hexavore.domain.notice.NoticeSettings
 import app.hexavore.domain.opening.TipSettings
 import app.hexavore.domain.reminder.Reminder
+import app.hexavore.domain.reminder.ReminderPlan
 import app.hexavore.domain.reminder.ReminderSetup
 import app.hexavore.domain.usecase.ChooseReminder
 import app.hexavore.domain.usecase.ObserveNotices
@@ -68,7 +69,7 @@ internal data class NoticeUiState(
     val enabled: Set<Notice> = Notice.entries.toSet(),
     val active: Set<Notice> = emptySet(),
     /** Les quatre rappels : lesquels sonnent, et a quelle heure. */
-    val reminders: ReminderSetup = ReminderSetup(),
+    val reminders: ReminderPlan = ReminderPlan(ReminderSetup()),
     /** Les astuces de l'ouverture, allumees ou non. Allumees tant qu'on n'a rien dit. */
     val tips: Boolean = true,
 )

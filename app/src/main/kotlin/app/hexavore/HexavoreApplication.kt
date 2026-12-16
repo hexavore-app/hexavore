@@ -7,9 +7,8 @@ import app.hexavore.core.media.sweepCapturePhotos
 import app.hexavore.domain.concurrency.DispatcherProvider
 import app.hexavore.domain.language.LanguageSettings
 import app.hexavore.domain.reminder.PostedReminders
-import app.hexavore.domain.reminder.ReminderScheduler
-import app.hexavore.domain.reminder.ReminderSettings
 import app.hexavore.domain.time.Clock
+import app.hexavore.domain.usecase.RescheduleReminders
 import app.hexavore.domain.usecase.SweepDishPhotos
 import app.hexavore.integration.reports.FileCrashReports
 import dagger.hilt.android.HiltAndroidApp
@@ -33,10 +32,7 @@ class HexavoreApplication :
     lateinit var languages: LanguageSettings
 
     @Inject
-    lateinit var reminders: ReminderSettings
-
-    @Inject
-    lateinit var scheduler: ReminderScheduler
+    lateinit var reschedule: RescheduleReminders
 
     @Inject
     lateinit var posted: PostedReminders
@@ -84,7 +80,7 @@ class HexavoreApplication :
             sweepPhotos()
             // Les rappels se reposent a chaque lancement (un travail tue avant son heure ne
             // se replanifie pas). `REPLACE` rend cela gratuit.
-            runCatching { scheduler.reschedule(reminders.current()) }
+            runCatching { reschedule() }
             // Ouvrir l'application rend caducs les rappels affiches.
             runCatching { posted.clear() }
         }
