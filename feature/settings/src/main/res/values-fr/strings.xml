@@ -397,7 +397,10 @@
     <!-- Les rappels : la seconde moitie de cet ecran. Ils sonnent dehors, la ou les
          pastilles se voient en ouvrant l'application. -->
     <string name="reminders_title">Rappels</string>
-    <string name="reminders_intro">Eux sonnent vraiment, hors de l\'appli. Chacun se tait s\'il n\'a rien à dire : pas de rappel du déjeuner si tu l\'as déjà noté.</string>
+    <string name="reminders_intro">Eux sonnent vraiment, hors de l\'appli. Chacun se tait s\'il n\'a rien à dire : pas de rappel du déjeuner si tu l\'as déjà noté. Trois par jour au plus, rien la nuit, et moins souvent si tu les ignores.</string>
+    <!-- Sous l'heure d'un rappel quand elle vient des repas notes (45 min apres l'heure
+         habituelle). La regler a la main la fige. -->
+    <string name="reminders_learned">D\'après tes repas</string>
     <string name="reminders_blocked">Android bloque les notifications d\'Hexavore. Les rappels sont réglés, mais rien ne sonnera.</string>
     <string name="reminders_allow">Autoriser les notifications</string>
     <string name="reminders_breakfast_title">Petit-déjeuner</string>

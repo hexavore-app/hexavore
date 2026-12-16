@@ -17,19 +17,26 @@ enum class Reminder(
      * moment existe déjà, au sens de [MealMoment].
      */
     val moment: MealMoment?,
-    /** L'heure à laquelle il sonne, tant que personne ne l'a déplacée. */
+    /** L'heure à laquelle il sonne, tant que personne ne l'a déplacée ni qu'aucune n'est apprise. */
     val default: LocalTime,
+    val channel: ReminderChannel,
 ) {
-    BREAKFAST(moment = MealMoment.BREAKFAST, default = MORNING),
-    LUNCH(moment = MealMoment.LUNCH, default = MIDDAY),
-    DINNER(moment = MealMoment.DINNER, default = EVENING),
+    BREAKFAST(moment = MealMoment.BREAKFAST, default = MORNING, channel = ReminderChannel.MEALS),
+    LUNCH(moment = MealMoment.LUNCH, default = MIDDAY, channel = ReminderChannel.MEALS),
+    DINNER(moment = MealMoment.DINNER, default = EVENING, channel = ReminderChannel.MEALS),
 
     /**
      * La série en danger, en fin de journée. Se tait si la journée est notée ou si aucune
      * série ne court.
      */
-    STREAK(moment = null, default = NIGHT),
+    STREAK(moment = null, default = NIGHT, channel = ReminderChannel.STREAK),
 }
+
+/**
+ * Les canaux, dans l'ordre de priorité : quand deux rappels se gênent (trois heures d'écart,
+ * trois par jour), le premier l'emporte. Android les règle un par un.
+ */
+enum class ReminderChannel { STREAK, MEALS }
 
 /**
  * Les heures par défaut, placées après les repas (on n'a pas le téléphone en main en
@@ -52,6 +59,24 @@ data class ReminderSetup(
 
     /** Ce rappel est-il allumé ? */
     operator fun contains(reminder: Reminder): Boolean = reminder in enabled
+}
+
+/**
+ * Les heures en vigueur : celle réglée à la main, sinon celle apprise des repas, sinon celle
+ * par défaut. Une heure réglée à la main ne bouge plus.
+ */
+data class ReminderPlan(val setup: ReminderSetup, val learned: Map<Reminder, LocalTime> = emptyMap()) {
+    operator fun get(reminder: Reminder): LocalTime = setup.times[reminder] ?: learned[reminder] ?: reminder.default
+
+    /** L'heure vient-elle des repas notés ? */
+    fun isLearned(reminder: Reminder): Boolean = reminder !in setup.times && reminder in learned
+
+    /** Réglée à la main : elle sonne même dans le silence de la nuit, puisqu'on l'a demandée. */
+    fun isFixed(reminder: Reminder): Boolean = reminder in setup.times
+
+    /** Les rappels allumés et leur heure. */
+    val schedule: Map<Reminder, LocalTime>
+        get() = setup.enabled.associateWith(::get)
 }
 
 /** Ce que l'utilisateur a réglé. */
@@ -88,6 +113,6 @@ fun interface PostedReminders {
  * à quelle heure ; l'adaptateur gère la plateforme.
  */
 interface ReminderScheduler {
-    /** Reprend tout : ce qui est éteint s'annule, ce qui est allumé se replace. */
-    suspend fun reschedule(setup: ReminderSetup)
+    /** Reprend tout : ce qui manque à [schedule] s'annule, le reste se replace. */
+    suspend fun reschedule(schedule: Map<Reminder, LocalTime>)
 }

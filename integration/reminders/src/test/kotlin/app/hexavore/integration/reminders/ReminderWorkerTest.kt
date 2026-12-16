@@ -2,8 +2,12 @@ package app.hexavore.integration.reminders
 
 import android.Manifest
 import android.app.Application
+import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import androidx.test.core.app.ApplicationProvider
 import androidx.work.ListenableWorker
 import androidx.work.WorkerFactory
@@ -12,11 +16,13 @@ import androidx.work.testing.TestListenableWorkerBuilder
 import androidx.work.workDataOf
 import app.hexavore.core.testing.FixedClock
 import app.hexavore.core.testing.InMemoryDiaryRepository
+import app.hexavore.core.testing.InMemoryReminderJournal
 import app.hexavore.core.testing.InMemoryReminderSettings
 import app.hexavore.core.testing.SampleDiary
 import app.hexavore.domain.reminder.Reminder
 import app.hexavore.domain.reminder.ReminderScheduler
-import app.hexavore.domain.reminder.ReminderSetup
+import app.hexavore.domain.usecase.PlanReminders
+import app.hexavore.domain.usecase.RescheduleReminders
 import app.hexavore.domain.usecase.ShouldRemind
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -27,6 +33,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.time.LocalDate
+import java.time.LocalTime
 
 /** Le travail replanifie toujours, et ne notifie que s'il a à dire. */
 @RunWith(RobolectricTestRunner::class)
@@ -36,8 +43,10 @@ class ReminderWorkerTest {
     private val notifications = application.getSystemService(NotificationManager::class.java)
     private val diary = InMemoryDiaryRepository()
     private val settings = InMemoryReminderSettings()
-    private val planned = mutableListOf<ReminderSetup>()
+    private val planned = mutableListOf<Map<Reminder, LocalTime>>()
+    private val journal = InMemoryReminderJournal()
     private val clock = FixedClock.atNoon(TODAY)
+    private val plans = PlanReminders(settings, diary, clock)
 
     @Test
     fun `un rappel qui a a dire notifie, et replanifie`() = runTest {
@@ -48,8 +57,54 @@ class ReminderWorkerTest {
         assertEquals(1, planned.size)
         val posted = shadowOf(notifications).allNotifications
         assertEquals(1, posted.size)
-        assertEquals(ReminderWorker.CHANNEL_ID, posted.single().channelId)
-        assertTrue("le canal existe", notifications.getNotificationChannel(ReminderWorker.CHANNEL_ID) != null)
+        assertEquals("hexavore.meals", posted.single().channelId)
+        assertTrue("les canaux existent", notifications.getNotificationChannel("hexavore.streak") != null)
+        assertEquals(listOf(Reminder.LUNCH), journal.posts().map { it.reminder })
+    }
+
+    @Test
+    fun `l'ancien canal unique disparait`() = runTest {
+        shadowOf(application).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        notifications.createNotificationChannel(
+            NotificationChannel("hexavore.reminders", "ancien", NotificationManager.IMPORTANCE_DEFAULT),
+        )
+
+        run(Reminder.LUNCH)
+
+        assertEquals(null, notifications.getNotificationChannel("hexavore.reminders"))
+    }
+
+    @Test
+    fun `ignore sept fois, il annonce sa pause dans son canal`() = runTest {
+        shadowOf(application).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        listOf(15L, 14L, 13L, 11L, 9L, 7L, 5L).forEach {
+            journal.posted(Reminder.LUNCH, clock.now().minusSeconds(it * DAY))
+        }
+
+        run(Reminder.LUNCH)
+
+        assertEquals(1, shadowOf(notifications).allNotifications.size)
+        assertEquals(8, journal.posts().size)
+    }
+
+    @Test
+    fun `une notification touchee dit quel rappel l'a ouverte`() = runTest {
+        shadowOf(application).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        // Ce module n'a pas d'activite : un lanceur pour le test.
+        val launcher = ComponentName(application, "app.hexavore.Lanceur")
+        shadowOf(application.packageManager).apply {
+            addActivityIfNotPresent(launcher)
+            addIntentFilterForActivity(
+                launcher,
+                IntentFilter(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_LAUNCHER) },
+            )
+        }
+
+        run(Reminder.DINNER)
+
+        val intent = shadowOf(shadowOf(notifications).allNotifications.single().contentIntent).savedIntent
+        assertEquals(Reminder.DINNER, ReminderIntents.touched(intent))
+        assertEquals(null, ReminderIntents.touched(Intent()))
     }
 
     @Test
@@ -71,6 +126,7 @@ class ReminderWorkerTest {
 
         assertEquals(1, planned.size)
         assertEquals(0, shadowOf(notifications).allNotifications.size)
+        assertEquals("rien n'est parti, rien n'est ecrit", emptyList<Any>(), journal.posts())
     }
 
     @Test
@@ -93,18 +149,23 @@ class ReminderWorkerTest {
             ReminderWorker(
                 context = context,
                 parameters = parameters,
-                shouldRemind = ShouldRemind(diary, settings, clock),
-                settings = settings,
-                scheduler = object : ReminderScheduler {
-                    override suspend fun reschedule(setup: ReminderSetup) {
-                        planned += setup
-                    }
-                },
+                shouldRemind = ShouldRemind(diary, plans, journal, clock),
+                reschedule = RescheduleReminders(
+                    plans,
+                    object : ReminderScheduler {
+                        override suspend fun reschedule(schedule: Map<Reminder, LocalTime>) {
+                            planned += schedule
+                        }
+                    },
+                ),
+                journal = journal,
+                clock = clock,
                 look = NotificationLook(icon = android.R.drawable.ic_dialog_info, color = android.R.color.black),
             )
     }
 
     private companion object {
         val TODAY: LocalDate = LocalDate.of(2026, 3, 15)
+        const val DAY = 24 * 3600L
     }
 }

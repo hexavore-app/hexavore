@@ -1,10 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <!-- One channel for all four reminders. Four would let you mute lunch without
-         muting dinner, which the app's own settings already do better. -->
-    <string name="reminder_channel">Meal reminders</string>
-    <string name="reminder_channel_description">A nudge when you forget a meal, and one in the evening if your streak is at stake.</string>
+    <!-- One channel per subject, which Android's settings mute one by one. Each meal
+         can already be muted in the app's own settings. -->
+    <string name="reminder_channel_meals">Meals</string>
+    <string name="reminder_channel_meals_description">A nudge when you forget a meal.</string>
+    <string name="reminder_channel_streak">Streak</string>
+    <string name="reminder_channel_streak_description">A nudge in the evening if your streak is at stake.</string>
+
+    <!-- Said once, when a reminder has been ignored seven times: it then stays quiet
+         until that meal is logged. What grows is speaking, without reproach. -->
+    <string name="reminder_pause_title">Taking a break</string>
+    <string name="reminder_pause_breakfast_body">I\'ll stop reminding you about breakfast for now. I\'ll be back as soon as you log one.</string>
+    <string name="reminder_pause_lunch_body">I\'ll stop reminding you about lunch for now. I\'ll be back as soon as you log one.</string>
+    <string name="reminder_pause_dinner_body">I\'ll stop reminding you about dinner for now. I\'ll be back as soon as you log one.</string>
+    <string name="reminder_pause_streak_body">I\'ll stop reminding you about your streak for now. I\'ll be back as soon as you log a dish.</string>
 
     <!-- Each one only rings when it still has something to say: the lunch reminder
          stays quiet once lunch is logged. -->
