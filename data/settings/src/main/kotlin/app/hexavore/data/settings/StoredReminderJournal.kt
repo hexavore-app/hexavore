@@ -41,14 +41,18 @@ internal class StoredReminderJournal(
 
     private fun parse(line: String): ReminderPost? {
         val parts = line.split(SEPARATOR)
-        val reminder = Reminder.entries.firstOrNull { it.name == parts.getOrNull(NAME) } ?: return null
-        val millis = parts.getOrNull(AT)?.toLongOrNull() ?: return null
-        return ReminderPost(
-            reminder = reminder,
-            at = Instant.ofEpochMilli(millis),
-            opened = parts.getOrNull(OPENED) == YES,
-            line = ReminderLine.entries.firstOrNull { it.name == parts.getOrNull(LINE) },
-        )
+        val reminder = Reminder.entries.firstOrNull { it.name == parts.getOrNull(NAME) }
+        val millis = parts.getOrNull(AT)?.toLongOrNull()
+        return if (reminder == null || millis == null) {
+            null
+        } else {
+            ReminderPost(
+                reminder = reminder,
+                at = Instant.ofEpochMilli(millis),
+                opened = parts.getOrNull(OPENED) == YES,
+                line = ReminderLine.entries.firstOrNull { it.name == parts.getOrNull(LINE) },
+            )
+        }
     }
 
     private fun write(posts: List<ReminderPost>) = preferences.edit {
