@@ -16,18 +16,72 @@
     <string name="reminder_pause_dinner_body">Je ne te rappelle plus le dîner pour l\'instant. Je reviens dès que tu en notes un.</string>
     <string name="reminder_pause_streak_body">Je ne te rappelle plus ta série pour l\'instant. Je reviens dès que tu notes un plat.</string>
 
-    <!-- Chacun ne sonne que s\'il a encore quelque chose à dire : le rappel du déjeuner
-         se tait dès que le déjeuner est noté. -->
-    <string name="reminder_breakfast_title">Petit-déjeuner ?</string>
-    <string name="reminder_breakfast_body">Rien de noté ce matin. Tu as mangé quoi ?</string>
-    <string name="reminder_lunch_title">Déjeuner ?</string>
-    <string name="reminder_lunch_body">Une phrase suffit, Hexavore fait le reste.</string>
-    <string name="reminder_dinner_title">Dîner ?</string>
-    <string name="reminder_dinner_body">La journée se termine. Un dernier repas à noter ?</string>
+    <!-- Ce qui pousse parle, à la première personne, même voix pour l\'arbre et le
+         cristal : seuls « feuille » et « facette » changent. Plusieurs phrases par rappel,
+         jamais deux fois de suite la même. Jamais le poids, jamais de reproche, jamais un
+         bravo pour un déficit. %1$s : le plat d\'hier au même moment. %1$d : les calories
+         qui restent, seulement quand il en reste. -->
+    <string name="reminder_breakfast_hello_title">Bonjour !</string>
+    <string name="reminder_breakfast_hello_body">Je me réveille avec toi. Ton petit-déjeuner, on le note ?</string>
+    <string name="reminder_breakfast_sentence_title">Et ce petit-déjeuner ?</string>
+    <string name="reminder_breakfast_sentence_body">Une phrase suffit, je pousse avec.</string>
+    <string name="reminder_breakfast_again_title">Bonjour !</string>
+    <string name="reminder_breakfast_again_body">%1$s, comme hier ?</string>
+    <string name="reminder_breakfast_grow_title">Bonjour !</string>
+    <string name="reminder_breakfast_grow_body_plant">Note ton petit-déjeuner, et je gagne une feuille.</string>
+    <string name="reminder_breakfast_grow_body_crystal">Note ton petit-déjeuner, et je gagne une facette.</string>
 
-    <!-- Le seul qui parle de la progression, et le seul qui ait quelque chose à perdre.
-         Toujours sans reproche : il dit ce qui est en jeu, pas ce qu\'on a manqué. -->
-    <string name="reminder_streak_title">Ta série est en jeu !</string>
-    <string name="reminder_streak_body">Rien de noté aujourd\'hui. Un seul plat suffit pour la garder.</string>
+    <string name="reminder_lunch_sentence_title">Et ce déjeuner ?</string>
+    <string name="reminder_lunch_sentence_body">Une phrase suffit, je pousse avec.</string>
+    <string name="reminder_lunch_left_title">Et ce déjeuner ?</string>
+    <string name="reminder_lunch_left_body">Il te reste %1$d kcal pour la journée. Une phrase suffit, je pousse avec.</string>
+    <string name="reminder_lunch_again_title">Déjeuner ?</string>
+    <string name="reminder_lunch_again_body">%1$s, comme hier ?</string>
+    <string name="reminder_lunch_grow_title">Pause de midi</string>
+    <string name="reminder_lunch_grow_body_plant">Note ton déjeuner, et je gagne une feuille.</string>
+    <string name="reminder_lunch_grow_body_crystal">Note ton déjeuner, et je gagne une facette.</string>
+
+    <string name="reminder_dinner_last_title">Dernier repas du jour</string>
+    <string name="reminder_dinner_last_body">Un dernier plat à noter, et je passe une nuit tranquille.</string>
+    <string name="reminder_dinner_left_title">Dernier repas du jour</string>
+    <string name="reminder_dinner_left_body">Il te reste %1$d kcal. Une phrase suffit, je m\'occupe du reste.</string>
+    <string name="reminder_dinner_again_title">Dernier repas du jour</string>
+    <string name="reminder_dinner_again_body">%1$s, comme hier, ou autre chose ce soir ?</string>
+    <string name="reminder_dinner_grow_title">Et ce dîner ?</string>
+    <string name="reminder_dinner_grow_body_plant">Note-le, et je gagne une feuille avant la nuit.</string>
+    <string name="reminder_dinner_grow_body_crystal">Note-le, et je gagne une facette avant la nuit.</string>
+
+    <!-- La série ne sonne que si la journée est vide : chaque phrase le dit, dîner
+         compris, puisqu\'un soir vide le rappel du dîner lui laisse la place. Jamais le
+         joker, même un soir où il couvre la série. -->
+    <plurals name="reminder_streak_together_title">
+        <item quantity="one">%d jour qu\'on pousse ensemble</item>
+        <item quantity="other">%d jours qu\'on pousse ensemble</item>
+    </plurals>
+    <string name="reminder_streak_together_body">Rien de noté aujourd\'hui, pas même le dîner. Un seul plat, et on continue.</string>
+    <string name="reminder_streak_next_title">On garde le rythme ?</string>
+    <plurals name="reminder_streak_next_body">
+        <item quantity="one">Ton dîner, ou n\'importe quel plat du jour, et on passe à %d jour.</item>
+        <item quantity="other">Ton dîner, ou n\'importe quel plat du jour, et on passe à %d jours.</item>
+    </plurals>
+    <string name="reminder_streak_tonight_title">Je t\'attends ce soir</string>
+    <plurals name="reminder_streak_tonight_body">
+        <item quantity="one">%d jour d\'affilée, et rien de noté aujourd\'hui, même pas le dîner. Un plat suffit.</item>
+        <item quantity="other">%d jours d\'affilée, et rien de noté aujourd\'hui, même pas le dîner. Un plat suffit.</item>
+    </plurals>
+
+    <!-- Sur l\'écran verrouillé : ni plat, ni chiffre. Le texte entier une fois
+         déverrouillé. -->
+    <string name="reminder_public_breakfast">Petit-déjeuner à noter</string>
+    <string name="reminder_public_lunch">Déjeuner à noter</string>
+    <string name="reminder_public_dinner">Dîner à noter</string>
+    <string name="reminder_public_streak">Ta série t\'attend</string>
+
+    <!-- Les boutons. « Noter » ouvre l\'accueil, la barre de saisie prête ; « Photo »
+         l\'appareil photo, seulement avec une clé d\'IA ; « Comme hier » la validation
+         préremplie du plat d\'hier, jamais un enregistrement direct. -->
+    <string name="reminder_action_note">Noter</string>
+    <string name="reminder_action_photo">Photo</string>
+    <string name="reminder_action_again">Comme hier</string>
 
 </resources>

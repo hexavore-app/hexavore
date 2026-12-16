@@ -3,7 +3,9 @@ package app.hexavore
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -17,11 +19,13 @@ import app.hexavore.feature.entry.EntryDestination
 import app.hexavore.feature.entry.entryScreen
 import app.hexavore.feature.entry.keptUnderEntry
 import app.hexavore.feature.entry.navigateToEntry
+import app.hexavore.feature.entry.navigateToEntryAgain
 import app.hexavore.feature.entry.navigateToEntryFor
 import app.hexavore.feature.entry.navigateToEntryForFavorite
 import app.hexavore.feature.entry.navigateToEntryForProposal
 import app.hexavore.feature.entry.navigateToEntryForScan
 import app.hexavore.feature.entry.navigateToFavoriteEditor
+import app.hexavore.feature.home.EntryRequest
 import app.hexavore.feature.home.HomeDestination
 import app.hexavore.feature.home.HomeRoutes
 import app.hexavore.feature.home.homeScreen
@@ -43,21 +47,32 @@ import app.hexavore.feature.settings.navigateToSettings
 import app.hexavore.feature.settings.settingsScreens
 import app.hexavore.feature.weight.navigateToWeight
 import app.hexavore.feature.weight.weightScreen
+import app.hexavore.integration.reminders.ReminderAction
+import app.hexavore.integration.reminders.ReminderTap
 
 /**
  * Le graphe de navigation, dans `:app`, le seul module qui connaît tous les autres. Routes
  * typées : un argument oublié ne compile pas.
  */
 @Composable
-fun HexavoreNavHost(modifier: Modifier = Modifier, viewModel: StartDestinationViewModel = hiltViewModel()) {
+fun HexavoreNavHost(
+    modifier: Modifier = Modifier,
+    /** Le bouton d'un rappel touché, à suivre une fois ; ignoré avant la fin de l'onboarding. */
+    reminderTap: ReminderTap? = null,
+    onReminderTapHandled: () -> Unit = {},
+    viewModel: StartDestinationViewModel = hiltViewModel(),
+) {
     val start by viewModel.destination.collectAsStateWithLifecycle()
 
     // Rien tant qu'on ne sait pas : pas d'accueil qui saute vers l'onboarding.
     val destination = start ?: return
+    val onboarding = destination == StartDestination.ONBOARDING
 
     HexavoreNavHost(
-        startDestination = if (destination == StartDestination.ONBOARDING) OnboardingDestination else HomeDestination,
+        startDestination = if (onboarding) OnboardingDestination else HomeDestination,
         modifier = modifier,
+        reminderTap = reminderTap.takeUnless { onboarding },
+        onReminderTapHandled = onReminderTapHandled,
     )
 }
 
@@ -66,8 +81,27 @@ fun HexavoreNavHost(modifier: Modifier = Modifier, viewModel: StartDestinationVi
  * ensuite.
  */
 @Composable
-private fun HexavoreNavHost(startDestination: Any, modifier: Modifier = Modifier) {
+private fun HexavoreNavHost(
+    startDestination: Any,
+    modifier: Modifier = Modifier,
+    reminderTap: ReminderTap? = null,
+    onReminderTapHandled: () -> Unit = {},
+) {
     val navController = rememberNavController()
+    val entryRequest = remember { EntryRequest() }
+
+    // Un bouton de rappel part toujours de l'accueil : retour en arriere compris.
+    LaunchedEffect(reminderTap) {
+        val tap = reminderTap ?: return@LaunchedEffect
+        if (tap.action != ReminderAction.OPEN) navController.replaceWithHome()
+        when (tap.action) {
+            ReminderAction.OPEN -> Unit
+            ReminderAction.NOTE -> entryRequest.request()
+            ReminderAction.PHOTO -> navController.navigateToAnalyse(shoot = true)
+            ReminderAction.AGAIN -> tap.dish?.let(navController::navigateToEntryAgain)
+        }
+        onReminderTapHandled()
+    }
 
     NavHost(
         navController = navController,
@@ -77,6 +111,7 @@ private fun HexavoreNavHost(startDestination: Any, modifier: Modifier = Modifier
         exitTransition = { keptUnderEntry(otherwise = fadeOut(tween(NAV_FADE_MILLIS))) },
     ) {
         homeScreen(
+            entryRequest = entryRequest,
             routes = HomeRoutes(
                 // Le bouton ouvre la recherche, qui porte la saisie manuelle.
                 onAddDish = { navController.navigateToSearch() },

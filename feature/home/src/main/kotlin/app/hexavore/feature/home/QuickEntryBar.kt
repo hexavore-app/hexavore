@@ -34,11 +34,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
@@ -81,6 +84,19 @@ internal fun QuickEntryBar(
     var round by rememberSaveable { mutableIntStateOf(0) }
     val keyboard = LocalSoftwareKeyboardController.current
 
+    val focus = remember { FocusRequester() }
+    // Demandee par un rappel : le champ prend la main, ou le menu s'ouvre sans cle.
+    LaunchedEffect(entry.request.pending, aiConfigured) {
+        if (!entry.request.pending || aiConfigured == null) return@LaunchedEffect
+        if (aiConfigured) {
+            runCatching { focus.requestFocus() }
+            keyboard?.show()
+        } else {
+            menuOpen = true
+        }
+        entry.request.handled()
+    }
+
     LaunchedEffect(state.proposed) {
         if (!state.proposed) return@LaunchedEffect
         text = ""
@@ -116,6 +132,7 @@ internal fun QuickEntryBar(
                     entry.onSend(text)
                 },
                 onExplain = { explaining = true },
+                focus = focus,
                 // Les ancres du tour guide.
                 modifier = Modifier.weight(1f).tourAnchorOrNot(anchors, TourTarget.FIELD),
             )
@@ -195,6 +212,7 @@ private fun FieldSlot(
     onValueChange: (String) -> Unit,
     onSend: () -> Unit,
     onExplain: () -> Unit,
+    focus: FocusRequester,
     modifier: Modifier = Modifier,
 ) {
     Box(modifier = modifier) {
@@ -203,7 +221,13 @@ private fun FieldSlot(
             LockedField(onClick = onExplain)
         } else {
             key(round) {
-                MealField(initial = text, analysing = analysing, onValueChange = onValueChange, onSend = onSend)
+                MealField(
+                    initial = text,
+                    analysing = analysing,
+                    onValueChange = onValueChange,
+                    onSend = onSend,
+                    focus = focus,
+                )
             }
         }
     }
@@ -236,7 +260,13 @@ private fun ShootAction(aiConfigured: Boolean?, onShoot: () -> Unit, onExplain: 
 
 /** Le champ et la touche « envoyer » du clavier, doublée d'un bouton. */
 @Composable
-private fun MealField(initial: String, analysing: Boolean, onValueChange: (String) -> Unit, onSend: () -> Unit) {
+private fun MealField(
+    initial: String,
+    analysing: Boolean,
+    onValueChange: (String) -> Unit,
+    onSend: () -> Unit,
+    focus: FocusRequester,
+) {
     var written by rememberSaveable { mutableStateOf(initial) }
 
     DraftTextField(
@@ -246,7 +276,7 @@ private fun MealField(initial: String, analysing: Boolean, onValueChange: (Strin
             onValueChange(it)
         },
         label = stringResource(R.string.home_describe_label),
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().focusRequester(focus),
         // Une ligne au repos, quatre au plus.
         maxLines = TEXT_LINES,
         imeAction = ImeAction.Send,

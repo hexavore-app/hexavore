@@ -64,7 +64,7 @@ import java.time.LocalDate
 
 /** L'accueil, branché sur le graphe d'injection. */
 @Composable
-fun HomeRoute(routes: HomeRoutes) {
+fun HomeRoute(routes: HomeRoutes, entryRequest: EntryRequest = EntryRequest()) {
     // La question des notifications, une fois, pour qui n'a pas vu l'onboarding la poser.
     FirstRunNotificationRequest()
     // Une seule fois, apres un plantage.
@@ -117,7 +117,7 @@ fun HomeRoute(routes: HomeRoutes) {
         onBackToToday = { viewModel.onSelectDay(null) },
         onSelectDay = viewModel::onSelectDay,
         notices = notices,
-        entry = quickEntryPanel(routes.onProposal),
+        entry = quickEntryPanel(routes.onProposal, entryRequest),
         progress = progress,
         calendar = calendarSlot(calendar, day, marks, viewModel::onSelectDay, calendarViewModel::onVisibleMonth),
         // Construites la ou elles sont decrites.

@@ -1,6 +1,10 @@
 package app.hexavore.feature.home
 
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import app.hexavore.domain.diary.DishId
@@ -39,6 +43,25 @@ data class HomeRoutes(
  * Declare l'accueil. Une seule destination : il porte une date, et changer de jour ne
  * navigue pas.
  */
-fun NavGraphBuilder.homeScreen(routes: HomeRoutes) {
-    composable<HomeDestination> { HomeRoute(routes = routes) }
+fun NavGraphBuilder.homeScreen(routes: HomeRoutes, entryRequest: EntryRequest = EntryRequest()) {
+    composable<HomeDestination> { HomeRoute(routes = routes, entryRequest = entryRequest) }
+}
+
+/**
+ * Une demande venue d'ailleurs (le bouton « Noter » d'un rappel) : ouvrir la barre de
+ * saisie, une fois. Sans clé d'IA, le champ est verrouillé : c'est le menu « + » qui s'ouvre.
+ * Un état observé, pas une valeur : le graphe de navigation ne se reconstruit pas.
+ */
+@Stable
+class EntryRequest {
+    var pending: Boolean by mutableStateOf(false)
+        private set
+
+    fun request() {
+        pending = true
+    }
+
+    internal fun handled() {
+        pending = false
+    }
 }

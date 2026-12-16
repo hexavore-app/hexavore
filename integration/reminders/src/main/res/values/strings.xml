@@ -16,18 +16,71 @@
     <string name="reminder_pause_dinner_body">I\'ll stop reminding you about dinner for now. I\'ll be back as soon as you log one.</string>
     <string name="reminder_pause_streak_body">I\'ll stop reminding you about your streak for now. I\'ll be back as soon as you log a dish.</string>
 
-    <!-- Each one only rings when it still has something to say: the lunch reminder
-         stays quiet once lunch is logged. -->
-    <string name="reminder_breakfast_title">Breakfast?</string>
-    <string name="reminder_breakfast_body">Nothing logged this morning. What did you have?</string>
-    <string name="reminder_lunch_title">Lunch?</string>
-    <string name="reminder_lunch_body">One sentence is enough, Hexavore does the rest.</string>
-    <string name="reminder_dinner_title">Dinner?</string>
-    <string name="reminder_dinner_body">Day\'s nearly done. One last meal to log?</string>
+    <!-- What grows is speaking, in the first person, the same voice for the tree and
+         the crystal: only "leaf" and "facet" change. Several lines per reminder, never
+         the same one twice in a row. Never the weight, never a reproach, never praise
+         for a deficit. %1$s: yesterday's dish at the same time. %1$d: the calories left,
+         only when some are left. -->
+    <string name="reminder_breakfast_hello_title">Morning!</string>
+    <string name="reminder_breakfast_hello_body">I\'m waking up with you. Shall we log your breakfast?</string>
+    <string name="reminder_breakfast_sentence_title">What about breakfast?</string>
+    <string name="reminder_breakfast_sentence_body">One sentence is enough, I grow with it.</string>
+    <string name="reminder_breakfast_again_title">Morning!</string>
+    <string name="reminder_breakfast_again_body">%1$s, like yesterday?</string>
+    <string name="reminder_breakfast_grow_title">Morning!</string>
+    <string name="reminder_breakfast_grow_body_plant">Log your breakfast and I\'ll gain a leaf.</string>
+    <string name="reminder_breakfast_grow_body_crystal">Log your breakfast and I\'ll gain a facet.</string>
 
-    <!-- The only one that speaks of progress, and the only one with something to
-         lose. Still no reproach: it says what is at stake, not what was missed. -->
-    <string name="reminder_streak_title">Your streak is at stake!</string>
-    <string name="reminder_streak_body">Nothing logged today. One meal keeps it going.</string>
+    <string name="reminder_lunch_sentence_title">What about lunch?</string>
+    <string name="reminder_lunch_sentence_body">One sentence is enough, I grow with it.</string>
+    <string name="reminder_lunch_left_title">What about lunch?</string>
+    <string name="reminder_lunch_left_body">You have %1$d kcal left for the day. One sentence is enough, I grow with it.</string>
+    <string name="reminder_lunch_again_title">Lunch?</string>
+    <string name="reminder_lunch_again_body">%1$s, like yesterday?</string>
+    <string name="reminder_lunch_grow_title">Lunch break</string>
+    <string name="reminder_lunch_grow_body_plant">Log your lunch and I\'ll gain a leaf.</string>
+    <string name="reminder_lunch_grow_body_crystal">Log your lunch and I\'ll gain a facet.</string>
+
+    <string name="reminder_dinner_last_title">Last meal of the day</string>
+    <string name="reminder_dinner_last_body">One last dish to log, and I\'ll rest easy tonight.</string>
+    <string name="reminder_dinner_left_title">Last meal of the day</string>
+    <string name="reminder_dinner_left_body">You have %1$d kcal left. One sentence is enough, I\'ll handle the rest.</string>
+    <string name="reminder_dinner_again_title">Last meal of the day</string>
+    <string name="reminder_dinner_again_body">%1$s, like yesterday, or something else tonight?</string>
+    <string name="reminder_dinner_grow_title">What about dinner?</string>
+    <string name="reminder_dinner_grow_body_plant">Log it and I\'ll gain a leaf before nightfall.</string>
+    <string name="reminder_dinner_grow_body_crystal">Log it and I\'ll gain a facet before nightfall.</string>
+
+    <!-- The streak only rings when the day is empty: each line says so, dinner
+         included, since on an empty evening the dinner reminder gives way to it. Never
+         the joker, even on an evening it covers the streak. -->
+    <plurals name="reminder_streak_together_title">
+        <item quantity="one">%d day growing together</item>
+        <item quantity="other">%d days growing together</item>
+    </plurals>
+    <string name="reminder_streak_together_body">Nothing logged today, not even dinner. One dish and we keep going.</string>
+    <string name="reminder_streak_next_title">Keep the rhythm?</string>
+    <plurals name="reminder_streak_next_body">
+        <item quantity="one">Your dinner, or any dish today, and we reach %d day.</item>
+        <item quantity="other">Your dinner, or any dish today, and we reach %d days.</item>
+    </plurals>
+    <string name="reminder_streak_tonight_title">I\'m waiting for you tonight</string>
+    <plurals name="reminder_streak_tonight_body">
+        <item quantity="one">%d day in a row, and nothing logged today, not even dinner. One dish is enough.</item>
+        <item quantity="other">%d days in a row, and nothing logged today, not even dinner. One dish is enough.</item>
+    </plurals>
+
+    <!-- On the lock screen: no dish, no number. The full text once unlocked. -->
+    <string name="reminder_public_breakfast">Breakfast to log</string>
+    <string name="reminder_public_lunch">Lunch to log</string>
+    <string name="reminder_public_dinner">Dinner to log</string>
+    <string name="reminder_public_streak">Your streak is waiting</string>
+
+    <!-- The buttons. "Log" opens home with the entry bar ready; "Photo" the camera,
+         only with an AI key; "Like yesterday" the pre-filled check of yesterday's dish,
+         never a direct save. -->
+    <string name="reminder_action_note">Log</string>
+    <string name="reminder_action_photo">Photo</string>
+    <string name="reminder_action_again">Like yesterday</string>
 
 </resources>

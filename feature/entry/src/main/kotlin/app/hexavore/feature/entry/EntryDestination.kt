@@ -25,6 +25,8 @@ data class EntryDestination(
     val foodId: String? = null,
     /** Le favori à rejouer, quand la saisie part de la liste des favoris. */
     val favoriteId: String? = null,
+    /** Un plat passé à noter de nouveau aujourd'hui, depuis « Comme hier » d'un rappel. */
+    val againDishId: String? = null,
     /**
      * La fiche d'un produit scanné, déjà au catalogue. À part de [foodId] parce que la
      * source du plat diffère (`BARCODE`).
@@ -54,6 +56,9 @@ data class EntryDestination(
         /** Idem, pour le favori qu'une saisie rejoue. */
         internal val FAVORITE_ID: String = EntryDestination::favoriteId.name
 
+        /** Idem, pour le plat qu'une saisie reprend comme neuf. */
+        internal val AGAIN_DISH_ID: String = EntryDestination::againDishId.name
+
         /** Idem, pour le mode qui modifie le favori au lieu de le rejouer. */
         internal val EDITING_FAVORITE: String = EntryDestination::editingFavorite.name
 
@@ -80,6 +85,11 @@ fun NavController.navigateToEntry(dishId: DishId? = null) {
 /** Ouvre une saisie neuve, préremplie depuis une fiche d'aliment. */
 fun NavController.navigateToEntryForFavorite(favoriteId: FavoriteDishId) {
     navigate(EntryDestination(favoriteId = favoriteId.value))
+}
+
+/** Ouvre une saisie neuve, préremplie du plat donné : on valide, rien ne s'écrit seul. */
+fun NavController.navigateToEntryAgain(dishId: DishId) {
+    navigate(EntryDestination(againDishId = dishId.value))
 }
 
 /** Ouvre le favori lui-même, pour le corriger. */

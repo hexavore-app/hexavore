@@ -2,6 +2,7 @@ package app.hexavore.data.settings
 
 import app.hexavore.domain.reminder.Reminder
 import app.hexavore.domain.reminder.ReminderJournal
+import app.hexavore.domain.reminder.ReminderLine
 import app.hexavore.domain.reminder.ReminderPost
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -23,6 +24,15 @@ abstract class ReminderJournalContract {
             listOf(ReminderPost(Reminder.BREAKFAST, AT), ReminderPost(Reminder.LUNCH, AT.plusSeconds(60))),
             journal.posts(),
         )
+    }
+
+    @Test
+    fun `la phrase dite se relit, l'annonce de pause n'en a pas`() = runBlocking {
+        val journal = journal()
+        journal.posted(Reminder.LUNCH, AT, ReminderLine.LUNCH_LEFT)
+        journal.posted(Reminder.LUNCH, AT.plusSeconds(60))
+
+        assertEquals(listOf(ReminderLine.LUNCH_LEFT, null), journal.posts().map { it.line })
     }
 
     @Test

@@ -46,4 +46,17 @@ class GetDishDraft(private val diary: DiaryRepository, private val ids: IdGenera
             },
         )
     }
+
+    /**
+     * Le même plat, à noter de nouveau aujourd'hui (« Comme hier ») : un brouillon neuf, que
+     * la validation enregistre comme un nouveau plat. Comme une copie : sans lien de favori.
+     */
+    suspend fun again(dishId: DishId): EntryDraft? = invoke(dishId)?.let { draft ->
+        draft.copy(
+            dishId = null,
+            date = clock.today(),
+            favoriteId = null,
+            lines = draft.lines.map { it.copy(entryId = null) },
+        )
+    }
 }
