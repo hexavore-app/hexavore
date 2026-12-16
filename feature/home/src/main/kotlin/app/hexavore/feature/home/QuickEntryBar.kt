@@ -77,11 +77,6 @@ internal fun QuickEntryBar(
     val state = entry.state
     var menuOpen by rememberSaveable { mutableStateOf(false) }
     var explaining by rememberSaveable { mutableStateOf(false) }
-    var text by rememberSaveable { mutableStateOf("") }
-
-    // Le numero qui reconstruit le champ, donc le vide, a un envoi reussi seulement : un
-    // echec garde la phrase.
-    var round by rememberSaveable { mutableIntStateOf(0) }
     val keyboard = LocalSoftwareKeyboardController.current
 
     val focus = remember { FocusRequester() }
@@ -95,12 +90,6 @@ internal fun QuickEntryBar(
             menuOpen = true
         }
         entry.request.handled()
-    }
-
-    LaunchedEffect(state.proposed) {
-        if (!state.proposed) return@LaunchedEffect
-        text = ""
-        round++
     }
 
     EntryLayers(
@@ -123,14 +112,8 @@ internal fun QuickEntryBar(
         ) {
             FieldSlot(
                 aiConfigured = aiConfigured,
-                round = round,
-                text = text,
-                analysing = state.analysing,
-                onValueChange = { text = it },
-                onSend = {
-                    keyboard?.hide()
-                    entry.onSend(text)
-                },
+                state = state,
+                onSend = entry.onSend,
                 onExplain = { explaining = true },
                 focus = focus,
                 // Les ancres du tour guide.
@@ -206,15 +189,24 @@ private fun EntryLayers(
 @Composable
 private fun FieldSlot(
     aiConfigured: Boolean?,
-    round: Int,
-    text: String,
-    analysing: Boolean,
-    onValueChange: (String) -> Unit,
-    onSend: () -> Unit,
+    state: QuickEntryUiState,
+    onSend: (String) -> Unit,
     onExplain: () -> Unit,
     focus: FocusRequester,
     modifier: Modifier = Modifier,
 ) {
+    var text by rememberSaveable { mutableStateOf("") }
+    // Le numero qui reconstruit le champ, donc le vide, a un envoi reussi seulement : un
+    // echec garde la phrase.
+    var round by rememberSaveable { mutableIntStateOf(0) }
+    val keyboard = LocalSoftwareKeyboardController.current
+
+    LaunchedEffect(state.proposed) {
+        if (!state.proposed) return@LaunchedEffect
+        text = ""
+        round++
+    }
+
     Box(modifier = modifier) {
         // `== false` : tant qu'on ne sait pas, le champ normal.
         if (aiConfigured == false) {
@@ -223,9 +215,12 @@ private fun FieldSlot(
             key(round) {
                 MealField(
                     initial = text,
-                    analysing = analysing,
-                    onValueChange = onValueChange,
-                    onSend = onSend,
+                    analysing = state.analysing,
+                    onValueChange = { text = it },
+                    onSend = {
+                        keyboard?.hide()
+                        onSend(text)
+                    },
                     focus = focus,
                 )
             }
