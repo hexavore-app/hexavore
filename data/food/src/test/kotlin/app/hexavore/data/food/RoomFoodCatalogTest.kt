@@ -88,7 +88,7 @@ class RoomFoodCatalogTest : FoodCatalogContract() {
         val ligne = livree(CODE_AVEC_TITRE)
 
         checkNotNull(ligne) { "le code $CODE_AVEC_TITRE n'est plus dans la table livree : la fixture est perimee" }
-        assertEquals("Cuisse de poulet rotie", ligne.shortName)
+        assertEquals("Poulet viande rôtie/cuite au four", ligne.shortName)
         assertEquals("le libelle d'origine ne bouge pas", "Poulet, cuisse, viande rôtie/cuite au four", ligne.name)
     }
 
