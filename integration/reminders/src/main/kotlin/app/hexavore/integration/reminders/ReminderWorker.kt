@@ -47,10 +47,10 @@ internal class ReminderWorker @AssistedInject constructor(
         reschedule()
 
         val ring = shouldRemind(reminder)
-        if (ring == Ring.SILENT) return Result.success()
-
-        val message = compose(reminder, ring)
-        if (notify(message)) journal.posted(reminder, clock.now(), message.line)
+        if (ring != Ring.SILENT) {
+            val message = compose(reminder, ring)
+            if (notify(message)) journal.posted(reminder, clock.now(), message.line)
+        }
         return Result.success()
     }
 
@@ -112,7 +112,10 @@ internal class ReminderWorker @AssistedInject constructor(
     }
 }
 
-/** Les boutons : « Noter » toujours, « Photo » avec une clé d'IA, « Comme hier » s'il y a un plat d'hier. Rien sur une pause. */
+/**
+ * Les boutons : « Noter » toujours, « Photo » avec une clé d'IA, « Comme hier » s'il y a un
+ * plat d'hier. Rien sur une pause.
+ */
 private fun actions(message: ReminderMessage): List<Pair<Int, ReminderTap>> {
     if (message.line == null) return emptyList()
     val reminder = message.reminder

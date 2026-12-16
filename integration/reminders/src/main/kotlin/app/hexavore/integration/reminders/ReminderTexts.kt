@@ -6,51 +6,25 @@ import app.hexavore.domain.reminder.Reminder
 import app.hexavore.domain.reminder.ReminderLine
 import app.hexavore.domain.reminder.ReminderMessage
 
-/** Ce que dit un rappel : sa phrase, ou l'annonce de sa pause. Sans `else`, pour que rien ne manque. */
+/**
+ * Ce que dit un rappel : sa phrase, ou l'annonce de sa pause. Une ligne se traite dans la
+ * famille qui la porte (repas ou série). Les `when` sur une ligne n'ont pas de `else` : une
+ * ligne ajoutée ne compile pas tant qu'elle n'a pas de texte.
+ */
 internal object ReminderTexts {
-    fun title(context: Context, message: ReminderMessage): String {
-        val line = message.line ?: return context.getString(R.string.reminder_pause_title)
-        if (line == ReminderLine.STREAK_TOGETHER) {
-            return context.resources.getQuantityString(
-                R.plurals.reminder_streak_together_title,
-                message.streakDays,
-                message.streakDays,
-            )
-        }
-        return context.getString(titleOf(line))
+    fun title(context: Context, message: ReminderMessage): String = when (val line = message.line) {
+        null -> context.getString(R.string.reminder_pause_title)
+        ReminderLine.STREAK_TOGETHER -> context.resources.getQuantityString(
+            R.plurals.reminder_streak_together_title,
+            message.streakDays,
+            message.streakDays,
+        )
+        else -> context.getString(titleOf(line))
     }
 
-    fun body(context: Context, message: ReminderMessage): String {
-        val line = message.line ?: return context.getString(pauseOf(message.reminder))
-        val name = message.again?.name.orEmpty()
-        val left = message.kcalLeft ?: 0
-        val days = message.streakDays
-        val crystal = message.kind == GrowthKind.CRYSTAL
-        return when (line) {
-            ReminderLine.BREAKFAST_HELLO -> context.getString(R.string.reminder_breakfast_hello_body)
-            ReminderLine.BREAKFAST_SENTENCE -> context.getString(R.string.reminder_breakfast_sentence_body)
-            ReminderLine.BREAKFAST_AGAIN -> context.getString(R.string.reminder_breakfast_again_body, name)
-            ReminderLine.BREAKFAST_GROW -> context.getString(
-                if (crystal) R.string.reminder_breakfast_grow_body_crystal else R.string.reminder_breakfast_grow_body_plant,
-            )
-            ReminderLine.LUNCH_SENTENCE -> context.getString(R.string.reminder_lunch_sentence_body)
-            ReminderLine.LUNCH_LEFT -> context.getString(R.string.reminder_lunch_left_body, left)
-            ReminderLine.LUNCH_AGAIN -> context.getString(R.string.reminder_lunch_again_body, name)
-            ReminderLine.LUNCH_GROW -> context.getString(
-                if (crystal) R.string.reminder_lunch_grow_body_crystal else R.string.reminder_lunch_grow_body_plant,
-            )
-            ReminderLine.DINNER_LAST -> context.getString(R.string.reminder_dinner_last_body)
-            ReminderLine.DINNER_LEFT -> context.getString(R.string.reminder_dinner_left_body, left)
-            ReminderLine.DINNER_AGAIN -> context.getString(R.string.reminder_dinner_again_body, name)
-            ReminderLine.DINNER_GROW -> context.getString(
-                if (crystal) R.string.reminder_dinner_grow_body_crystal else R.string.reminder_dinner_grow_body_plant,
-            )
-            ReminderLine.STREAK_TOGETHER -> context.getString(R.string.reminder_streak_together_body)
-            ReminderLine.STREAK_NEXT ->
-                context.resources.getQuantityString(R.plurals.reminder_streak_next_body, days + 1, days + 1)
-            ReminderLine.STREAK_TONIGHT ->
-                context.resources.getQuantityString(R.plurals.reminder_streak_tonight_body, days, days)
-        }
+    fun body(context: Context, message: ReminderMessage): String = when (val line = message.line) {
+        null -> context.getString(pauseOf(message.reminder))
+        else -> bodyOf(context, line, message)
     }
 
     /** Pour l'écran verrouillé : ni plat, ni chiffre. */
@@ -63,7 +37,12 @@ internal object ReminderTexts {
         },
     )
 
-    private fun titleOf(line: ReminderLine): Int = when (line) {
+    private fun titleOf(line: ReminderLine): Int = when (line.reminder) {
+        Reminder.BREAKFAST, Reminder.LUNCH, Reminder.DINNER -> mealTitleOf(line)
+        Reminder.STREAK -> streakTitleOf(line)
+    }
+
+    private fun mealTitleOf(line: ReminderLine): Int = when (line) {
         ReminderLine.BREAKFAST_HELLO -> R.string.reminder_breakfast_hello_title
         ReminderLine.BREAKFAST_SENTENCE -> R.string.reminder_breakfast_sentence_title
         ReminderLine.BREAKFAST_AGAIN -> R.string.reminder_breakfast_again_title
@@ -76,10 +55,85 @@ internal object ReminderTexts {
         ReminderLine.DINNER_LEFT -> R.string.reminder_dinner_left_title
         ReminderLine.DINNER_AGAIN -> R.string.reminder_dinner_again_title
         ReminderLine.DINNER_GROW -> R.string.reminder_dinner_grow_title
+        ReminderLine.STREAK_TOGETHER, ReminderLine.STREAK_NEXT, ReminderLine.STREAK_TONIGHT ->
+            error("$line n'est pas une phrase de repas")
+    }
+
+    private fun streakTitleOf(line: ReminderLine): Int = when (line) {
         // Au pluriel, lu plus haut.
         ReminderLine.STREAK_TOGETHER -> R.plurals.reminder_streak_together_title
         ReminderLine.STREAK_NEXT -> R.string.reminder_streak_next_title
         ReminderLine.STREAK_TONIGHT -> R.string.reminder_streak_tonight_title
+        ReminderLine.BREAKFAST_HELLO, ReminderLine.BREAKFAST_SENTENCE, ReminderLine.BREAKFAST_AGAIN,
+        ReminderLine.BREAKFAST_GROW, ReminderLine.LUNCH_SENTENCE, ReminderLine.LUNCH_LEFT,
+        ReminderLine.LUNCH_AGAIN, ReminderLine.LUNCH_GROW, ReminderLine.DINNER_LAST,
+        ReminderLine.DINNER_LEFT, ReminderLine.DINNER_AGAIN, ReminderLine.DINNER_GROW,
+        ->
+            error("$line n'est pas une phrase de la série")
+    }
+
+    private fun bodyOf(context: Context, line: ReminderLine, message: ReminderMessage): String = when (line.reminder) {
+        Reminder.BREAKFAST, Reminder.LUNCH, Reminder.DINNER -> mealBody(
+            context = context,
+            line = line,
+            name = message.again?.name.orEmpty(),
+            left = message.kcalLeft ?: 0,
+            crystal = message.kind == GrowthKind.CRYSTAL,
+        )
+        Reminder.STREAK -> streakBody(context, line, message.streakDays)
+    }
+
+    private fun mealBody(context: Context, line: ReminderLine, name: String, left: Int, crystal: Boolean): String =
+        when (line) {
+            ReminderLine.BREAKFAST_HELLO -> context.getString(R.string.reminder_breakfast_hello_body)
+            ReminderLine.BREAKFAST_SENTENCE -> context.getString(R.string.reminder_breakfast_sentence_body)
+            ReminderLine.BREAKFAST_AGAIN -> context.getString(R.string.reminder_breakfast_again_body, name)
+            ReminderLine.BREAKFAST_GROW -> grow(
+                context,
+                crystal,
+                R.string.reminder_breakfast_grow_body_crystal,
+                R.string.reminder_breakfast_grow_body_plant,
+            )
+            ReminderLine.LUNCH_SENTENCE -> context.getString(R.string.reminder_lunch_sentence_body)
+            ReminderLine.LUNCH_LEFT -> context.getString(R.string.reminder_lunch_left_body, left)
+            ReminderLine.LUNCH_AGAIN -> context.getString(R.string.reminder_lunch_again_body, name)
+            ReminderLine.LUNCH_GROW -> grow(
+                context,
+                crystal,
+                R.string.reminder_lunch_grow_body_crystal,
+                R.string.reminder_lunch_grow_body_plant,
+            )
+            ReminderLine.DINNER_LAST -> context.getString(R.string.reminder_dinner_last_body)
+            ReminderLine.DINNER_LEFT -> context.getString(R.string.reminder_dinner_left_body, left)
+            ReminderLine.DINNER_AGAIN -> context.getString(R.string.reminder_dinner_again_body, name)
+            ReminderLine.DINNER_GROW -> grow(
+                context,
+                crystal,
+                R.string.reminder_dinner_grow_body_crystal,
+                R.string.reminder_dinner_grow_body_plant,
+            )
+            ReminderLine.STREAK_TOGETHER, ReminderLine.STREAK_NEXT, ReminderLine.STREAK_TONIGHT ->
+                error("$line n'est pas une phrase de repas")
+        }
+
+    private fun streakBody(context: Context, line: ReminderLine, days: Int): String = when (line) {
+        ReminderLine.STREAK_TOGETHER -> context.getString(R.string.reminder_streak_together_body)
+        ReminderLine.STREAK_NEXT -> context.resources.getQuantityString(
+            R.plurals.reminder_streak_next_body,
+            days + 1,
+            days + 1,
+        )
+        ReminderLine.STREAK_TONIGHT -> context.resources.getQuantityString(
+            R.plurals.reminder_streak_tonight_body,
+            days,
+            days,
+        )
+        ReminderLine.BREAKFAST_HELLO, ReminderLine.BREAKFAST_SENTENCE, ReminderLine.BREAKFAST_AGAIN,
+        ReminderLine.BREAKFAST_GROW, ReminderLine.LUNCH_SENTENCE, ReminderLine.LUNCH_LEFT,
+        ReminderLine.LUNCH_AGAIN, ReminderLine.LUNCH_GROW, ReminderLine.DINNER_LAST,
+        ReminderLine.DINNER_LEFT, ReminderLine.DINNER_AGAIN, ReminderLine.DINNER_GROW,
+        ->
+            error("$line n'est pas une phrase de la série")
     }
 
     private fun pauseOf(reminder: Reminder): Int = when (reminder) {
@@ -89,3 +143,7 @@ internal object ReminderTexts {
         Reminder.STREAK -> R.string.reminder_pause_streak_body
     }
 }
+
+/** L'arbre ou le cristal, selon ce qui pousse. */
+private fun grow(context: Context, crystal: Boolean, crystalText: Int, plantText: Int): String =
+    context.getString(if (crystal) crystalText else plantText)
