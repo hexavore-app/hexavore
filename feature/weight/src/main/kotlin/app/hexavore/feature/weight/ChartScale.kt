@@ -1,9 +1,11 @@
 package app.hexavore.feature.weight
 
 import app.hexavore.domain.profile.WeightAim
+import app.hexavore.domain.usecase.TrendPoint
 import app.hexavore.domain.usecase.WeightTrend
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
+import kotlin.math.abs
 
 /**
  * L'échelle du graphique, séparée du dessin pour se tester. La trajectoire est lue avec la
@@ -22,6 +24,13 @@ internal class ChartScale private constructor(
 
     /** Où tombe ce poids, du bas (0) au haut (1). */
     fun yOf(weightKg: Double): Float = ((weightKg - low) / (high - low)).toFloat()
+
+    /**
+     * La pesée la plus proche de [fraction] en largeur, dans [points] triés par date : celle
+     * qu'un doigt posé là désigne. À égale distance, la plus ancienne. `null` sans pesée.
+     */
+    fun nearest(points: List<TrendPoint>, fraction: Float): Int? =
+        points.indices.minByOrNull { abs(xOf(points[it].date) - fraction) }
 
     /** Le poids le plus bas et le plus haut de l'échelle, tels que l'axe les affiche. */
     val bounds: ClosedFloatingPointRange<Double> get() = low..high

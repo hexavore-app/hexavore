@@ -9,14 +9,16 @@
     <string name="weight_kg">%1$.1f kg</string>
     <string name="weight_pound">%1$.1f lb</string>
 
-    <!-- Une courbe ne se lit pas au doigt : le lecteur d'écran reçoit le nombre de
-         mesures, et la liste en dessous porte les chiffres. -->
+    <!-- Le lecteur d'écran reçoit d'abord le nombre de mesures, puis chaque pesée de la
+         courbe, dans l'ordre des dates. -->
     <plurals name="weight_chart_a11y">
         <item quantity="one">Courbe de poids, %1$d pesée</item>
         <item quantity="other">Courbe de poids, %1$d pesées</item>
     </plurals>
     <!-- La date, puis le poids tel que la liste l'écrit, en kilos ou en livres. -->
     <string name="weight_axis_label">%1$s · %2$s</string>
+    <!-- Sous le poids, dans la bulle de la pesée touchée sur la courbe. -->
+    <string name="weight_scrub_trend">tendance %1$s</string>
 
     <!-- Une ligne est un seul nœud d'accessibilité : date, poids, tendance, en une
          phrase plutôt qu'en trois arrêts. Les livres ont leur phrase : le lecteur
