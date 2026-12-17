@@ -1,5 +1,8 @@
 package app.hexavore
 
+import android.Manifest
+import android.content.Intent
+import android.os.Build
 import android.view.accessibility.AccessibilityWindowInfo
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -38,6 +41,18 @@ class AppJourneyTest {
     @Before
     fun unProfilExiste() = graph.ecritUnProfilEtUnObjectif()
 
+    /** La permission de notifier est accordée d'avance : sa boîte couvrirait l'accueil. */
+    @Before
+    fun laPermissionDeNotifierEstAccordee() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        runCatching {
+            instrumentation.uiAutomation.grantRuntimePermission(
+                context.packageName,
+                Manifest.permission.POST_NOTIFICATIONS,
+            )
+        }
+    }
+
     @Test
     fun l_accueil_s_ouvre() {
         ouvreLAccueil()
@@ -50,6 +65,21 @@ class AppJourneyTest {
         attend(HomeStrings.string.home_scan)
         attend(HomeStrings.string.home_add_by_hand)
         attend(SearchStrings.string.search_favorites)
+    }
+
+    /**
+     * Un rappel touché alors que l'accueil est affiché : la notification le remet à l'activité
+     * déjà ouverte (`onNewIntent`), et « Noter » doit ouvrir le menu comme à froid. Les clés
+     * d'extra sont celles de `ReminderIntents`, privées à son module.
+     */
+    @Test
+    fun noter_d_un_rappel_ouvre_le_menu_quand_l_accueil_est_la() {
+        val scenario = ouvreLAccueil()
+        val touche = Intent(context, MainActivity::class.java)
+            .putExtra("app.hexavore.reminder", "BREAKFAST")
+            .putExtra("app.hexavore.reminder.action", "NOTE")
+        scenario.onActivity { instrumentation.callActivityOnNewIntent(it, touche) }
+        attend(HomeStrings.string.home_scan)
     }
 
     @Test
@@ -127,12 +157,13 @@ class AppJourneyTest {
     // --- les gestes, nommes comme on les ferait --------------------------------------
 
     /** Lance l'application et attend le « + » (sans cle d'IA, le champ dit autre chose). */
-    private fun ouvreLAccueil() {
-        ActivityScenario.launch(MainActivity::class.java)
+    private fun ouvreLAccueil(): ActivityScenario<MainActivity> {
+        val scenario = ActivityScenario.launch(MainActivity::class.java)
         // L'ecran, puis plus rien ne le couvre : le tour arrive apres lui.
         attend(HomeStrings.string.home_more_ways)
         congedieLeTour()
         attend(HomeStrings.string.home_more_ways)
+        return scenario
     }
 
     /** Passe le tour guidé s'il se présente : son voile avale les gestes. */

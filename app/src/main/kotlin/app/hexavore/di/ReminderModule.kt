@@ -1,5 +1,6 @@
 package app.hexavore.di
 
+import app.hexavore.domain.ai.AiCredentials
 import app.hexavore.domain.diary.DiaryRepository
 import app.hexavore.domain.reminder.PostedReminders
 import app.hexavore.domain.reminder.ReminderJournal
@@ -7,6 +8,9 @@ import app.hexavore.domain.reminder.ReminderScheduler
 import app.hexavore.domain.reminder.ReminderSettings
 import app.hexavore.domain.time.Clock
 import app.hexavore.domain.usecase.ChooseReminder
+import app.hexavore.domain.usecase.ComposeReminder
+import app.hexavore.domain.usecase.GetDaySummary
+import app.hexavore.domain.usecase.ObserveGrowthKind
 import app.hexavore.domain.usecase.ObserveReminders
 import app.hexavore.domain.usecase.PlanReminders
 import app.hexavore.domain.usecase.RescheduleReminders
@@ -51,6 +55,16 @@ object ReminderModule {
     @Provides
     fun chooseReminder(settings: ReminderSettings, reschedule: RescheduleReminders): ChooseReminder =
         ChooseReminder(settings, reschedule)
+
+    @Provides
+    fun composeReminder(
+        summaries: GetDaySummary,
+        diary: DiaryRepository,
+        credentials: AiCredentials,
+        growth: ObserveGrowthKind,
+        journal: ReminderJournal,
+        clock: Clock,
+    ): ComposeReminder = ComposeReminder(summaries, diary, credentials, growth, journal, clock)
 
     @Provides
     fun shouldRemind(

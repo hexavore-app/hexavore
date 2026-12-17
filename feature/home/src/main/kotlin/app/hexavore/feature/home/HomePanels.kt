@@ -24,6 +24,8 @@ data class QuickEntry(
     val onSend: (String) -> Unit = {},
     val onCancel: () -> Unit = {},
     val onDismissError: () -> Unit = {},
+    /** Ouvrir la barre, une fois, à la demande d'un rappel. */
+    val request: EntryRequest = EntryRequest(),
 )
 
 /** La progression pour l'accueil : le bandeau et la célébration, du même modèle. */
@@ -43,7 +45,7 @@ data class ProgressPanel(
 
 /** La barre du bas, branchée sur son modèle. */
 @Composable
-internal fun quickEntryPanel(onProposal: () -> Unit): QuickEntry {
+internal fun quickEntryPanel(onProposal: () -> Unit, request: EntryRequest = EntryRequest()): QuickEntry {
     val viewModel: QuickEntryViewModel = hiltViewModel()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -54,6 +56,7 @@ internal fun quickEntryPanel(onProposal: () -> Unit): QuickEntry {
         onSend = viewModel::onSend,
         onCancel = viewModel::onCancel,
         onDismissError = viewModel::onDismissError,
+        request = request,
     )
 }
 

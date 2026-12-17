@@ -57,6 +57,7 @@ internal class EntryViewModel @Inject constructor(
         savedStateHandle.get<String>(EntryDestination.FAVORITE_ID)?.let(::FavoriteDishId)
     private val scannedFoodId: FoodId? =
         savedStateHandle.get<String>(EntryDestination.SCANNED_FOOD_ID)?.let(::FoodId)
+    private val againDishId: DishId? = savedStateHandle.get<String>(EntryDestination.AGAIN_DISH_ID)?.let(::DishId)
     private val proposal: Boolean = savedStateHandle.get<Boolean>(EntryDestination.PROPOSAL) == true
     private val editingFavorite: Boolean = savedStateHandle.get<Boolean>(EntryDestination.EDITING_FAVORITE) == true
 
@@ -295,7 +296,8 @@ internal class EntryViewModel @Inject constructor(
     }
 
     private suspend fun open() {
-        val origin = origin(proposal, dishId, favoriteId, scannedFoodId, foodId)
+        // « Comme hier » : un plat passe, rouvert comme neuf.
+        val origin = againDishId?.let(DraftOrigin::Again) ?: origin(proposal, dishId, favoriteId, scannedFoodId, foodId)
         val relu = composition.open(origin)
         // Meme quand le plat a disparu : cet appel ecarte une image abandonnee dans le
         // depot.

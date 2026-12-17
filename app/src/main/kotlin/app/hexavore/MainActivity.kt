@@ -22,7 +22,9 @@ import app.hexavore.core.designsystem.theme.edgeToEdgeFollowing
 import app.hexavore.core.designsystem.theme.systemIsDark
 import app.hexavore.domain.reminder.ReminderJournal
 import app.hexavore.integration.reminders.ReminderIntents
+import app.hexavore.integration.reminders.ReminderTap
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -38,6 +40,9 @@ class MainActivity : AppCompatActivity() {
     @Inject
     lateinit var reminders: ReminderJournal
 
+    /** Le bouton d'un rappel touché, en attente que la navigation s'en charge. */
+    private val reminderTap = MutableStateFlow<ReminderTap?>(null)
+
     // `testTagsAsResourceId` est encore marque experimental.
     @OptIn(ExperimentalComposeUiApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -48,6 +53,7 @@ class MainActivity : AppCompatActivity() {
         edgeToEdgeFollowing(darkTheme = systemIsDark())
         setContent {
             val mode by theme.mode.collectAsStateWithLifecycle()
+            val tap by reminderTap.collectAsStateWithLifecycle()
 
             // « Suivre le systeme » est decide par le domaine.
             val dark = mode.isDark(isSystemInDarkTheme())
@@ -63,7 +69,7 @@ class MainActivity : AppCompatActivity() {
                 ScreenFrame {
                     // Les `testTag` deviennent des identifiants : UiAutomator les voit aussi.
                     Box(Modifier.fillMaxSize().semantics { testTagsAsResourceId = true }) {
-                        HexavoreNavHost()
+                        HexavoreNavHost(reminderTap = tap, onReminderTapHandled = { reminderTap.value = null })
                     }
                 }
             }
@@ -75,9 +81,14 @@ class MainActivity : AppCompatActivity() {
         noteTouchedReminder(intent)
     }
 
-    /** Un rappel touché n'est pas ignoré : le journal le sait, et il ne se fera pas plus rare. */
+    /**
+     * Un rappel touché n'est pas ignoré : le journal le sait, et il ne se fera pas plus rare.
+     * Son bouton passe à la navigation, et sa notification se retire.
+     */
     private fun noteTouchedReminder(intent: Intent?) {
-        val reminder = ReminderIntents.touched(intent) ?: return
-        lifecycleScope.launch { reminders.opened(reminder) }
+        val tap = ReminderIntents.touched(intent) ?: return
+        ReminderIntents.dismiss(this, tap.reminder)
+        lifecycleScope.launch { reminders.opened(tap.reminder) }
+        reminderTap.value = tap
     }
 }

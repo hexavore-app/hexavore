@@ -24,11 +24,14 @@ class StoredReminderJournalTest : ReminderJournalContract() {
         StoredReminderJournal(preferences, TestDispatchers(UnconfinedTestDispatcher()))
 
     @Test
-    fun `une ligne illisible ou un rappel inconnu se lisent comme absents`() = runBlocking {
-        preferences.edit { putString("reminder.journal", "LUNCH|1773572400000|0\nSNACK|1|0\nDINNER|abc|0\n\nSTREAK") }
+    fun `une ligne illisible ou un rappel inconnu se lisent comme absents, une phrase inconnue comme aucune`() =
+        runBlocking {
+            preferences.edit {
+                putString("reminder.journal", "LUNCH|1773572400000|0|GOUTER\nSNACK|1|0\nDINNER|abc|0\n\nSTREAK")
+            }
 
-        assertEquals(listOf(ReminderPost(Reminder.LUNCH, Instant.ofEpochMilli(1773572400000))), journal().posts())
-    }
+            assertEquals(listOf(ReminderPost(Reminder.LUNCH, Instant.ofEpochMilli(1773572400000))), journal().posts())
+        }
 
     private val preferences by lazy {
         ApplicationProvider

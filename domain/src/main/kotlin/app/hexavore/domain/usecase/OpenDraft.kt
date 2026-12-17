@@ -20,6 +20,9 @@ sealed interface DraftOrigin {
     /** Un plat favori, qu'on rejoue. */
     data class Favorite(val id: FavoriteDishId) : DraftOrigin
 
+    /** Un plat passé, à noter de nouveau aujourd'hui (le bouton « Comme hier » d'un rappel). */
+    data class Again(val id: DishId) : DraftOrigin
+
     /** Une saisie neuve, éventuellement préremplie d'une fiche choisie ailleurs. */
     data class New(val food: FoodId? = null) : DraftOrigin
 
@@ -51,6 +54,7 @@ class OpenDraft(
     suspend operator fun invoke(origin: DraftOrigin): EntryDraft? = when (origin) {
         is DraftOrigin.Dish -> dishes(origin.id)
         is DraftOrigin.Favorite -> favorites(origin.id)
+        is DraftOrigin.Again -> dishes.again(origin.id)
         is DraftOrigin.New -> newDraft(origin.food)
         is DraftOrigin.Scanned -> scannedDraft(origin.food)
         DraftOrigin.Proposed -> proposedDraft()

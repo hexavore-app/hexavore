@@ -2,6 +2,7 @@ package app.hexavore.integration.reminders
 
 import android.Manifest
 import android.app.Application
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.ComponentName
@@ -15,12 +16,22 @@ import androidx.work.WorkerParameters
 import androidx.work.testing.TestListenableWorkerBuilder
 import androidx.work.workDataOf
 import app.hexavore.core.testing.FixedClock
+import app.hexavore.core.testing.InMemoryAiCredentials
+import app.hexavore.core.testing.InMemoryAppearanceSettings
 import app.hexavore.core.testing.InMemoryDiaryRepository
+import app.hexavore.core.testing.InMemoryGoals
 import app.hexavore.core.testing.InMemoryReminderJournal
 import app.hexavore.core.testing.InMemoryReminderSettings
 import app.hexavore.core.testing.SampleDiary
+import app.hexavore.domain.ai.AiProvider
+import app.hexavore.domain.ai.ApiKey
+import app.hexavore.domain.ai.ProviderCredentials
+import app.hexavore.domain.diary.DishId
 import app.hexavore.domain.reminder.Reminder
 import app.hexavore.domain.reminder.ReminderScheduler
+import app.hexavore.domain.usecase.ComposeReminder
+import app.hexavore.domain.usecase.GetDaySummary
+import app.hexavore.domain.usecase.ObserveGrowthKind
 import app.hexavore.domain.usecase.PlanReminders
 import app.hexavore.domain.usecase.RescheduleReminders
 import app.hexavore.domain.usecase.ShouldRemind
@@ -47,6 +58,7 @@ class ReminderWorkerTest {
     private val journal = InMemoryReminderJournal()
     private val clock = FixedClock.atNoon(TODAY)
     private val plans = PlanReminders(settings, diary, clock)
+    private val credentials = InMemoryAiCredentials()
 
     @Test
     fun `un rappel qui a a dire notifie, et replanifie`() = runTest {
@@ -60,6 +72,26 @@ class ReminderWorkerTest {
         assertEquals("hexavore.meals", posted.single().channelId)
         assertTrue("les canaux existent", notifications.getNotificationChannel("hexavore.streak") != null)
         assertEquals(listOf(Reminder.LUNCH), journal.posts().map { it.reminder })
+    }
+
+    @Test
+    fun `les boutons suivent ce qui est vrai, l'ecran verrouille ne voit rien de personnel`() = runTest {
+        shadowOf(application).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        diary.setContent(SampleDiary.day(TODAY.minusDays(1)))
+        withLauncher()
+
+        run(Reminder.LUNCH)
+        val sans = shadowOf(notifications).allNotifications.single()
+        assertEquals(2, sans.actions.size)
+        assertEquals(Notification.VISIBILITY_PRIVATE, sans.visibility)
+        assertTrue(sans.publicVersion != null)
+        val again = ReminderIntents.touched(shadowOf(sans.actions.last().actionIntent).savedIntent)
+        assertEquals(ReminderTap(Reminder.LUNCH, ReminderAction.AGAIN, DishId("sample-13")), again)
+
+        credentials.save(AiProvider.ANTHROPIC, ProviderCredentials(ApiKey("sk-ant-test"), "modele", "https://x/"))
+        clock.instant = clock.instant.plusSeconds(4 * 3600L)
+        run(Reminder.LUNCH)
+        assertEquals("Noter, Photo, Comme hier", 3, shadowOf(notifications).allNotifications.single().actions.size)
     }
 
     @Test
@@ -83,27 +115,21 @@ class ReminderWorkerTest {
 
         run(Reminder.LUNCH)
 
-        assertEquals(1, shadowOf(notifications).allNotifications.size)
+        val pause = shadowOf(notifications).allNotifications.single()
+        assertEquals("une pause n'a pas de bouton", null, pause.actions)
         assertEquals(8, journal.posts().size)
+        assertEquals(null, journal.posts().last().line)
     }
 
     @Test
     fun `une notification touchee dit quel rappel l'a ouverte`() = runTest {
         shadowOf(application).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
-        // Ce module n'a pas d'activite : un lanceur pour le test.
-        val launcher = ComponentName(application, "app.hexavore.Lanceur")
-        shadowOf(application.packageManager).apply {
-            addActivityIfNotPresent(launcher)
-            addIntentFilterForActivity(
-                launcher,
-                IntentFilter(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_LAUNCHER) },
-            )
-        }
+        withLauncher()
 
         run(Reminder.DINNER)
 
         val intent = shadowOf(shadowOf(notifications).allNotifications.single().contentIntent).savedIntent
-        assertEquals(Reminder.DINNER, ReminderIntents.touched(intent))
+        assertEquals(ReminderTap(Reminder.DINNER, ReminderAction.OPEN), ReminderIntents.touched(intent))
         assertEquals(null, ReminderIntents.touched(Intent()))
     }
 
@@ -137,6 +163,18 @@ class ReminderWorkerTest {
         assertEquals(0, planned.size)
     }
 
+    /** Ce module n'a pas d'activité : un lanceur pour le test, sans quoi aucune intention. */
+    private fun withLauncher() {
+        val launcher = ComponentName(application, "app.hexavore.Lanceur")
+        shadowOf(application.packageManager).apply {
+            addActivityIfNotPresent(launcher)
+            addIntentFilterForActivity(
+                launcher,
+                IntentFilter(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_LAUNCHER) },
+            )
+        }
+    }
+
     private suspend fun run(reminder: Reminder? = null, name: String? = reminder?.name): ListenableWorker.Result =
         TestListenableWorkerBuilder<ReminderWorker>(application)
             .setInputData(name?.let { workDataOf(ReminderWorker.KEY_REMINDER to it) } ?: workDataOf())
@@ -150,6 +188,14 @@ class ReminderWorkerTest {
                 context = context,
                 parameters = parameters,
                 shouldRemind = ShouldRemind(diary, plans, journal, clock),
+                compose = ComposeReminder(
+                    GetDaySummary(diary, InMemoryGoals(), clock),
+                    diary,
+                    credentials,
+                    ObserveGrowthKind(InMemoryAppearanceSettings()),
+                    journal,
+                    clock,
+                ),
                 reschedule = RescheduleReminders(
                     plans,
                     object : ReminderScheduler {
@@ -158,9 +204,12 @@ class ReminderWorkerTest {
                         }
                     },
                 ),
-                journal = journal,
-                clock = clock,
-                look = NotificationLook(icon = android.R.drawable.ic_dialog_info, color = android.R.color.black),
+                poster = ReminderPoster(
+                    context = context,
+                    look = NotificationLook(icon = android.R.drawable.ic_dialog_info, color = android.R.color.black),
+                    journal = journal,
+                    clock = clock,
+                ),
             )
     }
 

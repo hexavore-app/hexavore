@@ -34,11 +34,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
@@ -74,17 +77,19 @@ internal fun QuickEntryBar(
     val state = entry.state
     var menuOpen by rememberSaveable { mutableStateOf(false) }
     var explaining by rememberSaveable { mutableStateOf(false) }
-    var text by rememberSaveable { mutableStateOf("") }
-
-    // Le numero qui reconstruit le champ, donc le vide, a un envoi reussi seulement : un
-    // echec garde la phrase.
-    var round by rememberSaveable { mutableIntStateOf(0) }
     val keyboard = LocalSoftwareKeyboardController.current
 
-    LaunchedEffect(state.proposed) {
-        if (!state.proposed) return@LaunchedEffect
-        text = ""
-        round++
+    val focus = remember { FocusRequester() }
+    // Demandee par un rappel : le champ prend la main, ou le menu s'ouvre sans cle.
+    LaunchedEffect(entry.request.pending, aiConfigured) {
+        if (!entry.request.pending || aiConfigured == null) return@LaunchedEffect
+        if (aiConfigured) {
+            runCatching { focus.requestFocus() }
+            keyboard?.show()
+        } else {
+            menuOpen = true
+        }
+        entry.request.handled()
     }
 
     EntryLayers(
@@ -107,15 +112,10 @@ internal fun QuickEntryBar(
         ) {
             FieldSlot(
                 aiConfigured = aiConfigured,
-                round = round,
-                text = text,
-                analysing = state.analysing,
-                onValueChange = { text = it },
-                onSend = {
-                    keyboard?.hide()
-                    entry.onSend(text)
-                },
+                state = state,
+                onSend = entry.onSend,
                 onExplain = { explaining = true },
+                focus = focus,
                 // Les ancres du tour guide.
                 modifier = Modifier.weight(1f).tourAnchorOrNot(anchors, TourTarget.FIELD),
             )
@@ -189,21 +189,40 @@ private fun EntryLayers(
 @Composable
 private fun FieldSlot(
     aiConfigured: Boolean?,
-    round: Int,
-    text: String,
-    analysing: Boolean,
-    onValueChange: (String) -> Unit,
-    onSend: () -> Unit,
+    state: QuickEntryUiState,
+    onSend: (String) -> Unit,
     onExplain: () -> Unit,
+    focus: FocusRequester,
     modifier: Modifier = Modifier,
 ) {
+    var text by rememberSaveable { mutableStateOf("") }
+    // Le numero qui reconstruit le champ, donc le vide, a un envoi reussi seulement : un
+    // echec garde la phrase.
+    var round by rememberSaveable { mutableIntStateOf(0) }
+    val keyboard = LocalSoftwareKeyboardController.current
+
+    LaunchedEffect(state.proposed) {
+        if (!state.proposed) return@LaunchedEffect
+        text = ""
+        round++
+    }
+
     Box(modifier = modifier) {
         // `== false` : tant qu'on ne sait pas, le champ normal.
         if (aiConfigured == false) {
             LockedField(onClick = onExplain)
         } else {
             key(round) {
-                MealField(initial = text, analysing = analysing, onValueChange = onValueChange, onSend = onSend)
+                MealField(
+                    initial = text,
+                    analysing = state.analysing,
+                    onValueChange = { text = it },
+                    onSend = {
+                        keyboard?.hide()
+                        onSend(text)
+                    },
+                    focus = focus,
+                )
             }
         }
     }
@@ -236,7 +255,13 @@ private fun ShootAction(aiConfigured: Boolean?, onShoot: () -> Unit, onExplain: 
 
 /** Le champ et la touche « envoyer » du clavier, doublée d'un bouton. */
 @Composable
-private fun MealField(initial: String, analysing: Boolean, onValueChange: (String) -> Unit, onSend: () -> Unit) {
+private fun MealField(
+    initial: String,
+    analysing: Boolean,
+    onValueChange: (String) -> Unit,
+    onSend: () -> Unit,
+    focus: FocusRequester,
+) {
     var written by rememberSaveable { mutableStateOf(initial) }
 
     DraftTextField(
@@ -246,7 +271,7 @@ private fun MealField(initial: String, analysing: Boolean, onValueChange: (Strin
             onValueChange(it)
         },
         label = stringResource(R.string.home_describe_label),
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().focusRequester(focus),
         // Une ligne au repos, quatre au plus.
         maxLines = TEXT_LINES,
         imeAction = ImeAction.Send,

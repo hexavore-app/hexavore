@@ -3,8 +3,6 @@ package app.hexavore.domain.usecase
 import app.hexavore.domain.diary.DiaryRepository
 import app.hexavore.domain.diary.Dish
 import app.hexavore.domain.diary.momentIn
-import app.hexavore.domain.progress.JOURNAL_WINDOW_DAYS
-import app.hexavore.domain.progress.loggingRun
 import app.hexavore.domain.reminder.Reminder
 import app.hexavore.domain.reminder.ReminderJournal
 import app.hexavore.domain.reminder.ReminderPacing
@@ -52,7 +50,7 @@ class ShouldRemind(
 
     private suspend fun hasSomethingToSay(reminder: Reminder, dishes: List<Dish>, today: LocalDate): Boolean =
         when (val moment = reminder.moment) {
-            null -> dishes.isEmpty() && hasStreak(today)
+            null -> dishes.isEmpty() && diary.streakDays(today) > 0
             else -> dishes.none { it.momentIn(clock.zone()) == moment }
         }
 
@@ -81,15 +79,5 @@ class ShouldRemind(
         return diary.observeRange(from, clock.today()).first()
             .filter { dish -> reminder.moment.let { it == null || dish.momentIn(clock.zone()) == it } }
             .map { it.loggedAt }
-    }
-
-    /**
-     * Une série court-elle, sur les jours clos ? Toute la fenêtre est relue : un joker peut
-     * avoir gelé la veille, et ses jokers se comptent depuis le début de la série.
-     */
-    private suspend fun hasStreak(today: LocalDate): Boolean {
-        val from = today.minusDays(JOURNAL_WINDOW_DAYS)
-        val logged = diary.observeRange(from, today.minusDays(1)).first().map { it.date }.toSet()
-        return loggingRun(logged, today = today).days > 0
     }
 }

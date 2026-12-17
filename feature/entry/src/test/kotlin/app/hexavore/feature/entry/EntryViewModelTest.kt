@@ -1,5 +1,7 @@
 package app.hexavore.feature.entry
 
+import androidx.lifecycle.SavedStateHandle
+import app.hexavore.core.testing.SampleDiary
 import app.hexavore.domain.diary.DishPhotos
 import app.hexavore.domain.diary.EntrySource
 import app.hexavore.domain.diary.MealMoment
@@ -126,6 +128,23 @@ internal class EntryViewModelTest : EntryViewModelFixture() {
         assertEquals(EntryUiState.Saved, viewModel.uiState.value)
         assertEquals(listOf("Riz", "Poulet"), diary.dishes.single().entries.map { it.displayName })
     }
+
+    @Test
+    fun `comme hier rouvre le plat d'hier comme un nouveau plat, ecrit seulement a la validation`() =
+        runTest(dispatcher) {
+            diary.setContent(SampleDiary.day(jour.minusDays(1)))
+            val viewModel = viewModel(handle = SavedStateHandle(mapOf("againDishId" to "sample-13")))
+
+            val content = viewModel.content()
+            assertEquals(3, content.form.lines.size)
+            assertNull(content.form.dishId, "un nouveau plat, pas une modification")
+            assertEquals(3, diary.dishes.size, "rien d'ecrit avant la validation")
+
+            viewModel.onSave()
+
+            assertEquals(4, diary.dishes.size)
+            assertEquals(jour, diary.dishes.last().date)
+        }
 
     @Test
     fun `sans titre ecrit, le plat s enregistre avec le moment de l heure`() = runTest(dispatcher) {

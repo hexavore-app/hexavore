@@ -2,6 +2,7 @@ package app.hexavore.core.testing
 
 import app.hexavore.domain.reminder.Reminder
 import app.hexavore.domain.reminder.ReminderJournal
+import app.hexavore.domain.reminder.ReminderLine
 import app.hexavore.domain.reminder.ReminderPost
 import java.time.Instant
 
@@ -11,8 +12,8 @@ class InMemoryReminderJournal(initial: List<ReminderPost> = emptyList()) : Remin
 
     override suspend fun posts(): List<ReminderPost> = posts.sortedBy { it.at }
 
-    override suspend fun posted(reminder: Reminder, at: Instant) {
-        posts += ReminderPost(reminder, at)
+    override suspend fun posted(reminder: Reminder, at: Instant, line: ReminderLine?) {
+        posts += ReminderPost(reminder, at, line = line)
         val own = posts.filter { it.reminder == reminder }.sortedBy { it.at }
         posts.removeAll(own.dropLast(ReminderJournal.KEPT).toSet())
     }
