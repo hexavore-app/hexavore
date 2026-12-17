@@ -226,6 +226,7 @@ class HomeScreenTest {
         compose.setEcran {
             HomeScreen(
                 state = HomeUiState.Loading,
+                drawn = true,
                 pendingUndo = null,
                 actions = actionsMuettes(),
                 today = aujourdHui,
@@ -249,6 +250,7 @@ class HomeScreenTest {
     ) = compose.setEcran {
         HomeScreen(
             state = etat,
+            drawn = true,
             pendingUndo = null,
             actions = actions,
             aiConfigured = ia,

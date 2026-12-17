@@ -1,5 +1,7 @@
 package app.hexavore.feature.home
 
+import androidx.compose.animation.core.animateIntAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,6 +31,8 @@ import app.hexavore.core.designsystem.component.MacroUnit
 import app.hexavore.core.designsystem.component.RollingNumber
 import app.hexavore.core.designsystem.component.macroAnchor
 import app.hexavore.core.designsystem.component.macroDialOrder
+import app.hexavore.core.designsystem.theme.Motion
+import app.hexavore.core.designsystem.theme.NeonTheme
 import app.hexavore.core.designsystem.theme.Spacing
 import app.hexavore.domain.diary.DaySummary
 import app.hexavore.domain.diary.MacroSources
@@ -52,6 +56,7 @@ internal fun MacroBlock(
     goal: DailyGoal,
     focus: MacroFocus,
     halo: HaloState,
+    drawn: Boolean,
     anchors: TourAnchors? = null,
 ) {
     var zone by remember { mutableStateOf<LayoutCoordinates?>(null) }
@@ -67,6 +72,7 @@ internal fun MacroBlock(
                 dailyGoal = goal,
                 focus = focus,
                 halo = halo,
+                drawn = drawn,
                 onFigure = { coords -> figure = zone?.localBoundingBoxOf(coords) ?: Rect.Zero },
                 anchors = anchors,
             )
@@ -100,6 +106,7 @@ private fun RemainingBlock(
     dailyGoal: DailyGoal,
     focus: MacroFocus,
     halo: HaloState,
+    drawn: Boolean,
     onFigure: (LayoutCoordinates) -> Unit,
     anchors: TourAnchors? = null,
 ) {
@@ -111,6 +118,12 @@ private fun RemainingBlock(
         stringResource(R.string.home_sources_action, stringResource(it.labelRes))
     }
 
+    // La ligne mange compte depuis zero avec le dessin de lancement, comme le chiffre.
+    val eaten by animateIntAsState(
+        targetValue = if (drawn) consumed.roundToInt() else 0,
+        animationSpec = tween(NeonTheme.motion.goalCountMillis, easing = Motion.GaugeEasing),
+        label = "calories mangees",
+    )
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -118,7 +131,7 @@ private fun RemainingBlock(
     ) {
         // Les six lettres tiennent dans la zone de la figure.
         MacroHexagon(
-            quarters = summary.quarters(dailyGoal),
+            quarters = summary.quarters(dailyGoal, drawn),
             modifier = Modifier
                 .onGloballyPositioned(onFigure)
                 .tourAnchorOrNot(anchors, TourTarget.HEXAGON)
@@ -135,6 +148,7 @@ private fun RemainingBlock(
             // Chaque chiffre defile jusqu'au nouveau restant.
             RollingNumber(
                 value = abs(remaining).roundToInt(),
+                shown = drawn,
                 style = MaterialTheme.typography.displayLarge,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.testTag(HomeTestTags.REMAINING),
@@ -145,9 +159,7 @@ private fun RemainingBlock(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
-                text = consumed.roundToInt().let {
-                    pluralStringResource(R.plurals.home_consumed_of_goal, it, it, goal.roundToInt())
-                },
+                text = pluralStringResource(R.plurals.home_consumed_of_goal, eaten, eaten, goal.roundToInt()),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -155,11 +167,15 @@ private fun RemainingBlock(
     }
 }
 
-/** Les six quartiers. Un objectif nul donne un quartier vide. */
-private fun DaySummary.quarters(goal: DailyGoal): Map<Macro, MacroQuarter> = Macro.entries.associateWith { macro ->
-    val target = goal[macro]
-    MacroQuarter(ratio = if (target > 0.0) (totals[macro].value / target).toFloat() else 0f)
-}
+/**
+ * Les six quartiers. Un objectif nul donne un quartier vide. Avant le dessin de lancement
+ * ([drawn] faux), tous sont vides : l'hexagone les fait pousser jusqu'à sa valeur.
+ */
+private fun DaySummary.quarters(goal: DailyGoal, drawn: Boolean): Map<Macro, MacroQuarter> =
+    Macro.entries.associateWith { macro ->
+        val target = goal[macro]
+        MacroQuarter(ratio = if (drawn && target > 0.0) (totals[macro].value / target).toFloat() else 0f)
+    }
 
 @Composable
 private fun MacroBars(summary: DaySummary, goal: DailyGoal, focus: MacroFocus) {
