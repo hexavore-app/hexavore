@@ -185,7 +185,7 @@ class CiqualDatabase(private val context: Context) {
             ?.forEach { it.delete() }
     }
 
-    private companion object {
+    internal companion object {
         const val ASSET_NAME = "ciqual.db"
 
         /**
@@ -204,9 +204,11 @@ class CiqualDatabase(private val context: Context) {
          * `short-names-<langue>.csv`, `common-names-<langue>.csv`, `servings.csv` ou
          * `completions.csv` change.
          */
-        const val REVISION = 8
+        const val REVISION = 10
         const val FILE_PREFIX = "ciqual-"
-        const val FILE_NAME = "$FILE_PREFIX$EDITION-r$REVISION.db"
+
+        /** Le nom de la copie : le test de la recopie le lit, il suit donc les révisions. */
+        internal const val FILE_NAME = "$FILE_PREFIX$EDITION-r$REVISION.db"
 
         /**
          * Les libellés viennent de `ciqual_name` (par langue), les teneurs et le rayon de

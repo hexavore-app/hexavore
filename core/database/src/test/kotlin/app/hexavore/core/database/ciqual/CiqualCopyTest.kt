@@ -49,7 +49,7 @@ class CiqualCopyTest {
 
     private companion object {
         /** Ecrit en dur : le test affirme le nom, il ne l'emprunte pas. */
-        const val FICHIER = "ciqual-2025-11-03-r8.db"
+        const val FICHIER = CiqualDatabase.FILE_NAME
 
         /** Un rayon qui existe dans toutes les editions, pour feuilleter sans chercher. */
         const val RAYON = "FRUITS"
