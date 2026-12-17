@@ -1,5 +1,7 @@
 package app.hexavore.feature.home
 
+import androidx.compose.animation.core.animateIntAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,6 +31,8 @@ import app.hexavore.core.designsystem.component.MacroUnit
 import app.hexavore.core.designsystem.component.RollingNumber
 import app.hexavore.core.designsystem.component.macroAnchor
 import app.hexavore.core.designsystem.component.macroDialOrder
+import app.hexavore.core.designsystem.theme.Motion
+import app.hexavore.core.designsystem.theme.NeonTheme
 import app.hexavore.core.designsystem.theme.Spacing
 import app.hexavore.domain.diary.DaySummary
 import app.hexavore.domain.diary.MacroSources
@@ -114,6 +118,12 @@ private fun RemainingBlock(
         stringResource(R.string.home_sources_action, stringResource(it.labelRes))
     }
 
+    // La ligne mange compte depuis zero avec le dessin de lancement, comme le chiffre.
+    val eaten by animateIntAsState(
+        targetValue = if (drawn) consumed.roundToInt() else 0,
+        animationSpec = tween(NeonTheme.motion.goalCountMillis, easing = Motion.GaugeEasing),
+        label = "calories mangees",
+    )
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -148,9 +158,7 @@ private fun RemainingBlock(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
-                text = consumed.roundToInt().let {
-                    pluralStringResource(R.plurals.home_consumed_of_goal, it, it, goal.roundToInt())
-                },
+                text = pluralStringResource(R.plurals.home_consumed_of_goal, eaten, eaten, goal.roundToInt()),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
