@@ -204,9 +204,12 @@ class ReminderWorkerTest {
                         }
                     },
                 ),
-                journal = journal,
-                clock = clock,
-                look = NotificationLook(icon = android.R.drawable.ic_dialog_info, color = android.R.color.black),
+                poster = ReminderPoster(
+                    context = context,
+                    look = NotificationLook(icon = android.R.drawable.ic_dialog_info, color = android.R.color.black),
+                    journal = journal,
+                    clock = clock,
+                ),
             )
     }
 
