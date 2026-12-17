@@ -22,6 +22,7 @@ import app.hexavore.feature.entry.R as EntryStrings
 import app.hexavore.feature.home.R as HomeStrings
 import app.hexavore.feature.search.R as SearchStrings
 import app.hexavore.feature.settings.R as SettingsStrings
+import app.hexavore.feature.weight.R as WeightStrings
 
 /**
  * Chaque écran s'ouvre, sur la version d'Android de l'appareil : une panne de version ne se
@@ -139,8 +140,8 @@ class AppJourneyTest {
     fun le_journal_de_poids_s_ouvre() {
         ouvreLAccueil()
         clique(texte(HomeStrings.string.home_open_weight))
-        // Le titre de l'ecran reprend le libelle du bouton.
-        attend(HomeStrings.string.home_open_weight)
+        // Le titre de l'ecran n'est plus le libelle du bouton : c'est celui de la fiche poids.
+        attend(WeightStrings.string.weight_title)
     }
 
     @Test
