@@ -93,7 +93,7 @@ private fun HexavoreNavHost(
     // Un bouton de rappel part toujours de l'accueil : retour en arriere compris.
     LaunchedEffect(reminderTap) {
         val tap = reminderTap ?: return@LaunchedEffect
-        if (tap.action != ReminderAction.OPEN) navController.replaceWithHome()
+        if (tap.action != ReminderAction.OPEN) navController.backToHome()
         when (tap.action) {
             ReminderAction.OPEN -> Unit
             ReminderAction.NOTE -> entryRequest.request()
@@ -229,6 +229,17 @@ private const val NAV_FADE_MILLIS = 700
 private fun NavHostController.replaceWithHome() {
     navigate(HomeDestination) {
         popUpTo(0) { inclusive = true }
+        launchSingleTop = true
+    }
+}
+
+/**
+ * L'accueil sous la pile, sans le recréer : une demande de saisie posée juste après est lue
+ * par l'accueil qui reste à l'écran. Recréé, il perdrait la demande avec son menu.
+ */
+private fun NavHostController.backToHome() {
+    navigate(HomeDestination) {
+        popUpTo<HomeDestination>()
         launchSingleTop = true
     }
 }
