@@ -204,7 +204,7 @@ class CiqualDatabase(private val context: Context) {
          * `short-names-<langue>.csv`, `common-names-<langue>.csv`, `servings.csv` ou
          * `completions.csv` change.
          */
-        const val REVISION = 9
+        const val REVISION = 10
         const val FILE_PREFIX = "ciqual-"
 
         /** Le nom de la copie : le test de la recopie le lit, il suit donc les révisions. */

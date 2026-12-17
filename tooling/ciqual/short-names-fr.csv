@@ -31,7 +31,6 @@
 # non plus : il n'y a rien a raccourcir.
 
 code_ciqual,titre_court
-
 1007,Apéritif à base de vin
 1011,Apéritif anisé sans alcool
 1018,Kir
@@ -45,8 +44,10 @@ code_ciqual,titre_court
 1031,Spécialité végétale type pâté
 1032,Haché à base de boeuf et soja
 1033,Nuggets contenant du soja
+1034,Saucisse de volaille knack, au soja
 2000,Jus d'ananas
 2002,Jus multifruit multivitaminé
+2008,Cocktail sans alcool, jus et sirop
 2009,Nectar multifruit base pomme
 2010,Nectar multifruit multivitaminé
 2011,Jus multifruit base orange multivitaminé
@@ -70,9 +71,11 @@ code_ciqual,titre_court
 2052,Jus de fruit et de légume
 2053,Jus de tomate aliment moyen
 2060,Nectar multifruit
+2062,Nectar multifruit, multivitaminé
 2063,Nectar multifruit base orange
 2064,Nectar
 2069,Jus multifruit à base de concentré
+2071,Jus multifruit, multivitaminé
 2072,Jus de fruits
 2075,Jus de légumes
 2077,Jus de fruits à base de concentré
@@ -90,6 +93,8 @@ code_ciqual,titre_court
 4013,Pomme de terre noisette
 4014,Pomme de terre vapeur
 4015,Pomme de terre poêlée
+4016,Flocons de pomme de terre, déshydratés
+4017,Purée de flocons, lait entier
 4018,Purée de pomme de terre sans sel ajouté
 4019,Purée de pomme de terre non salée
 4020,Pomme de terre dauphine
@@ -101,19 +106,26 @@ code_ciqual,titre_court
 4027,Pomme de terre sautée/poêlée/rissolée
 4028,Pomme de terre de conservation
 4029,Pomme de terre nouvelle sans peau
+4030,Frite surgelée, cuite au four
 4032,Frite de pomme de terre
 4034,Pomme de terre duchesse cuite
 4035,Pomme de terre noisette cuite
+4036,Pomme de terre sautée, canard
+4037,Chips de pommes de terre à l'ancienne
+4038,Chips de pommes de terre allégées
 4039,Rostis
 4040,Purée de pomme de terre salée
 4041,Aligot
 4042,Pomme de terre duchesse
+4043,Pomme de terre sautée, surgelée
 4044,Frite de pomme de terre préfrites
 4045,Frite de pomme de terre micro-onde
 4046,Frite de pomme de terre en friteuse
 4047,Purée de pomme de terre
 4048,Pomme de terre cuite
 4049,Croquette de pomme de terre surgelée
+4050,Chips de pommes de terre sans sel
+4051,Poêlée sarladaise, surgelée, à cuire
 4052,Potatoes
 4053,Pomme de terre grenaille
 4103,Patate douce
@@ -126,13 +138,16 @@ code_ciqual,titre_court
 5219,Alcool fort
 6100,Boeuf entrecôte
 6105,Boeuf faux-filet rôti/cuit au four
+6123,Bœuf, plat de côtes braisé
 6141,Boeuf joue
 6151,Boeuf jarret bouilli/cuit à l'eau
 6161,Boeuf tende de tranche grillée/poêlée
+6162,Bœuf, tende de tranche rôtie
 6200,Boeuf steak ou bifteck grillé/poêlé
 6208,Boeuf boule de macreuse grillée/poêlée
 6210,Boeuf
 6211,Boeuf bavette d'aloyau grillée/poêlée
+6214,Bœuf, boule de macreuse rôtie
 6230,Boeuf cuit
 6231,Boeuf cru
 6259,Boeuf steak haché cuit
@@ -149,6 +164,7 @@ code_ciqual,titre_court
 6907,Cheval
 6908,Cheval entrecôte grillée/poêlée
 6909,Cheval faux-filet rôti/cuit au four
+6910,Cheval, tende de tranche rôtie
 7001,Pain blanc par ex. : baguette, boule…
 7004,Pain blanc
 7007,Pain de tradition française
@@ -167,22 +183,33 @@ code_ciqual,titre_court
 7201,Pain de mie blanc
 7210,Pain de mie brioché
 7225,Pain brioché
+7255,Pain aux céréales/graines
 7256,Muffin anglais complet
 7257,Muffin anglais
 7259,Pain pour burger
 7260,Pain blanc fait maison
 7261,Pain de campagne fait maison
+7262,Pain burger ou hot dog complet
+7348,Cracker au fromage et aux graines
+7349,Cracker au blé complet
 7355,Galette de riz soufflé
+7356,Galette de maïs soufflé, chocolat
 7357,Galette de céréale soufflée
 7359,Tartine croustillante au seigle
 7399,Toast
 7400,Pain grillé au froment
 7402,Pain grillé au blé complet
 7403,Pain grillé brioché
+7407,Petit pain suédois au froment
+7409,Petit pain suédois, céréales, graines
 7410,Tartine craquante extrudée
 7412,Tartine craquante fourrée au chocolat
 7413,Tartine craquante
 7414,Tartine craquante extrudées
+7419,Petit pain suédois, sans sucres
+7420,Petit pain suédois au blé complet
+7421,Petit pain suédois aux fruits
+7422,Petit pain suédois brioché
 7425,Pain grillé aux céréales
 7431,Croûton
 7603,Croissant
@@ -203,6 +230,7 @@ code_ciqual,titre_court
 7813,Tortilla souple à base de maïs
 7814,Cake salé
 7815,Tortilla souple
+8000,Rillettes de porc
 8059,Rillettes de crabe
 8080,Rillettes de poisson
 8081,Rillettes de saumon
@@ -250,11 +278,16 @@ code_ciqual,titre_court
 9230,Pop-corn à l'huile
 9231,Pop-corn sans huile
 9232,Pop-corn
+9313,Flocons d'avoine cuits à l'eau
 9322,Orge perlée
 9341,Quinoa
+9410,Farine de blé tendre T110
+9415,Farine de blé tendre T150
 9435,Farine de blé tendre
 9436,Farine de blé tendre pour pains
+9437,Farine de blé tendre, levure incorporée
 9440,Farine de blé tendre pour pâtisserie
+9445,Farine de blé tendre T80
 9480,Farine d'épeautre
 9510,Amidon de maïs
 9612,Mélange de céréales et légumes secs cru
@@ -262,6 +295,8 @@ code_ciqual,titre_court
 9615,Polenta cuite
 9681,Graine de couscous
 9683,Semoule
+9685,Couscous complet cuit, sans sel
+9686,Couscous semi-complet cuit, sans sel
 9691,Boulgour de blé cuit
 9811,Pâtes sèches cuites
 9815,Pâtes fraîches crues
@@ -310,10 +345,12 @@ code_ciqual,titre_court
 10101,Crevette cuite
 11017,Sel blanc alimentaire non iodé
 11041,Bouillon de légumes
+11045,Levure boulanger déshydratée
 11046,Levure chimique
 11054,Mayonnaise
 11058,Sel blanc alimentaire
 11073,Ketchup allégé en sucres
+11079,Mayonnaise allégée, préemballée
 11080,Herbes aromatiques fraîches
 11082,Fleur de sel
 11083,Sel marin gris
@@ -322,6 +359,7 @@ code_ciqual,titre_court
 11096,Sel blanc alimentaire iodé
 11107,Sauce tomate aux oignons
 11108,Sauce vinaigrette à l'huile d'olive
+11109,Vinaigrette allégée, 25 à 50% d'huile
 11110,Sauce vinaigrette
 11112,Harissa
 11114,Sauce tomate à la viande
@@ -363,17 +401,24 @@ code_ciqual,titre_court
 11506,Édulcorant à l'aspartame en pastilles
 11509,Édulcorant à l'aspartame
 12001,Camembert
+12003,Pâte molle fleurie, non allégé
+12004,Pâte molle fleurie, allégé
 12006,Camembert au lait cru
 12008,Fromage à pâte molle et croûte fleurie
 12015,Fromage à pâte molle type carré
 12033,Fromage à pâte molle
 12034,Fromage à pâte molle et croûte lavée
+12035,Pâte molle lavée, allégé
+12041,Pâte molle lavée, non allégé
+12050,Pâte molle lavée et fleurie, colorée
 12051,Mont d'or
 12053,Fromage pour tartiflette
+12054,Fromage en coque non affiné, enrichi
 12059,Brocciu
 12060,Fromage type feta
 12061,Fromage type feta au lait de brebis 100%
 12063,Fromage type feta au lait de vache 100%
+12065,Bouchée apéritive de fromage non affiné
 12066,Feta
 12067,Fromage type feta égoutté
 12068,Fromage frais en barquette
@@ -385,31 +430,51 @@ code_ciqual,titre_court
 12100,Fromage à pâte pressée cuite
 12111,Fromage à effilocher
 12114,Gruyère
+12116,Emmental allégé, pâte pressée cuite
 12119,Ossau-Iraty
+12302,Fromage fondu en cubes, apéritif
 12303,Fromage fondu en portion
+12304,Fromage fondu enrichi en vitamines
 12305,Fromage fondu
 12306,Fromage blanc fondu en portion
+12307,Fromage blanc fondu enrichi
 12325,Cancoillotte
 12342,Fromage frais
+12355,Fromage fondant, fromage blanc, noix
+12356,Snack fromage fondu et gressins
+12520,Fromage bleu, non allégé
 12526,Bleu de Gex
 12528,Fromage bleu au lait de vache
 12705,Fromage à pâte pressée non cuite
+12720,Pâte pressée, cire, non allégé
+12721,Pâte pressée, cire, allégé
 12735,Mimolette jeune
 12737,Mimolette demi-vieille
 12738,Mimolette vieille
+12741,Maasdam, pâte pressée, non allégé
 12742,Mimolette extra-vieille
+12747,Tomme de brebis des Pyrénées
 12755,Saint-Paulin
 12760,Tomme
+12762,Brebis corse, pâte molle
+12768,Fromage type feta à l'huile
 12775,Mélange de fromages râpés
 12803,Fromage de chèvre lactique affiné
 12805,Fromage de chèvre frais
 12807,Sainte-Maure de Touraine
+12813,Fromage de chèvre bûche allégé
+12814,Chèvre pâte molle, croûte naturelle
+12816,Pâte pressée demi-cuite
 12819,Fromage de chèvre à tartiner
+12820,Chèvre à croûte fleurie, cabécou
+12824,Brebis à pâte molle, fleurie
+12828,Lactosérum de brebis
 12833,Crottin de chèvre
 12834,Crottin de Chavignol
 12839,Pouligny Saint-Pierre
 12842,Sainte-Maure
 12845,Selles-sur-Cher
+12850,Chèvre pressée, tomme ou gouda
 13004,Avocat cru
 13008,Ceriser crue
 13009,Citron cru
@@ -453,11 +518,23 @@ code_ciqual,titre_court
 13152,Dessert de fruits rayon ambiant
 13153,Purée de fruits
 13154,Spécialité de fruits tout type de fruits
+13157,Petit pot fruit avec banane
+13158,Petit pot fruit sans banane
+13159,Boisson aux fruits, dès 4/6 mois
+13160,Boisson à base de plantes
+13161,Céréales lactées aux légumes, dîner
+13162,Céréales lactées aux fruits, goûter
+13163,Céréales lactées, petit-déj, 4/6 mois
 13164,Dessert infantile lacté
 13165,Dessert infantile lacté au riz
 13166,Dessert infantile lacté sucré
 13167,Céréales instantanées dès 4/6 mois
 13168,Céréales instantanées
+13169,Céréales lactées, petit-déj, 8/9 mois
+13170,Céréales lactées, petit-déj, 12 mois
+13171,Boisson lactée aux fruits, sans céréales
+13172,Céréales lactées aux légumes, 12 mois
+13173,Céréales lactées, petit-déj
 13174,Spécialité de fruits préemballée
 13175,Pomme
 13176,Pomme bouillie/cuite à l'eau
@@ -510,12 +587,15 @@ code_ciqual,titre_court
 13413,Jus de fruit de la passion
 13414,Jus de grenade
 13415,Jus de lime
+13416,Jus de mandarine pasteurisé
 13417,Jus de mandarine commune
 13418,Jus de mandarine macaque
 13419,Jus de moubin
 13420,Jus de pamplemousse pur jus
 13421,Jus de prune de cythère verte "géante"
+13422,Prune de cythère géante, pur jus
 13423,Jus de prune de cythère verte "naine"
+13424,Prune de cythère naine, pur jus
 13425,Mandarine commune appertisée
 13426,Mango bassignac cru
 13427,Mangue moussache crue
@@ -531,6 +611,7 @@ code_ciqual,titre_court
 13437,Pomme liane crue
 13438,Prune de cythère
 13439,Prune de cythère verte ou immature
+13440,Jacquier, chair sans peau, cru
 13499,Fruit du jacquier
 13523,Datte du désert crue
 13529,Dourian cru
@@ -571,6 +652,8 @@ code_ciqual,titre_court
 15008,Noix du Brésil
 15013,Crème de marron
 15014,Noix de coco fraîche
+15017,Graines salées et fruits séchés
+15018,Graines salées et raisins secs
 15020,Châtaigne
 15027,Noix de macadamia
 15030,Graine germée de radis fraîche crue
@@ -581,6 +664,8 @@ code_ciqual,titre_court
 15043,Noix de macadamia grillée
 15044,Pistache
 15045,Tournesol
+15048,Graines et fruits séchés, sans sel
+15049,Graines et raisins secs, sans sel
 15053,Cacahuète grillée
 15054,Noix de cajou
 15055,Noix de cajou grillée à sec
@@ -589,24 +674,43 @@ code_ciqual,titre_court
 15062,Amande grillée
 15063,Chanvre
 15065,Fruits à coques et cacahuète
+15066,Cacahuète et fruits à coques sans sel
 15202,Beurre de cacahuète
 16040,Huile sans précision
 16050,Huile
 16060,Huile raffinée
 16080,Matière grasse
 16128,Huile pour friture
+16200,Huile de palmiste, sans précision
 16401,Huile de beurre
 16404,Beurre à 80% MG minimum
 16410,Beurre à 60-62% MG
 16411,Beurre à 60-62% MG demi-sel
+16412,Beurre allégé, doux
+16413,Beurre demi-sel, sans précision
 16414,Beurre
 16415,Beurre à 39-41% MG
 16416,Beurre à 39-41% MG demi-sel
+16588,Tartinable 41 % ou moins, doux, stérols
+16589,Tartinable plus de 62 %, doux, oméga 3
+16590,Tartinable plus de 62 %, doux
+16591,Tartinable plus de 41 à 62 %, doux
+16592,Tartinable 41 % ou moins, doux
+16593,Tartinable plus de 62 %, demi-sel
+16594,Tartinable plus de 41 à 62 %, demi-sel
+16595,Tartinable plus de 41 à 62 %, stérols
+16596,Tartinable plus de 41 à 62 %, oméga 3
+16597,Demi-sel, oméga 3, plus de 41 à 62 %
+16598,Demi-sel 41 % ou moins, stérols
+16599,Tartinable 41 % ou moins, oméga 3
+16600,Tartinable 41 % ou moins, demi-sel
 16601,Matière grasse tartinable
 16602,Matière grasse tartinable demi-sel
 16603,Matière grasse tartinable doux
 16713,Matière grasse laitière à 15-25% MG
 17700,Huile combinée
+17701,Huile combinée, olive et graines
+18001,Boisson gazeuse sans fruit, édulcorants
 18004,Café non instantané
 18007,Cocktail
 18009,Eau minérale embouteillée
@@ -617,20 +721,31 @@ code_ciqual,titre_court
 18016,Limonade
 18019,Boisson gazeuse aux fruits sucrée
 18020,Thé infusé
+18021,Plate fruits <10 %, édulcorants
 18022,Tisane infusée
 18023,Boisson plate aux fruits
+18024,Plate, fruits 10 à <50 %, sucrée
 18026,Boisson gazeuse aromatisée
+18028,Eau aromatisée, sans édulcorants
 18029,Boisson rafraîchissante sans alcool
+18030,Eau aromatisée, avec édulcorants
+18033,Gazeuse aux fruits moins de 10 %, sucrée
+18034,Gazeuse fruits 10 à <50 %, sucrée
 18035,Limonade sans sucres ajoutés
 18039,Diabolo
 18045,Eau minérale
 18046,Eau minérale embouteilée
 18048,Boisson gazeuse aux fruits aliment moyen
 18049,Boisson gazeuse aux fruits
+18050,Gazeuse fruits <10 %, sucres réduits
+18051,Gazeuse fruits 10 à <50 %, édulcorants
+18057,Concentré à diluer, édulcorants
+18058,Sirop à diluer menthe, fraise
 18059,Boisson concentrée à diluer
 18060,Cola
 18062,Boisson au thé aliment moyen
 18063,Cola aliment moyen
+18064,Thé aromatisé, sucres réduits
 18065,Boisson au thé sans sucres ajoutés
 18068,Cola sans sucres ajoutés
 18069,Café
@@ -659,12 +774,18 @@ code_ciqual,titre_court
 18161,Chicorée
 18162,Chicorée et café instantané
 18163,Café au lait poudre soluble
+18167,Poudre cacaotée, sucrée, enrichie
 18168,Poudre cacaotée enrichie en vitamines
+18220,Spécialité à diluer au citron
 18294,Boisson plate aux fruits rayon frais
 18295,Boisson plate aux fruits sucrée s
+18296,Smoothie 50 % et plus, enrichi
 18297,Boisson plate aux fruits s
 18298,Boisson plate aux fruits rayon ambiant
 18299,Citronnade
+18300,Smoothie 50 % et plus, sans sucres
+18304,Plate fruits 10 à <50 %, sucres réduits
+18305,Plate fruits 10 à <50 %, sans sucres
 18309,Boisson plate aux fruits sucrée
 18315,Boisson plate au fruits et au légume
 18316,Kéfir d'eau et de fruits
@@ -674,8 +795,11 @@ code_ciqual,titre_court
 18327,Limonade aliment moyen
 18328,Boisson préparée à partir de sirop
 18329,Boisson gazeuse aromatisée aliment moyen
+18339,Plate fruits 10 à <50 %, sucrée
+18340,Gazeuse fruits <10 %, édulcorants
 18341,Boisson gazeuse à la pomme
 18343,Boisson au fruit et au lait
+18345,Gazeuse fruits <10 %, sans édulcorants
 18349,Boisson pour le sport
 18353,Boisson énergisante sans sucres ajoutés
 18354,Boisson énergisante
@@ -697,6 +821,7 @@ code_ciqual,titre_court
 19037,Lait demi-écrémé UHT
 19038,Lait à 1,2% MG
 19039,Lait
+19060,Lait demi-écrémé, lactose réduit
 19114,Boisson lactée aromatisée à la vanille
 19116,Boisson lactée aromatisée au café s
 19117,Boisson lactée aromatisée au café
@@ -713,6 +838,10 @@ code_ciqual,titre_court
 19420,Crème chantilly
 19430,Crème 12 à 25% MG
 19431,Crème 12 à 25% MG épaisse
+19432,Crème légère 4-5% MG, fluide ou épaisse
+19433,Crème légère 4 % MG environ
+19434,Crème et aromates 19 % MG, à cuisiner
+19435,Crème légère et aromates 12 % MG
 19436,Crème 12 à 20% MG
 19437,Fromage de chèvre pané à dorer
 19500,Lait fermenté à boire avec édulcorants
@@ -723,8 +852,13 @@ code_ciqual,titre_court
 19535,Lait fermenté aux fruits
 19536,Lait fermenté sucré
 19538,Lait fermenté à boire sucré
+19539,Yaourt au bifidus, aromatisé, sucré
+19541,Yaourt au bifidus, 0 % MG, édulcorants
+19542,Yaourt au bifidus aux fruits, sucré
 19543,Lait fermenté 0% MG
+19544,Yaourt au bifidus nature, 0 % MG
 19546,Lait fermenté type yaourt au bifidus
+19550,Yaourt à la grecque, lait de brebis
 19551,Lait fermenté à boire au L Casei
 19552,Yaourt à la grecque sur lit de fruits
 19553,Yaourt au lait de brebis
@@ -765,6 +899,9 @@ code_ciqual,titre_court
 19660,Fromage blanc sur lit de fruits 7-8% MG
 19663,Fromage frais type petit suisse
 19664,Fromage frais type petit suisse nature
+19665,Mousse de fromage blanc, 0 % MG
+19666,Petit suisse nature, 10 % MG environ
+19669,Spécialité laitière, lit de fruits
 19671,Yaourt aromatisé ou aux fruits 0% MG
 19672,Yaourt non allégé en matière grasse
 19673,Crème dessert allégée en matière grasse
@@ -796,7 +933,10 @@ code_ciqual,titre_court
 19715,Fromage blanc sucré
 19716,Fromage blanc nature
 19718,Fromage blanc 7-8% MG
+19719,Petit suisse aux fruits 2-3 %, sucré
+19720,Petit suisse aux fruits, vitamine D
 19721,Fromage frais type petit suisse 2-3% MG
+19722,Petit suisse aromatisé, vitamine D
 19723,Yaourt enrichi en vitamine D
 19724,Spécialité laitière riche en protéines
 19725,Fromage blanc sur lit de fruits
@@ -875,10 +1015,12 @@ code_ciqual,titre_court
 20249,Plat légumes dès 6/8 mois
 20250,Plat légumes dès 8/12 mois
 20251,Plat légumes avec féculent et lait/crème
+20252,Soupe bébé légumes, pomme de terre
 20253,Soupe pour bébé légumes
 20254,Plat légumes dès 18 mois
 20258,Légumes
 20260,Tomate coulis appertisé
+20262,Poêlée de légumes sans champignon
 20263,Légumes pour potages surgelés crus
 20265,Julienne surgelée crue
 20266,Légumes pour ratatouille surgelés
@@ -887,6 +1029,7 @@ code_ciqual,titre_court
 20270,Épinard
 20271,Macédoine de légumes surgelée
 20272,Mesclun
+20273,Poêlée de légumes, wok, surgelée
 20274,Poêlée de légumes assaisonnés grillée
 20275,Poivron rouge appertisé
 20277,Asperge blanche
@@ -936,6 +1079,7 @@ code_ciqual,titre_court
 20360,Lentille
 20385,Tomate sans précision crue
 20496,Légumes pour couscous surgelés crus
+20498,Poêlée de légumes aux champignons
 20502,Haricot blanc
 20503,Haricot rouge
 20506,Pois cassé
@@ -961,6 +1105,7 @@ code_ciqual,titre_court
 20700,Légume sec cuit
 20800,Banane jaune cuite à la vapeur
 20801,Chips de chair de giraumon
+20802,Chips de giraumon (phoenix)
 20803,Chou dur cuit à la vapeur
 20804,Chayote sans peau cuite à la vapeur
 20805,Chayote cuite à la vapeur
@@ -995,9 +1140,12 @@ code_ciqual,titre_court
 20834,Ti nain cuit à la vapeur
 20835,Tomate crue
 20911,Dessert au soja sucré
+20918,Fruits appertisés au sirop
+20919,Fruits appertisés, sirop léger
 20921,Dessert au soja aromatisé
 20922,Dessert végétal sans soja aromatisé
 20923,Dessert végétal sans soja aux fruits
+20924,Poire appertisée, sirop léger
 20925,Dessert au soja aromatisé sucré
 20926,Dessert au soja fermenté
 20927,Dessert végétal sans soja nature
@@ -1051,11 +1199,13 @@ code_ciqual,titre_court
 23006,Forêt noire
 23007,Gâteau mousse de fruits sur génoise
 23024,Macaron moelleux fourré à la confiture
+23031,Brownie au chocolat et fruits à coques
 23032,Brownie au chocolat
 23033,Rocher coco
 23080,Quatre-quarts
 23081,Quatre-quarts préemballé
 23103,Gâteau moelleux au citron
+23120,Gâteau breton, crème de pruneaux
 23220,Pain d'épices fourré aux fruits
 23300,Baklava
 23301,Corne de gazelle
@@ -1070,13 +1220,16 @@ code_ciqual,titre_court
 23424,Pâte feuilletée pur beurre crue
 23425,Pâte feuilletée surgelée crue
 23426,Pâte feuilletée cuite
+23430,Feuille de brick, cuite à sec
 23442,Pâte sablée cuite
 23444,Pâte sablée crue
 23446,Pâte sablée surgelée crue
 23448,Pâte sablée pur beurre cuite
 23455,Chou à la crème
 23456,Chou à la crème chantilly
+23472,Profiterole, glace vanille
 23474,Profiteroles
+23479,Tarte aux fruits, crème pâtissière
 23481,Tarte normande aux pommes
 23497,Tarte au chocolat
 23498,Tarte aliment moyen
@@ -1087,13 +1240,17 @@ code_ciqual,titre_court
 23588,Gâteau
 23594,Gâteau moelleux nature type génoise
 23680,Galette des rois feuilletée
+23684,Galette des rois, frangipane
 23799,Crêpe nature
 23800,Crêpe rayon température ambiante
 23801,Galette de sarrasin
+23802,Gâteau basque, crème pâtissière
+23804,Crêpe au chocolat, billes croustillantes
 23815,Crêpe fourrée au sucre
 23820,Crêpe fourrée à la confiture
 23821,Crêpe fourrée au chocolat faite maison
 23827,Pancake
+23828,Pancake fourré chocolat noisette
 23829,Crêpe fourrée au chocolat
 23830,Crêpe fourrée fraise
 23849,Gaufre fine fourrée au miel
@@ -1112,23 +1269,36 @@ code_ciqual,titre_court
 23939,Gâteau moelleux fourré au chocolat
 23941,Gâteau moelleux fourré aux fruits
 23943,Gâteau moelleux aux pépites de chocolat
+23944,Gâteau moelleux au chocolat, nappé
+23945,Gâteau moelleux au lait, chocolat
 23951,Muffin aux fruits
 23952,Muffin
+24002,Biscuit sec, vitamines garanties
+24003,Biscuit sec, vitamines et minéraux
 24004,Biscuit sec aux fruits
 24006,Biscuit sec au soja
 24008,Biscuit sec fourré aux fruits
 24010,Biscuit sec avec matière grasse végétale
 24012,Biscuit sec au chocolat avec édulcorants
 24013,Biscuit sec sans sucres ajoutés
+24014,Biscuit sec, tablette, fourrage au lait
+24016,Biscuit sec, tablette de chocolat
 24017,Biscuit sec petit beurre au chocolat
 24018,Biscuit sec sans gluten petit beurre
 24019,Biscuit sec sans gluten
+24020,Biscuit aux céréales complètes
+24021,Petit beurre au blé complet
 24028,Biscuit sec au sésame
+24029,Biscuit au sésame, enrichi
 24031,Biscuit sec sans chocolat
+24034,Biscuit petit déjeuner, sans chocolat
 24035,Biscuit sec pour petit déjeuner
 24036,Biscuit sec au chocolat
 24037,Biscuit sec fourré à la pâte
 24038,Biscuit sec sablé
+24040,Biscuit petit déjeuner, chocolat
+24041,Biscuit petit déjeuner, enrichi
+24042,Biscuit au chocolat, enrichi
 24048,Biscuit sec autre que pur beurre
 24049,Biscuit sec galette ou palet
 24050,Biscuit sec au beurre
@@ -1136,14 +1306,19 @@ code_ciqual,titre_court
 24052,Biscuit sec nappé au chocolat
 24054,Biscuit sec sablé galette ou palet
 24056,Florentin
+24057,Biscuit sablé fourré aux fruits
 24061,Biscuit meringué fourré
+24224,Biscuit sandwiché vanille
 24225,Goûter sec fourré parfum lait
+24230,Goûter sandwiché chocolat, blé complet
 24231,Goûter sec fourré parfum chocolat
 24240,Goûter sec fourré parfum fruits
 24300,Gaufrette
+24311,Gaufrette fourrée, enrobée de chocolat
 24312,Gaufrette fourrée
 24371,Crêpe dentelle
 24430,Biscuit sec aux oeufs à la cuillère
+24441,Langue de chat, cigarette russe
 24614,Biscuit sec croquant aux amandes
 24615,Biscuit sec fin
 24616,Biscuit sec fin saveur citron ou orange
@@ -1152,6 +1327,7 @@ code_ciqual,titre_court
 24632,Madeleine ordinaire
 24654,Biscuit sec nappée de chocolat
 24655,Biscuit sec
+24656,Cookie cranberries, chocolat blanc
 24657,Biscuit sec type batonnet
 24658,Biscuit sec feuilleté nappé de chocolat
 24659,Biscuit sec feuilleté préemballé
@@ -1162,8 +1338,10 @@ code_ciqual,titre_court
 24676,Cookie au chocolat et aux fruits à coque
 24678,Biscuit nappé aux fruits
 24679,Biscuit sec nappé aux fruits
+24680,Biscuit moelleux à l'orange
 24685,Cône
 24686,Biscuit fourré aux fruits
+24687,Cookie pépites chocolat, noix de coco
 24998,Poisson blanc en sauce
 25001,Blanquette de veau
 25009,Hachis parmentier à la viande
@@ -1186,6 +1364,7 @@ code_ciqual,titre_court
 25099,Cassoulet au canard appertisé
 25101,Gratin de chou-fleur
 25108,Samossa
+25110,Ravioli chinois, crevette, cuit
 25122,Gratin de pâtes au jambon
 25127,Couscous royal
 25128,Poisson blanc à la provençale
@@ -1204,6 +1383,7 @@ code_ciqual,titre_court
 25151,Feuilleté préemballé à cuire
 25152,Couscous à la viande
 25154,Gratin de poisson et purée
+25155,Pâtes fraîches farcies au fromage
 25157,Pâtes fraîches farcies au boeuf crues
 25158,Pâtes fraîches farcies au boeuf cuites
 25164,Osso buco de veau à la milanaise
@@ -1239,8 +1419,11 @@ code_ciqual,titre_court
 25220,Choucroute cuite
 25221,Boulettes au boeuf et à l'agneau cuites
 25222,Boulettes au porc et au boeuf cuites
+25223,Émincé végétal soja et blé, végane
 25224,Bouchées
 25225,Nuggets sans soja
+25226,Nuggets soja et blé, pas végane
+25227,Nuggets soja et blé, végane
 25228,Pané soja et blé
 25229,Bâtonnet pané soja et blé
 25230,Pané soja
@@ -1250,7 +1433,9 @@ code_ciqual,titre_court
 25234,Galette de céréales aux légumes
 25242,Paëlla
 25243,Nouilles asiatiques instantanées cuites
+25396,Feuilleté jambon fromage
 25398,Feuilleté à cuire
+25399,Feuilleté aux escargots
 25400,Croque-monsieur
 25401,Feuilleté cuit
 25402,Feuilleté préemballé
@@ -1279,6 +1464,7 @@ code_ciqual,titre_court
 25468,Pizza au chèvre et lardons
 25472,Pizza aux légumes
 25475,Sandwich baguette jambon
+25476,Sandwich baguette, poulet, fait maison
 25477,Pizza champignons fromage
 25478,Pizza aux fromages
 25485,Sandwich baguette jambon emmental
@@ -1288,7 +1474,9 @@ code_ciqual,titre_court
 25502,Burger au poulet
 25503,Bouchée à la reine faite maison
 25508,Feuilleté fait maison
+25509,Préparation fondue savoyarde
 25510,Gnocchi à la pomme de terre cuit
+25512,Nuggets, croquette de volaille
 25517,Sandwich baguette jambon beurre
 25518,Sandwich baguette camembert beurre
 25519,Sandwich baguette pâté cornichons
@@ -1297,12 +1485,18 @@ code_ciqual,titre_court
 25523,Toasts
 25524,Tomate à la provençale
 25525,Sauce tomate
+25530,Sandwich baguette, crudités mayonnaise
+25531,Sandwich baguette, dinde, crudités
+25532,Sandwich baguette, œuf, crudités
+25533,Sandwich baguette, porc, crudités
+25535,Sandwich baguette, merguez, ketchup
 25536,Sandwich baguette
 25537,Carpaccio de saumon avec marinade
 25538,Carpaccio de boeuf
 25543,Sandwich baguette aliment moyen
 25546,Fromage pané au jambon
 25548,Pizza jambon fromage champignons
+25549,Crêpe béchamel et fromage
 25550,Flammenkueche
 25551,Beignet de viande cuit
 25552,Crêpe jambon et fromage et champignon
@@ -1317,7 +1511,11 @@ code_ciqual,titre_court
 25568,Pastilla au poulet
 25570,Pizza aux lardons
 25571,Falafel vente à emporter
+25572,Crêpe aux noix de Saint-Jacques
 25573,Tarte
+25575,Pain de mie complet, thon, crudités
+25576,Pain de mie complet, jambon, fromage
+25577,Pain de mie complet, poulet, crudités
 25578,Feuilleté
 25580,Bouchée à la reine garnie
 25581,Crêpe cuite
@@ -1330,7 +1528,10 @@ code_ciqual,titre_court
 25590,Falafel
 25591,Galette soja et légumes
 25592,Galette seitan
+25593,Galette blé et soja, végane
+25594,Galette blé et soja, pas végane
 25595,Galette
+25596,Galette au soja et légumes
 25597,Galette fromage et légumes
 25599,Sandwich pain de mie complet
 25600,Salade de céleri rémoulade
@@ -1339,18 +1540,37 @@ code_ciqual,titre_court
 25604,Salade verte crue
 25605,Champignons à la grecque
 25606,Salade de pommes de terre
+25608,Taboulé, semoule aux légumes
+25609,Salade de pomme de terre piémontaise
 25610,Salade de museau de boeuf
 25615,Salade de pâtes au fromage et légumes
 25616,Crudité
 25619,Salade de pâtes aux légumes et poisson
 25623,Tarte au maroilles
+25625,Crêpe au poisson, fruits de mer
 25626,Macédoine de légumes en salade
 25628,Salade César au poulet
+25629,Salade végétarienne boulgour, quinoa
+25632,Sandwich baguette, thon mayonnaise
 25633,Sandwich baguette vente à emporter
+25634,Sandwich baguette, jambon emmental
 25635,Lasagnes préemballés
+25638,Sandwich baguette, poulet, à emporter
+25639,Sandwich baguette, saucisson, beurre
+25640,Sandwich baguette, camembert beurre
+25641,Pain de mie complet, saucisson, rosette
 25642,Salade de céleri et carotte rémoulade
+25645,Pain de mie complet, bacon, crudités
+25646,Wrap végétarien, fromage
 25649,Crêpe lardon
+25650,Pain de mie complet, thon, œuf, crudités
 25651,Sandwich pain de mie complet saumon fumé
+25652,Mie complet, jambon, œuf, crudités
+25653,Mie complet, jambon, fromage, crudités
+25654,Pain de mie complet, jambon, crudités
+25655,Pain viennois, jambon, œuf, crudités
+25656,Pain viennois, thon, œuf, crudités
+25657,Pain viennois, poulet, œuf, crudités
 25658,Sandwich pain viennois
 25659,Sandwich pain polaire poulet crudités
 25660,Sandwich pain polaire
@@ -1359,12 +1579,17 @@ code_ciqual,titre_court
 25663,Sandwich baguette poulet crudités
 25664,Salade de pomme de terre au thon
 25665,Salade de pomme de terre à la saucisse
+25666,Salade composée, charcuterie, fromage
+25667,Salade composée, produits de la mer
+25668,Salade composée, œuf, produits de la mer
 25669,Salade composée à base de crudités
+25670,Salade composée, poulet
 25674,Nem aliment moyen
 25900,Soupe aux lentilles
 25901,Soupe à la volaille et aux légumes
 25903,Soupe aux légumes variés
 25904,Soupe de poissons et/ou crustacés
+25905,Soupe aux légumes variés, déshydratée
 25907,Soupe aux poireaux et pommes de terre
 25908,Soupe à la volaille et aux vermicelles
 25909,Bouillon de viande et légumes
@@ -1375,24 +1600,40 @@ code_ciqual,titre_court
 25915,Soupe chorba frik
 25916,Soupe minestrone
 25917,Soupe au pistou
+25919,Soupe poissons, crustacés, déshydratée
 25923,Soupe asiatique
 25924,Soupe marocaine
+25925,Soupe aux poireaux, déshydratée
+25928,Soupe à la volaille, déshydratée
 25930,Bouillon de boeuf
 25932,Soupe aux asperges
 25933,Soupe à la tomate et aux vermicelles
 25934,Soupe aux céréales et aux légumes
+25935,Soupe à la tomate, déshydratée
+25936,Soupe aux champignons, déshydratée
+25942,Soupe à l'oignon, déshydratée
 25945,Soupe au potiron
+25947,Bouillon de volaille, déshydraté
+25948,Bouillon de légumes, déshydraté
+25949,Soupe tomate aux vermicelles
+25950,Soupe volaille aux vermicelles
 25953,Soupe au pistou préemballée à réchauffer
+25954,Soupe au potiron, déshydratée
 25955,Soupe asiatique avec pâtes
+25956,Soupe minestrone, déshydratée
 25957,Soupe au cresson
+25958,Soupe au cresson, préemballée
 25962,Soupe aux légumes avec fromage
 25963,Soupe aux légumes verts
+25964,Soupe aux légumes verts, déshydratée
 25965,Soupe aux pois cassés
 25967,Soupe froide type gaspacho
+25968,Soupe aux asperges, préemballée
 25970,Bouillon de viande et légumes déshydraté
 25971,Bouillon de viande et légumes dégraissé
 25972,Soupe miso
 25973,Soupe aux légumes et aux vermicelles
+25974,Soupe légumes et vermicelles
 25975,Soupe au boeuf et aux vermicelles
 25976,Soupe asiatique avec poulet et pâtes
 25993,Saumon fumé à l'aneth et au citron
@@ -1410,6 +1651,7 @@ code_ciqual,titre_court
 26017,Limande-sole cuite à la vapeur
 26024,Morue
 26027,Pilchard appertisé
+26028,Nuggets, croquette de poisson
 26033,Roussette cuite
 26034,Sardine appertisée
 26035,Sardine sauce tomate appertisée
@@ -1465,6 +1707,7 @@ code_ciqual,titre_court
 26257,Salade de carottes râpées
 26258,Salade de betterave
 26259,Salade de chou et carotte
+26260,Concombre à la crème/fromage blanc
 26261,Salade de lentilles et saucisse fumée
 26262,Salade grecque
 26263,Salade de riz au thon et légumes
@@ -1532,14 +1775,25 @@ code_ciqual,titre_court
 28964,Jambon de dinde
 28965,Jambon de volaille
 28976,Rôti de volaille en salaison cuit
+29209,Boisson soja, jus de fruits concentrés
 30051,Chair à saucisse pur porc crue
 30105,Saucisse de Montbéliard
+30108,Saucisse de Morteau cuite à l'eau
 30125,Saucisse alsacienne fumée
+30130,Saucisse de volaille charcutière
+30131,Saucisse de volaille knack
 30154,Merguez boeuf crue
 30155,Merguez cuite
 30181,Haché végétal à base de soja
+30302,Saucisson pur porc, qualité supérieure
+30311,Saucisson sec aux noix, noisettes
+30314,Saucisson sec allégé
 30316,Chorizo supérieur
+30317,Chorizo supérieur, doux ou fort
 30742,Saucisse de Strasbourg
+30743,Saucisse Strasbourg, sel réduit
+30778,Saucisse de langue, pistache
+30801,Saucisson de cheval, cervelas
 30886,Gelée
 30887,Confiture allégée en sucres
 30888,Marmelade extra ou classique
@@ -1554,23 +1808,33 @@ code_ciqual,titre_court
 30997,Confiture de framboise
 30998,Gelée de framboise
 30999,Confiture aliment moyen
+31001,Barre chocolatée non biscuitée
 31002,Barre à la noix de coco
 31005,Chocolat noir 50 % de cacao environ
 31006,Confiture tout type de fruits
+31009,Chocolat au lait, céréales
 31012,Barre
 31018,Chocolat au lait aux fruits secs
 31020,Chocolat au lait sans sucres ajoutés
 31024,Confiture de fraise extra ou classique
 31026,Chocolat blanc aux fruits secs
 31030,Chocolat noir sans sucres ajoutés
+31032,Pâte à tartiner chocolat-noisette
 31037,Confiture d'abricot extra ou classique
 31038,Confiture de cerise
 31039,Marmelade d'orange
+31041,Confiserie chocolat dragéifiée
+31042,Cacahuète enrobée de chocolat
 31046,Caramel liquide
 31053,Confiture de prune
+31062,Confiture framboise, extra ou classique
+31063,Bouchée chocolat, fruits à coques
 31068,Confiture de myrtille
 31069,Chocolat noir aux fruits
 31070,Chocolat noir aux fruits secs
+31071,Barre chocolatée, fruits secs
+31072,Chocolat noir, fourrage menthe
+31073,Gâteau moelleux au lait, rayon frais
 31074,Chocolat noir 70 % de cacao environ
 31076,Edulcorant à base de sucre et aspartame
 31080,Chocolat noir fourré praliné
@@ -1578,41 +1842,80 @@ code_ciqual,titre_court
 31083,Confiture
 31084,Chocolat au lait fourré au praliné
 31085,Chocolat noir 40% de cacao et plus
+31087,Édulcorant, extrait de stévia
+31091,Bonbon chocolat, gaufrettes ou biscuit
 31093,Guimauve
 31095,Gelée de groseille
+31098,Barre chocolat au lait, nougat
+31100,Barre céréalière petit-déj, enrichie
 31101,Barre céréalière "équilibre" aux fruits
 31102,Barre céréalière "équilibre" au chocolat
+31104,Barre céréalière hypocalorique
 31112,Bonbon gélifié à la réglisse
 31114,Barre céréalière aux amandes
+31115,Barre céréalière chocolat, fruits
 31120,Chocolat
 31121,Chewing-gum
+31122,Bonbon tendre au caramel
 31124,Bonbon dur type collier
 31125,Pastille rafraîchissante sans sucres
 31126,Pastille rafraîchissante
 31128,Bonbon dur et sucette sans sucres
+31129,Préparation aux fruits divers
 32000,Grains de blé soufflés au miel
 32001,Céréales pour petit déjeuner chocolatées
 32003,Céréales pour petit déjeuner
 32005,Pétales de maïs nature
 32006,Riz soufflé nature
+32008,Céréales fibres, chocolat, enrichies
+32012,Riz soufflé chocolaté, non enrichi
+32013,Céréales chocolatées, non enrichies
+32014,Pétales de maïs, non enrichis
+32016,Fourrées chocolat, enrichies
+32017,Fourrées chocolat, non enrichies
+32018,Fourrées lait ou vanille, enrichies
 32022,Pétales de céréales au chocolat
 32023,Pétales de céréales aux fruits
 32025,Pétales de céréales aux fruits à coque
+32028,Pétales au chocolat, non enrichis
+32029,Pétales aux fruits, non enrichis
 32030,Pétales de céréales
+32031,Céréales petit-déj, enrichies
+32032,Céréales petit-déj, non enrichies
+32033,Céréales fibres, fruits, enrichies
+32034,Céréales fibres, fruits, non enrichies
+32035,Céréales fibres, nature, enrichies
+32036,Céréales fibres, nature, non enrichies
+32037,Chocolat-caramel, enrichies
+32038,Chocolat-caramel, non enrichies
+32039,Fourrées lait ou vanille, non enrichies
+32040,Grains de blé soufflés, non enrichis
 32041,Mélange de flocons de céréales
 32042,Pétales de céréales sucrées
 32043,Pétales de céréales sans sucres ajoutés
+32107,Pétales de maïs glacés, non enrichis
+32108,Muesli croustillant fruits, non enrichi
+32109,Muesli au chocolat, non enrichi
 32110,Muesli floconneux aux fruits
 32111,Muesli croustillant aux fruits
 32112,Muesli croustillant au chocolat
 32113,Muesli floconneux aux fruits non enrichi
+32116,Très riches en fibres, nature, enrichies
 32121,Pétales de maïs glacés au sucre
+32129,Boules de maïs au miel, non enrichies
 32131,Riz soufflé chocolaté
 32133,Boules de maïs soufflées au miel
+32138,Muesli floconneux fruits, non enrichi
 32139,Muesli enrichi en vitamines et minéraux
+32141,Muesli, non enrichi
 32142,Céréales pour petit déjeuner au miel
+32143,Miel ou caramel, non enrichies
+32144,Muesli fruits à coque, enrichi
+32145,Muesli fruits à coque, non enrichi
 34501,Grenouille
 36002,Poulet cuisse
+36004,Poulet, cuisse rôtie
+36005,Poulet rôti, viande et peau
 36006,Poulet viande rôtie/cuite au four
 36007,Poulet blanc
 36008,Poulet fermier
@@ -1623,6 +1926,9 @@ code_ciqual,titre_court
 36027,Nuggets
 36029,Poulet poitrine
 36030,Poulet viande bouillie/cuite à l'eau
+36031,Poulet, cuisse bouillie
+36032,Poulet, poitrine rôtie
+36033,Poulet, aile rôtie
 36035,Poulet manchons marinés
 36036,Escalope panée poulet
 36037,Poulet viande et peau crues bio
@@ -1632,6 +1938,7 @@ code_ciqual,titre_court
 36041,Poulet filet sans peau grillé/poêlé
 36042,Volaille
 36051,Chapon
+36200,Canard rôti, viande et peau
 36202,Canard
 36203,Canard crue
 36302,Dinde
@@ -1684,6 +1991,7 @@ code_ciqual,titre_court
 39220,Liégeois aux fruits
 39229,Crème dessert à la vanille
 39230,Crème dessert
+39233,Fondant au chocolat noir, crème anglaise
 39234,Gâteau au chocolat
 39235,Mousse liégeoise
 39246,Crème dessert au café
@@ -1694,6 +2002,7 @@ code_ciqual,titre_court
 39251,Riz au lait
 39252,Riz au lait rhum raisins
 39253,Mousse au chocolat sur ganache
+39254,Crème dessert au chocolat, billes
 39500,Glace à l'eau tout parfum
 39502,Dessert glacé type mystère
 39503,Glace bâtonnet enrobage chocolat
@@ -1716,8 +2025,14 @@ code_ciqual,titre_court
 40305,Ris
 40408,Rognon
 40701,Gésier appertisé
+42000,Substitut de repas, crème dessert
 42003,Substitut de repas hypocalorique
+42004,Substitut de repas, poudre, lait écrémé
+42005,Substitut de repas, milkshake
+42603,Plat légumes, viande/poisson, 6/8 mois
+42604,Plat légumes, viande/poisson, 8/12 mois
 42605,Plat légumes dès 12 mois
+42606,Plat légumes, viande/poisson, 18 mois
 51500,Meloukhia
 51510,Frik cru
 51511,Frik cuit
