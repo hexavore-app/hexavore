@@ -147,7 +147,8 @@ private fun RemainingBlock(
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             // Chaque chiffre defile jusqu'au nouveau restant.
             RollingNumber(
-                value = if (drawn) abs(remaining).roundToInt() else 0,
+                value = abs(remaining).roundToInt(),
+                shown = drawn,
                 style = MaterialTheme.typography.displayLarge,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.testTag(HomeTestTags.REMAINING),
