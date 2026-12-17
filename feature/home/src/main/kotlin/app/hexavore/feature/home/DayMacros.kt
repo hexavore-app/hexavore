@@ -52,6 +52,7 @@ internal fun MacroBlock(
     goal: DailyGoal,
     focus: MacroFocus,
     halo: HaloState,
+    drawn: Boolean,
     anchors: TourAnchors? = null,
 ) {
     var zone by remember { mutableStateOf<LayoutCoordinates?>(null) }
@@ -67,6 +68,7 @@ internal fun MacroBlock(
                 dailyGoal = goal,
                 focus = focus,
                 halo = halo,
+                drawn = drawn,
                 onFigure = { coords -> figure = zone?.localBoundingBoxOf(coords) ?: Rect.Zero },
                 anchors = anchors,
             )
@@ -100,6 +102,7 @@ private fun RemainingBlock(
     dailyGoal: DailyGoal,
     focus: MacroFocus,
     halo: HaloState,
+    drawn: Boolean,
     onFigure: (LayoutCoordinates) -> Unit,
     anchors: TourAnchors? = null,
 ) {
@@ -118,7 +121,7 @@ private fun RemainingBlock(
     ) {
         // Les six lettres tiennent dans la zone de la figure.
         MacroHexagon(
-            quarters = summary.quarters(dailyGoal),
+            quarters = summary.quarters(dailyGoal, drawn),
             modifier = Modifier
                 .onGloballyPositioned(onFigure)
                 .tourAnchorOrNot(anchors, TourTarget.HEXAGON)
@@ -134,7 +137,7 @@ private fun RemainingBlock(
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             // Chaque chiffre defile jusqu'au nouveau restant.
             RollingNumber(
-                value = abs(remaining).roundToInt(),
+                value = if (drawn) abs(remaining).roundToInt() else 0,
                 style = MaterialTheme.typography.displayLarge,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.testTag(HomeTestTags.REMAINING),
@@ -155,11 +158,15 @@ private fun RemainingBlock(
     }
 }
 
-/** Les six quartiers. Un objectif nul donne un quartier vide. */
-private fun DaySummary.quarters(goal: DailyGoal): Map<Macro, MacroQuarter> = Macro.entries.associateWith { macro ->
-    val target = goal[macro]
-    MacroQuarter(ratio = if (target > 0.0) (totals[macro].value / target).toFloat() else 0f)
-}
+/**
+ * Les six quartiers. Un objectif nul donne un quartier vide. Avant le dessin de lancement
+ * ([drawn] faux), tous sont vides : l'hexagone les fait pousser jusqu'à sa valeur.
+ */
+private fun DaySummary.quarters(goal: DailyGoal, drawn: Boolean): Map<Macro, MacroQuarter> =
+    Macro.entries.associateWith { macro ->
+        val target = goal[macro]
+        MacroQuarter(ratio = if (drawn && target > 0.0) (totals[macro].value / target).toFloat() else 0f)
+    }
 
 @Composable
 private fun MacroBars(summary: DaySummary, goal: DailyGoal, focus: MacroFocus) {

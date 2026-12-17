@@ -103,6 +103,7 @@ fun HomeRoute(routes: HomeRoutes, entryRequest: EntryRequest = EntryRequest()) {
 
     HomeScreen(
         state = state,
+        drawn = rememberHexagonDrawn(state),
         pendingUndo = pendingUndo,
         // `null` : apparence neutre, pendant que le tour presente la barre.
         aiConfigured = aiConfigured.takeUnless { tourStep.hidesKeyWarning() },
@@ -164,6 +165,8 @@ private fun tourOverlay(
 @Composable
 fun HomeScreen(
     state: HomeUiState,
+    /** Voir [rememberHexagonDrawn]. */
+    drawn: Boolean,
     pendingUndo: Dish?,
     actions: HomeActions,
     modifier: Modifier = Modifier,
@@ -222,7 +225,7 @@ fun HomeScreen(
     val snackbarHostState = rememberUndoBar(pendingUndo, actions.onUndo, actions.onUndoExpired)
     AnnonceLesNouvelles(news, snackbarHostState)
     val (halo, ring) = rememberArrival(news, progress, dayScroll)
-    val figure = remember(focus, halo) { DayFigure(focus, halo) }
+    val figure = remember(focus, halo, drawn) { DayFigure(focus, halo, drawn) }
 
     // Le Scaffold, puis ce qui le recouvre : le voile du tour doit couvrir aussi la barre
     // du bas.
@@ -471,7 +474,7 @@ internal fun DayContent(
     if (goal != null) {
         // L'ancre du tour tient le bloc de la journee.
         Box(modifier = Modifier.tourAnchorOrNot(anchors, TourTarget.DAY)) {
-            MacroBlock(summary, goal, figure.focus, figure.halo, anchors)
+            MacroBlock(summary, goal, figure.focus, figure.halo, figure.drawn, anchors)
         }
     } else {
         // Sans objectif : une invitation ; avant le premier objectif : une explication.
