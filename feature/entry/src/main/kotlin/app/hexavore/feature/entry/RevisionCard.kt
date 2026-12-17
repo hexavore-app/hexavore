@@ -4,9 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -24,6 +22,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import app.hexavore.core.designsystem.component.AnalysisHexagon
 import app.hexavore.core.designsystem.component.DraftTextField
 import app.hexavore.core.designsystem.component.NeonButton
 import app.hexavore.core.designsystem.component.SlowAnalysisNote
@@ -137,7 +136,7 @@ private fun RevisionDialog(phase: RevisionPhase, actions: EntryActions) {
 @Composable
 private fun RevisionWaiting(phase: RevisionPhase.Working) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-        CircularProgressIndicator(modifier = Modifier.size(ProgressSize))
+        AnalysisHexagon(size = ProgressSize)
         Text(text = stringResource(R.string.entry_revise_working), style = MaterialTheme.typography.bodyMedium)
     }
     phase.slow?.let { SlowAnalysisNote(it) }

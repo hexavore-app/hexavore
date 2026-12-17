@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
-/** L'attente : un quartier à la fois, dans l'ordre du contour, avec une courte traîne. */
+/** L'attente : un quartier à la fois grandit, dans l'ordre du contour, puis se resserre. */
 class AnalysisHexagonTest {
     @Test
     fun `les six quartiers passent chacun une fois par tour`() {
@@ -13,16 +13,23 @@ class AnalysisHexagonTest {
     }
 
     @Test
-    fun `le quartier du pas en cours est plein, celui d avant s eteint, les autres dorment`() {
-        assertEquals(1f, AnalysisLight.at(turn = 2f, index = 2))
-        assertEquals(0.5f, AnalysisLight.at(turn = 3f, index = 2))
-        assertEquals(0f, AnalysisLight.at(turn = 2f, index = 4))
+    fun `le quartier du pas en cours est a pleine taille, il part du plus petit`() {
+        assertEquals(1f, AnalysisLight.sizeAt(turn = 3f, index = 2))
+        assertEquals(0.55f, AnalysisLight.sizeAt(turn = 2f, index = 2), 1e-4f)
+    }
+
+    @Test
+    fun `les tailles restent entre le plus petit et la pleine taille`() {
+        for (index in 0 until AnalysisLight.QUARTERS) {
+            for (step in 0..60) {
+                val size = AnalysisLight.sizeAt(turn = step / 10f, index = index)
+                assertTrue(size in 0.549f..1f, "taille $size au pas $step pour le quartier $index")
+            }
+        }
     }
 
     @Test
     fun `le tour boucle sans saut`() {
-        // Juste avant la fin du tour, le premier quartier est encore eteint ; au debut, plein.
-        assertTrue(AnalysisLight.at(turn = 5.99f, index = 0) < 0.05f)
-        assertEquals(1f, AnalysisLight.at(turn = 0f, index = 0))
+        assertEquals(AnalysisLight.sizeAt(0f, 0), AnalysisLight.sizeAt(5.999f, 0), 0.01f)
     }
 }

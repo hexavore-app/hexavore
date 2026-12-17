@@ -19,7 +19,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -52,6 +51,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.hexavore.core.designsystem.component.AnalysisHexagon
 import app.hexavore.core.designsystem.component.CameraGlyph
 import app.hexavore.core.designsystem.component.DraftTextField
 import app.hexavore.core.designsystem.component.SlowAnalysisNote
@@ -362,7 +362,7 @@ private fun Analysis(state: QuickEntryUiState, onCancel: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        CircularProgressIndicator(modifier = Modifier.size(SpinnerSize))
+        AnalysisHexagon(size = SpinnerSize)
         Text(
             // Le meme emplacement pour les trois phrases d'attente.
             text = stringResource(
