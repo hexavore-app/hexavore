@@ -4,6 +4,7 @@ import android.text.format.DateFormat
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -100,14 +101,27 @@ internal fun WeightChart(
                 labels = labels.map { it.spoken },
                 modifier = Modifier.matchParentSize(),
             )
-            selected?.let { index ->
-                ScrubBubble(labels[index], scale.xOf(points[index].date), Modifier.matchParentSize())
-            }
+            SelectedBubble(selected = { selected }, points = points, labels = labels, scale = scale)
         }
         // `ChartScale.of` a deja refuse une courbe de moins de deux pesees.
         trend.axisEnds()?.let { (first, last) -> Axis(first, last, units) }
         ChartLegend(ink = ink, aimShown = trend.aim != null, trendShown = trendShown, onTrendShown = onTrendShown)
     }
+}
+
+/**
+ * La bulle de la pesée choisie. La sélection se lit ici et non dans la courbe : chaque pas du
+ * doigt ne recompose que la bulle, pas les axes, la légende ni les repères.
+ */
+@Composable
+private fun BoxScope.SelectedBubble(
+    selected: () -> Int?,
+    points: List<TrendPoint>,
+    labels: List<PointLabel>,
+    scale: ChartScale,
+) {
+    val index = selected() ?: return
+    ScrubBubble(labels[index], scale.xOf(points[index].date), Modifier.matchParentSize())
 }
 
 /**
