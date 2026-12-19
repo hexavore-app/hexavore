@@ -1,8 +1,8 @@
 package app.hexavore.feature.capture
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -21,7 +21,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
@@ -30,7 +29,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import app.hexavore.core.designsystem.component.AnalysisHexagon
+import app.hexavore.core.designsystem.component.AnalysisVeil
 import app.hexavore.core.designsystem.component.CameraRefusedDialog
 import app.hexavore.core.designsystem.component.DraftTextField
 import app.hexavore.core.designsystem.component.NeonButton
@@ -113,89 +112,90 @@ internal fun AnalyseScreen(state: AnalyseUiState, capture: MealCapture, actions:
         ConsentDialog(provider = state.provider, onAccept = actions.onConsent, onDecline = actions.onConsentDeclined)
     }
 
-    Scaffold(
-        topBar = {
-            ScreenTopBar(
-                title = stringResource(R.string.analyse_title),
-                onClose = actions.onClose,
-                closeLabel = stringResource(R.string.analyse_close),
-            )
-        },
-    ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(Spacing.screenMargin)
-                // Defilement : le clavier pousserait le bouton dehors.
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(Spacing.md),
-        ) {
-            PhotoFrame(
-                photo = state.photo,
-                capture = capture,
-                onRemove = actions.onRemovePhoto,
-                modifier = Modifier.height(FrameHeight),
-            )
+    Box(Modifier.fillMaxSize()) {
+        Scaffold(
+            topBar = {
+                ScreenTopBar(
+                    title = stringResource(R.string.analyse_title),
+                    onClose = actions.onClose,
+                    closeLabel = stringResource(R.string.analyse_close),
+                )
+            },
+        ) { padding ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .padding(Spacing.screenMargin)
+                    // Defilement : le clavier pousserait le bouton dehors.
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(Spacing.md),
+            ) {
+                PhotoFrame(
+                    photo = state.photo,
+                    capture = capture,
+                    onRemove = actions.onRemovePhoto,
+                    modifier = Modifier.height(FrameHeight),
+                )
 
-            DraftTextField(
-                initial = state.text,
-                onValueChange = actions.onText,
-                label = stringResource(
-                    if (state.photo == null) R.string.analyse_describe_label else R.string.analyse_note_label,
-                ),
-                modifier = Modifier.fillMaxWidth().testTag(AnalyseTestTags.TEXT),
-                minLines = TEXT_LINES,
-                maxLines = TEXT_LINES,
-                // La touche du clavier ferme le clavier, au lieu d'un retour a la ligne qui
-                // y laissait coince.
-                imeAction = ImeAction.Done,
-                onImeAction = { keyboard?.hide() },
-            )
-            Text(
-                text = stringResource(
-                    if (state.photo == null) R.string.analyse_describe_example else R.string.analyse_note_example,
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+                DraftTextField(
+                    initial = state.text,
+                    onValueChange = actions.onText,
+                    label = stringResource(
+                        if (state.photo == null) R.string.analyse_describe_label else R.string.analyse_note_label,
+                    ),
+                    modifier = Modifier.fillMaxWidth().testTag(AnalyseTestTags.TEXT),
+                    minLines = TEXT_LINES,
+                    maxLines = TEXT_LINES,
+                    // La touche du clavier ferme le clavier, au lieu d'un retour a la ligne qui
+                    // y laissait coince.
+                    imeAction = ImeAction.Done,
+                    onImeAction = { keyboard?.hide() },
+                )
+                Text(
+                    text = stringResource(
+                        if (state.photo == null) R.string.analyse_describe_example else R.string.analyse_note_example,
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
 
-            Analysis(state, actions.onAnalyse, actions.onCancel)
-            Failure(state, actions.onManual)
+                Analysis(state, actions.onAnalyse)
+                Failure(state, actions.onManual)
+            }
         }
+        if (state.analysing) AnalysisWaiting(state, actions.onCancel)
+    }
+}
+
+/** L'attente d'une analyse, sur tout l'ecran : la phrase et l'annulation, sous l'hexagone. */
+@Composable
+private fun AnalysisWaiting(state: AnalyseUiState, onCancel: () -> Unit) {
+    AnalysisVeil(modifier = Modifier.testTag(AnalyseTestTags.RUNNING)) {
+        // Le meme emplacement pour les trois phrases d'attente.
+        Text(
+            text = stringResource(
+                when {
+                    state.estimating -> R.string.analyse_running_estimating
+                    state.retrying -> R.string.analyse_running_busy
+                    else -> R.string.analyse_running
+                },
+            ),
+            style = MaterialTheme.typography.bodyLarge,
+        )
+        TextButton(onClick = onCancel, modifier = Modifier.testTag(AnalyseTestTags.CANCEL)) {
+            Text(stringResource(R.string.analyse_cancel))
+        }
+        // Sous l'indicateur : elle dit que l'attente est normale.
+        state.slow?.let { SlowAnalysisNote(it) }
     }
 }
 
 /** Le bouton d'analyse et l'annulation, qui coupe vraiment la requête (elle se paierait). */
 @Composable
-private fun Analysis(state: AnalyseUiState, onAnalyse: () -> Unit, onCancel: () -> Unit) {
-    if (state.analysing) {
-        Row(
-            modifier = Modifier.fillMaxWidth().testTag(AnalyseTestTags.RUNNING),
-            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            AnalysisHexagon(modifier = Modifier.padding(Spacing.xs))
-            // Le meme emplacement pour les trois phrases d'attente.
-            Text(
-                text = stringResource(
-                    when {
-                        state.estimating -> R.string.analyse_running_estimating
-                        state.retrying -> R.string.analyse_running_busy
-                        else -> R.string.analyse_running
-                    },
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.weight(1f),
-            )
-            TextButton(onClick = onCancel, modifier = Modifier.testTag(AnalyseTestTags.CANCEL)) {
-                Text(stringResource(R.string.analyse_cancel))
-            }
-        }
-        // Sous l'indicateur : elle dit que l'attente est normale.
-        state.slow?.let { SlowAnalysisNote(it) }
-        return
-    }
+private fun Analysis(state: AnalyseUiState, onAnalyse: () -> Unit) {
+    // Pendant l'analyse, l'attente a son voile (AnalysisWaiting) : rien a montrer ici.
+    if (state.analysing) return
 
     NeonButton(
         text = stringResource(R.string.analyse_submit),
