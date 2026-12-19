@@ -98,6 +98,8 @@ internal class EntryScreenTest : EntryViewModelFixture() {
         montre(vm)
         compose.assertAccessible()
 
+        // La ligne est repliee : son tiroir porte la quantite.
+        compose.onNodeWithTag(EntryTestTags.LINE).performClick()
         compose.onNodeWithTag(EntryTestTags.QUANTITY).performScrollTo().performTextReplacement("250")
         compose.onNodeWithTag(EntryTestTags.SAVE).activeEnBas()
         compose.waitForIdle()
@@ -121,9 +123,11 @@ internal class EntryScreenTest : EntryViewModelFixture() {
         ajouterAliment(vm)
         montre(vm)
 
-        compose.onAllNodesWithTag(EntryTestTags.REMOVE_LINE).fetchSemanticsNodes().size.let { assertTrue(it >= 1) }
-        val avant = compose.onAllNodesWithTag(EntryTestTags.QUANTITY).fetchSemanticsNodes().size
-        compose.onAllNodesWithTag(EntryTestTags.REMOVE_LINE)[avant - 1].performScrollTo().activeEnBas()
+        val avant = compose.onAllNodesWithTag(EntryTestTags.LINE).fetchSemanticsNodes().size
+        assertTrue(avant >= 1)
+        // Le retrait vit dans le tiroir de la ligne.
+        compose.onAllNodesWithTag(EntryTestTags.LINE)[avant - 1].performClick()
+        compose.onAllNodesWithTag(EntryTestTags.REMOVE_LINE)[0].performScrollTo().activeEnBas()
         compose.waitForIdle()
 
         assertEquals(avant - 1, runBlocking { vm.content() }.form.lines.size)

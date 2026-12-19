@@ -219,7 +219,7 @@ class ParcoursJourneyTest {
         repeat(Ecran.ESSAIS) {
             val plat = device.findObjects(By.text(LIGNE_AVEC_ENERGIE))
                 .lastOrNull { it.visibleBounds.centerY() in device.displayHeight / 4..device.displayHeight * 7 / 8 }
-            if (plat != null && runCatching { plat.click() }.isSuccess && quantiteVisible()) return
+            if (plat != null && runCatching { plat.click() }.isSuccess && ligneVisible()) return
             device.swipe(
                 device.displayWidth / 2,
                 device.displayHeight * 3 / 4,
@@ -232,13 +232,19 @@ class ParcoursJourneyTest {
         fail("Le plat ne s'est pas ouvert. Il montrait : " + ecran.ceQuOnVoit())
     }
 
-    private fun quantiteVisible(): Boolean =
-        device.wait(Until.hasObject(By.res(EntryTestTags.QUANTITY)), ATTENTE_COURTE_MS) == true
+    private fun ligneVisible(): Boolean =
+        device.wait(Until.hasObject(By.res(EntryTestTags.LINE)), ATTENTE_COURTE_MS) == true
 
-    private fun quantite(): UiObject2 =
-        requireNotNull(device.wait(Until.findObject(By.res(EntryTestTags.QUANTITY)), ATTENTE_MS)) {
+    /** Le champ de quantité vit dans le tiroir de la ligne, replié au départ. */
+    private fun quantite(): UiObject2 {
+        // Un second appui sur la ligne fermerait le tiroir : on n'ouvre que s'il est fermé.
+        if (!device.hasObject(By.res(EntryTestTags.QUANTITY))) {
+            device.wait(Until.findObject(By.res(EntryTestTags.LINE)), ATTENTE_MS)?.click()
+        }
+        return requireNotNull(device.wait(Until.findObject(By.res(EntryTestTags.QUANTITY)), ATTENTE_MS)) {
             "Pas de champ de quantite. Il montrait : " + ecran.ceQuOnVoit()
         }
+    }
 
     /** Vers la droite, sous le calendrier et à côté de l'hexagone, qui prend le geste. */
     private fun glisseVersLaVeille() {

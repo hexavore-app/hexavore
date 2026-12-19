@@ -72,6 +72,7 @@
 
     <string name="entry_total_label">Total</string>
     <string name="entry_kcal">%1$d kcal</string>
+    <string name="entry_line_close">Fermer</string>
     <string name="entry_remaining">Il te restera %1$d kcal aujourd\'hui</string>
     <string name="entry_over">Tu dépasseras de %1$d kcal aujourd\'hui</string>
 
