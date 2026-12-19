@@ -13,6 +13,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
+import app.hexavore.core.ui.popKeepingRoot
 import app.hexavore.feature.capture.analyseScreen
 import app.hexavore.feature.capture.navigateToAnalyse
 import app.hexavore.feature.entry.EntryDestination
@@ -143,8 +144,8 @@ private fun HexavoreNavHost(
             // Le journal est revenu : l'onboarding n'a plus rien a demander.
             onRestoredAtStart = navController::replaceWithHome,
         )
-        weightScreen(onClose = { navController.popBackStack() })
-        progressScreen(onClose = { navController.popBackStack() })
+        weightScreen(onClose = { navController.popKeepingRoot() })
+        progressScreen(onClose = { navController.popKeepingRoot() })
         captureScreens(navController)
     }
 }
@@ -156,7 +157,7 @@ private fun HexavoreNavHost(
 private fun NavGraphBuilder.captureScreens(navController: NavHostController) {
     entryScreen(
         onAddFood = { navController.navigateToSearchForDraft() },
-        onClose = { navController.popBackStack() },
+        onClose = { navController.popKeepingRoot() },
     )
     analyseScreen(
         // Ce que le modele a propose attend dans le depot (`OpenDraft`).
@@ -169,7 +170,7 @@ private fun NavGraphBuilder.captureScreens(navController: NavHostController) {
             navController.popBackStack(HomeDestination, inclusive = false)
             navController.navigateToSearch()
         },
-        onClose = { navController.popBackStack() },
+        onClose = { navController.popKeepingRoot() },
     )
     scanScreen(
         // La modale s'efface derriere la validation.
@@ -186,7 +187,7 @@ private fun NavGraphBuilder.captureScreens(navController: NavHostController) {
             navController.popBackStack(HomeDestination, inclusive = false)
             navController.navigateToSearch()
         },
-        onClose = { navController.popBackStack() },
+        onClose = { navController.popKeepingRoot() },
     )
     searchScreens(navController)
 }
@@ -200,7 +201,7 @@ private fun NavGraphBuilder.searchScreens(navController: NavHostController) {
                 navController.previousBackStackEntry
                     ?.savedStateHandle
                     ?.set(EntryDestination.PICKED_FOOD, foodId.value)
-                navController.popBackStack()
+                navController.popKeepingRoot()
             } else {
                 // La recherche s'efface derriere la validation.
                 navController.popBackStack(HomeDestination, inclusive = false)
@@ -218,7 +219,7 @@ private fun NavGraphBuilder.searchScreens(navController: NavHostController) {
             navController.popBackStack(HomeDestination, inclusive = false)
             navController.navigateToFavoriteEditor(favoriteId)
         },
-        onClose = { navController.popBackStack() },
+        onClose = { navController.popKeepingRoot() },
     )
 }
 
