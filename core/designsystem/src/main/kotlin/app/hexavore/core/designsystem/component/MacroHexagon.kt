@@ -66,8 +66,9 @@ fun MacroHexagon(
         animationSpec = spec,
         label = "ajustement de l hexagone",
     )
+    // Non lues ici : lues au dessin, sinon chaque image recompose toute la figure.
     val ratios = Macro.entries.associateWith { macro ->
-        animateFloatAsState(cappedRatio(quarters[macro]), spec, label = "quartier ${macro.name}").value
+        animateFloatAsState(cappedRatio(quarters[macro]), spec, label = "quartier ${macro.name}")
     }
     val emphasis = rememberEmphasis(selected, spec)
 
@@ -92,19 +93,22 @@ fun MacroHexagon(
             val place = hexagonZone(size.width, size.height, labelExtent)
             val target = place.radius * fit
 
-            drawQuarters(centre, target, ratios, palettes, emphasis)
+            val ratioNow = ratios.mapValues { it.value.value }
+            val attention = emphasis.snapshot()
+
+            drawQuarters(centre, target, ratioNow, palettes, attention)
 
             // Le contour par-dessus : la reference ne doit jamais etre masquee.
             drawPath(hexagonPath(centre, target), outline, style = Stroke(width = OutlineWidth.toPx()))
 
-            drawInitials(centre, place.labelRadius, measurer, initialStyle, initials, palettes, emphasis)
+            drawInitials(centre, place.labelRadius, measurer, initialStyle, initials, palettes, attention)
 
             moments?.let { moment ->
                 drawMoments(
                     moments = moment,
                     centre = centre,
                     outline = target,
-                    quarterRadius = { target * ratios.getValue(it) * emphasis.zoom.getValue(it) },
+                    quarterRadius = { target * ratioNow.getValue(it) * attention.zoom.getValue(it) },
                     palettes = palettes,
                     gold = gold,
                 )
