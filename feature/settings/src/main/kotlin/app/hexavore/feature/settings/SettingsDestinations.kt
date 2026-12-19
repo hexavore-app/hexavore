@@ -5,6 +5,7 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
+import app.hexavore.core.ui.popKeepingRoot
 import app.hexavore.domain.ai.AiProvider
 import app.hexavore.domain.diary.FavoriteDishId
 import kotlinx.serialization.Serializable
@@ -110,40 +111,40 @@ fun NavGraphBuilder.settingsScreens(
                 onOpenContact = { navController.navigate(ContactDestination) },
                 onOpenAbout = { navController.navigate(AboutDestination) },
             ),
-            onClose = { navController.popBackStack() },
+            onClose = { navController.popKeepingRoot() },
         )
     }
     composable<ProfileDestination> {
-        ProfileRoute(onClose = { navController.popBackStack() })
+        ProfileRoute(onClose = { navController.popKeepingRoot() })
     }
     aiScreens(navController)
     composable<ContributionSettingsDestination> {
-        ContributionSettingsRoute(onClose = { navController.popBackStack() })
+        ContributionSettingsRoute(onClose = { navController.popKeepingRoot() })
     }
     composable<BackupDestination> { entry ->
         val atStart = entry.toRoute<BackupDestination>().atStart
         BackupRoute(
-            onClose = { navController.popBackStack() },
+            onClose = { navController.popKeepingRoot() },
             onRestored = onRestoredAtStart.takeIf { atStart },
         )
     }
     composable<NoticeSettingsDestination> {
-        NoticeSettingsRoute(onClose = { navController.popBackStack() })
+        NoticeSettingsRoute(onClose = { navController.popKeepingRoot() })
     }
     composable<AppearanceDestination> {
-        AppearanceRoute(onClose = { navController.popBackStack() })
+        AppearanceRoute(onClose = { navController.popKeepingRoot() })
     }
     composable<PhotoSettingsDestination> {
-        PhotoSettingsRoute(onClose = { navController.popBackStack() })
+        PhotoSettingsRoute(onClose = { navController.popKeepingRoot() })
     }
     composable<FavoritesSettingsDestination> {
-        FavoritesSettingsRoute(onClose = { navController.popBackStack() }, onEdit = onEditFavorite)
+        FavoritesSettingsRoute(onClose = { navController.popKeepingRoot() }, onEdit = onEditFavorite)
     }
     composable<ContactDestination> {
-        ContactRoute(onClose = { navController.popBackStack() })
+        ContactRoute(onClose = { navController.popKeepingRoot() })
     }
     composable<AboutDestination> {
-        AboutRoute(onClose = { navController.popBackStack() })
+        AboutRoute(onClose = { navController.popKeepingRoot() })
     }
 }
 
@@ -154,10 +155,10 @@ fun NavGraphBuilder.settingsScreens(
 private fun NavGraphBuilder.aiScreens(navController: NavController) {
     composable<AiSettingsDestination> {
         AiSettingsRoute(
-            onClose = { navController.popBackStack() },
+            onClose = { navController.popKeepingRoot() },
             onGetKey = { navController.navigate(AiKeyRetrievalDestination(it.name)) },
             // Un simple retour : la nouvelle est partie par `KeyAcceptance`.
-            onValidated = { navController.popBackStack() },
+            onValidated = { navController.popKeepingRoot() },
         )
     }
     composable<AiKeyRetrievalDestination> { entry ->
@@ -167,9 +168,9 @@ private fun NavGraphBuilder.aiScreens(navController: NavController) {
         val provider = AiProvider.entries.firstOrNull { it.name == named }
 
         if (provider == null) {
-            LaunchedEffect(named) { navController.popBackStack() }
+            LaunchedEffect(named) { navController.popKeepingRoot() }
         } else {
-            AiKeyRetrievalRoute(provider = provider, onClose = { navController.popBackStack() })
+            AiKeyRetrievalRoute(provider = provider, onClose = { navController.popKeepingRoot() })
         }
     }
 }

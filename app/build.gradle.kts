@@ -180,6 +180,7 @@ dependencies {
     implementation(projects.core.designsystem)
     // Le balayage des photos de capture au demarrage.
     implementation(projects.core.media)
+    implementation(projects.core.ui)
     implementation(projects.feature.home)
     implementation(projects.feature.entry)
     implementation(projects.feature.scan)
