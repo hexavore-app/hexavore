@@ -212,7 +212,7 @@ prises en `en-GB` : la semaine y commence le lundi, comme en français.
 
 ## Sécurité des données
 
-La fiche en ligne déclare à tort des **informations personnelles** et un **partage**, et dit que les données **ne peuvent pas être supprimées**. Les réponses ci-dessous la remplacent. Elles suivent la définition de Google : une donnée qui quitte l'appareil par l'application est **collectée**, même vers un service tiers. Le détail des envois est dans [`docs/donnees.md`](../../docs/donnees.md#ce-qui-sort-de-lappareil).
+Les réponses ci-dessous suivent la définition de Google : une donnée qui quitte l'appareil par l'application est **collectée**, même vers un service tiers. Le détail des envois est dans [`docs/donnees.md`](../../docs/donnees.md#ce-qui-sort-de-lappareil).
 
 **Questions générales**
 
