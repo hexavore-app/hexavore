@@ -220,7 +220,7 @@ La fiche en ligne déclare à tort des **informations personnelles** et un **par
 |---|---|---|
 | Votre application collecte-t-elle ou partage-t-elle l'un des types de données requis ? | Oui | La photo, la phrase et la recherche quittent le téléphone. |
 | Toutes les données collectées sont-elles chiffrées en transit ? | Oui | Toutes les adresses sont en HTTPS. |
-| Proposez-vous un moyen de demander la suppression des données ? | Oui | « Effacer toutes mes données », dans les réglages. Le projet ne garde rien de son côté. |
+| Proposez-vous un moyen de demander la suppression des données ? | Non | Le projet ne stocke aucune donnée utilisateur : tout reste sur le téléphone, et « Effacer toutes mes données » (réglages) l'efface. Ce qui part vers le fournisseur d'IA relève de ce fournisseur, à la clé de l'utilisateur ; les courriels que l'utilisateur envoie depuis sa messagerie sont hors périmètre. |
 
 **Types de données collectés** (aucun n'est partagé)
 
