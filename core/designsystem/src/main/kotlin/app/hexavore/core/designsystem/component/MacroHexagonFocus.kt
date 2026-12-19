@@ -4,6 +4,7 @@ import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
@@ -23,15 +24,26 @@ import app.hexavore.domain.nutrition.Macro
  * sans sélection.
  */
 @Composable
-internal fun rememberEmphasis(selected: Macro?, spec: AnimationSpec<Float>): Emphasis = Emphasis(
+internal fun rememberEmphasis(selected: Macro?, spec: AnimationSpec<Float>): EmphasisStates = EmphasisStates(
     dim = Macro.entries.associateWith { macro ->
         val cible = if (selected == null || selected == macro) 1f else FADED_ALPHA
-        animateFloatAsState(cible, spec, label = "extinction ${macro.name}").value
+        animateFloatAsState(cible, spec, label = "extinction ${macro.name}")
     },
     zoom = Macro.entries.associateWith { macro ->
-        animateFloatAsState(if (selected == macro) SELECTED_ZOOM else 1f, spec, label = "zoom ${macro.name}").value
+        animateFloatAsState(if (selected == macro) SELECTED_ZOOM else 1f, spec, label = "zoom ${macro.name}")
     },
 )
+
+/**
+ * Les animations de l'attention, non lues. Les lire en composition recomposerait l'hexagone à
+ * chaque image : on ne les lit qu'à la phase de dessin, avec [snapshot].
+ */
+internal class EmphasisStates(val dim: Map<Macro, State<Float>>, val zoom: Map<Macro, State<Float>>) {
+    fun snapshot(): Emphasis = Emphasis(
+        dim = dim.mapValues { it.value.value },
+        zoom = zoom.mapValues { it.value.value },
+    )
+}
 
 /** L'état d'attention de chaque quartier : ce qu'il garde de couleur, ce qu'il prend de place. */
 internal data class Emphasis(val dim: Map<Macro, Float>, val zoom: Map<Macro, Float>)
