@@ -2,6 +2,9 @@ package app.hexavore.feature.entry
 
 /** Les nœuds que les tests désignent sans lire leur texte. */
 object EntryTestTags {
+    /** La ligne repliée d'un aliment : un appui ouvre son tiroir. */
+    const val LINE = "entry_line"
+
     /** Le champ de quantité d'une ligne. */
     const val QUANTITY = "entry_quantity"
 
