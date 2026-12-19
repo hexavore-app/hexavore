@@ -51,7 +51,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import app.hexavore.core.designsystem.component.AnalysisHexagon
+import app.hexavore.core.designsystem.component.AnalysisVeil
 import app.hexavore.core.designsystem.component.CameraGlyph
 import app.hexavore.core.designsystem.component.DraftTextField
 import app.hexavore.core.designsystem.component.SlowAnalysisNote
@@ -102,7 +102,6 @@ internal fun QuickEntryBar(
     val onMore = { menuOpen = true }
 
     BarSurface {
-        Analysis(state, entry.onCancel)
         Failure(state, entry.onDismissError, actions.onAddDish)
 
         Row(
@@ -353,18 +352,16 @@ private fun BarAction(onClick: () -> Unit, available: Boolean, tag: String, cont
  * L'attente d'une phrase envoyée, sur une ligne au-dessus du champ : la journée reste
  * visible. L'annulation coupe la requête.
  */
+/**
+ * L'attente d'une analyse de texte, sur tout l'accueil : le voile gris, l'hexagone en grand au
+ * centre, l'annulation dessous. Comme l'ecran d'analyse photo, il couvre aussi la barre.
+ */
 @Composable
-private fun Analysis(state: QuickEntryUiState, onCancel: () -> Unit) {
+internal fun QuickAnalysisVeil(state: QuickEntryUiState, onCancel: () -> Unit) {
     if (!state.analysing) return
 
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        AnalysisHexagon(size = SpinnerSize)
+    AnalysisVeil {
         Text(
-            // Le meme emplacement pour les trois phrases d'attente.
             text = stringResource(
                 when {
                     state.estimating -> R.string.home_analysing_estimating
@@ -372,13 +369,12 @@ private fun Analysis(state: QuickEntryUiState, onCancel: () -> Unit) {
                     else -> R.string.home_analysing
                 },
             ),
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.bodyLarge,
         )
         TextButton(onClick = onCancel) { Text(stringResource(R.string.home_analyse_cancel)) }
+        // La meme note que l'ecran d'IA, sous l'attente.
+        state.slow?.let { SlowAnalysisNote(it) }
     }
-    // La meme note que l'ecran d'IA, sous la ligne d'attente.
-    state.slow?.let { SlowAnalysisNote(it) }
 }
 
 /** L'échec : la phrase reste dans le champ, et la recherche est proposée. */
@@ -422,6 +418,3 @@ private val LockedMark: Dp = 14.dp
 
 /** Assez pour une phrase de repas, pas assez pour manger l'écran. */
 private const val TEXT_LINES = 4
-
-/** Plus petit que le standard : il partage une ligne avec du texte, pas un écran. */
-private val SpinnerSize: Dp = 18.dp

@@ -282,12 +282,12 @@ fun HomeScreen(
             }
         }
 
-        Overlays(tour, dayScroll, progress, ring, newsPending = news.newDish != null || halo.settling)
+        Overlays(tour, dayScroll, progress, ring, entry, newsPending = news.newDish != null || halo.settling)
     }
 }
 
 /**
- * Ce qui se pose sur l'accueil : le tour d'abord, la célébration ensuite. Elle attend que
+ * Ce qui se pose sur l'accueil : le voile de l'analyse, le tour, puis la célébration. Celle-ci attend que
  * l'accueil soit sorti de son fondu, que le halo et l'anneau aient joué ; partie, elle va
  * à son terme même si un gain arrive derrière.
  */
@@ -297,8 +297,11 @@ private fun Overlays(
     scroll: ScrollState,
     progress: ProgressPanel,
     ring: RingMotion,
+    entry: QuickEntry,
     newsPending: Boolean,
 ) {
+    // Le voile passe avant le tour : une analyse en cours reste visible sous lui.
+    QuickAnalysisVeil(state = entry.state, onCancel = entry.onCancel)
     if (tour != null) {
         tour(scroll)
         return
