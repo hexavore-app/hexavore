@@ -70,6 +70,8 @@ data class ReminderMessage(
     val again: AgainDish? = null,
     /** Une clé d'IA est réglée : le bouton « Photo » ouvre l'appareil photo. */
     val photo: Boolean = false,
+    /** L'étape montrée en image : seulement pour l'étape atteinte, sinon 0 et aucune image. */
+    val stage: Int = 0,
 )
 
 /**

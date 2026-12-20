@@ -1,5 +1,6 @@
 package app.hexavore.di
 
+import app.hexavore.core.designsystem.component.growthDrawable
 import app.hexavore.domain.ai.AiCredentials
 import app.hexavore.domain.diary.DiaryRepository
 import app.hexavore.domain.profile.WeightLog
@@ -44,6 +45,7 @@ object ReminderModule {
     fun notificationLook(): NotificationLook = NotificationLook(
         icon = DesignSystem.drawable.ic_notification,
         color = DesignSystem.color.neon_notification,
+        stageArt = ::growthDrawable,
     )
 
     @Provides
@@ -69,7 +71,8 @@ object ReminderModule {
         growth: ObserveGrowthKind,
         journal: ReminderJournal,
         clock: Clock,
-    ): ComposeReminder = ComposeReminder(summaries, diary, credentials, growth, journal, clock)
+        progress: ObserveProgress,
+    ): ComposeReminder = ComposeReminder(summaries, diary, credentials, growth, journal, clock, progress)
 
     @Provides
     fun shouldRemind(

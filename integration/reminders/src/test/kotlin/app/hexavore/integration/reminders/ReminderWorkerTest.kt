@@ -68,8 +68,9 @@ class ReminderWorkerTest {
     private val clock = FixedClock.atNoon(TODAY)
     private val plans = PlanReminders(settings, diary, clock)
     private val announcements = InMemoryReminderAnnouncements()
+    private val observeProgress = ObserveProgress(diary, InMemoryGoals(), InMemoryProgressStore(), clock)
     private val progress = ProgressReminders(
-        ObserveProgress(diary, InMemoryGoals(), InMemoryProgressStore(), clock),
+        observeProgress,
         SuggestGoalAdjustment(weights, diary, InMemoryGoals(), InMemoryProfiles(), InMemoryAdjustmentSettings(), clock),
         diary,
         announcements,
@@ -212,6 +213,7 @@ class ReminderWorkerTest {
                     ObserveGrowthKind(InMemoryAppearanceSettings()),
                     journal,
                     clock,
+                    observeProgress,
                 ),
                 reschedule = RescheduleReminders(
                     plans,
@@ -223,7 +225,11 @@ class ReminderWorkerTest {
                 ),
                 poster = ReminderPoster(
                     context = context,
-                    look = NotificationLook(icon = android.R.drawable.ic_dialog_info, color = android.R.color.black),
+                    look = NotificationLook(
+                        icon = android.R.drawable.ic_dialog_info,
+                        color = android.R.color.black,
+                        stageArt = { _, _ -> android.R.drawable.ic_dialog_info },
+                    ),
                     journal = journal,
                     clock = clock,
                 ),

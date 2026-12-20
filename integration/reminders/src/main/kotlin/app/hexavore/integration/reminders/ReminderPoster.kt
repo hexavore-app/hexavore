@@ -3,10 +3,13 @@ package app.hexavore.integration.reminders
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import app.hexavore.domain.reminder.Reminder
 import app.hexavore.domain.reminder.ReminderJournal
 import app.hexavore.domain.reminder.ReminderMessage
 import app.hexavore.domain.time.Clock
@@ -39,7 +42,7 @@ internal class ReminderPoster @Inject constructor(
             .setContentTitle(ReminderTexts.title(context, message))
             .setContentText(body)
             // Deplie, le texte reste entier.
-            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setStyle(styleOf(message, body))
             // Elle ouvre l'application, en disant quel rappel a ete touche.
             .setContentIntent(ReminderIntents.open(context, ReminderTap(reminder, ReminderAction.OPEN)))
         actions(message).forEach { (label, tap) ->
@@ -66,6 +69,22 @@ internal class ReminderPoster @Inject constructor(
             granted
         }.getOrDefault(false)
     }
+
+    /**
+     * L'étape atteinte montre son dessin, déplié ou non. Une pause n'en montre aucun : elle ne dit
+     * pas à quelle étape on en est.
+     */
+    private fun styleOf(message: ReminderMessage, body: String): NotificationCompat.Style {
+        val picture = if (message.reminder == Reminder.STAGE && message.line != null) stagePicture(message) else null
+        return if (picture != null) {
+            NotificationCompat.BigPictureStyle().bigPicture(picture).setSummaryText(body)
+        } else {
+            NotificationCompat.BigTextStyle().bigText(body)
+        }
+    }
+
+    private fun stagePicture(message: ReminderMessage): Bitmap? =
+        BitmapFactory.decodeResource(context.resources, look.stageArt(message.kind, message.stage))
 
     /** Ce qui ne change pas d'un rappel à l'autre : l'icône, sa teinte, la catégorie. */
     private fun NotificationCompat.Builder.styled(): NotificationCompat.Builder = setSmallIcon(look.icon)

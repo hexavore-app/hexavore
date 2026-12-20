@@ -30,6 +30,7 @@ class ComposeReminder(
     private val growth: ObserveGrowthKind,
     private val journal: ReminderJournal,
     private val clock: Clock,
+    private val progress: ObserveProgress,
 ) {
     suspend operator fun invoke(reminder: Reminder, ring: Ring): ReminderMessage {
         val today = clock.today()
@@ -57,6 +58,7 @@ class ComposeReminder(
             streakDays = if (reminder == Reminder.STREAK) diary.streakDays(today) else 0,
             kcalLeft = kcalLeft,
             again = again,
+            stage = if (reminder == Reminder.STAGE) progress().first().stage else 0,
             photo = runCatching { credentials.observe().first().activeConfiguration() != null }.getOrDefault(false),
         )
     }
