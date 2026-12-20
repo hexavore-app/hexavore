@@ -8,7 +8,7 @@
     <string name="reminder_channel_streak">Série</string>
     <string name="reminder_channel_streak_description">Un rappel le soir si ta série est en jeu.</string>
     <string name="reminder_channel_weight">Poids</string>
-    <string name="reminder_channel_weight_description">Un rappel pour la pesée, une fois par semaine.</string>
+    <string name="reminder_channel_weight_description">La pesée, une fois par semaine, et les ajustements d\'objectif.</string>
 
     <!-- Dit une seule fois, quand un rappel a été ignoré sept fois : il se tait ensuite
          jusqu\'à ce que ce repas soit noté. Ce qui pousse parle, sans reproche. -->
@@ -88,6 +88,19 @@
     <string name="reminder_return_three_body">Trois jours sans repas noté. Pas de pression : un repas suffit pour repartir.</string>
     <string name="reminder_return_week_title">Toujours là</string>
     <string name="reminder_return_week_body">Une semaine sans repas noté. Je reste là : un repas, et on repart.</string>
+    <string name="reminder_channel_progress">Progrès</string>
+    <string name="reminder_channel_progress_description">Une étape atteinte, une série qui s\'arrête.</string>
+    <string name="reminder_stage_title">Je viens de grandir !</string>
+    <string name="reminder_stage_body">Je viens d\'atteindre une nouvelle étape. Viens voir.</string>
+    <string name="reminder_fading_title">Je commence à faner</string>
+    <string name="reminder_fading_body">Ta série s\'est arrêtée. Un repas noté, et je reprends.</string>
+    <string name="reminder_adjustment_title">Un ajustement t\'attend</string>
+    <string name="reminder_adjustment_body">Ta cible a été revue à partir de tes dernières semaines. Tu la vois dans l\'appli.</string>
+    <string name="reminder_public_growing">Ce qui pousse</string>
+    <string name="reminder_public_adjustment">Un ajustement à voir</string>
+    <string name="reminder_pause_stage_body">Je ne te dis plus quand je grandis pour l\'instant. Je reviens à ma prochaine étape.</string>
+    <string name="reminder_pause_fading_body">Je ne te dis plus quand je fane pour l\'instant. Je reviens dès que tu notes un repas.</string>
+    <string name="reminder_pause_adjustment_body">Je ne te parle plus des ajustements pour l\'instant. Je reviens quand il y en aura un nouveau.</string>
 
     <!-- Les boutons. « Noter » ouvre l\'accueil, la barre de saisie prête ; « Photo »
          l\'appareil photo, seulement avec une clé d\'IA ; « Comme hier » la validation

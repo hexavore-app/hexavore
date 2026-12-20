@@ -31,6 +31,12 @@ enum class ReminderLine(val reminder: Reminder, val needs: Need = Need.NOTHING) 
 
     RETURN_THREE(Reminder.RETURN, Need.ABSENT_THREE),
     RETURN_WEEK(Reminder.RETURN, Need.ABSENT_WEEK),
+
+    STAGE_REACHED(Reminder.STAGE),
+
+    FADING_ONE(Reminder.FADING),
+
+    ADJUSTMENT_READY(Reminder.ADJUSTMENT),
     ;
 
     /** Ce qu'une phrase cite, sans quoi elle ne se dit pas. */
@@ -64,6 +70,8 @@ data class ReminderMessage(
     val again: AgainDish? = null,
     /** Une clé d'IA est réglée : le bouton « Photo » ouvre l'appareil photo. */
     val photo: Boolean = false,
+    /** L'étape montrée en image : seulement pour l'étape atteinte, sinon 0 et aucune image. */
+    val stage: Int = 0,
 )
 
 /**

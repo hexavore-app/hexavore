@@ -90,8 +90,9 @@ fun growthDescription(kind: GrowthKind, stage: Int, vitality: Vitality): String 
     stringResource(growthStageName(kind, stage)),
 )
 
+/** Le dessin d'une étape, normal (sans le fanage) : ce qu'une notification peut afficher. */
 @DrawableRes
-private fun growthDrawable(kind: GrowthKind, stage: Int): Int = when (kind) {
+fun growthDrawable(kind: GrowthKind, stage: Int): Int = when (kind) {
     GrowthKind.PLANT -> PlantDrawables
     GrowthKind.CRYSTAL -> CrystalDrawables
 }[stage.coerceIn(0, Growth.STAGE_LEVELS.lastIndex)]

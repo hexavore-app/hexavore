@@ -8,6 +8,7 @@ import app.hexavore.domain.concurrency.DispatcherProvider
 import app.hexavore.domain.language.LanguageSettings
 import app.hexavore.domain.reminder.PostedReminders
 import app.hexavore.domain.time.Clock
+import app.hexavore.domain.usecase.ProgressReminders
 import app.hexavore.domain.usecase.RescheduleReminders
 import app.hexavore.domain.usecase.SweepDishPhotos
 import app.hexavore.integration.reports.FileCrashReports
@@ -33,6 +34,9 @@ class HexavoreApplication :
 
     @Inject
     lateinit var reschedule: RescheduleReminders
+
+    @Inject
+    lateinit var progressReminders: ProgressReminders
 
     @Inject
     lateinit var posted: PostedReminders
@@ -81,6 +85,8 @@ class HexavoreApplication :
             // Les rappels se reposent a chaque lancement (un travail tue avant son heure ne
             // se replanifie pas). `REPLACE` rend cela gratuit.
             runCatching { reschedule() }
+            // Base silencieuse : après la mise à jour, l'étape actuelle n'est pas annoncée.
+            runCatching { progressReminders.settleBaseline() }
             // Ouvrir l'application rend caducs les rappels affiches.
             runCatching { posted.clear() }
         }

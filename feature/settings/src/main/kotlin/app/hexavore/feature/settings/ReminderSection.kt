@@ -179,6 +179,9 @@ private val Reminder.titleRes: Int
         Reminder.DINNER -> R.string.reminders_dinner_title
         Reminder.STREAK -> R.string.reminders_streak_title
         Reminder.WEIGHING -> R.string.reminders_weighing_title
+        Reminder.STAGE -> R.string.reminders_stage_title
+        Reminder.FADING -> R.string.reminders_fading_title
+        Reminder.ADJUSTMENT -> R.string.reminders_adjustment_title
         Reminder.RETURN -> R.string.reminders_return_title
     }
 
@@ -190,4 +193,7 @@ private val Reminder.bodyRes: Int
         Reminder.STREAK -> R.string.reminders_streak_body
         Reminder.WEIGHING -> R.string.reminders_weighing_body
         Reminder.RETURN -> R.string.reminders_return_body
+        Reminder.STAGE -> R.string.reminders_stage_body
+        Reminder.FADING -> R.string.reminders_fading_body
+        Reminder.ADJUSTMENT -> R.string.reminders_adjustment_body
     }

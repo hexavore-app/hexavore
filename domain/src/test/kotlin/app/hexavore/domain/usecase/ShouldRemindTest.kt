@@ -1,7 +1,12 @@
 package app.hexavore.domain.usecase
 
 import app.hexavore.core.testing.FixedClock
+import app.hexavore.core.testing.InMemoryAdjustmentSettings
 import app.hexavore.core.testing.InMemoryDiaryRepository
+import app.hexavore.core.testing.InMemoryGoals
+import app.hexavore.core.testing.InMemoryProfiles
+import app.hexavore.core.testing.InMemoryProgressStore
+import app.hexavore.core.testing.InMemoryReminderAnnouncements
 import app.hexavore.core.testing.InMemoryReminderJournal
 import app.hexavore.core.testing.InMemoryReminderSettings
 import app.hexavore.core.testing.InMemoryWeightLog
@@ -33,9 +38,17 @@ class ShouldRemindTest {
     private val journal = InMemoryReminderJournal()
     private val weights = InMemoryWeightLog()
     private val clock = FixedClock.atNoon(TODAY)
-    private val decide = ShouldRemind(diary, weights, PlanReminders(settings, diary, clock), journal, clock)
+    private val announcements = InMemoryReminderAnnouncements()
+    private val progress = ProgressReminders(
+        ObserveProgress(diary, InMemoryGoals(), InMemoryProgressStore(), clock),
+        SuggestGoalAdjustment(weights, diary, InMemoryGoals(), InMemoryProfiles(), InMemoryAdjustmentSettings(), clock),
+        diary,
+        announcements,
+        clock,
+    )
+    private val decide = ShouldRemind(diary, weights, PlanReminders(settings, diary, clock), journal, clock, progress)
     private val matin = FixedClock(TODAY.atTime(8, 15).atZone(PARIS).toInstant())
-    private val pesee = ShouldRemind(diary, weights, PlanReminders(settings, diary, matin), journal, matin)
+    private val pesee = ShouldRemind(diary, weights, PlanReminders(settings, diary, matin), journal, matin, progress)
 
     private suspend fun shouldRemind(reminder: Reminder): Boolean = decide(reminder) == Ring.REMIND
 
@@ -131,7 +144,7 @@ class ShouldRemindTest {
     @Test
     fun `seul le reglage du rappel compte, pas celui des autres`() = runTest {
         val reglages = InMemoryReminderSettings(ReminderSetup(enabled = setOf(Reminder.DINNER)))
-        val seul = ShouldRemind(diary, weights, PlanReminders(reglages, diary, clock), journal, clock)
+        val seul = ShouldRemind(diary, weights, PlanReminders(reglages, diary, clock), journal, clock, progress)
 
         assertEquals(Ring.REMIND, seul(Reminder.DINNER))
         assertEquals(Ring.SILENT, seul(Reminder.LUNCH))

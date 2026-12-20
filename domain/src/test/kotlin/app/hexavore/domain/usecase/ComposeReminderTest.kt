@@ -5,6 +5,7 @@ import app.hexavore.core.testing.InMemoryAiCredentials
 import app.hexavore.core.testing.InMemoryAppearanceSettings
 import app.hexavore.core.testing.InMemoryDiaryRepository
 import app.hexavore.core.testing.InMemoryGoals
+import app.hexavore.core.testing.InMemoryProgressStore
 import app.hexavore.core.testing.InMemoryReminderJournal
 import app.hexavore.core.testing.SampleDiary
 import app.hexavore.domain.ai.AiProvider
@@ -16,6 +17,7 @@ import app.hexavore.domain.reminder.AgainDish
 import app.hexavore.domain.reminder.Reminder
 import app.hexavore.domain.reminder.ReminderLine
 import app.hexavore.domain.reminder.Ring
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -33,6 +35,14 @@ class ComposeReminderTest {
     private val appearance = InMemoryAppearanceSettings()
     private val journal = InMemoryReminderJournal()
     private val clock = FixedClock.atNoon(TODAY)
+
+    // Une progression a besoin d'un objectif : sans lui, l'etape reste a zero.
+    private val observeProgress = ObserveProgress(
+        diary,
+        InMemoryGoals(listOf(progressGoal(TODAY))),
+        InMemoryProgressStore(),
+        clock,
+    )
     private val compose = ComposeReminder(
         GetDaySummary(diary, goals, clock),
         diary,
@@ -40,6 +50,7 @@ class ComposeReminderTest {
         ObserveGrowthKind(appearance),
         journal,
         clock,
+        observeProgress,
     )
 
     @Test
@@ -51,6 +62,17 @@ class ComposeReminderTest {
         assertNull(message.kcalLeft)
         assertFalse(message.photo)
         assertEquals(GrowthKind.PLANT, message.kind)
+    }
+
+    @Test
+    fun `l'etape atteinte porte son numero, les autres rappels n'en montrent aucun`() = runTest {
+        diary.setContent(loggedEveryDay(TODAY.minusDays(60), TODAY.minusDays(1)))
+
+        val stage = compose(Reminder.STAGE, Ring.REMIND).stage
+
+        assertTrue(stage > 0, "precondition : une etape franchie")
+        assertEquals(observeProgress().first().stage, stage)
+        assertEquals(0, compose(Reminder.LUNCH, Ring.REMIND).stage)
     }
 
     @Test
