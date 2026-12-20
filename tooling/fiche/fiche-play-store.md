@@ -251,6 +251,24 @@ La même règle veut qu'une application qui se sert d'un capteur de l'appareil, 
 
 ---
 
+## Notes de version 2.1.0 (500 max)
+
+fr-CA reprend fr-FR, en-US reprend en-GB, mot pour mot.
+
+### fr-FR et fr-CA
+
+```
+Nouveau : les rappels savent ce qui se passe. Une pesée par semaine, un mot après quelques jours d'absence, l'annonce d'une étape atteinte et le moment où ton objectif peut bouger. Ils restent éteints tant que tu ne les allumes pas dans les réglages. La progression a un écran refait, avec ton niveau, ta prochaine étape et les paliers à récupérer. De nouvelles animations à l'accueil et à la saisie, et plusieurs corrections.
+```
+
+### en-GB et en-US
+
+```
+New: reminders now know what's going on. A weigh-in once a week, a nudge after a few days away, a word when you reach a stage and when your goal can move. They stay off until you turn them on in Settings. Progress has a new screen with your level, your next stage and the badges waiting to be collected. New animations on home and logging, and several fixes.
+```
+
+---
+
 ## Notes de version 2.0.0 (500 max)
 
 fr-CA reprend fr-FR, en-US reprend en-GB, mot pour mot.
