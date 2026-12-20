@@ -26,9 +26,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.input.KeyboardType
 import app.hexavore.core.designsystem.component.DraftTextField
 import app.hexavore.core.designsystem.component.WholeNumberField
@@ -43,7 +46,7 @@ import kotlin.math.roundToInt
  * Le tiroir d'une ligne : ses champs, les propositions de l'IA et l'énergie déduite des
  * macros. Il se ferme au glissement, au retour arrière, ou par « Fermer ».
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class)
 @Composable
 internal fun LineSheet(
     line: EntryFormLine,
@@ -52,9 +55,12 @@ internal fun LineSheet(
     flagged: MissingField?,
     onClose: () -> Unit,
 ) {
+    // Une feuille est une autre fenetre : le drapeau de la racine de l'activite ne la couvre
+    // pas, et les tests ne retrouvent plus ses champs par leur testTag.
     ModalBottomSheet(
         onDismissRequest = onClose,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
     ) {
         Column(
             modifier = Modifier
