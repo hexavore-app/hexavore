@@ -409,6 +409,10 @@
     <string name="reminders_streak_title">Série en jeu</string>
     <string name="reminders_meal_body">Se tait dès que ce repas est noté.</string>
     <string name="reminders_streak_body">Le soir, si rien n\'est noté et que tu as une série en cours.</string>
+    <string name="reminders_weighing_title">Pesée</string>
+    <string name="reminders_weighing_body">Une fois par semaine, si tu as déjà pesé.</string>
+    <string name="reminders_return_title">Retour après une absence</string>
+    <string name="reminders_return_body">Au troisième jour, puis au septième, sans repas noté.</string>
     <string name="settings_favorites_title">Favoris</string>
     <string name="settings_favorites_subtitle">Tes plats enregistrés, et de quoi les modifier</string>
     <string name="settings_favorites_edit">Modifier ce favori</string>

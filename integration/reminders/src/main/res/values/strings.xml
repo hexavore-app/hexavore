@@ -7,6 +7,8 @@
     <string name="reminder_channel_meals_description">A nudge when you forget a meal.</string>
     <string name="reminder_channel_streak">Streak</string>
     <string name="reminder_channel_streak_description">A nudge in the evening if your streak is at stake.</string>
+    <string name="reminder_channel_weight">Weight</string>
+    <string name="reminder_channel_weight_description">A nudge for your weigh-in, once a week.</string>
 
     <!-- Said once, when a reminder has been ignored seven times: it then stays quiet
          until that meal is logged. What grows is speaking, without reproach. -->
@@ -15,6 +17,8 @@
     <string name="reminder_pause_lunch_body">I\'ll stop reminding you about lunch for now. I\'ll be back as soon as you log one.</string>
     <string name="reminder_pause_dinner_body">I\'ll stop reminding you about dinner for now. I\'ll be back as soon as you log one.</string>
     <string name="reminder_pause_streak_body">I\'ll stop reminding you about your streak for now. I\'ll be back as soon as you log a dish.</string>
+    <string name="reminder_pause_weighing_body">I\'ll stop asking for weigh-ins for now. I\'ll be back after your next one.</string>
+    <string name="reminder_pause_return_body">I\'ll stop reminding you for now. I\'ll be back as soon as you log a meal.</string>
 
     <!-- What grows is speaking, in the first person, the same voice for the tree and
          the crystal: only "leaf" and "facet" change. Several lines per reminder, never
@@ -75,6 +79,14 @@
     <string name="reminder_public_lunch">Lunch to log</string>
     <string name="reminder_public_dinner">Dinner to log</string>
     <string name="reminder_public_streak">Your streak is waiting</string>
+    <string name="reminder_public_weighing">Weigh-in to do</string>
+    <string name="reminder_public_return">A meal to log</string>
+    <string name="reminder_weighing_title">Weigh-in?</string>
+    <string name="reminder_weighing_body">I haven\'t seen a weigh-in in a week. Up for one today?</string>
+    <string name="reminder_return_three_title">Back again?</string>
+    <string name="reminder_return_three_body">Three days without a logged meal. No pressure: one meal is enough to start again.</string>
+    <string name="reminder_return_week_title">Still here</string>
+    <string name="reminder_return_week_body">A week without a logged meal. I\'m still here: one meal, and we start again.</string>
 
     <!-- The buttons. "Log" opens home with the entry bar ready; "Photo" the camera,
          only with an AI key; "Like yesterday" the pre-filled check of yesterday's dish,

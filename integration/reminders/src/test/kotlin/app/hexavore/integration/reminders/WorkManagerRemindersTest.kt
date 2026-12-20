@@ -36,7 +36,7 @@ class WorkManagerRemindersTest {
 
     @Test
     fun `chaque rappel allume a son travail, en attente`() = runTest {
-        reminders.reschedule(ReminderPlan(ReminderSetup()).schedule)
+        reminders.reschedule(ReminderPlan(ReminderSetup(enabled = Reminder.entries.toSet())).schedule)
 
         Reminder.entries.forEach { reminder ->
             assertEquals(reminder.name, listOf(WorkInfo.State.ENQUEUED), states(reminder))

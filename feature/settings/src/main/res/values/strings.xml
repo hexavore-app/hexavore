@@ -408,6 +408,10 @@
     <string name="reminders_streak_title">Streak at stake</string>
     <string name="reminders_meal_body">Quiet once this meal is logged.</string>
     <string name="reminders_streak_body">In the evening, if nothing\'s logged and you have a streak going.</string>
+    <string name="reminders_weighing_title">Weigh-in</string>
+    <string name="reminders_weighing_body">Once a week, if you have weighed before.</string>
+    <string name="reminders_return_title">Coming back after a break</string>
+    <string name="reminders_return_body">On the third day, then the seventh, with no meal logged.</string>
     <string name="settings_favorites_title">Favourites</string>
     <string name="settings_favorites_subtitle">Your saved meals, and a way to edit them</string>
     <string name="settings_favorites_edit">Edit this favourite</string>

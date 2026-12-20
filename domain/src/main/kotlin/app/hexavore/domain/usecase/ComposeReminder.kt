@@ -13,6 +13,7 @@ import app.hexavore.domain.reminder.ReminderJournal
 import app.hexavore.domain.reminder.ReminderLine
 import app.hexavore.domain.reminder.ReminderMessage
 import app.hexavore.domain.reminder.Ring
+import app.hexavore.domain.reminder.returnAfter
 import app.hexavore.domain.time.Clock
 import kotlinx.coroutines.flow.first
 import java.time.LocalDate
@@ -41,10 +42,12 @@ class ComposeReminder(
                 ?.let { AgainDish(it.id, it.name()) }
         }
         val kcalLeft = kcalLeft(today).takeIf { reminder.moment != null }
+        val absence = if (reminder == Reminder.RETURN) diary.absenceDays(today) else null
         val available = buildSet {
             add(ReminderLine.Need.NOTHING)
             if (again != null) add(ReminderLine.Need.AGAIN)
             if (kcalLeft != null) add(ReminderLine.Need.KCAL_LEFT)
+            returnAfter(absence)?.let { add(it) }
         }
 
         return ReminderMessage(
@@ -80,4 +83,21 @@ internal suspend fun DiaryRepository.streakDays(today: LocalDate): Int {
     val from = today.minusDays(JOURNAL_WINDOW_DAYS)
     val logged = observeRange(from, today.minusDays(1)).first().map { it.date }.toSet()
     return loggingRun(logged, today = today).days
+}
+
+/**
+ * Les jours sans aucun plat noté, juste avant aujourd'hui. `null` si rien n'a été noté dans la
+ * fenêtre : une installation neuve n'a pas à se faire rappeler son absence.
+ */
+internal suspend fun DiaryRepository.absenceDays(today: LocalDate): Int? {
+    val from = today.minusDays(JOURNAL_WINDOW_DAYS)
+    val logged = observeRange(from, today.minusDays(1)).first().map { it.date }.toSet()
+    if (logged.isEmpty()) return null
+    var days = 0
+    var day = today.minusDays(1)
+    while (day !in logged) {
+        days++
+        day = day.minusDays(1)
+    }
+    return days
 }

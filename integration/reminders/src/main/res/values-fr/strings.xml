@@ -7,6 +7,8 @@
     <string name="reminder_channel_meals_description">Un rappel quand tu oublies un repas.</string>
     <string name="reminder_channel_streak">Série</string>
     <string name="reminder_channel_streak_description">Un rappel le soir si ta série est en jeu.</string>
+    <string name="reminder_channel_weight">Poids</string>
+    <string name="reminder_channel_weight_description">Un rappel pour la pesée, une fois par semaine.</string>
 
     <!-- Dit une seule fois, quand un rappel a été ignoré sept fois : il se tait ensuite
          jusqu\'à ce que ce repas soit noté. Ce qui pousse parle, sans reproche. -->
@@ -15,6 +17,8 @@
     <string name="reminder_pause_lunch_body">Je ne te rappelle plus le déjeuner pour l\'instant. Je reviens dès que tu en notes un.</string>
     <string name="reminder_pause_dinner_body">Je ne te rappelle plus le dîner pour l\'instant. Je reviens dès que tu en notes un.</string>
     <string name="reminder_pause_streak_body">Je ne te rappelle plus ta série pour l\'instant. Je reviens dès que tu notes un plat.</string>
+    <string name="reminder_pause_weighing_body">Je ne te demande plus de pesée pour l\'instant. Je reviens après ta prochaine pesée.</string>
+    <string name="reminder_pause_return_body">Je ne te rappelle plus pour l\'instant. Je reviens dès que tu notes un repas.</string>
 
     <!-- Ce qui pousse parle, à la première personne, même voix pour l\'arbre et le
          cristal : seuls « feuille » et « facette » changent. Plusieurs phrases par rappel,
@@ -76,6 +80,14 @@
     <string name="reminder_public_lunch">Déjeuner à noter</string>
     <string name="reminder_public_dinner">Dîner à noter</string>
     <string name="reminder_public_streak">Ta série t\'attend</string>
+    <string name="reminder_public_weighing">Pesée à faire</string>
+    <string name="reminder_public_return">Un repas à noter</string>
+    <string name="reminder_weighing_title">Une pesée ?</string>
+    <string name="reminder_weighing_body">Je n\'ai pas vu de pesée depuis une semaine. Tu te pèses aujourd\'hui ?</string>
+    <string name="reminder_return_three_title">Te revoilà ?</string>
+    <string name="reminder_return_three_body">Trois jours sans repas noté. Pas de pression : un repas suffit pour repartir.</string>
+    <string name="reminder_return_week_title">Toujours là</string>
+    <string name="reminder_return_week_body">Une semaine sans repas noté. Je reste là : un repas, et on repart.</string>
 
     <!-- Les boutons. « Noter » ouvre l\'accueil, la barre de saisie prête ; « Photo »
          l\'appareil photo, seulement avec une clé d\'IA ; « Comme hier » la validation

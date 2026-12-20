@@ -67,7 +67,7 @@ private fun Reminder.key(): String = "reminder." + name.lowercase()
 private fun Reminder.timeKey(): String = key() + ".time"
 
 private fun SharedPreferences.readSetup(): ReminderSetup = ReminderSetup(
-    enabled = Reminder.entries.filterTo(mutableSetOf()) { getBoolean(it.key(), true) },
+    enabled = Reminder.entries.filterTo(mutableSetOf()) { getBoolean(it.key(), it.onByDefault) },
     times = Reminder.entries.mapNotNull { reminder ->
         val minutes = getInt(reminder.timeKey(), UNSET)
         if (minutes == UNSET) {

@@ -34,12 +34,16 @@ internal object ReminderTexts {
             Reminder.LUNCH -> R.string.reminder_public_lunch
             Reminder.DINNER -> R.string.reminder_public_dinner
             Reminder.STREAK -> R.string.reminder_public_streak
+            Reminder.WEIGHING -> R.string.reminder_public_weighing
+            Reminder.RETURN -> R.string.reminder_public_return
         },
     )
 
     private fun titleOf(line: ReminderLine): Int = when (line.reminder) {
         Reminder.BREAKFAST, Reminder.LUNCH, Reminder.DINNER -> mealTitleOf(line)
         Reminder.STREAK -> streakTitleOf(line)
+        Reminder.WEIGHING -> R.string.reminder_weighing_title
+        Reminder.RETURN -> returnTitleOf(line)
     }
 
     private fun mealTitleOf(line: ReminderLine): Int = when (line) {
@@ -55,7 +59,9 @@ internal object ReminderTexts {
         ReminderLine.DINNER_LEFT -> R.string.reminder_dinner_left_title
         ReminderLine.DINNER_AGAIN -> R.string.reminder_dinner_again_title
         ReminderLine.DINNER_GROW -> R.string.reminder_dinner_grow_title
-        ReminderLine.STREAK_TOGETHER, ReminderLine.STREAK_NEXT, ReminderLine.STREAK_TONIGHT ->
+        ReminderLine.STREAK_TOGETHER, ReminderLine.STREAK_NEXT, ReminderLine.STREAK_TONIGHT,
+        ReminderLine.WEIGHING_ASK, ReminderLine.RETURN_THREE, ReminderLine.RETURN_WEEK,
+        ->
             error("$line n'est pas une phrase de repas")
     }
 
@@ -68,6 +74,7 @@ internal object ReminderTexts {
         ReminderLine.BREAKFAST_GROW, ReminderLine.LUNCH_SENTENCE, ReminderLine.LUNCH_LEFT,
         ReminderLine.LUNCH_AGAIN, ReminderLine.LUNCH_GROW, ReminderLine.DINNER_LAST,
         ReminderLine.DINNER_LEFT, ReminderLine.DINNER_AGAIN, ReminderLine.DINNER_GROW,
+        ReminderLine.WEIGHING_ASK, ReminderLine.RETURN_THREE, ReminderLine.RETURN_WEEK,
         ->
             error("$line n'est pas une phrase de la série")
     }
@@ -81,6 +88,8 @@ internal object ReminderTexts {
             crystal = message.kind == GrowthKind.CRYSTAL,
         )
         Reminder.STREAK -> streakBody(context, line, message.streakDays)
+        Reminder.WEIGHING -> context.getString(R.string.reminder_weighing_body)
+        Reminder.RETURN -> returnBody(context, line)
     }
 
     private fun mealBody(context: Context, line: ReminderLine, name: String, left: Int, crystal: Boolean): String =
@@ -112,7 +121,9 @@ internal object ReminderTexts {
                 R.string.reminder_dinner_grow_body_crystal,
                 R.string.reminder_dinner_grow_body_plant,
             )
-            ReminderLine.STREAK_TOGETHER, ReminderLine.STREAK_NEXT, ReminderLine.STREAK_TONIGHT ->
+            ReminderLine.STREAK_TOGETHER, ReminderLine.STREAK_NEXT, ReminderLine.STREAK_TONIGHT,
+            ReminderLine.WEIGHING_ASK, ReminderLine.RETURN_THREE, ReminderLine.RETURN_WEEK,
+            ->
                 error("$line n'est pas une phrase de repas")
         }
 
@@ -132,6 +143,7 @@ internal object ReminderTexts {
         ReminderLine.BREAKFAST_GROW, ReminderLine.LUNCH_SENTENCE, ReminderLine.LUNCH_LEFT,
         ReminderLine.LUNCH_AGAIN, ReminderLine.LUNCH_GROW, ReminderLine.DINNER_LAST,
         ReminderLine.DINNER_LEFT, ReminderLine.DINNER_AGAIN, ReminderLine.DINNER_GROW,
+        ReminderLine.WEIGHING_ASK, ReminderLine.RETURN_THREE, ReminderLine.RETURN_WEEK,
         ->
             error("$line n'est pas une phrase de la série")
     }
@@ -141,7 +153,33 @@ internal object ReminderTexts {
         Reminder.LUNCH -> R.string.reminder_pause_lunch_body
         Reminder.DINNER -> R.string.reminder_pause_dinner_body
         Reminder.STREAK -> R.string.reminder_pause_streak_body
+        Reminder.WEIGHING -> R.string.reminder_pause_weighing_body
+        Reminder.RETURN -> R.string.reminder_pause_return_body
     }
+}
+
+private fun returnTitleOf(line: ReminderLine): Int = when (line) {
+    ReminderLine.RETURN_THREE -> R.string.reminder_return_three_title
+    ReminderLine.RETURN_WEEK -> R.string.reminder_return_week_title
+    ReminderLine.BREAKFAST_HELLO, ReminderLine.BREAKFAST_SENTENCE, ReminderLine.BREAKFAST_AGAIN,
+    ReminderLine.BREAKFAST_GROW, ReminderLine.LUNCH_SENTENCE, ReminderLine.LUNCH_LEFT,
+    ReminderLine.LUNCH_AGAIN, ReminderLine.LUNCH_GROW, ReminderLine.DINNER_LAST, ReminderLine.DINNER_LEFT,
+    ReminderLine.DINNER_AGAIN, ReminderLine.DINNER_GROW, ReminderLine.STREAK_TOGETHER,
+    ReminderLine.STREAK_NEXT, ReminderLine.STREAK_TONIGHT, ReminderLine.WEIGHING_ASK,
+    ->
+        error("$line n'est pas une phrase de retour")
+}
+
+private fun returnBody(context: Context, line: ReminderLine): String = when (line) {
+    ReminderLine.RETURN_THREE -> context.getString(R.string.reminder_return_three_body)
+    ReminderLine.RETURN_WEEK -> context.getString(R.string.reminder_return_week_body)
+    ReminderLine.BREAKFAST_HELLO, ReminderLine.BREAKFAST_SENTENCE, ReminderLine.BREAKFAST_AGAIN,
+    ReminderLine.BREAKFAST_GROW, ReminderLine.LUNCH_SENTENCE, ReminderLine.LUNCH_LEFT,
+    ReminderLine.LUNCH_AGAIN, ReminderLine.LUNCH_GROW, ReminderLine.DINNER_LAST, ReminderLine.DINNER_LEFT,
+    ReminderLine.DINNER_AGAIN, ReminderLine.DINNER_GROW, ReminderLine.STREAK_TOGETHER,
+    ReminderLine.STREAK_NEXT, ReminderLine.STREAK_TONIGHT, ReminderLine.WEIGHING_ASK,
+    ->
+        error("$line n'est pas une phrase de retour")
 }
 
 /** L'arbre ou le cristal, selon ce qui pousse. */

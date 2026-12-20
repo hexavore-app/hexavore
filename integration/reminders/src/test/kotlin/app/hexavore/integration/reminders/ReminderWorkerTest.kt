@@ -22,6 +22,7 @@ import app.hexavore.core.testing.InMemoryDiaryRepository
 import app.hexavore.core.testing.InMemoryGoals
 import app.hexavore.core.testing.InMemoryReminderJournal
 import app.hexavore.core.testing.InMemoryReminderSettings
+import app.hexavore.core.testing.InMemoryWeightLog
 import app.hexavore.core.testing.SampleDiary
 import app.hexavore.domain.ai.AiProvider
 import app.hexavore.domain.ai.ApiKey
@@ -53,6 +54,7 @@ class ReminderWorkerTest {
     private val application = ApplicationProvider.getApplicationContext<Application>()
     private val notifications = application.getSystemService(NotificationManager::class.java)
     private val diary = InMemoryDiaryRepository()
+    private val weights = InMemoryWeightLog()
     private val settings = InMemoryReminderSettings()
     private val planned = mutableListOf<Map<Reminder, LocalTime>>()
     private val journal = InMemoryReminderJournal()
@@ -187,7 +189,7 @@ class ReminderWorkerTest {
             ReminderWorker(
                 context = context,
                 parameters = parameters,
-                shouldRemind = ShouldRemind(diary, plans, journal, clock),
+                shouldRemind = ShouldRemind(diary, weights, plans, journal, clock),
                 compose = ComposeReminder(
                     GetDaySummary(diary, InMemoryGoals(), clock),
                     diary,
