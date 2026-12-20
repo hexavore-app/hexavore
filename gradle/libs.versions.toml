@@ -50,7 +50,7 @@ coroutines = "1.9.0"
 serialization = "1.7.3"
 # 2.8 est le premier palier a routes typees : une destination est une data class
 # @Serializable, et une faute d'argument devient une erreur de compilation.
-navigation = "2.8.4"
+navigation = "2.8.5"
 room = "2.6.1"
 hilt = "2.53.1"
 hiltNavigationCompose = "1.2.0"
