@@ -103,6 +103,24 @@ class ComposeReminderTest {
     }
 
     @Test
+    fun `le retour dit le troisieme jour, puis la semaine, selon les jours sans repas`() = runTest {
+        diary.setContent(SampleDiary.day(TODAY.minusDays(4)))
+        assertEquals(ReminderLine.RETURN_THREE, compose(Reminder.RETURN, Ring.REMIND).line)
+
+        diary.setContent(SampleDiary.day(TODAY.minusDays(8)))
+        assertEquals(ReminderLine.RETURN_WEEK, compose(Reminder.RETURN, Ring.REMIND).line)
+    }
+
+    @Test
+    fun `la pesee a sa phrase, sans chiffre ni bouton`() = runTest {
+        val message = compose(Reminder.WEIGHING, Ring.REMIND)
+
+        assertEquals(ReminderLine.WEIGHING_ASK, message.line)
+        assertNull(message.again)
+        assertNull(message.kcalLeft)
+    }
+
+    @Test
     fun `l'annonce de pause n'a ni phrase ni bouton`() = runTest {
         diary.setContent(SampleDiary.day(TODAY.minusDays(1)))
 

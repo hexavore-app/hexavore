@@ -26,10 +26,15 @@ enum class ReminderLine(val reminder: Reminder, val needs: Need = Need.NOTHING) 
     STREAK_TOGETHER(Reminder.STREAK),
     STREAK_NEXT(Reminder.STREAK),
     STREAK_TONIGHT(Reminder.STREAK),
+
+    WEIGHING_ASK(Reminder.WEIGHING),
+
+    RETURN_THREE(Reminder.RETURN, Need.ABSENT_THREE),
+    RETURN_WEEK(Reminder.RETURN, Need.ABSENT_WEEK),
     ;
 
     /** Ce qu'une phrase cite, sans quoi elle ne se dit pas. */
-    enum class Need { NOTHING, KCAL_LEFT, AGAIN }
+    enum class Need { NOTHING, KCAL_LEFT, AGAIN, ABSENT_THREE, ABSENT_WEEK }
 
     companion object {
         /**
@@ -60,3 +65,16 @@ data class ReminderMessage(
     /** Une clé d'IA est réglée : le bouton « Photo » ouvre l'appareil photo. */
     val photo: Boolean = false,
 )
+
+/**
+ * Le retour sonne au troisième jour sans repas noté, puis à la semaine, et se tait ensuite.
+ * `null` pour toute autre durée : c'est ce qui décide si le retour sonne aujourd'hui.
+ */
+fun returnAfter(absentDays: Int?): ReminderLine.Need? = when (absentDays) {
+    RETURN_AFTER_THREE -> ReminderLine.Need.ABSENT_THREE
+    RETURN_AFTER_WEEK -> ReminderLine.Need.ABSENT_WEEK
+    else -> null
+}
+
+private const val RETURN_AFTER_THREE = 3
+private const val RETURN_AFTER_WEEK = 7

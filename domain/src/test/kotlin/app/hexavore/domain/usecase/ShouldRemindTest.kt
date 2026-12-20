@@ -4,10 +4,12 @@ import app.hexavore.core.testing.FixedClock
 import app.hexavore.core.testing.InMemoryDiaryRepository
 import app.hexavore.core.testing.InMemoryReminderJournal
 import app.hexavore.core.testing.InMemoryReminderSettings
+import app.hexavore.core.testing.InMemoryWeightLog
 import app.hexavore.domain.diary.Dish
 import app.hexavore.domain.diary.DishId
 import app.hexavore.domain.diary.EntrySource
 import app.hexavore.domain.diary.MealMoment
+import app.hexavore.domain.profile.WeightEntry
 import app.hexavore.domain.reminder.Reminder
 import app.hexavore.domain.reminder.ReminderSetup
 import app.hexavore.domain.reminder.Ring
@@ -29,8 +31,11 @@ class ShouldRemindTest {
     private val diary = InMemoryDiaryRepository()
     private val settings = InMemoryReminderSettings()
     private val journal = InMemoryReminderJournal()
+    private val weights = InMemoryWeightLog()
     private val clock = FixedClock.atNoon(TODAY)
-    private val decide = ShouldRemind(diary, PlanReminders(settings, diary, clock), journal, clock)
+    private val decide = ShouldRemind(diary, weights, PlanReminders(settings, diary, clock), journal, clock)
+    private val matin = FixedClock(TODAY.atTime(8, 15).atZone(PARIS).toInstant())
+    private val pesee = ShouldRemind(diary, weights, PlanReminders(settings, diary, matin), journal, matin)
 
     private suspend fun shouldRemind(reminder: Reminder): Boolean = decide(reminder) == Ring.REMIND
 
@@ -126,7 +131,7 @@ class ShouldRemindTest {
     @Test
     fun `seul le reglage du rappel compte, pas celui des autres`() = runTest {
         val reglages = InMemoryReminderSettings(ReminderSetup(enabled = setOf(Reminder.DINNER)))
-        val seul = ShouldRemind(diary, PlanReminders(reglages, diary, clock), journal, clock)
+        val seul = ShouldRemind(diary, weights, PlanReminders(reglages, diary, clock), journal, clock)
 
         assertEquals(Ring.REMIND, seul(Reminder.DINNER))
         assertEquals(Ring.SILENT, seul(Reminder.LUNCH))
@@ -208,6 +213,89 @@ class ShouldRemindTest {
         journal.opened(Reminder.LUNCH)
 
         assertEquals(Ring.REMIND, decide(Reminder.LUNCH))
+    }
+
+    @Test
+    fun `la pesee et le retour restent eteints tant qu'on ne les allume pas`() = runTest {
+        weights.record(WeightEntry(TODAY.minusDays(8), 80.0))
+        diary.setContent(listOf(dish(TODAY.minusDays(4), at = LocalTime.of(12, 40))))
+
+        assertEquals(Ring.SILENT, pesee(Reminder.WEIGHING))
+        assertEquals(Ring.SILENT, decide(Reminder.RETURN))
+    }
+
+    @Test
+    fun `la pesee ne sonne jamais avant sa premiere pesee`() = runTest {
+        settings.setEnabled(Reminder.WEIGHING, enabled = true)
+
+        assertEquals(Ring.SILENT, pesee(Reminder.WEIGHING))
+    }
+
+    @Test
+    fun `la pesee ne sonne pas avant sept jours depuis la derniere`() = runTest {
+        settings.setEnabled(Reminder.WEIGHING, enabled = true)
+        weights.record(WeightEntry(TODAY.minusDays(6), 80.0))
+
+        assertEquals(Ring.SILENT, pesee(Reminder.WEIGHING))
+    }
+
+    @Test
+    fun `la pesee sonne sept jours apres la derniere, a son heure du matin`() = runTest {
+        settings.setEnabled(Reminder.WEIGHING, enabled = true)
+        weights.record(WeightEntry(TODAY.minusDays(7), 80.0))
+
+        assertEquals(Ring.REMIND, pesee(Reminder.WEIGHING))
+    }
+
+    @Test
+    fun `une pesee demandee et ignoree ne revient pas tant qu'aucune pesee plus recente n'arrive`() = runTest {
+        settings.setEnabled(Reminder.WEIGHING, enabled = true)
+        weights.record(WeightEntry(TODAY.minusDays(9), 80.0))
+        journal.posted(Reminder.WEIGHING, TODAY.minusDays(2).atHour(8))
+
+        assertEquals(Ring.SILENT, pesee(Reminder.WEIGHING))
+    }
+
+    @Test
+    fun `une demande faite avant la derniere pesee ne bloque pas la suivante`() = runTest {
+        settings.setEnabled(Reminder.WEIGHING, enabled = true)
+        weights.record(WeightEntry(TODAY.minusDays(9), 80.0))
+        journal.posted(Reminder.WEIGHING, TODAY.minusDays(10).atHour(8))
+
+        assertEquals(Ring.REMIND, pesee(Reminder.WEIGHING))
+    }
+
+    @Test
+    fun `le retour ne sonne qu'au troisieme et au septieme jour sans repas`() = runTest {
+        settings.setEnabled(Reminder.RETURN, enabled = true)
+        assertFalse(shouldRemind(Reminder.RETURN), "jamais de repas note : rien a rappeler")
+
+        diary.setContent(listOf(dish(TODAY.minusDays(3), at = LocalTime.of(12, 40))))
+        assertFalse(shouldRemind(Reminder.RETURN), "deux jours sans repas : pas encore")
+
+        diary.setContent(listOf(dish(TODAY.minusDays(4), at = LocalTime.of(12, 40))))
+        assertTrue(shouldRemind(Reminder.RETURN), "trois jours sans repas : le retour sonne")
+
+        diary.setContent(listOf(dish(TODAY.minusDays(5), at = LocalTime.of(12, 40))))
+        assertFalse(shouldRemind(Reminder.RETURN), "quatre jours : entre les deux, rien")
+
+        diary.setContent(listOf(dish(TODAY.minusDays(8), at = LocalTime.of(12, 40))))
+        assertTrue(shouldRemind(Reminder.RETURN), "une semaine sans repas : le second retour")
+    }
+
+    @Test
+    fun `le retour se tait des qu'un repas est note aujourd'hui`() = runTest {
+        settings.setEnabled(Reminder.RETURN, enabled = true)
+        diary.setContent(listOf(dish(TODAY.minusDays(4), at = LocalTime.of(12, 40))))
+        assertTrue(shouldRemind(Reminder.RETURN), "precondition : trois jours sans repas")
+
+        diary.setContent(
+            listOf(
+                dish(TODAY.minusDays(4), at = LocalTime.of(12, 40)),
+                dish(TODAY, at = LocalTime.of(8, 0)),
+            ),
+        )
+        assertFalse(shouldRemind(Reminder.RETURN), "un petit-dejeuner note ce matin reprend le fil")
     }
 
     /** Ce rappel a sonne ces jours-la a midi, sans reponse. */

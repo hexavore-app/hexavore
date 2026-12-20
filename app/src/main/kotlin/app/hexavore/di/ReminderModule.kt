@@ -2,6 +2,7 @@ package app.hexavore.di
 
 import app.hexavore.domain.ai.AiCredentials
 import app.hexavore.domain.diary.DiaryRepository
+import app.hexavore.domain.profile.WeightLog
 import app.hexavore.domain.reminder.PostedReminders
 import app.hexavore.domain.reminder.ReminderJournal
 import app.hexavore.domain.reminder.ReminderScheduler
@@ -69,8 +70,9 @@ object ReminderModule {
     @Provides
     fun shouldRemind(
         diary: DiaryRepository,
+        weights: WeightLog,
         plans: PlanReminders,
         journal: ReminderJournal,
         clock: Clock,
-    ): ShouldRemind = ShouldRemind(diary, plans, journal, clock)
+    ): ShouldRemind = ShouldRemind(diary, weights, plans, journal, clock)
 }

@@ -9,7 +9,8 @@ import java.time.LocalTime
  *
  * Une notification coupée au niveau du système ne se rallume pas : d'où la règle, **aucun
  * rappel ne sonne s'il n'a rien à dire** (repas déjà noté, journée notée, aucune série en
- * cours). Trois repas et la série ; pas de goûter, que tout le monde ne prend pas.
+ * cours). Trois repas, la série, la pesée et le retour après une absence ; pas de goûter, que
+ * tout le monde ne prend pas.
  */
 enum class Reminder(
     /**
@@ -20,6 +21,11 @@ enum class Reminder(
     /** L'heure à laquelle il sonne, tant que personne ne l'a déplacée ni qu'aucune n'est apprise. */
     val default: LocalTime,
     val channel: ReminderChannel,
+    /**
+     * Allumé dès l'installation et à la mise à jour, ou éteint tant que la personne ne l'a pas
+     * choisi : une notification qu'on n'a pas demandée ne s'allume pas toute seule.
+     */
+    val onByDefault: Boolean = true,
 ) {
     BREAKFAST(moment = MealMoment.BREAKFAST, default = MORNING, channel = ReminderChannel.MEALS),
     LUNCH(moment = MealMoment.LUNCH, default = MIDDAY, channel = ReminderChannel.MEALS),
@@ -30,13 +36,19 @@ enum class Reminder(
      * série ne court.
      */
     STREAK(moment = null, default = NIGHT, channel = ReminderChannel.STREAK),
+
+    /** La pesée, quand la dernière date d'au moins une semaine. Jamais avant la première. */
+    WEIGHING(moment = null, default = WEIGHING_TIME, channel = ReminderChannel.WEIGHT, onByDefault = false),
+
+    /** Le retour après trois jours, puis après une semaine, sans repas noté. */
+    RETURN(moment = null, default = RETURN_TIME, channel = ReminderChannel.MEALS, onByDefault = false),
 }
 
 /**
- * Les canaux, dans l'ordre de priorité : quand deux rappels se gênent (trois heures d'écart,
- * trois par jour), le premier l'emporte. Android les règle un par un.
+ * Les canaux, dans l'ordre de priorité (série, repas, poids) : quand deux rappels se gênent
+ * (trois heures d'écart, trois par jour), le premier l'emporte. Android les règle un par un.
  */
-enum class ReminderChannel { STREAK, MEALS }
+enum class ReminderChannel { STREAK, MEALS, WEIGHT }
 
 /**
  * Les heures par défaut, placées après les repas (on n'a pas le téléphone en main en
@@ -49,9 +61,15 @@ private val EVENING: LocalTime = LocalTime.of(19, 30)
 /** Assez tard pour que la journée soit jouée, assez tôt pour pouvoir encore la noter. */
 private val NIGHT: LocalTime = LocalTime.of(21, 0)
 
+/** Le matin, avant la journée, pour une pesée à jeun. */
+private val WEIGHING_TIME: LocalTime = LocalTime.of(8, 15)
+
+/** Au milieu du jour, quand on a le temps de noter un repas. */
+private val RETURN_TIME: LocalTime = LocalTime.of(12, 45)
+
 /** Quand chaque rappel sonne, et lesquels. Tous allumés par défaut. */
 data class ReminderSetup(
-    val enabled: Set<Reminder> = Reminder.entries.toSet(),
+    val enabled: Set<Reminder> = Reminder.entries.filterTo(mutableSetOf()) { it.onByDefault },
     val times: Map<Reminder, LocalTime> = emptyMap(),
 ) {
     /** L'heure de ce rappel : celle qu'on a choisie, ou celle par défaut. */

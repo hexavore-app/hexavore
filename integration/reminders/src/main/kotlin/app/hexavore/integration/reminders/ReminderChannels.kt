@@ -37,5 +37,6 @@ internal object ReminderChannels {
     private fun texts(channel: ReminderChannel): Pair<Int, Int> = when (channel) {
         ReminderChannel.STREAK -> R.string.reminder_channel_streak to R.string.reminder_channel_streak_description
         ReminderChannel.MEALS -> R.string.reminder_channel_meals to R.string.reminder_channel_meals_description
+        ReminderChannel.WEIGHT -> R.string.reminder_channel_weight to R.string.reminder_channel_weight_description
     }
 }

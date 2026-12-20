@@ -178,6 +178,8 @@ private val Reminder.titleRes: Int
         Reminder.LUNCH -> R.string.reminders_lunch_title
         Reminder.DINNER -> R.string.reminders_dinner_title
         Reminder.STREAK -> R.string.reminders_streak_title
+        Reminder.WEIGHING -> R.string.reminders_weighing_title
+        Reminder.RETURN -> R.string.reminders_return_title
     }
 
 private val Reminder.bodyRes: Int
@@ -186,4 +188,6 @@ private val Reminder.bodyRes: Int
         Reminder.LUNCH -> R.string.reminders_meal_body
         Reminder.DINNER -> R.string.reminders_meal_body
         Reminder.STREAK -> R.string.reminders_streak_body
+        Reminder.WEIGHING -> R.string.reminders_weighing_body
+        Reminder.RETURN -> R.string.reminders_return_body
     }
