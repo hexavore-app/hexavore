@@ -14,6 +14,12 @@ enum class Novelty(val version: Int, val release: String) {
 
     /** Le reste, en une page : jokers et fêtes, photos en grand, changer de téléphone. */
     IMPROVEMENTS(VERSION_2_0_0, RELEASE_2_0_0),
+
+    /** Les rappels savent ce qui se passe : pesée, retour, étape, ajustement. Éteints tant qu'on ne les allume pas. */
+    REMINDERS(VERSION_2_1_0, RELEASE_2_1_0),
+
+    /** La progression a un écran refait : le niveau, la prochaine étape, les paliers à récupérer. */
+    PROGRESS(VERSION_2_1_0, RELEASE_2_1_0),
     ;
 
     companion object {
@@ -30,5 +36,9 @@ enum class Novelty(val version: Int, val release: String) {
 
 private const val VERSION_2_0_0 = 14
 
+private const val VERSION_2_1_0 = 15
+
 /** Le nom que l'écran donne à la version : « Nouveau dans la 2.0 ». */
 private const val RELEASE_2_0_0 = "2.0"
+
+private const val RELEASE_2_1_0 = "2.1"

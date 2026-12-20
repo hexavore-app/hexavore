@@ -224,4 +224,8 @@
     <string name="ds_celebration_level_body">Chaque plat noté te fait avancer.</string>
     <!-- « Ton arbre grandit : Le nid » -->
     <string name="ds_celebration_stage">%1$s grandit : %2$s</string>
+    <string name="ds_news_reminders_title">Des rappels qui savent ta journée</string>
+    <string name="ds_news_reminders_body">Une pesée par semaine, un mot après quelques jours d\'absence, l\'annonce d\'une étape atteinte, et quand ton objectif peut bouger. La pesée, le retour, l\'étape et l\'ajustement restent éteints tant que tu ne les allumes pas dans les réglages.</string>
+    <string name="ds_news_progress_title">Ta progression, refaite</string>
+    <string name="ds_news_progress_body">L\'écran de progression est neuf : ton niveau, ta prochaine étape, et les paliers qui t\'attendent à récupérer.</string>
 </resources>

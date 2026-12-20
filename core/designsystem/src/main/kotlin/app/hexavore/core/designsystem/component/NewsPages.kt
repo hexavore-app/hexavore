@@ -51,8 +51,12 @@ import app.hexavore.domain.progress.Vitality
 internal fun Art(novelty: Novelty, growth: GrowthPick) {
     when (novelty) {
         Novelty.GROWTH -> GrowthChoice(growth)
-        Novelty.AI_REVISION -> Box(Modifier.clearAndSetSemantics {}) {
+        Novelty.AI_REVISION, Novelty.REMINDERS -> Box(Modifier.clearAndSetSemantics {}) {
             Emblem(novelty.macro, EmblemSize) { SparkleGlyph(contentDescription = "", size = GlyphSize) }
+        }
+
+        Novelty.PROGRESS -> Box(Modifier.clearAndSetSemantics {}) {
+            Emblem(novelty.macro, EmblemSize) { TrendGlyph(contentDescription = "", size = GlyphSize) }
         }
 
         Novelty.IMPROVEMENTS -> Row(
@@ -112,6 +116,8 @@ internal fun NoveltyBody(novelty: Novelty) {
     when (novelty) {
         Novelty.GROWTH -> Paragraph(stringResource(R.string.ds_news_growth_body))
         Novelty.AI_REVISION -> Paragraph(stringResource(R.string.ds_news_ai_body))
+        Novelty.REMINDERS -> Paragraph(stringResource(R.string.ds_news_reminders_body))
+        Novelty.PROGRESS -> Paragraph(stringResource(R.string.ds_news_progress_body))
         Novelty.IMPROVEMENTS -> Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
             listOf(
                 R.string.ds_news_more_jokers_lead to stringResource(R.string.ds_news_more_jokers, Joker.EARNED_EVERY),
@@ -168,6 +174,8 @@ internal val Novelty.macro: Macro
         Novelty.GROWTH -> Macro.FIBER
         Novelty.AI_REVISION -> Macro.CALORIES
         Novelty.IMPROVEMENTS -> Macro.FAT
+        Novelty.REMINDERS -> Macro.PROTEIN
+        Novelty.PROGRESS -> Macro.CARBS
     }
 
 internal val Novelty.title: Int
@@ -175,6 +183,8 @@ internal val Novelty.title: Int
         Novelty.GROWTH -> R.string.ds_news_growth_title
         Novelty.AI_REVISION -> R.string.ds_news_ai_title
         Novelty.IMPROVEMENTS -> R.string.ds_news_more_title
+        Novelty.REMINDERS -> R.string.ds_news_reminders_title
+        Novelty.PROGRESS -> R.string.ds_news_progress_title
     }
 
 private val EmblemSize: Dp = 168.dp
