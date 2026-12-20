@@ -412,6 +412,12 @@
     <string name="reminders_weighing_body">Once a week, if you have weighed before.</string>
     <string name="reminders_return_title">Coming back after a break</string>
     <string name="reminders_return_body">On the third day, then the seventh, with no meal logged.</string>
+    <string name="reminders_stage_title">New stage</string>
+    <string name="reminders_stage_body">Once per stage, in the morning.</string>
+    <string name="reminders_fading_title">Fading drawing</string>
+    <string name="reminders_fading_body">Once per streak break, in the evening, if nothing is logged that day.</string>
+    <string name="reminders_adjustment_title">Goal adjustment</string>
+    <string name="reminders_adjustment_body">When a new target is ready.</string>
     <string name="settings_favorites_title">Favourites</string>
     <string name="settings_favorites_subtitle">Your saved meals, and a way to edit them</string>
     <string name="settings_favorites_edit">Edit this favourite</string>

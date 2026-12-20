@@ -31,6 +31,7 @@ class ShouldRemind(
     private val plans: PlanReminders,
     private val journal: ReminderJournal,
     private val clock: Clock,
+    private val progress: ProgressReminders,
 ) {
     suspend operator fun invoke(reminder: Reminder): Ring {
         val plan = plans.current()
@@ -65,6 +66,10 @@ class ShouldRemind(
         Reminder.STREAK -> dishes.isEmpty() && diary.streakDays(today) > 0
         Reminder.WEIGHING -> weighingDue(today, posts)
         Reminder.RETURN -> dishes.isEmpty() && returnAfter(diary.absenceDays(today)) != null
+        Reminder.STAGE, Reminder.ADJUSTMENT -> progress.hasSomethingToSay(reminder, posts, today)
+
+        // Une série cassée se rappelle tant que rien n'est noté ce jour-là.
+        Reminder.FADING -> dishes.isEmpty() && progress.hasSomethingToSay(reminder, posts, today)
     }
 
     /**

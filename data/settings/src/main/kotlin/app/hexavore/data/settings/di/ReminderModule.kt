@@ -1,9 +1,11 @@
 package app.hexavore.data.settings.di
 
 import android.content.SharedPreferences
+import app.hexavore.data.settings.StoredReminderAnnouncements
 import app.hexavore.data.settings.StoredReminderJournal
 import app.hexavore.data.settings.StoredReminderSettings
 import app.hexavore.domain.concurrency.DispatcherProvider
+import app.hexavore.domain.reminder.ReminderAnnouncements
 import app.hexavore.domain.reminder.ReminderJournal
 import app.hexavore.domain.reminder.ReminderSettings
 import dagger.Module
@@ -29,6 +31,13 @@ internal object ReminderModule {
 
     @Provides
     fun reminders(stored: StoredReminderSettings): ReminderSettings = stored
+
+    @Provides
+    @Singleton
+    fun announcements(
+        @Named(NOTICE_PREFERENCES) preferences: SharedPreferences,
+        dispatchers: DispatcherProvider,
+    ): ReminderAnnouncements = StoredReminderAnnouncements(preferences, dispatchers)
 
     @Provides
     @Singleton

@@ -43,15 +43,17 @@ internal class StoredReminderSettings(
         preferences.edit { putBoolean(PERMISSION_ASKED, true) }
     }
 
-    /** Oublie les huit réglages. Appelé par l'effacement, comme les autres magasins. */
+    /** Oublie les réglages des rappels et ce qui a déjà été annoncé. Appelé par l'effacement. */
     internal suspend fun forget() = withContext(dispatchers.io) {
         preferences.edit {
             Reminder.entries.forEach {
                 remove(it.key())
                 remove(it.timeKey())
             }
-            // Une application effacee redemande la permission.
+            // Une application effacee redemande la permission, et repart d'une base neuve.
             remove(PERMISSION_ASKED)
+            remove(ANNOUNCED_STAGE)
+            remove(ANNOUNCED_ADJUSTMENT)
         }
         reread()
     }

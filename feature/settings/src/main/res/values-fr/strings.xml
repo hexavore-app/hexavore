@@ -413,6 +413,12 @@
     <string name="reminders_weighing_body">Une fois par semaine, si tu as déjà pesé.</string>
     <string name="reminders_return_title">Retour après une absence</string>
     <string name="reminders_return_body">Au troisième jour, puis au septième, sans repas noté.</string>
+    <string name="reminders_stage_title">Étape atteinte</string>
+    <string name="reminders_stage_body">Une fois par étape, le matin.</string>
+    <string name="reminders_fading_title">Dessin qui fane</string>
+    <string name="reminders_fading_body">Une fois par cassure de série, le soir si rien n\'est noté ce jour-là.</string>
+    <string name="reminders_adjustment_title">Ajustement d\'objectif</string>
+    <string name="reminders_adjustment_body">Quand une nouvelle cible est prête.</string>
     <string name="settings_favorites_title">Favoris</string>
     <string name="settings_favorites_subtitle">Tes plats enregistrés, et de quoi les modifier</string>
     <string name="settings_favorites_edit">Modifier ce favori</string>

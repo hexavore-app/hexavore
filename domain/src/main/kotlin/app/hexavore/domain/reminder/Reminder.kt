@@ -42,13 +42,22 @@ enum class Reminder(
 
     /** Le retour après trois jours, puis après une semaine, sans repas noté. */
     RETURN(moment = null, default = RETURN_TIME, channel = ReminderChannel.MEALS, onByDefault = false),
+
+    /** Ce qui pousse a franchi une étape : une fois par étape, le matin. */
+    STAGE(moment = null, default = STAGE_TIME, channel = ReminderChannel.PROGRESS, onByDefault = false),
+
+    /** La série est cassée et rien n'est noté aujourd'hui : une fois par cassure. */
+    FADING(moment = null, default = FADING_TIME, channel = ReminderChannel.PROGRESS, onByDefault = false),
+
+    /** Une suggestion d'ajustement d'objectif est prête : une fois par suggestion. */
+    ADJUSTMENT(moment = null, default = ADJUSTMENT_TIME, channel = ReminderChannel.WEIGHT, onByDefault = false),
 }
 
 /**
- * Les canaux, dans l'ordre de priorité (série, repas, poids) : quand deux rappels se gênent
- * (trois heures d'écart, trois par jour), le premier l'emporte. Android les règle un par un.
+ * Les canaux, dans l'ordre de priorité (série, repas, poids, progrès) : quand deux rappels se
+ * gênent (trois heures d'écart, trois par jour), le premier l'emporte. Android les règle un par un.
  */
-enum class ReminderChannel { STREAK, MEALS, WEIGHT }
+enum class ReminderChannel { STREAK, MEALS, WEIGHT, PROGRESS }
 
 /**
  * Les heures par défaut, placées après les repas (on n'a pas le téléphone en main en
@@ -66,6 +75,15 @@ private val WEIGHING_TIME: LocalTime = LocalTime.of(8, 15)
 
 /** Au milieu du jour, quand on a le temps de noter un repas. */
 private val RETURN_TIME: LocalTime = LocalTime.of(12, 45)
+
+/** Le matin, pour que ce qui a grandi la veille se voie dès l'ouverture de la journée. */
+private val STAGE_TIME: LocalTime = LocalTime.of(9, 30)
+
+/** En fin de journée, quand la série cassée a encore une chance d'être reprise ce soir. */
+private val FADING_TIME: LocalTime = LocalTime.of(19, 0)
+
+/** En fin d'après-midi, après le repas du midi, quand l'adaptation est prête à être lue. */
+private val ADJUSTMENT_TIME: LocalTime = LocalTime.of(18, 30)
 
 /** Quand chaque rappel sonne, et lesquels. Tous allumés par défaut. */
 data class ReminderSetup(
@@ -133,4 +151,20 @@ fun interface PostedReminders {
 interface ReminderScheduler {
     /** Reprend tout : ce qui manque à [schedule] s'annule, le reste se replace. */
     suspend fun reschedule(schedule: Map<Reminder, LocalTime>)
+}
+
+/**
+ * Ce que l'application a déjà annoncé : l'étape, et le montant de la dernière suggestion. Ce n'est
+ * pas un réglage de la personne, donc pas dans [ReminderSettings].
+ */
+interface ReminderAnnouncements {
+    /** `null` tant que la base n'est pas posée (au premier lancement après la mise à jour). */
+    suspend fun announcedStage(): Int?
+
+    suspend fun announceStage(stage: Int)
+
+    /** Le montant (en kcal) de la dernière suggestion annoncée. */
+    suspend fun announcedAdjustment(): Int?
+
+    suspend fun announceAdjustment(kcal: Int)
 }

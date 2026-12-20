@@ -31,6 +31,12 @@ enum class ReminderLine(val reminder: Reminder, val needs: Need = Need.NOTHING) 
 
     RETURN_THREE(Reminder.RETURN, Need.ABSENT_THREE),
     RETURN_WEEK(Reminder.RETURN, Need.ABSENT_WEEK),
+
+    STAGE_REACHED(Reminder.STAGE),
+
+    FADING_ONE(Reminder.FADING),
+
+    ADJUSTMENT_READY(Reminder.ADJUSTMENT),
     ;
 
     /** Ce qu'une phrase cite, sans quoi elle ne se dit pas. */

@@ -8,7 +8,7 @@
     <string name="reminder_channel_streak">Streak</string>
     <string name="reminder_channel_streak_description">A nudge in the evening if your streak is at stake.</string>
     <string name="reminder_channel_weight">Weight</string>
-    <string name="reminder_channel_weight_description">A nudge for your weigh-in, once a week.</string>
+    <string name="reminder_channel_weight_description">Weigh-ins, once a week, and goal adjustments.</string>
 
     <!-- Said once, when a reminder has been ignored seven times: it then stays quiet
          until that meal is logged. What grows is speaking, without reproach. -->
@@ -87,6 +87,19 @@
     <string name="reminder_return_three_body">Three days without a logged meal. No pressure: one meal is enough to start again.</string>
     <string name="reminder_return_week_title">Still here</string>
     <string name="reminder_return_week_body">A week without a logged meal. I\'m still here: one meal, and we start again.</string>
+    <string name="reminder_channel_progress">Progress</string>
+    <string name="reminder_channel_progress_description">A new growth stage, or a streak that stops.</string>
+    <string name="reminder_stage_title">I just grew!</string>
+    <string name="reminder_stage_body">I\'ve reached a new stage. Come and see.</string>
+    <string name="reminder_fading_title">I\'m starting to fade</string>
+    <string name="reminder_fading_body">Your streak stopped. Log one meal and I perk back up.</string>
+    <string name="reminder_adjustment_title">An adjustment is ready</string>
+    <string name="reminder_adjustment_body">Your target was updated from your last few weeks. You can see it in the app.</string>
+    <string name="reminder_public_growing">What\'s growing</string>
+    <string name="reminder_public_adjustment">An adjustment to check</string>
+    <string name="reminder_pause_stage_body">I\'ll stop telling you when I grow for now. I\'ll be back at my next stage.</string>
+    <string name="reminder_pause_fading_body">I\'ll stop telling you when I fade for now. I\'ll be back as soon as you log a meal.</string>
+    <string name="reminder_pause_adjustment_body">I\'ll stop mentioning adjustments for now. I\'ll be back when there\'s a new one.</string>
 
     <!-- The buttons. "Log" opens home with the entry bar ready; "Photo" the camera,
          only with an AI key; "Like yesterday" the pre-filled check of yesterday's dish,

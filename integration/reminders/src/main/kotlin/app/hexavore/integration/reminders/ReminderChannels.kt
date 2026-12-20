@@ -38,5 +38,6 @@ internal object ReminderChannels {
         ReminderChannel.STREAK -> R.string.reminder_channel_streak to R.string.reminder_channel_streak_description
         ReminderChannel.MEALS -> R.string.reminder_channel_meals to R.string.reminder_channel_meals_description
         ReminderChannel.WEIGHT -> R.string.reminder_channel_weight to R.string.reminder_channel_weight_description
+        ReminderChannel.PROGRESS -> R.string.reminder_channel_progress to R.string.reminder_channel_progress_description
     }
 }

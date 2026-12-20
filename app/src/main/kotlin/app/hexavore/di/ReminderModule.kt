@@ -4,6 +4,7 @@ import app.hexavore.domain.ai.AiCredentials
 import app.hexavore.domain.diary.DiaryRepository
 import app.hexavore.domain.profile.WeightLog
 import app.hexavore.domain.reminder.PostedReminders
+import app.hexavore.domain.reminder.ReminderAnnouncements
 import app.hexavore.domain.reminder.ReminderJournal
 import app.hexavore.domain.reminder.ReminderScheduler
 import app.hexavore.domain.reminder.ReminderSettings
@@ -12,10 +13,13 @@ import app.hexavore.domain.usecase.ChooseReminder
 import app.hexavore.domain.usecase.ComposeReminder
 import app.hexavore.domain.usecase.GetDaySummary
 import app.hexavore.domain.usecase.ObserveGrowthKind
+import app.hexavore.domain.usecase.ObserveProgress
 import app.hexavore.domain.usecase.ObserveReminders
 import app.hexavore.domain.usecase.PlanReminders
+import app.hexavore.domain.usecase.ProgressReminders
 import app.hexavore.domain.usecase.RescheduleReminders
 import app.hexavore.domain.usecase.ShouldRemind
+import app.hexavore.domain.usecase.SuggestGoalAdjustment
 import app.hexavore.integration.reminders.NotificationLook
 import app.hexavore.integration.reminders.NotificationTray
 import app.hexavore.integration.reminders.WorkManagerReminders
@@ -74,5 +78,15 @@ object ReminderModule {
         plans: PlanReminders,
         journal: ReminderJournal,
         clock: Clock,
-    ): ShouldRemind = ShouldRemind(diary, weights, plans, journal, clock)
+        progress: ProgressReminders,
+    ): ShouldRemind = ShouldRemind(diary, weights, plans, journal, clock, progress)
+
+    @Provides
+    fun progressReminders(
+        progress: ObserveProgress,
+        suggestions: SuggestGoalAdjustment,
+        diary: DiaryRepository,
+        announcements: ReminderAnnouncements,
+        clock: Clock,
+    ): ProgressReminders = ProgressReminders(progress, suggestions, diary, announcements, clock)
 }

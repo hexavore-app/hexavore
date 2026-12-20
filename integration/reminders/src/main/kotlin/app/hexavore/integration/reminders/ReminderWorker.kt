@@ -7,6 +7,7 @@ import androidx.work.WorkerParameters
 import app.hexavore.domain.reminder.Reminder
 import app.hexavore.domain.reminder.Ring
 import app.hexavore.domain.usecase.ComposeReminder
+import app.hexavore.domain.usecase.ProgressReminders
 import app.hexavore.domain.usecase.RescheduleReminders
 import app.hexavore.domain.usecase.ShouldRemind
 import dagger.assisted.Assisted
@@ -26,6 +27,7 @@ internal class ReminderWorker @AssistedInject constructor(
     private val compose: ComposeReminder,
     private val reschedule: RescheduleReminders,
     private val poster: ReminderPoster,
+    private val progress: ProgressReminders,
 ) : CoroutineWorker(context, parameters) {
     override suspend fun doWork(): Result {
         val reminder = inputData.getString(KEY_REMINDER)
@@ -36,7 +38,10 @@ internal class ReminderWorker @AssistedInject constructor(
         reschedule()
 
         val ring = shouldRemind(reminder)
-        if (ring != Ring.SILENT) poster.post(compose(reminder, ring))
+        if (ring != Ring.SILENT) {
+            poster.post(compose(reminder, ring))
+            progress.announced(reminder)
+        }
         return Result.success()
     }
 

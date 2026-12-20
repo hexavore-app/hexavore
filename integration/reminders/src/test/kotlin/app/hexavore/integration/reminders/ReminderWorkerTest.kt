@@ -16,10 +16,14 @@ import androidx.work.WorkerParameters
 import androidx.work.testing.TestListenableWorkerBuilder
 import androidx.work.workDataOf
 import app.hexavore.core.testing.FixedClock
+import app.hexavore.core.testing.InMemoryAdjustmentSettings
 import app.hexavore.core.testing.InMemoryAiCredentials
 import app.hexavore.core.testing.InMemoryAppearanceSettings
 import app.hexavore.core.testing.InMemoryDiaryRepository
 import app.hexavore.core.testing.InMemoryGoals
+import app.hexavore.core.testing.InMemoryProfiles
+import app.hexavore.core.testing.InMemoryProgressStore
+import app.hexavore.core.testing.InMemoryReminderAnnouncements
 import app.hexavore.core.testing.InMemoryReminderJournal
 import app.hexavore.core.testing.InMemoryReminderSettings
 import app.hexavore.core.testing.InMemoryWeightLog
@@ -33,9 +37,12 @@ import app.hexavore.domain.reminder.ReminderScheduler
 import app.hexavore.domain.usecase.ComposeReminder
 import app.hexavore.domain.usecase.GetDaySummary
 import app.hexavore.domain.usecase.ObserveGrowthKind
+import app.hexavore.domain.usecase.ObserveProgress
 import app.hexavore.domain.usecase.PlanReminders
+import app.hexavore.domain.usecase.ProgressReminders
 import app.hexavore.domain.usecase.RescheduleReminders
 import app.hexavore.domain.usecase.ShouldRemind
+import app.hexavore.domain.usecase.SuggestGoalAdjustment
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -60,6 +67,14 @@ class ReminderWorkerTest {
     private val journal = InMemoryReminderJournal()
     private val clock = FixedClock.atNoon(TODAY)
     private val plans = PlanReminders(settings, diary, clock)
+    private val announcements = InMemoryReminderAnnouncements()
+    private val progress = ProgressReminders(
+        ObserveProgress(diary, InMemoryGoals(), InMemoryProgressStore(), clock),
+        SuggestGoalAdjustment(weights, diary, InMemoryGoals(), InMemoryProfiles(), InMemoryAdjustmentSettings(), clock),
+        diary,
+        announcements,
+        clock,
+    )
     private val credentials = InMemoryAiCredentials()
 
     @Test
@@ -189,7 +204,7 @@ class ReminderWorkerTest {
             ReminderWorker(
                 context = context,
                 parameters = parameters,
-                shouldRemind = ShouldRemind(diary, weights, plans, journal, clock),
+                shouldRemind = ShouldRemind(diary, weights, plans, journal, clock, progress),
                 compose = ComposeReminder(
                     GetDaySummary(diary, InMemoryGoals(), clock),
                     diary,
@@ -212,6 +227,7 @@ class ReminderWorkerTest {
                     journal = journal,
                     clock = clock,
                 ),
+                progress = progress,
             )
     }
 
