@@ -227,4 +227,8 @@
     <string name="ds_celebration_level_body">Every dish you log moves you forward.</string>
     <!-- "Your tree grows: The nest" -->
     <string name="ds_celebration_stage">%1$s grows: %2$s</string>
+    <string name="ds_news_reminders_title">Reminders that know your day</string>
+    <string name="ds_news_reminders_body">Ask for a weigh-in once a week, nudge you after a few days away, say when a stage is reached and when your goal can move. Weigh-ins, returns, stages and goal changes stay off until you turn them on in Settings.</string>
+    <string name="ds_news_progress_title">Your progress, redone</string>
+    <string name="ds_news_progress_body">The progress screen is new: your level, your next stage, and the badges waiting to be collected.</string>
 </resources>
