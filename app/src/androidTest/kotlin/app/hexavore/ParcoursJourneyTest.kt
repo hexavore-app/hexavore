@@ -90,6 +90,8 @@ class ParcoursJourneyTest {
         val nouvelle = (avant.quantity * 2).roundToInt().coerceAtLeast(1)
         quantite().text = nouvelle.toString()
         ecran.fermeLeClavier()
+        // La feuille de la ligne recouvre l'enregistrement : on la referme d'abord.
+        ecran.clique(ecran.texte(EntryStrings.string.entry_line_close))
         ecran.clique(ecran.texte(EntryStrings.string.entry_save))
         ecran.attend(HomeStrings.string.home_more_ways)
 
