@@ -5,13 +5,9 @@ import app.hexavore.domain.diary.Dish
 import app.hexavore.domain.diary.EntrySource
 import app.hexavore.domain.goal.Goal
 import app.hexavore.domain.goal.Goals
-import app.hexavore.domain.goal.activeOn
-import app.hexavore.domain.nutrition.MacroTotals
 import app.hexavore.domain.progress.Badge
 import app.hexavore.domain.progress.JOURNAL_WINDOW_DAYS
 import app.hexavore.domain.progress.Level
-import app.hexavore.domain.progress.PerfectDay
-import app.hexavore.domain.progress.Points
 import app.hexavore.domain.progress.Progress
 import app.hexavore.domain.progress.ProgressStore
 import app.hexavore.domain.progress.StoredProgress
@@ -46,7 +42,7 @@ class ObserveProgress(
     operator fun invoke(): Flow<Progress> {
         val today = clock.today()
         return combine(
-            diary.observeRange(today.minusDays(JOURNAL_WINDOW_DAYS), today).map { it.filterNot(Dish::isTourSample) },
+            diary.observeRange(today.minusDays(JOURNAL_WINDOW_DAYS), today).map { it.inJournal(today) },
             goals.observeAll(),
             store.observe(),
         ) { dishes, allGoals, stored ->
@@ -62,7 +58,7 @@ class ObserveProgress(
     ): Progress {
         val byDay = dishes.groupBy { it.date }
         val logged = byDay.keys
-        val perfect = byDay.filterKeys { it.isBefore(today) }.filterValues { isPerfect(it, allGoals) }.keys
+        val perfect = perfectDays(dishes, allGoals, today)
 
         val run = loggingRun(logged, today)
         val streaks = Streaks(
@@ -85,7 +81,7 @@ class ObserveProgress(
         )
         // Seuls les paliers recuperes rapportent.
         val claimed = stored.unlocked.keys - stored.unclaimed
-        val points = maxOf(pointsOf(dishes, logged, perfect, today, claimed), stored.points)
+        val points = maxOf(journalPoints(dishes, perfect, claimed, today), stored.points)
 
         return Progress(
             points = points,
@@ -97,36 +93,6 @@ class ObserveProgress(
             next = nextBadge(tally, stored.unlocked.keys),
             vitality = Vitality.of(run),
         )
-    }
-
-    /**
-     * Une journée close est-elle restée dans sa fourchette, selon l'objectif et la
-     * stratégie de ce jour-là ?
-     */
-    private fun isPerfect(ofDay: List<Dish>, allGoals: List<Goal>): Boolean {
-        val goal = allGoals.activeOn(ofDay.first().date) ?: return false
-        val totals = MacroTotals.of(ofDay.flatMap { it.entries }.map { it.macros })
-        return PerfectDay.of(totals, goal.daily, goal.strategy)
-    }
-
-    /**
-     * Ce que le journal vaut en points. Le jour en cours compte ses plats mais pas sa
-     * journée, qui n'est pas close. Au-delà de [Points.DISHES_PER_DAY] plats, un jour ne
-     * rapporte plus rien de ses plats.
-     */
-    private fun pointsOf(
-        dishes: List<Dish>,
-        logged: Set<LocalDate>,
-        perfect: Set<LocalDate>,
-        today: LocalDate,
-        claimed: Set<Badge>,
-    ): Long {
-        val closedDays = logged.count { it.isBefore(today) }
-        val paidDishes = dishes.groupingBy { it.date }.eachCount().values.sumOf { minOf(it, Points.DISHES_PER_DAY) }
-        return paidDishes.toLong() * Points.PER_DISH +
-            closedDays.toLong() * Points.PER_LOGGED_DAY +
-            perfect.size.toLong() * Points.PER_PERFECT_DAY +
-            claimed.sumOf { it.reward.toLong() }
     }
 
     /**

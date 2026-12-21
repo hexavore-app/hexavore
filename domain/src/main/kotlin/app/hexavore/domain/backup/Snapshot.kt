@@ -40,8 +40,9 @@ data class Snapshot(
      */
     val adjustment: AdjustmentSetup = AdjustmentSetup(),
     /**
-     * Ce que la progression a figé (planchers, paliers) : un journal réimporté ne suffit
-     * pas à le retrouver. Vide dans un fichier plus ancien.
+     * Ce que la progression a figé : paliers, meilleures séries et plancher de points. À la
+     * restauration, le plancher de points repart du journal lu ([RestoreArchive]) ; le reste
+     * est repris tel quel. Vide dans un fichier plus ancien.
      */
     val progress: StoredProgress = StoredProgress(),
 ) {
