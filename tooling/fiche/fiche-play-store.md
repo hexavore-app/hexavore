@@ -251,6 +251,24 @@ La même règle veut qu'une application qui se sert d'un capteur de l'appareil, 
 
 ---
 
+## Notes de version 2.1.1 (500 max)
+
+fr-CA reprend fr-FR, en-US reprend en-GB, mot pour mot.
+
+### fr-FR et fr-CA
+
+```
+Correction : après la restauration d'une sauvegarde, tes points se recalculent à partir du journal restauré, et un nouveau plat les fait de nouveau monter. Ils peuvent baisser si la sauvegarde venait d'un historique plus long. Tu peux revenir en arrière depuis l'écran de sauvegarde.
+```
+
+### en-GB et en-US
+
+```
+Fix: after restoring a backup, your points are recalculated from the restored journal, and a new dish raises them again. They can drop if the backup came from a longer history. You can go back from the backup screen.
+```
+
+---
+
 ## Notes de version 2.1.0 (500 max)
 
 fr-CA reprend fr-FR, en-US reprend en-GB, mot pour mot.
