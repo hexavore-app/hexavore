@@ -42,7 +42,8 @@ object BackupUseCaseModule {
         archive: SnapshotArchive,
         createBackup: CreateBackup,
         @SafetyCopy safety: BackupTarget,
-    ): RestoreArchive = RestoreArchive(store, archive, createBackup, safety)
+        clock: Clock,
+    ): RestoreArchive = RestoreArchive(store, archive, createBackup, safety, clock)
 
     /** Le retour sur la copie de sécurité que [restoreArchive] laisse derrière elle. */
     @Provides

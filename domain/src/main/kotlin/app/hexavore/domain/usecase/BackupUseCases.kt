@@ -14,6 +14,7 @@ import app.hexavore.domain.time.Clock
 import java.io.InputStream
 import java.io.OutputStream
 import java.time.Instant
+import java.time.LocalDate
 
 /**
  * Tout ce que l'utilisateur a écrit, en octets : capturé puis encodé, donc figé à l'instant
@@ -59,13 +60,15 @@ class PendingExport internal constructor(private val snapshot: Snapshot, private
 /**
  * Remplace tout le contenu par celui d'une archive. Une copie de sécurité du journal est
  * écrite d'abord, mais après la lecture de l'archive : un import refusé ne la perd pas.
- * Elle ne porte pas les photos, qui restent sur le disque jusqu'au balayage.
+ * Elle ne porte pas les photos, qui restent sur le disque jusqu'au balayage. Les points
+ * repartent du journal lu, pas du plancher du fichier ([withJournalFloor]).
  */
 class RestoreArchive(
     private val store: SnapshotStore,
     private val archive: SnapshotArchive,
     private val createBackup: CreateBackup,
     private val safety: BackupTarget,
+    private val clock: Clock,
 ) {
     suspend operator fun invoke(source: InputStream): RestoreOutcome =
         when (val read = runCatching { archive.read(source) }.getOrDefault(SnapshotRead.Unreadable)) {
@@ -76,9 +79,22 @@ class RestoreArchive(
 
     private suspend fun replace(read: SnapshotRead.Readable): RestoreOutcome = runCatching {
         createBackup(safety, keep = 1)
-        store.replace(read.snapshot)
+        store.replace(read.snapshot.withJournalFloor(clock.today()))
         RestoreOutcome.Restored(read.snapshot.entryCount)
     }.getOrElse { RestoreOutcome.Failed }
+}
+
+/**
+ * Le plancher de points repart du journal lu, à [today]. Celui du fichier peut venir d'un
+ * autre historique (plats supprimés, formule d'une autre version) et figer les points sur un
+ * nombre que le journal ne justifie pas. Paliers et leur état restent : sans eux, leurs
+ * célébrations reviendraient.
+ */
+private fun Snapshot.withJournalFloor(today: LocalDate): Snapshot {
+    val journal = dishes.inJournal(today)
+    val claimed = progress.unlocked.keys - progress.unclaimed
+    val points = journalPoints(journal, perfectDays(journal, goals, today), claimed, today)
+    return copy(progress = progress.copy(points = points))
 }
 
 /**

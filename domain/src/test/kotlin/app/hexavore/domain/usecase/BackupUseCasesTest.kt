@@ -2,7 +2,10 @@ package app.hexavore.domain.usecase
 
 import app.hexavore.core.testing.FixedClock
 import app.hexavore.core.testing.InMemoryBackupTarget
+import app.hexavore.core.testing.InMemoryDiaryRepository
 import app.hexavore.core.testing.InMemoryDishPhotos
+import app.hexavore.core.testing.InMemoryGoals
+import app.hexavore.core.testing.InMemoryProgressStore
 import app.hexavore.domain.backup.BACKUP_ROTATION
 import app.hexavore.domain.backup.Snapshot
 import app.hexavore.domain.backup.SnapshotArchive
@@ -10,7 +13,17 @@ import app.hexavore.domain.backup.SnapshotCodec
 import app.hexavore.domain.backup.SnapshotRead
 import app.hexavore.domain.backup.SnapshotStore
 import app.hexavore.domain.backup.StoredPreferences
+import app.hexavore.domain.diary.Dish
+import app.hexavore.domain.diary.DishId
+import app.hexavore.domain.diary.EntryId
+import app.hexavore.domain.diary.EntrySource
+import app.hexavore.domain.diary.FoodEntry
+import app.hexavore.domain.nutrition.Macros
 import app.hexavore.domain.profile.WeightEntry
+import app.hexavore.domain.progress.Badge
+import app.hexavore.domain.progress.JOURNAL_WINDOW_DAYS
+import app.hexavore.domain.progress.Points
+import app.hexavore.domain.progress.StoredProgress
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -21,6 +34,7 @@ import java.io.InputStream
 import java.io.OutputStream
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneOffset
 
 /**
  * La sauvegarde vue du domaine : l'**ordre des gestes** (rotation, copie de sécurité,
@@ -92,6 +106,71 @@ class BackupUseCasesTest {
         restoreArchive()(FICHIER.inputStream())
 
         assertEquals(1, securite.names.size)
+    }
+
+    @Test
+    fun `restaurer repose les points sur le journal lu, pas sur le plancher du fichier`() = runTest {
+        val lu = RESTAURE.copy(dishes = listOf(plat(LUNDI)), progress = StoredProgress(points = 5_000))
+
+        restoreArchive(FakeCodec(SnapshotRead.Readable(lu)))(FICHIER.inputStream())
+
+        assertEquals(Points.PER_DISH.toLong(), checkNotNull(store.content).progress.points)
+    }
+
+    @Test
+    fun `restaurer garde paliers, etat et meilleures series, et compte la recompense des recuperes`() = runTest {
+        val lu = RESTAURE.copy(
+            dishes = listOf(plat(LUNDI)),
+            progress = StoredProgress(
+                points = 5_000,
+                bestStreak = 12,
+                unlocked = mapOf(Badge.STREAK_3 to LUNDI, Badge.STREAK_7 to LUNDI),
+                unclaimed = setOf(Badge.STREAK_7),
+            ),
+        )
+
+        restoreArchive(FakeCodec(SnapshotRead.Readable(lu)))(FICHIER.inputStream())
+
+        val progress = checkNotNull(store.content).progress
+        assertEquals(mapOf(Badge.STREAK_3 to LUNDI, Badge.STREAK_7 to LUNDI), progress.unlocked)
+        assertEquals(setOf(Badge.STREAK_7), progress.unclaimed)
+        assertEquals(12, progress.bestStreak)
+        assertEquals((Points.PER_DISH + Badge.STREAK_3.reward).toLong(), progress.points)
+    }
+
+    @Test
+    fun `a l import, seuls comptent les plats de la fenetre, sans ceux du tour ni le futur`() = runTest {
+        val bord = LUNDI.minusDays(JOURNAL_WINDOW_DAYS)
+        val diario = InMemoryDiaryRepository()
+        ShowTourSample(diario, FixedClock.atNoon(LUNDI))()
+        val tour = diario.observeRange(LUNDI.minusYears(1), LUNDI.plusYears(1)).first()
+        val lu = RESTAURE.copy(
+            dishes = tour + listOf(plat(LUNDI), plat(bord), plat(bord.minusDays(1)), plat(LUNDI.plusDays(1))),
+        )
+
+        restoreArchive(FakeCodec(SnapshotRead.Readable(lu)))(FICHIER.inputStream())
+
+        // Le bord de la fenêtre compte, avec la journée close qu'il ferme ; le reste non.
+        assertEquals(
+            (2 * Points.PER_DISH + Points.PER_LOGGED_DAY).toLong(),
+            checkNotNull(store.content).progress.points,
+        )
+    }
+
+    @Test
+    fun `apres restauration, un plat de plus fait monter les points`() = runTest {
+        val lu = RESTAURE.copy(dishes = listOf(plat(LUNDI, "a")), progress = StoredProgress(points = 5_000))
+        restoreArchive(FakeCodec(SnapshotRead.Readable(lu)))(FICHIER.inputStream())
+        val restauree = checkNotNull(store.content)
+
+        val points = ObserveProgress(
+            InMemoryDiaryRepository(restauree.dishes + plat(LUNDI, "b")),
+            InMemoryGoals(),
+            InMemoryProgressStore(restauree.progress),
+            FixedClock.atNoon(LUNDI),
+        )().first().points
+
+        assertEquals(2 * Points.PER_DISH.toLong(), points)
     }
 
     @Test
@@ -231,7 +310,27 @@ class BackupUseCasesTest {
     private fun createBackup(jour: LocalDate = LUNDI) =
         CreateBackup(ExportBackup(store, codec), FixedClock.atNoon(jour))
 
-    private fun restoreArchive() = RestoreArchive(store, FakeArchive(codec), createBackup(), securite)
+    private fun restoreArchive(lu: SnapshotCodec = codec) =
+        RestoreArchive(store, FakeArchive(lu), createBackup(), securite, FixedClock.atNoon(LUNDI))
+
+    /** Un plat d'une seule ligne, sans macros : seuls comptent sa date et son identifiant. */
+    private fun plat(jour: LocalDate, id: String = "plat-$jour"): Dish = Dish(
+        id = DishId(id),
+        date = jour,
+        source = EntrySource.MANUAL,
+        loggedAt = jour.atTime(12, 0).toInstant(ZoneOffset.UTC),
+        entries = listOf(
+            FoodEntry(
+                id = EntryId("ligne-$id"),
+                dishId = DishId(id),
+                displayName = "Aliment",
+                quantity = 100.0,
+                unit = "g",
+                grams = 100.0,
+                macros = Macros(0.0, 0.0, 0.0, 0.0, 0.0, 0.0),
+            ),
+        ),
+    )
 
     private fun undoRestore() = UndoRestore(store, codec, createBackup(), securite)
 

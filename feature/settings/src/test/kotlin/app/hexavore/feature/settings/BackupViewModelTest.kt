@@ -68,7 +68,7 @@ internal class BackupViewModelTest {
         val createBackup = CreateBackup(ExportBackup(store, codec), horloge)
         BackupViewModel(
             exportArchive = ExportArchive(store, archive),
-            restoreArchive = RestoreArchive(store, archive, createBackup, securite),
+            restoreArchive = RestoreArchive(store, archive, createBackup, securite, horloge),
             undoRestore = UndoRestore(store, codec, createBackup, securite),
             eraseEverything = EraseEverything(store, preferences, InMemoryDishPhotos(), securite),
             clock = horloge,
