@@ -45,7 +45,8 @@ internal class StoredLanguageSettings(
         // Noter avant d'appliquer : appliquer recree les activites.
         preferences.edit { putString(LANGUAGE_MODE, mode.code) }
         current.value = mode
-        AppCompatDelegate.setApplicationLocales(mode.toLocaleList())
+        // Avant Android 13, AppCompat recree les activites : seul le fil principal le peut.
+        withContext(dispatchers.main) { AppCompatDelegate.setApplicationLocales(mode.toLocaleList()) }
     }
 
     /** Réapplique la langue notée, en deçà d'Android 13 seulement ; au-delà, rien à écraser. */
